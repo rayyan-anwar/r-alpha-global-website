@@ -141,6 +141,10 @@ def restore_content_revision(
     published_at = data.get("published_at")
     entry.published_at = datetime.fromisoformat(published_at) if published_at else None
     db.add(AuditLog(actor_user_id=user.id, action="content.restore", resource_type="content_entry", resource_id=str(entry.id), details={"revision_id": str(revision.id)}))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Restored slug conflicts with another content entry")
     db.refresh(entry)
     return serialize(entry)
