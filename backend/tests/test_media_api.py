@@ -25,7 +25,7 @@ def media_api():
     Base.metadata.create_all(engine)
     TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
     db = TestingSession()
-    roles = {name: Role(name=name, description=name) for name in ("media_admin", "analyst", "content_editor")}
+    roles = {name: Role(name=name, description=name) for name in ("media_admin", "analyst", "content_editor", "website_admin")}
     db.add_all(roles.values())
     db.flush()
     users = {}
@@ -162,3 +162,68 @@ def test_media_permissions_and_csrf_cookie_protection(media_api, monkeypatch, tm
         files={"file": ("brand.png", PNG, "image/png")},
     )
     assert blocked.status_code == 403
+
+
+
+def test_cms_page_sections_publish_revision_and_restore_workflow(media_api):
+    client, db, users, tokens = media_api
+    editor_headers = auth(tokens["content_editor"])
+    admin_headers = auth(tokens["website_admin"])
+
+    created = client.post(
+        "/api/admin/pages",
+        headers=editor_headers,
+        json={"slug": "workflow-test", "title": "Workflow test", "description": "Initial draft"},
+    )
+    assert created.status_code == 201, created.text
+    page_id = created.json()["id"]
+    assert created.json()["status"] == "draft"
+
+    section = client.post(
+        f"/api/admin/pages/{page_id}/sections",
+        headers=editor_headers,
+        json={"section_type": "hero", "heading": "First heading", "body": "Draft content"},
+    )
+    assert section.status_code == 201, section.text
+    section_id = section.json()["id"]
+
+    updated_section = client.patch(
+        f"/api/admin/pages/{page_id}/sections/{section_id}",
+        headers=editor_headers,
+        json={"heading": "Revised heading", "is_visible": True},
+    )
+    assert updated_section.status_code == 200
+
+    page_update = client.patch(
+        f"/api/admin/pages/{page_id}",
+        headers=editor_headers,
+        json={"title": "Workflow test updated", "description": "Updated draft"},
+    )
+    assert page_update.status_code == 200
+    assert page_update.json()["title"] == "Workflow test updated"
+
+    revisions = client.get(f"/api/admin/pages/{page_id}/revisions", headers=editor_headers)
+    assert revisions.status_code == 200
+    assert len(revisions.json()) >= 2
+    revision_id = revisions.json()[-1]["id"]
+
+    denied_publish = client.post(f"/api/admin/pages/{page_id}/publish", headers=editor_headers)
+    assert denied_publish.status_code == 403
+
+    published = client.post(f"/api/admin/pages/{page_id}/publish", headers=admin_headers)
+    assert published.status_code == 200
+    assert published.json()["status"] == "published"
+
+    restored = client.post(
+        f"/api/admin/pages/{page_id}/revisions/{revision_id}/restore",
+        headers=admin_headers,
+    )
+    assert restored.status_code == 200, restored.text
+    assert restored.json()["status"] == "draft"
+    assert restored.json()["title"] == "Workflow test"
+    assert restored.json()["restored_revision_id"] == revision_id
+
+    audit_actions = [row.action for row in db.query(__import__("app.models.identity", fromlist=["AuditLog"]).AuditLog).all()]
+    assert "page.create" in audit_actions
+    assert "page.publish" in audit_actions
+    assert "page.revision.restore" in audit_actions
