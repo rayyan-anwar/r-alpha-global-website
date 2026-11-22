@@ -1,0 +1,1 @@
+import type { ReactNode } from "react"; import "./globals.css"; export const metadata={title:"R-Alpha | Engineering Tomorrow. Creating Possibilities.",description:"A growing ecosystem of technology, innovation and ventures."}; export default function RootLayout({children}:{children:ReactNode}){return <html lang="en"><body>{children}</body></html>}
