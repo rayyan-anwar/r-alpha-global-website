@@ -1,0 +1,93 @@
+name: Scheduled database backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 20 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ralpha-database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump, validate and upload PostgreSQL backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      AWS_REGION: ${{ secrets.BACKUP_AWS_REGION }}
+      AWS_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+      AWS_S3_PREFIX: ${{ vars.BACKUP_S3_PREFIX }}
+    steps:
+      - name: Validate required configuration
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for name in DATABASE_URL AWS_REGION AWS_S3_BUCKET; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required secret/configuration: $name"
+              exit 1
+            fi
+          done
+          if [[ ! "$AWS_S3_BUCKET" =~ ^[A-Za-z0-9.-]{3,63}$ ]]; then
+            echo "::error::BACKUP_S3_BUCKET must be a bucket name, not a URI."
+            exit 1
+          fi
+          if [[ "$AWS_S3_PREFIX" == *".."* || "$AWS_S3_PREFIX" == /* ]]; then
+            echo "::error::BACKUP_S3_PREFIX must be a relative object prefix."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.BACKUP_AWS_REGION }}
+
+      - name: Create and validate custom-format dump
+        id: dump
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          file="ralpha-${timestamp}.dump"
+          pg_dump --no-owner --no-acl --format=custom --file="$file" "$DATABASE_URL"
+          test -s "$file"
+          pg_restore --list "$file" >/dev/null
+          sha256sum "$file" > "$file.sha256"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - name: Upload backup with server-side encryption
+        shell: bash
+        env:
+          BACKUP_FILE: ${{ steps.dump.outputs.file }}
+        run: |
+          set -Eeuo pipefail
+          prefix="${AWS_S3_PREFIX#/}"
+          prefix="${prefix%/}"
+          key="$BACKUP_FILE"
+          if [[ -n "$prefix" ]]; then key="$prefix/$BACKUP_FILE"; fi
+          aws s3 cp "$BACKUP_FILE" "s3://$AWS_S3_BUCKET/$key" --sse AES256 --only-show-errors
+          aws s3 cp "$BACKUP_FILE.sha256" "s3://$AWS_S3_BUCKET/$key.sha256" --sse AES256 --only-show-errors
+          remote_size="$(aws s3api head-object --bucket "$AWS_S3_BUCKET" --key "$key" --query ContentLength --output text)"
+          local_size="$(stat -c %s "$BACKUP_FILE")"
+          if [[ "$remote_size" != "$local_size" ]]; then
+            echo "::error::Uploaded object size does not match local dump."
+            exit 1
+          fi
+          echo "Backup uploaded and object size verified: s3://$AWS_S3_BUCKET/$key"
+
+      - name: Remove local backup
+        if: always()
+        run: rm -f ralpha-*.dump ralpha-*.dump.sha256
