@@ -49,7 +49,7 @@ def update_page(page_id: UUID, payload: PageUpdate, user: User = Depends(require
     return {"id": str(page.id), "slug": page.slug, "title": page.title, "status": page.status}
 
 @router.get("/{page_id}")
-def get_page(page_id: str, user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")), db: Session = Depends(get_db)) -> dict:
+def get_page(page_id: UUID, user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")), db: Session = Depends(get_db)) -> dict:
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
@@ -65,7 +65,7 @@ def get_page(page_id: str, user: User = Depends(require_roles("super_admin", "we
     }
 
 @router.post("/{page_id}/publish")
-def publish_page(page_id: str, user: User = Depends(require_roles("super_admin", "website_admin")), db: Session = Depends(get_db)) -> dict:
+def publish_page(page_id: UUID, user: User = Depends(require_roles("super_admin", "website_admin")), db: Session = Depends(get_db)) -> dict:
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
@@ -76,7 +76,7 @@ def publish_page(page_id: str, user: User = Depends(require_roles("super_admin",
     return {"id": str(page.id), "status": page.status}
 
 @router.post("/{page_id}/archive")
-def archive_page(page_id: str, user: User = Depends(require_roles("super_admin", "website_admin")), db: Session = Depends(get_db)) -> dict:
+def archive_page(page_id: UUID, user: User = Depends(require_roles("super_admin", "website_admin")), db: Session = Depends(get_db)) -> dict:
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
@@ -88,7 +88,7 @@ def archive_page(page_id: str, user: User = Depends(require_roles("super_admin",
 
 @router.get("/{page_id}/revisions")
 def list_page_revisions(
-    page_id: str,
+    page_id: UUID,
     limit: int = Query(default=50, ge=1, le=100),
     user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")),
     db: Session = Depends(get_db),
@@ -104,7 +104,7 @@ def list_page_revisions(
 
 @router.post("/{page_id}/revisions/{revision_id}/restore")
 def restore_page_revision(
-    page_id: str,
+    page_id: UUID,
     revision_id: UUID,
     user: User = Depends(require_roles("super_admin", "website_admin")),
     db: Session = Depends(get_db),
