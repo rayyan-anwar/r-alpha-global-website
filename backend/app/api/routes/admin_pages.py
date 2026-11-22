@@ -7,6 +7,8 @@ from app.db.session import get_db
 from app.models.content import Page
 from app.models.identity import User, AuditLog
 from app.schemas.admin import PageCreate, PageUpdate
+from app.models.revision import PageRevision
+from app.services.revisions import capture_page_revision
 
 router = APIRouter(prefix="/admin/pages", tags=["admin pages"])
 EDIT_ROLES = ("super_admin", "website_admin", "content_editor")
@@ -36,6 +38,8 @@ def update_page(page_id: str, payload: PageUpdate, user: User = Depends(require_
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
     changes = payload.model_dump(exclude_unset=True)
+    if changes:
+        capture_page_revision(db, page, user, "before_update")
     for key, value in changes.items():
         setattr(page, key, value)
     db.add(AuditLog(actor_user_id=user.id, action="page.update", resource_type="page", resource_id=str(page.id), details={"fields": sorted(changes)}))
@@ -64,6 +68,7 @@ def publish_page(page_id: str, user: User = Depends(require_roles("super_admin",
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
+    capture_page_revision(db, page, user, "before_publish")
     page.status = "published"
     db.add(AuditLog(actor_user_id=user.id, action="page.publish", resource_type="page", resource_id=str(page.id), details={}))
     db.commit()
@@ -74,7 +79,62 @@ def archive_page(page_id: str, user: User = Depends(require_roles("super_admin",
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
+    capture_page_revision(db, page, user, "before_archive")
     page.status = "archived"
     db.add(AuditLog(actor_user_id=user.id, action="page.archive", resource_type="page", resource_id=str(page.id), details={}))
     db.commit()
     return {"id": str(page.id), "status": page.status}
+
+@router.get("/{page_id}/revisions")
+def list_page_revisions(
+    page_id: str,
+    limit: int = 50,
+    user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    page = db.get(Page, page_id)
+    if page is None:
+        raise HTTPException(status_code=404, detail="Page not found")
+    rows = db.scalars(select(PageRevision).where(PageRevision.page_id == page.id).order_by(PageRevision.created_at.desc()).limit(max(1, min(limit, 100)))).all()
+    return [
+        {"id": str(row.id), "action": row.action, "actor_user_id": str(row.actor_user_id) if row.actor_user_id else None, "created_at": row.created_at.isoformat()}
+        for row in rows
+    ]
+
+@router.post("/{page_id}/revisions/{revision_id}/restore")
+def restore_page_revision(
+    page_id: str,
+    revision_id: str,
+    user: User = Depends(require_roles("super_admin", "website_admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    page = db.get(Page, page_id)
+    if page is None:
+        raise HTTPException(status_code=404, detail="Page not found")
+    revision = db.get(PageRevision, revision_id)
+    if revision is None or revision.page_id != page.id:
+        raise HTTPException(status_code=404, detail="Revision not found")
+    capture_page_revision(db, page, user, "before_restore")
+    snapshot = revision.snapshot
+    page.slug = snapshot["slug"]
+    page.title = snapshot["title"]
+    page.description = snapshot.get("description", "")
+    page.status = snapshot.get("status", "draft")
+    page.sections.clear()
+    from app.models.content import PageSection
+    for item in snapshot.get("sections", []):
+        page.sections.append(PageSection(
+            section_type=item["section_type"],
+            heading=item.get("heading", ""),
+            body=item.get("body", ""),
+            position=item.get("position", 0),
+            is_visible=item.get("is_visible", True),
+        ))
+    db.add(AuditLog(actor_user_id=user.id, action="page.revision.restore", resource_type="page", resource_id=str(page.id), details={"revision_id": str(revision.id)}))
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Restored page slug conflicts with an existing page")
+    db.refresh(page)
+    return {"id": str(page.id), "slug": page.slug, "title": page.title, "status": page.status, "restored_revision_id": str(revision.id)}
