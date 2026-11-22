@@ -1,0 +1,84 @@
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+from app.api.dependencies import require_roles
+from app.db.session import get_db
+from app.models.editorial import ContentEntry
+from app.models.identity import AuditLog, User
+from app.schemas.content import ContentCreate, ContentUpdate
+
+router = APIRouter(prefix="/admin/content", tags=["admin editorial content"])
+EDIT_ROLES = ("super_admin", "website_admin", "content_editor")
+PUBLISH_ROLES = ("super_admin", "website_admin")
+
+
+def serialize(entry: ContentEntry) -> dict:
+    return {
+        "id": str(entry.id), "slug": entry.slug, "title": entry.title,
+        "summary": entry.summary, "body": entry.body,
+        "content_type": entry.content_type, "status": entry.status,
+        "published_at": entry.published_at.isoformat() if entry.published_at else None,
+        "created_at": entry.created_at.isoformat(), "updated_at": entry.updated_at.isoformat(),
+    }
+
+
+@router.get("")
+def list_content(user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")), db: Session = Depends(get_db)) -> list[dict]:
+    rows = db.scalars(select(ContentEntry).order_by(ContentEntry.updated_at.desc())).all()
+    return [serialize(row) for row in rows]
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_content(payload: ContentCreate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
+    entry = ContentEntry(author_user_id=user.id, **payload.model_dump(), status="draft")
+    db.add(entry)
+    try:
+        db.flush()
+        db.add(AuditLog(actor_user_id=user.id, action="content.create", resource_type="content_entry", resource_id=str(entry.id), details={"slug": entry.slug, "content_type": entry.content_type}))
+        db.commit()
+        db.refresh(entry)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="An entry with this slug already exists")
+    return serialize(entry)
+
+
+@router.patch("/{entry_id}")
+def update_content(entry_id: str, payload: ContentUpdate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
+    entry = db.get(ContentEntry, entry_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Content entry not found")
+    changes = payload.model_dump(exclude_unset=True)
+    for key, value in changes.items():
+        setattr(entry, key, value)
+    db.add(AuditLog(actor_user_id=user.id, action="content.update", resource_type="content_entry", resource_id=str(entry.id), details={"fields": sorted(changes)}))
+    db.commit()
+    db.refresh(entry)
+    return serialize(entry)
+
+
+@router.post("/{entry_id}/publish")
+def publish_content(entry_id: str, user: User = Depends(require_roles(*PUBLISH_ROLES)), db: Session = Depends(get_db)) -> dict:
+    entry = db.get(ContentEntry, entry_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Content entry not found")
+    entry.status = "published"
+    entry.published_at = datetime.now(timezone.utc)
+    db.add(AuditLog(actor_user_id=user.id, action="content.publish", resource_type="content_entry", resource_id=str(entry.id), details={}))
+    db.commit()
+    db.refresh(entry)
+    return serialize(entry)
+
+
+@router.post("/{entry_id}/archive")
+def archive_content(entry_id: str, user: User = Depends(require_roles(*PUBLISH_ROLES)), db: Session = Depends(get_db)) -> dict:
+    entry = db.get(ContentEntry, entry_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Content entry not found")
+    entry.status = "archived"
+    db.add(AuditLog(actor_user_id=user.id, action="content.archive", resource_type="content_entry", resource_id=str(entry.id), details={}))
+    db.commit()
+    db.refresh(entry)
+    return serialize(entry)
