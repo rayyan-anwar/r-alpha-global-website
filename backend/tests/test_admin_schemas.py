@@ -35,6 +35,7 @@ def test_section_order_accepts_unique_ids():
     assert payload.section_ids == ["section-a", "section-b"]
 
 
+from app.api.routes.admin_users import UserRoleUpdate
 from app.api.routes.admin_contacts import InquiryStatusUpdate
 from app.main import app
 
