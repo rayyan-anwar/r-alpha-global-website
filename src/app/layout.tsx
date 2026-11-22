@@ -1,5 +1,61 @@
-import type { ReactNode } from "react";
+import type { Metadata, ReactNode } from "next";
 import { SiteNavigation, SiteFooter } from "@/components/site-navigation";
 import "./globals.css";
-export const metadata={title:"R-Alpha | Engineering Tomorrow. Creating Possibilities.",description:"Engineering Tomorrow. Creating Possibilities. Explore the R-Alpha ecosystem of technology and venture concepts.",icons:{icon:"/favicon.svg"}};
-export default function RootLayout({children}:{children:ReactNode}){return <html lang="en"><body><SiteNavigation/>{children}<SiteFooter/></body></html>}
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SITE_URL)
+  : undefined;
+
+export const metadata: Metadata = {
+  metadataBase: siteUrl,
+  title: {
+    default: "R-Alpha | Engineering Tomorrow. Creating Possibilities.",
+    template: "%s | R-Alpha",
+  },
+  description:
+    "Engineering Tomorrow. Creating Possibilities. Explore R-Alpha's developing ecosystem across AI, software, food technology, commerce and wellness.",
+  applicationName: "R-Alpha",
+  category: "technology",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "R-Alpha",
+    title: "R-Alpha | Engineering Tomorrow. Creating Possibilities.",
+    description:
+      "Explore R-Alpha's developing ecosystem across AI, software, food technology, commerce and wellness.",
+    url: "/",
+    images: [{ url: "/favicon.svg", alt: "R-Alpha brand mark" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "R-Alpha | Engineering Tomorrow. Creating Possibilities.",
+    description:
+      "Explore R-Alpha's developing ecosystem across technology and venture concepts.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  icons: { icon: "/favicon.svg" },
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <SiteNavigation />
+        {children}
+        <SiteFooter />
+      </body>
+    </html>
+  );
+}
