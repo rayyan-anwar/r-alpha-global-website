@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 # Run from backend/: ./scripts/backup-postgres.sh
+umask 077
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
