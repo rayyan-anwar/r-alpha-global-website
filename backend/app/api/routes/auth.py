@@ -4,10 +4,10 @@ import hashlib
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from fastapi.security import HTTPAuthorizationCredentials
-from sqlalchemy import select
+from sqlalchemy import select, case
 from sqlalchemy.orm import Session
 from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, decode_access_token, verify_password
-from app.core.mfa import encrypt_totp_secret, decrypt_totp_secret, new_totp_secret, provisioning_uri, verify_totp, create_recovery_codes, consume_recovery_code
+from app.core.mfa import encrypt_totp_secret, decrypt_totp_secret, new_totp_secret, provisioning_uri, verify_totp, matching_totp_counter, create_recovery_codes, consume_recovery_code
 from app.core.config import settings
 from app.db.session import get_db
 from app.models.identity import User, Role, AuditLog, AdminSession, LoginAttempt
@@ -20,38 +20,27 @@ _LOGIN_LIMIT = 5
 _LOGIN_WINDOW = timedelta(minutes=15)
 
 def _login_key(request: Request, email: str) -> str:
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    client_ip = forwarded or (request.client.host if request.client else "unknown")
+    # Do not trust caller-controlled forwarding headers for security decisions.
+    client_ip = request.client.host if request.client else "unknown"
     material = f"{client_ip}|{email}".encode()
     return hashlib.sha256(material).hexdigest()
 
 def _check_login_limit(db: Session, key: str) -> None:
     now = datetime.now(timezone.utc)
-    stmt = pg_insert(LoginAttempt).values(key=key, window_started_at=now, attempts=1)
-    stmt = stmt.on_conflict_do_update(
-        index_elements=[LoginAttempt.key],
-        set_={"window_started_at": now, "attempts": 1},
-        where=LoginAttempt.window_started_at < now - _LOGIN_WINDOW,
-    )
-    db.execute(stmt)
-    db.commit()
-    row = db.get(LoginAttempt, key)
-    if row and row.attempts > _LOGIN_LIMIT:
-        retry_after = max(1, int((_LOGIN_WINDOW - (now - row.window_started_at)).total_seconds()))
-        raise HTTPException(status_code=429, detail="Too many sign-in attempts. Try again later.", headers={"Retry-After": str(retry_after)})
-
-def _record_failed_login(db: Session, key: str) -> None:
-    now = datetime.now(timezone.utc)
+    expired = LoginAttempt.window_started_at < now - _LOGIN_WINDOW
     stmt = pg_insert(LoginAttempt).values(key=key, window_started_at=now, attempts=1)
     stmt = stmt.on_conflict_do_update(
         index_elements=[LoginAttempt.key],
         set_={
-            "attempts": LoginAttempt.attempts + 1,
-            "window_started_at": LoginAttempt.window_started_at,
+            "attempts": case((expired, 1), else_=LoginAttempt.attempts + 1),
+            "window_started_at": case((expired, now), else_=LoginAttempt.window_started_at),
         },
-    )
-    db.execute(stmt)
+    ).returning(LoginAttempt.attempts, LoginAttempt.window_started_at)
+    row = db.execute(stmt).one()
     db.commit()
+    if row.attempts > _LOGIN_LIMIT:
+        retry_after = max(1, int((_LOGIN_WINDOW - (now - row.window_started_at)).total_seconds()))
+        raise HTTPException(status_code=429, detail="Too many sign-in attempts. Try again later.", headers={"Retry-After": str(retry_after)})
 
 def _clear_login_attempts(db: Session, key: str) -> None:
     db.query(LoginAttempt).filter(LoginAttempt.key == key).delete()
@@ -60,7 +49,11 @@ def _clear_login_attempts(db: Session, key: str) -> None:
 def _verify_mfa(user: User, code: str) -> bool:
     if user.mfa_secret_encrypted:
         try:
-            if verify_totp(decrypt_totp_secret(user.mfa_secret_encrypted), code):
+            counter = matching_totp_counter(decrypt_totp_secret(user.mfa_secret_encrypted), code)
+            if counter is not None:
+                if user.mfa_last_counter is not None and counter <= user.mfa_last_counter:
+                    return False
+                user.mfa_last_counter = counter
                 return True
         except ValueError:
             return False
@@ -78,7 +71,6 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     stored_hash = user.password_hash if user else DUMMY_PASSWORD_HASH
     password_ok = verify_password(payload.password, stored_hash)
     if user is None or not password_ok or not user.is_active:
-        _record_failed_login(db, attempt_key)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     if user.mfa_enabled and (not payload.mfa_code or not _verify_mfa(user, payload.mfa_code)):
         _record_failed_login(db, attempt_key)
@@ -109,10 +101,12 @@ def enable_mfa(payload: MfaCodeRequest, user: User = Depends(get_current_user), 
     if user.mfa_enabled or not user.mfa_pending_secret_encrypted:
         raise HTTPException(status_code=409, detail="Start MFA setup before confirming")
     secret = decrypt_totp_secret(user.mfa_pending_secret_encrypted)
-    if not verify_totp(secret, payload.code):
+    counter = matching_totp_counter(secret, payload.code)
+    if counter is None:
         raise HTTPException(status_code=400, detail="Invalid authenticator code")
     codes, hashes = create_recovery_codes()
     user.mfa_secret_encrypted = user.mfa_pending_secret_encrypted
+    user.mfa_last_counter = counter
     user.mfa_pending_secret_encrypted = None
     user.mfa_recovery_codes = hashes
     user.mfa_enabled = True
@@ -126,6 +120,7 @@ def disable_mfa(payload: MfaCodeRequest, user: User = Depends(get_current_user),
         raise HTTPException(status_code=400, detail="Valid MFA code required")
     user.mfa_enabled = False
     user.mfa_secret_encrypted = None
+    user.mfa_last_counter = None
     user.mfa_pending_secret_encrypted = None
     user.mfa_recovery_codes = []
     db.add(AuditLog(actor_user_id=user.id, action="auth.mfa_disabled", resource_type="user", resource_id=str(user.id), details={}))
