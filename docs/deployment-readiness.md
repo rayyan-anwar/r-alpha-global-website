@@ -9,7 +9,7 @@ This repository is not production-deployed. Complete and verify every item befor
 3. Keep `backend/.env` out of Git.
 4. Start services from the backend directory with Docker Compose.
 5. Run Alembic migrations explicitly before using CMS APIs.
-6. Verify API health and database connectivity.
+6. Verify `/health` for process liveness and `/ready` for database-backed readiness. Docker Compose now uses `/ready` for the API container health check.
 
 ## Implemented security foundations
 
@@ -17,7 +17,7 @@ This repository is not production-deployed. Complete and verify every item befor
 - TOTP MFA enrollment and verification, encrypted authenticator secrets, hashed one-time recovery codes, and TOTP replay prevention.
 - Atomic PostgreSQL login throttling: five attempts per 15-minute window, independently keyed by client IP and normalized account email.
 - Database-backed administrator sessions, expiry checks, revocation and audit events.
-- Exact-origin CORS configuration, baseline security response headers, and Origin allowlist checks for browser mutation requests when an Origin header is present.
+- Exact-origin CORS configuration, baseline security response headers, Origin allowlist checks for browser mutation requests when an Origin header is present, and a database-backed `/ready` endpoint for container readiness.
 
 ## Container configuration
 
