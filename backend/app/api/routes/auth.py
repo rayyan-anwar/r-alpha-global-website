@@ -1,13 +1,14 @@
 from datetime import datetime, timedelta, timezone
-from uuid import uuid4
+from uuid import uuid4, UUID
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, verify_password
+from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, decode_access_token, verify_password
 from app.db.session import get_db
 from app.models.identity import User, Role, AuditLog, AdminSession
 from app.schemas.auth import LoginRequest, TokenResponse
-from app.api.dependencies import get_current_user
+from app.api.dependencies import get_current_user, bearer
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
@@ -23,7 +24,8 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
     role = db.get(Role, user.role_id) if user.role_id else None
     if role is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account role is not configured")
-    token, expires = create_access_token(str(user.id), role.name, str(session_id := uuid4()))
+    session_id = uuid4()
+    token, expires = create_access_token(str(user.id), role.name, str(session_id))
     db.add(AdminSession(
         id=session_id,
         user_id=user.id,
@@ -34,7 +36,20 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
     return TokenResponse(access_token=token, expires_in=expires)
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(user: User = Depends(get_current_user), db: Session = Depends(get_db), credentials = Depends(__import__("fastapi").Depends(lambda: None))):
+def logout(
+    user: User = Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer),
+    db: Session = Depends(get_db),
+):
+    try:
+        session_id = UUID(decode_access_token(credentials.credentials)["sid"])
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid session")
+    session = db.get(AdminSession, session_id)
+    if session and session.user_id == user.id and session.revoked_at is None:
+        session.revoked_at = datetime.now(timezone.utc)
+        db.add(AuditLog(actor_user_id=user.id, action="auth.logout", resource_type="user", resource_id=str(user.id), details={"session_id": str(session_id)}))
+        db.commit()
     return None
 
 @router.get("/me")
