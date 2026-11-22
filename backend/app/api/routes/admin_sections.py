@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from app.api.dependencies import require_roles
 from app.db.session import get_db
@@ -22,6 +22,12 @@ class SectionUpdate(BaseModel):
     body: str | None = Field(default=None, max_length=12000)
     position: int | None = Field(default=None, ge=0, le=500)
     is_visible: bool | None = None
+
+    @model_validator(mode="after")
+    def reject_explicit_nulls(self):
+        if any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError("Section fields cannot be set to null")
+        return self
 
 @router.get("")
 def list_sections(page_id: str, user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")), db: Session = Depends(get_db)) -> list[dict]:
@@ -58,22 +64,25 @@ def update_section(page_id: str, section_id: str, payload: SectionUpdate, user: 
     db.commit()
     return {"id": str(section.id), "position": section.position, "is_visible": section.is_visible}
 
-from pydantic import BaseModel, Field
-
 class SectionOrder(BaseModel):
     section_ids: list[str] = Field(min_length=1, max_length=100)
 
+    @model_validator(mode="after")
+    def require_unique_ids(self):
+        if len(set(self.section_ids)) != len(self.section_ids):
+            raise ValueError("Section IDs must be unique")
+        return self
+
 @router.put("/reorder")
 def reorder_sections(page_id: str, payload: SectionOrder, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
-    if len(set(payload.section_ids)) != len(payload.section_ids):
-        raise HTTPException(status_code=422, detail="Section IDs must be unique")
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
     capture_page_revision(db, page, user, "before_section_reorder")
-    sections = db.query(PageSection).filter(PageSection.page_id == page_id, PageSection.id.in_(payload.section_ids)).all()
-    if len(sections) != len(payload.section_ids):
-        raise HTTPException(status_code=422, detail="Every section must belong to the requested page")
+    sections = db.query(PageSection).filter(PageSection.page_id == page_id).all()
+    existing_ids = {str(section.id) for section in sections}
+    if existing_ids != set(payload.section_ids):
+        raise HTTPException(status_code=422, detail="Provide every section on this page exactly once")
     by_id = {str(section.id): section for section in sections}
     for position, section_id in enumerate(payload.section_ids):
         by_id[section_id].position = position
