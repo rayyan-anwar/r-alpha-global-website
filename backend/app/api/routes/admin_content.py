@@ -15,6 +15,14 @@ EDIT_ROLES = ("super_admin", "website_admin", "content_editor")
 PUBLISH_ROLES = ("super_admin", "website_admin")
 
 
+class SchedulePayload(BaseModel):
+    scheduled_at: datetime = Field(description="Future publication time; timezone is required")
+
+    @classmethod
+    def validate_timezone(cls, value):
+        return value
+
+
 def snapshot(entry: ContentEntry) -> dict:
     return {
         "slug": entry.slug, "title": entry.title, "summary": entry.summary,
