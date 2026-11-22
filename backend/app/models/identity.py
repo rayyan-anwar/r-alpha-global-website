@@ -20,6 +20,7 @@ class User(Base):
     role_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("roles.id"), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     mfa_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    mfa_last_counter: Mapped[int | None] = mapped_column(nullable=True)
     mfa_secret_encrypted: Mapped[str | None] = mapped_column(String(512), nullable=True)
     mfa_pending_secret_encrypted: Mapped[str | None] = mapped_column(String(512), nullable=True)
     mfa_recovery_codes: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
