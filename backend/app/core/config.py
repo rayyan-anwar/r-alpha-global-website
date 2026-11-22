@@ -1,4 +1,5 @@
 import os
+from cryptography.fernet import Fernet, InvalidToken
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import model_validator
 
@@ -21,6 +22,10 @@ class Settings(BaseSettings):
                 raise ValueError("Wildcard CORS origins are not allowed in production")
             if self.mfa_encryption_key == _DEVELOPMENT_MFA_KEY:
                 raise ValueError("A unique Fernet-compatible MFA_ENCRYPTION_KEY is required in production")
+            try:
+                Fernet(self.mfa_encryption_key.encode())
+            except (ValueError, TypeError) as exc:
+                raise ValueError("MFA_ENCRYPTION_KEY must be a valid Fernet key") from exc
         return self
 
 settings = Settings()
