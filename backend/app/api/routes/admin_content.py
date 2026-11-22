@@ -5,13 +5,28 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.api.dependencies import require_roles
 from app.db.session import get_db
-from app.models.editorial import ContentEntry
+from app.models.editorial import ContentEntry, ContentRevision
 from app.models.identity import AuditLog, User
 from app.schemas.content import ContentCreate, ContentUpdate
 
 router = APIRouter(prefix="/admin/content", tags=["admin editorial content"])
 EDIT_ROLES = ("super_admin", "website_admin", "content_editor")
 PUBLISH_ROLES = ("super_admin", "website_admin")
+
+
+def snapshot(entry: ContentEntry) -> dict:
+    return {
+        "slug": entry.slug, "title": entry.title, "summary": entry.summary,
+        "body": entry.body, "content_type": entry.content_type,
+        "status": entry.status, "published_at": entry.published_at.isoformat() if entry.published_at else None,
+    }
+
+
+def capture_revision(db: Session, entry: ContentEntry, user: User, action: str) -> ContentRevision:
+    row = ContentRevision(content_entry_id=entry.id, actor_user_id=user.id, action=action, snapshot=snapshot(entry))
+    db.add(row)
+    db.flush()
+    return row
 
 
 def serialize(entry: ContentEntry) -> dict:
@@ -51,6 +66,8 @@ def update_content(entry_id: str, payload: ContentUpdate, user: User = Depends(r
     if entry is None:
         raise HTTPException(status_code=404, detail="Content entry not found")
     changes = payload.model_dump(exclude_unset=True)
+    if changes:
+        capture_revision(db, entry, user, "before_update")
     for key, value in changes.items():
         setattr(entry, key, value)
     db.add(AuditLog(actor_user_id=user.id, action="content.update", resource_type="content_entry", resource_id=str(entry.id), details={"fields": sorted(changes)}))
@@ -64,6 +81,7 @@ def publish_content(entry_id: str, user: User = Depends(require_roles(*PUBLISH_R
     entry = db.get(ContentEntry, entry_id)
     if entry is None:
         raise HTTPException(status_code=404, detail="Content entry not found")
+    capture_revision(db, entry, user, "before_publish")
     entry.status = "published"
     entry.published_at = datetime.now(timezone.utc)
     db.add(AuditLog(actor_user_id=user.id, action="content.publish", resource_type="content_entry", resource_id=str(entry.id), details={}))
@@ -77,8 +95,52 @@ def archive_content(entry_id: str, user: User = Depends(require_roles(*PUBLISH_R
     entry = db.get(ContentEntry, entry_id)
     if entry is None:
         raise HTTPException(status_code=404, detail="Content entry not found")
+    capture_revision(db, entry, user, "before_archive")
     entry.status = "archived"
     db.add(AuditLog(actor_user_id=user.id, action="content.archive", resource_type="content_entry", resource_id=str(entry.id), details={}))
+    db.commit()
+    db.refresh(entry)
+    return serialize(entry)
+
+
+@router.get("/{entry_id}/revisions")
+def list_content_revisions(
+    entry_id: str,
+    limit: int = Query(default=50, ge=1, le=100),
+    user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    entry = db.get(ContentEntry, entry_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Content entry not found")
+    rows = db.scalars(select(ContentRevision).where(ContentRevision.content_entry_id == entry.id).order_by(ContentRevision.created_at.desc()).limit(limit)).all()
+    return [{"id": str(row.id), "action": row.action, "actor_user_id": str(row.actor_user_id) if row.actor_user_id else None, "created_at": row.created_at.isoformat()} for row in rows]
+
+
+@router.post("/{entry_id}/revisions/{revision_id}/restore")
+def restore_content_revision(
+    entry_id: str,
+    revision_id: str,
+    user: User = Depends(require_roles(*PUBLISH_ROLES)),
+    db: Session = Depends(get_db),
+) -> dict:
+    entry = db.get(ContentEntry, entry_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Content entry not found")
+    revision = db.get(ContentRevision, revision_id)
+    if revision is None or revision.content_entry_id != entry.id:
+        raise HTTPException(status_code=404, detail="Revision not found")
+    capture_revision(db, entry, user, "before_restore")
+    data = revision.snapshot
+    entry.slug = data["slug"]
+    entry.title = data["title"]
+    entry.summary = data.get("summary", "")
+    entry.body = data.get("body", "")
+    entry.content_type = data.get("content_type", "news")
+    entry.status = data.get("status", "draft")
+    published_at = data.get("published_at")
+    entry.published_at = datetime.fromisoformat(published_at) if published_at else None
+    db.add(AuditLog(actor_user_id=user.id, action="content.restore", resource_type="content_entry", resource_id=str(entry.id), details={"revision_id": str(revision.id)}))
     db.commit()
     db.refresh(entry)
     return serialize(entry)
