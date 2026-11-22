@@ -1,9 +1,11 @@
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, verify_password
 from app.db.session import get_db
-from app.models.identity import User, Role, AuditLog
+from app.models.identity import User, Role, AuditLog, AdminSession
 from app.schemas.auth import LoginRequest, TokenResponse
 from app.api.dependencies import get_current_user
 
@@ -21,10 +23,19 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
     role = db.get(Role, user.role_id) if user.role_id else None
     if role is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account role is not configured")
-    token, expires = create_access_token(str(user.id), role.name)
+    token, expires = create_access_token(str(user.id), role.name, str(session_id := uuid4()))
+    db.add(AdminSession(
+        id=session_id,
+        user_id=user.id,
+        expires_at=datetime.now(timezone.utc) + timedelta(seconds=expires),
+    ))
     db.add(AuditLog(actor_user_id=user.id, action="auth.login", resource_type="user", resource_id=str(user.id), details={}))
     db.commit()
     return TokenResponse(access_token=token, expires_in=expires)
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(user: User = Depends(get_current_user), db: Session = Depends(get_db), credentials = Depends(__import__("fastapi").Depends(lambda: None))):
+    return None
 
 @router.get("/me")
 def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
