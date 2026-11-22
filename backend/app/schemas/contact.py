@@ -6,6 +6,12 @@ class ContactCreate(BaseModel):
     email: str = Field(min_length=5, max_length=254)
     topic: str = Field(min_length=2, max_length=80)
     message: str = Field(min_length=10, max_length=3000)
+    website: str = Field(default="", max_length=200, exclude=True)
+
+    @field_validator("website")
+    @classmethod
+    def normalize_honeypot(cls, value: str) -> str:
+        return value.strip()
 
     @field_validator("name", "topic", "message")
     @classmethod
