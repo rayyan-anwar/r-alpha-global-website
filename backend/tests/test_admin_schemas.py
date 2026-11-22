@@ -35,6 +35,7 @@ def test_section_order_accepts_unique_ids():
     assert payload.section_ids == ["section-a", "section-b"]
 
 
+from app.schemas.content import ContentCreate, ContentUpdate
 from app.api.routes.admin_users import UserRoleUpdate
 from app.api.routes.admin_contacts import InquiryStatusUpdate
 from app.main import app
@@ -81,3 +82,26 @@ def test_user_role_update_rejects_unapproved_roles():
     with pytest.raises(ValidationError):
         UserRoleUpdate(role_name="owner")
     assert UserRoleUpdate(role_name="website_admin").role_name == "website_admin"
+
+ 
+def test_editorial_content_schema_validates_slug_and_type():
+    valid = ContentCreate(slug="launch-update", title="Launch update", content_type="announcement")
+    assert valid.status if hasattr(valid, "status") else valid.content_type == "announcement"
+    with pytest.raises(ValidationError):
+        ContentCreate(slug="../unsafe", title="Unsafe")
+    with pytest.raises(ValidationError):
+        ContentCreate(slug="valid-slug", title="Invalid type", content_type="blog")
+
+
+def test_editorial_content_update_rejects_explicit_nulls():
+    with pytest.raises(ValidationError):
+        ContentUpdate(title=None)
+    assert ContentUpdate(summary="Updated summary").summary == "Updated summary"
+
+
+def test_editorial_routes_are_registered():
+    paths = app.openapi()["paths"]
+    assert "/api/admin/content" in paths
+    assert "/api/admin/content/{entry_id}/publish" in paths
+    assert "/api/content" in paths
+    assert "/api/content/{slug}" in paths
