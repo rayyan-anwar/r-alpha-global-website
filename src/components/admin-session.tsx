@@ -66,10 +66,22 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
     setUser(profile);
   }, []);
 
-  const logout = useCallback(() => {
-    setToken("");
-    setUser(null);
-  }, []);
+  const logout = useCallback(async () => {
+    const activeToken = token;
+    try {
+      const base = process.env.NEXT_PUBLIC_API_BASE_URL;
+      if (base && activeToken) {
+        await fetch(base.replace(/\\/$/, "") + "/api/auth/logout", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + activeToken },
+          cache: "no-store",
+        });
+      }
+    } finally {
+      setToken("");
+      setUser(null);
+    }
+  }, [token]);
 
   const value = useMemo(() => ({ token, user, login, logout, request }), [token, user, login, logout, request]);
   return <AdminSessionContext.Provider value={value}>{children}</AdminSessionContext.Provider>;
