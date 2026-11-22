@@ -17,7 +17,9 @@ export default function ContentAdmin() {
   const [body, setBody] = useState("");
   const [type, setType] = useState("news");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState("");\n  const [history, setHistory] = useState<Record<string, Revision[]>>({});\n  const [historyLoading, setHistoryLoading] = useState("");
+  const [busy, setBusy] = useState("");
+  const [history, setHistory] = useState<Record<string, Revision[]>>({});
+  const [historyLoading, setHistoryLoading] = useState("");
   const load = useCallback(async () => setItems(await request<Entry[]>("/api/admin/content")), [request]);
   useEffect(() => { if (token) load().catch(e => setError(e instanceof Error ? e.message : "Could not load editorial entries.")); }, [token, load]);
 
