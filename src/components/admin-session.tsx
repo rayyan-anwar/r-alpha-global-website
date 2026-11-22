@@ -12,6 +12,11 @@ type SessionContextValue = {
 };
 const AdminSessionContext = createContext<SessionContextValue | null>(null);
 
+function apiUrl(base: string, path: string) {
+  const normalized = base.endsWith("/") ? base.slice(0, -1) : base;
+  return normalized + path;
+}
+
 async function obtainCsrfToken(base: string): Promise<string> {
   const response = await fetch(base.replace(/\\/$/, "") + "/api/auth/csrf", {
     credentials: "include",
