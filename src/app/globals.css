@@ -24,3 +24,10 @@
 .admin-list pre{max-width:100%;overflow:auto;padding:12px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
 .admin-warning a{color:#c8a96a}
 @media(max-width:560px){.admin-user-actions{align-items:stretch}.admin-user-actions label{width:100%}.admin-user-actions input,.admin-user-actions select{width:100%}}
+
+.admin-user-row>label{display:grid;gap:7px;color:var(--muted);font-size:11px}
+.admin-user-row>label input,.admin-user-row>label textarea,.admin-user-row>label select{width:100%;max-width:100%;background:var(--bg);border:1px solid var(--line);padding:11px;color:var(--text);font:13px 'DM Sans';resize:vertical}
+.admin-user-row>.admin-inline-check{display:flex;align-items:center;gap:9px}
+.admin-inline-check input{width:16px;height:16px;accent-color:#c8a96a}
+.admin-user-row .admin-user-actions a{color:#c8a96a;font-size:11px;text-decoration:none;padding:10px 0}
+.admin-user-row .admin-user-actions button:last-child{border-color:rgba(190,90,90,.45)}
