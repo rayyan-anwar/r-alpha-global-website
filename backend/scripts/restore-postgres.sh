@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 # Destructive operation. Run from backend/ after reviewing the target database.
+umask 077
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
@@ -18,5 +19,5 @@ backup_file="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 docker compose exec -T db pg_restore --list < "$backup_file" >/dev/null
 
 echo "Restoring into the database configured by backend/.env. Existing objects may be replaced."
-docker compose exec -T db pg_restore -U "${POSTGRES_USER:-ralpha_app}" -d "${POSTGRES_DB:-ralpha}" --clean --if-exists --no-owner --no-privileges < "$backup_file"
+docker compose exec -T db sh -ec 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner --no-privileges' < "$backup_file"
 echo "Restore command completed. Run application smoke tests and verify record counts before reopening writes."
