@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
-from app.core.middleware import SecurityHeadersMiddleware, TrustedOriginMiddleware
+from app.core.middleware import RequestObservabilityMiddleware, SecurityHeadersMiddleware, TrustedOriginMiddleware
 from app.api.routes.auth import router as auth_router
 from app.api.routes.admin import router as admin_router
 from app.api.routes.admin_pages import router as admin_pages_router
@@ -20,7 +20,7 @@ from app.api.routes.admin_content import router as admin_content_router
 from app.api.routes.public_content import router as public_content_router
 
 app = FastAPI(title="R-Alpha Website API", version="0.4.0")
-app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)\napp.add_middleware(RequestObservabilityMiddleware)
 app.add_middleware(TrustedOriginMiddleware)
 app.add_middleware(
     CORSMiddleware,
