@@ -18,3 +18,8 @@
 - Automated security and authorization tests
 
 The current `/admin` routes are previews, not protected admin functionality. Do not expose them as production admin tools until authentication and authorization are implemented.
+
+
+## Editorial revision history
+
+The backend now stores content-entry snapshots in `content_revisions`. Revision capture occurs before editorial updates, publishing and archiving. Administrators can list a bounded history and restore a revision, with a snapshot of the current entry captured before restore. Restore is restricted to Super Admin and Website Admin, audited, and returns HTTP 409 if the restored slug conflicts with another entry. This is a backend capability only; the admin UI must still expose history/restore controls and staging tests must verify the workflow end-to-end.
