@@ -108,7 +108,10 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
         key="ralpha_csrf",
         value=csrf_token,
         httponly=False,
-        **cookie_options,
+        path="/",
+        secure=settings.session_cookie_secure,
+        samesite=settings.session_cookie_samesite.lower(),
+        max_age=expires,
     )
     return {"authenticated": True, "expires_in": expires}
 
@@ -171,7 +174,7 @@ def logout(request: Request, response: Response, user: User = Depends(get_curren
         db.add(AuditLog(actor_user_id=user.id, action="auth.logout", resource_type="user", resource_id=str(user.id), details={"session_id": str(session_id)}))
         db.commit()
     response.delete_cookie("ralpha_admin_session", path="/api", secure=settings.session_cookie_secure, httponly=True, samesite=settings.session_cookie_samesite.lower())
-    response.delete_cookie("ralpha_csrf", path="/api", secure=settings.session_cookie_secure, httponly=False, samesite=settings.session_cookie_samesite.lower())
+    response.delete_cookie("ralpha_csrf", path="/", secure=settings.session_cookie_secure, httponly=False, samesite=settings.session_cookie_samesite.lower())
     return None
 
 def _current_session_id(request: Request, credentials: HTTPAuthorizationCredentials | None) -> UUID:
