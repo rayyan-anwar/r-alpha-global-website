@@ -7,8 +7,7 @@ from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import select, case
 from sqlalchemy.orm import Session
 from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, decode_access_token, verify_password
-from app.core.mfa import encrypt_totp_secret, decrypt_totp_secret, new_totp_secret, provisioning_uri, verify_totp, matching_totp_counter, create_recovery_codes, consume_recovery_code
-from app.core.config import settings
+from app.core.mfa import encrypt_totp_secret, decrypt_totp_secret, new_totp_secret, provisioning_uri, matching_totp_counter, create_recovery_codes, consume_recovery_code
 from app.db.session import get_db
 from app.models.identity import User, Role, AuditLog, AdminSession, LoginAttempt
 from app.schemas.auth import LoginRequest, TokenResponse, MfaCodeRequest
@@ -73,7 +72,6 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     if user is None or not password_ok or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     if user.mfa_enabled and (not payload.mfa_code or not _verify_mfa(user, payload.mfa_code)):
-        _record_failed_login(db, attempt_key)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="A valid authenticator or recovery code is required")
     _clear_login_attempts(db, attempt_key)
     role = db.get(Role, user.role_id) if user.role_id else None
