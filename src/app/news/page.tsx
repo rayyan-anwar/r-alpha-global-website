@@ -1,1 +1,30 @@
-import { ArrowUpRight } from "lucide-react"; import Link from "next/link"; export default function Page(){return <main className="profile-shell"><Link href="/" className="profile-back">← Back to R-Alpha</Link><div className="profile-kicker">R-ALPHA · GLOBAL ECOSYSTEM</div><h1>News</h1><p className="profile-intro">Updates and milestones will be published here as R-Alpha projects progress. No news items are listed yet.</p><section className="profile-focus"><h2>Updates</h2><div className="profile-focus-grid"><article key={0}><span>01</span><h3>Project milestones</h3></article><article key={1}><span>02</span><h3>Product development updates</h3></article><article key={2}><span>03</span><h3>Research and exploration notes</h3></article><article key={3}><span>04</span><h3>Ecosystem announcements</h3></article></div></section><Link href="/#ecosystem" className="profile-cta">Explore the ecosystem <ArrowUpRight size={16}/></Link></main>}
+import Link from "next/link";
+
+type NewsItem = { slug: string; title: string; summary: string; content_type: string; published_at: string | null };
+
+async function getNews(): Promise<NewsItem[]> {
+  const base = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!base) return [];
+  try {
+    const response = await fetch(base.replace(/\/$/, "") + "/api/content?limit=50", { cache: "no-store" });
+    if (!response.ok) return [];
+    return await response.json() as NewsItem[];
+  } catch {
+    return [];
+  }
+}
+
+export default async function NewsPage() {
+  const items = await getNews();
+  return <main className="profile-shell">
+    <Link href="/" className="profile-back">← Back to R-Alpha</Link>
+    <div className="profile-kicker">R-ALPHA · GLOBAL ECOSYSTEM</div>
+    <h1>News &amp; updates.</h1>
+    <p className="profile-intro">Official announcements, research notes and project updates published by the R-Alpha editorial team.</p>
+    {items.length ? <section className="admin-list">{items.map(item => <article className="admin-user-row" key={item.slug}>
+      <span>{item.content_type.replaceAll("_", " ").toUpperCase()} · {item.published_at ? new Date(item.published_at).toLocaleDateString() : ""}</span>
+      <h2>{item.title}</h2><p>{item.summary}</p><Link href={"/news/" + item.slug}>Read update →</Link>
+    </article>)}</section> : <div className="profile-note">No news items have been published yet. Updates will appear here when approved and published.</div>}
+    <Link href="/#ecosystem" className="profile-cta">Explore the ecosystem</Link>
+  </main>;
+}
