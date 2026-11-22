@@ -13,8 +13,9 @@ const controls = [
   ["Login throttling", "Implemented with atomic PostgreSQL counter, five attempts per 15-minute window per IP/account pair"],
   ["Database-backed session expiry and revocation", "Implemented"],
   ["CSRF strategy and monitoring", "Unsafe API mutations reject untrusted Origin headers; cookie-bound CSRF tokens and monitoring remain pending"],
-  ["Backups and recovery drills", "Pending"],
+  ["Backups and recovery drills", "Local verified PostgreSQL backup and guarded restore scripts added; off-site scheduling and restore drills pending"],
   ["Upload validation and malware scanning", "Pending; media upload is not enabled"],
+  ["Service health and database readiness", "Separate liveness and database-backed readiness endpoints; production alerting remains pending"],
 ];
 
 export default function SecurityAdmin() {
