@@ -45,6 +45,7 @@ def serialize(entry: ContentEntry) -> dict:
         "summary": entry.summary, "body": entry.body,
         "content_type": entry.content_type, "status": entry.status,
         "published_at": entry.published_at.isoformat() if entry.published_at else None,
+        "scheduled_at": entry.scheduled_at.isoformat() if entry.scheduled_at else None,
         "created_at": entry.created_at.isoformat(), "updated_at": entry.updated_at.isoformat(),
     }
 
