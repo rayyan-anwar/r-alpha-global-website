@@ -28,7 +28,7 @@ def media_api(monkeypatch):
     Base.metadata.create_all(engine)
     TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
     db = TestingSession()
-    roles = {name: Role(name=name, description=name) for name in ("media_admin", "analyst", "content_editor", "website_admin")}
+    roles = {name: Role(name=name, description=name) for name in ("media_admin", "analyst", "content_editor", "website_admin", "super_admin", "product_admin")}
     db.add_all(roles.values())
     db.flush()
     users = {}
@@ -230,3 +230,105 @@ def test_cms_page_sections_publish_revision_and_restore_workflow(media_api):
     assert "page.create" in audit_actions
     assert "page.publish" in audit_actions
     assert "page.revision.restore" in audit_actions
+
+
+
+def test_editorial_scheduling_and_role_permissions(media_api):
+    client, db, users, tokens = media_api
+    editor_headers = auth(tokens["content_editor"])
+    admin_headers = auth(tokens["website_admin"])
+    root_headers = auth(tokens["super_admin"])
+
+    created = client.post(
+        "/api/admin/content",
+        headers=editor_headers,
+        json={"slug": "scheduled-release", "title": "Scheduled release", "summary": "Embargoed", "body": "Launch copy"},
+    )
+    assert created.status_code == 201, created.text
+    entry_id = created.json()["id"]
+    assert created.json()["status"] == "draft"
+
+    forbidden = client.post(
+        f"/api/admin/content/{entry_id}/schedule",
+        headers=editor_headers,
+        json={"scheduled_at": (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()},
+    )
+    assert forbidden.status_code == 403
+
+    scheduled_at = datetime.now(timezone.utc) + timedelta(hours=1)
+    scheduled = client.post(
+        f"/api/admin/content/{entry_id}/schedule",
+        headers=admin_headers,
+        json={"scheduled_at": scheduled_at.isoformat()},
+    )
+    assert scheduled.status_code == 200, scheduled.text
+    assert scheduled.json()["status"] == "scheduled"
+    assert scheduled.json()["scheduled_at"] is not None
+
+    past = client.post(
+        f"/api/admin/content/{entry_id}/schedule",
+        headers=admin_headers,
+        json={"scheduled_at": (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()},
+    )
+    assert past.status_code == 422
+
+    # Simulate the scheduler's due-time boundary without sleeping in CI.
+    from app.models.editorial import ContentEntry
+    entry = db.get(ContentEntry, entry_id)
+    entry.scheduled_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+    db.commit()
+
+    denied_runner = client.post("/api/admin/content/publish-due", headers=auth(tokens["product_admin"]))
+    assert denied_runner.status_code == 403
+
+    published = client.post("/api/admin/content/publish-due", headers=root_headers)
+    assert published.status_code == 200, published.text
+    assert published.json()["published"] == 1
+    public = client.get("/api/content/scheduled-release")
+    assert public.status_code == 200
+    assert public.json()["title"] == "Scheduled release"
+    assert public.json()["published_at"] is not None
+
+
+def test_admin_user_role_and_access_permissions(media_api):
+    client, _, users, tokens = media_api
+    root_headers = auth(tokens["super_admin"])
+    editor_headers = auth(tokens["content_editor"])
+    target_id = str(users["analyst"].id)
+
+    denied_list = client.get("/api/admin/users", headers=editor_headers)
+    assert denied_list.status_code == 403
+
+    listed = client.get("/api/admin/users", headers=root_headers)
+    assert listed.status_code == 200
+    assert listed.json()["total"] == 6
+
+    denied_role_change = client.patch(
+        f"/api/admin/users/{target_id}/role",
+        headers=editor_headers,
+        json={"role_name": "media_admin"},
+    )
+    assert denied_role_change.status_code == 403
+
+    changed = client.patch(
+        f"/api/admin/users/{target_id}/role",
+        headers=root_headers,
+        json={"role_name": "media_admin"},
+    )
+    assert changed.status_code == 200
+    assert changed.json()["role"] == "media_admin"
+
+    deactivated = client.patch(
+        f"/api/admin/users/{target_id}/access",
+        headers=root_headers,
+        json={"is_active": False},
+    )
+    assert deactivated.status_code == 200
+    assert deactivated.json()["is_active"] is False
+
+    self_deactivate = client.patch(
+        f"/api/admin/users/{users['super_admin'].id}/access",
+        headers=root_headers,
+        json={"is_active": False},
+    )
+    assert self_deactivate.status_code == 400
