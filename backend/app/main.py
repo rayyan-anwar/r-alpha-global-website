@@ -13,8 +13,10 @@ from app.api.routes.public_pages import router as public_pages_router
 from app.api.routes.admin_audit import router as admin_audit_router
 from app.api.routes.admin_contacts import router as admin_contacts_router
 from app.api.routes.admin_users import router as admin_users_router
+from app.api.routes.admin_content import router as admin_content_router
+from app.api.routes.public_content import router as public_content_router
 
-app = FastAPI(title="R-Alpha Website API", version="0.3.0")
+app = FastAPI(title="R-Alpha Website API", version="0.4.0")
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
     CORSMiddleware,
@@ -34,6 +36,8 @@ app.include_router(public_pages_router, prefix="/api")
 app.include_router(admin_audit_router, prefix="/api")
 app.include_router(admin_contacts_router, prefix="/api")
 app.include_router(admin_users_router, prefix="/api")
+app.include_router(admin_content_router, prefix="/api")
+app.include_router(public_content_router, prefix="/api")
 
 @app.get("/health", tags=["system"])
 def health() -> dict[str, str]:
