@@ -66,19 +66,7 @@ export default function MediaAdmin() {
       form.append("file", file);
       form.append("alt_text", altText);
       form.append("caption", caption);
-      const base = process.env.NEXT_PUBLIC_API_BASE_URL;
-      if (!base) throw new Error("Admin API is not configured.");
-      const response = await fetch(base.replace(/\/$/, "") + "/api/admin/media", {
-        method: "POST",
-        body: form,
-        credentials: "include",
-        cache: "no-store",
-        headers: {},
-      });
-      if (!response.ok) {
-        const body = await response.json().catch(() => null) as { detail?: string } | null;
-        throw new Error(body?.detail ?? "Upload failed (" + response.status + ").");
-      }
+      await request<MediaAsset>("/api/admin/media", { method: "POST", body: form });
       setFile(null); setAltText(""); setCaption("");
       setNotice("Asset uploaded successfully.");
       setRefreshKey(value => value + 1);
