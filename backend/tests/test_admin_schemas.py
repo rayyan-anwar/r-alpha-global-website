@@ -49,3 +49,28 @@ def test_admin_contact_inquiry_routes_are_registered():
     paths = app.openapi()["paths"]
     assert "/api/admin/contact-inquiries" in paths
     assert "/api/admin/contact-inquiries/{inquiry_id}/status" in paths
+
+
+from app.schemas.admin import PageUpdate, VentureUpdate
+from app.api.routes.admin_users import UserAccessUpdate, UserRoleUpdate
+
+
+def test_page_and_venture_updates_reject_explicit_nulls():
+    with pytest.raises(ValidationError):
+        PageUpdate(title=None)
+    with pytest.raises(ValidationError):
+        VentureUpdate(name=None)
+
+
+def test_admin_user_updates_validate_access_and_role_payloads():
+    assert UserAccessUpdate(is_active=False).is_active is False
+    assert UserRoleUpdate(role_name="content_editor").role_name == "content_editor"
+    with pytest.raises(ValidationError):
+        UserAccessUpdate(is_active="sometimes")
+
+
+def test_admin_user_management_routes_are_registered():
+    paths = app.openapi()["paths"]
+    assert "/api/admin/users" in paths
+    assert "/api/admin/users/{user_id}/access" in paths
+    assert "/api/admin/users/{user_id}/role" in paths
