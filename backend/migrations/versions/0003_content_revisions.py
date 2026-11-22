@@ -4,7 +4,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision = "0003_content_revisions"
-down_revision = "0004_merge_heads"
+down_revision = "0007_mfa_replay_guard"
 branch_labels = None
 depends_on = None
 
