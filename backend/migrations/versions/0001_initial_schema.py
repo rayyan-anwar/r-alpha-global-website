@@ -15,6 +15,16 @@ def upgrade() -> None:
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
         sa.Column("name", sa.String(80), nullable=False, unique=True),
         sa.Column("description", sa.String(240), nullable=False, server_default=""))
+    roles = sa.table("roles", sa.column("id", postgresql.UUID(as_uuid=True)), sa.column("name", sa.String), sa.column("description", sa.String))
+    op.bulk_insert(roles, [
+        {"id": uuid.UUID("20000000-0000-4000-8000-000000000001"), "name": "super_admin", "description": "Full platform administration"},
+        {"id": uuid.UUID("20000000-0000-4000-8000-000000000002"), "name": "website_admin", "description": "Website configuration and publishing"},
+        {"id": uuid.UUID("20000000-0000-4000-8000-000000000003"), "name": "product_admin", "description": "Venture and product directory management"},
+        {"id": uuid.UUID("20000000-0000-4000-8000-000000000004"), "name": "content_editor", "description": "Editorial content drafting and updates"},
+        {"id": uuid.UUID("20000000-0000-4000-8000-000000000005"), "name": "hr_admin", "description": "Careers and applications management"},
+        {"id": uuid.UUID("20000000-0000-4000-8000-000000000006"), "name": "media_admin", "description": "Media asset organization"},
+        {"id": uuid.UUID("20000000-0000-4000-8000-000000000007"), "name": "analyst", "description": "Read-only reporting access"},
+    ])
     op.create_table("users",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
         sa.Column("email", sa.String(254), nullable=False, unique=True),
