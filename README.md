@@ -1,2 +1,44 @@
-# r-alpha-global-website
-R-Alpha Global Corporate Website, Ecosystem, Admin CMS and Website Builder
+# R-Alpha Global Website
+
+Corporate website and CMS foundation for the R-Alpha ecosystem.
+
+**Brand:** Engineering Tomorrow. Creating Possibilities.
+
+## Project status
+
+This repository contains the public-facing Next.js website, a FastAPI/PostgreSQL backend foundation, role-protected CMS APIs, page revision history, audit logging, and CI checks. It is an active development project, not a production deployment. Venture stages shown on the site must be treated as planning or development states, not claims of incorporated subsidiaries or launched services.
+
+## Website
+
+- Next.js App Router, TypeScript and Tailwind CSS
+- Responsive corporate pages for the R-Alpha ecosystem
+- Venture profiles for AIVora, FORTIS, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda
+- SEO metadata, sitemap and crawler directives
+- Contact form connected to the API when configured
+
+## Backend
+
+- FastAPI and PostgreSQL
+- SQLAlchemy models and Alembic migrations
+- Password hashing and short-lived signed bearer tokens
+- Role-protected venture, page, section, user, contact inquiry and audit APIs
+- Page revision snapshots and restore workflow
+- Docker Compose for local development
+
+See [backend/README.md](backend/README.md), [deployment readiness](docs/deployment-readiness.md), [CMS scope](docs/admin-cms-scope.md) and [website roadmap](docs/website-roadmap.md).
+
+## Local frontend development
+
+1. Install Node.js 20 or later.
+2. Install dependencies with `npm ci`.
+3. Create a local `.env.local` and set `NEXT_PUBLIC_SITE_URL` and, when using the API, `NEXT_PUBLIC_API_BASE_URL`.
+4. Run `npm run dev`.
+5. Run `npm run lint` and `npm run build` before proposing changes.
+
+## Security status
+
+The admin UI is still an informational preview and must not be exposed as a production CMS. MFA, secure HttpOnly browser sessions, session revocation, login throttling, distributed rate limiting, monitoring, backup restoration drills and a full security review remain deployment gates. Never commit real secrets or administrator credentials.
+
+## CI
+
+GitHub Actions runs frontend typechecking/build and backend tests on pushes and pull requests. A successful CI run is evidence for that exact commit only; it does not mean the site is deployed or production-ready.
