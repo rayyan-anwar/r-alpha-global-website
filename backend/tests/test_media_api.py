@@ -274,7 +274,7 @@ def test_editorial_scheduling_and_role_permissions(media_api):
 
     # Simulate the scheduler's due-time boundary without sleeping in CI.
     from app.models.editorial import ContentEntry
-    entry = db.get(ContentEntry, entry_id)
+    entry = db.get(ContentEntry, uuid.UUID(entry_id))
     entry.scheduled_at = datetime.now(timezone.utc) - timedelta(seconds=1)
     db.commit()
 
@@ -294,7 +294,7 @@ def test_admin_user_role_and_access_permissions(media_api):
     client, _, users, tokens = media_api
     root_headers = auth(tokens["super_admin"])
     editor_headers = auth(tokens["content_editor"])
-    target_id = str(users["analyst"].id)
+    target_id = users["analyst"].id
 
     denied_list = client.get("/api/admin/users", headers=editor_headers)
     assert denied_list.status_code == 403
