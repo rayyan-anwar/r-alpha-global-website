@@ -1,6 +1,8 @@
 """Initial CMS schema."""
 from alembic import op
 import sqlalchemy as sa
+import uuid
+from datetime import datetime, timezone
 from sqlalchemy.dialects import postgresql
 
 revision = "0001_initial_schema"
@@ -55,14 +57,14 @@ def upgrade() -> None:
     op.create_index("ix_ventures_stage", "ventures", ["stage"])
     ventures = sa.table("ventures", sa.column("id", postgresql.UUID(as_uuid=True)), sa.column("slug", sa.String), sa.column("name", sa.String), sa.column("summary", sa.Text), sa.column("category", sa.String), sa.column("stage", sa.String), sa.column("website_url", sa.String), sa.column("updated_at", sa.DateTime(timezone=True)))
     op.bulk_insert(ventures, [
-        {"id": "10000000-0000-4000-8000-000000000001", "slug": "aivora", "name": "AIVora", "summary": "AI workspace and multi-model ecosystem", "category": "artificial-intelligence", "stage": "in_development", "website_url": None, "updated_at": sa.func.now()},
-        {"id": "10000000-0000-4000-8000-000000000002", "slug": "fortis", "name": "FORTIS", "summary": "Programming language and developer ecosystem", "category": "developer-technology", "stage": "planning", "website_url": None, "updated_at": sa.func.now()},
-        {"id": "10000000-0000-4000-8000-000000000003", "slug": "botforge", "name": "BotForge", "summary": "AI bot development platform", "category": "artificial-intelligence", "stage": "planning", "website_url": None, "updated_at": sa.func.now()},
-        {"id": "10000000-0000-4000-8000-000000000004", "slug": "fortisni", "name": "Fortisni", "summary": "AI companion and interactive character", "category": "artificial-intelligence", "stage": "concept", "website_url": None, "updated_at": sa.func.now()},
-        {"id": "10000000-0000-4000-8000-000000000005", "slug": "cooksy", "name": "COOKSY", "summary": "Food technology and cooking platform", "category": "food-technology", "stage": "planning", "website_url": None, "updated_at": sa.func.now()},
-        {"id": "10000000-0000-4000-8000-000000000006", "slug": "vayro", "name": "VAYRO", "summary": "Footwear and commerce marketplace", "category": "commerce", "stage": "in_development", "website_url": None, "updated_at": sa.func.now()},
-        {"id": "10000000-0000-4000-8000-000000000007", "slug": "r-trade", "name": "R-Trade", "summary": "Business-to-business marketplace", "category": "commerce", "stage": "planning", "website_url": None, "updated_at": sa.func.now()},
-        {"id": "10000000-0000-4000-8000-000000000008", "slug": "r-alpha-ayurveda", "name": "R-Alpha Ayurveda", "summary": "Consumer wellness products", "category": "consumer-products", "stage": "planning", "website_url": None, "updated_at": sa.func.now()},
+        {"id": uuid.UUID("10000000-0000-4000-8000-000000000001"), "slug": "aivora", "name": "AIVora", "summary": "AI workspace and multi-model ecosystem", "category": "artificial-intelligence", "stage": "in_development", "website_url": None, "updated_at": datetime.now(timezone.utc)},
+        {"id": uuid.UUID("10000000-0000-4000-8000-000000000002"), "slug": "fortis", "name": "FORTIS", "summary": "Programming language and developer ecosystem", "category": "developer-technology", "stage": "planning", "website_url": None, "updated_at": datetime.now(timezone.utc)},
+        {"id": uuid.UUID("10000000-0000-4000-8000-000000000003"), "slug": "botforge", "name": "BotForge", "summary": "AI bot development platform", "category": "artificial-intelligence", "stage": "planning", "website_url": None, "updated_at": datetime.now(timezone.utc)},
+        {"id": uuid.UUID("10000000-0000-4000-8000-000000000004"), "slug": "fortisni", "name": "Fortisni", "summary": "AI companion and interactive character", "category": "artificial-intelligence", "stage": "concept", "website_url": None, "updated_at": datetime.now(timezone.utc)},
+        {"id": uuid.UUID("10000000-0000-4000-8000-000000000005"), "slug": "cooksy", "name": "COOKSY", "summary": "Food technology and cooking platform", "category": "food-technology", "stage": "planning", "website_url": None, "updated_at": datetime.now(timezone.utc)},
+        {"id": uuid.UUID("10000000-0000-4000-8000-000000000006"), "slug": "vayro", "name": "VAYRO", "summary": "Footwear and commerce marketplace", "category": "commerce", "stage": "in_development", "website_url": None, "updated_at": datetime.now(timezone.utc)},
+        {"id": uuid.UUID("10000000-0000-4000-8000-000000000007"), "slug": "r-trade", "name": "R-Trade", "summary": "Business-to-business marketplace", "category": "commerce", "stage": "planning", "website_url": None, "updated_at": datetime.now(timezone.utc)},
+        {"id": uuid.UUID("10000000-0000-4000-8000-000000000008"), "slug": "r-alpha-ayurveda", "name": "R-Alpha Ayurveda", "summary": "Consumer wellness products", "category": "consumer-products", "stage": "planning", "website_url": None, "updated_at": datetime.now(timezone.utc)},
     ])
     op.create_table("contact_inquiries",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
