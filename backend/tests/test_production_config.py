@@ -27,6 +27,7 @@ def test_production_accepts_unique_fernet_key(monkeypatch):
         jwt_secret_key="a-unique-secret-key-with-at-least-32-characters",
         mfa_encryption_key=Fernet.generate_key().decode(),
         allowed_origins=["https://www.example.com"],
+        session_cookie_secure=True,
     )
     assert settings.mfa_encryption_key != ""
 
@@ -36,4 +37,15 @@ def test_production_rejects_malformed_mfa_key(monkeypatch):
         Settings(
             jwt_secret_key="a-unique-secret-key-with-at-least-32-characters",
             mfa_encryption_key="not-a-fernet-key",
+        )
+
+def test_production_rejects_insecure_session_cookie(monkeypatch):
+    from cryptography.fernet import Fernet
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(ValidationError):
+        Settings(
+            jwt_secret_key="a-unique-secret-key-with-at-least-32-characters",
+            mfa_encryption_key=Fernet.generate_key().decode(),
+            allowed_origins=["https://www.example.com"],
+            session_cookie_secure=False,
         )
