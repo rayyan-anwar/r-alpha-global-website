@@ -27,6 +27,10 @@ Docker Compose passes `MFA_ENCRYPTION_KEY` into the API and fails fast if it is 
 
 Local PostgreSQL custom-format backup and guarded restore scripts are available in `backend/scripts/`. Follow [the backup and recovery runbook](./backup-recovery.md). These scripts are not a substitute for encrypted off-site backups, scheduled monitoring or a successful isolated restore drill.
 
+## Deployment smoke testing
+
+Use the [production smoke-test checklist](./production-smoke-test.md) in staging and again after deployment. Record the commit, environment, results and unresolved findings; a passing CI run alone is not deployment sign-off.
+
 ## Production gates
 
 - Set `APP_ENV=production`, unique JWT and valid Fernet MFA encryption secrets, and exact HTTPS frontend origins. Production startup rejects the development MFA key and malformed Fernet keys.
