@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, HttpUrl, field_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 from typing import Literal
 
 VentureStage = Literal["concept", "planning", "in_development", "internal_testing", "beta", "live", "paused", "archived"]
@@ -23,6 +23,12 @@ class VentureUpdate(BaseModel):
     stage: VentureStage | None = None
     website_url: str | None = Field(default=None, max_length=500)
 
+    @model_validator(mode="after")
+    def reject_explicit_nulls(self):
+        if any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError("Venture fields cannot be set to null")
+        return self
+
 class PageCreate(BaseModel):
     slug: str = Field(min_length=2, max_length=180, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
     title: str = Field(min_length=2, max_length=240)
@@ -31,3 +37,9 @@ class PageCreate(BaseModel):
 class PageUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=2, max_length=240)
     description: str | None = Field(default=None, max_length=5000)
+
+    @model_validator(mode="after")
+    def reject_explicit_nulls(self):
+        if any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError("Page fields cannot be set to null")
+        return self
