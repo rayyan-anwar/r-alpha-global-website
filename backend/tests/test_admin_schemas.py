@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
-from app.schemas.admin import VentureCreate, PageCreate, SectionCreate
+from app.schemas.admin import VentureCreate, PageCreate
+from app.api.routes.admin_sections import SectionCreate
 
 def test_venture_slug_is_restricted_to_safe_url_segment():
     with pytest.raises(ValidationError):
