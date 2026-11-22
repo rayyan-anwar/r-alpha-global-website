@@ -38,13 +38,16 @@ def get_current_user(
         user = db.get(User, UUID(user_id))
         session = db.get(AdminSession, UUID(session_id))
         now = datetime.now(timezone.utc)
+        expires_at = session.expires_at if session is not None else None
+        if expires_at is not None and expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
         if (
             user is None
             or not user.is_active
             or session is None
             or str(session.user_id) != str(user.id)
             or session.revoked_at is not None
-            or session.expires_at <= now
+            or expires_at <= now
         ):
             raise unauthorized
         return user
