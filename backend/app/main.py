@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
+from app.api.routes.auth import router as auth_router
+from app.api.routes.admin import router as admin_router
 from app.api.routes.contact import router as contact_router
 from app.api.routes.ventures import router as ventures_router
 
-app = FastAPI(title="R-Alpha Website API", version="0.2.0")
+app = FastAPI(title="R-Alpha Website API", version="0.3.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
@@ -12,9 +14,11 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
+app.include_router(auth_router, prefix="/api")
+app.include_router(admin_router, prefix="/api")
 app.include_router(contact_router, prefix="/api")
 app.include_router(ventures_router, prefix="/api")
 
 @app.get("/health", tags=["system"])
 def health() -> dict[str, str]:
-    return {"status": "ok", "service": "r-alpha-website-api", "version": "0.2.0"}
+    return {"status": "ok", "service": "r-alpha-website-api", "version": "0.3.0"}
