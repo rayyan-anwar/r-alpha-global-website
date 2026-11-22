@@ -29,7 +29,7 @@ async function obtainCsrfToken(base: string): Promise<string> {
 }
 
 export function AdminSessionProvider({ children }: { children: ReactNode }) {
-  const [token] = useState("");
+  const [token, setToken] = useState("");
   const [csrfToken, setCsrfToken] = useState("");
   const [user, setUser] = useState<AdminUser | null>(null);
 
@@ -46,9 +46,9 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
           credentials: "include",
           cache: "no-store",
         });
-        if (response.ok && active) setUser(await response.json() as AdminUser);
+        if (response.ok && active) { setUser(await response.json() as AdminUser); setToken("cookie-session"); }
       } catch {
-        if (active) setUser(null);
+        if (active) { setUser(null); setToken(""); }
       }
     })();
     return () => { active = false; };
@@ -104,6 +104,7 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
     });
     if (!profileResponse.ok) throw new Error("Could not verify the administrator profile.");
     setUser(await profileResponse.json() as AdminUser);
+    setToken("cookie-session");
   }, [csrfToken]);
 
   const logout = useCallback(async () => {
@@ -111,6 +112,7 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
       await request<void>("/api/auth/logout", { method: "POST" });
     } finally {
       setUser(null);
+      setToken("");
       setCsrfToken("");
     }
   }, [request]);
