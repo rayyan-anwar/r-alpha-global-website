@@ -23,6 +23,10 @@ This repository is not production-deployed. Complete and verify every item befor
 
 Docker Compose passes `MFA_ENCRYPTION_KEY` into the API and fails fast if it is missing. The backend environment example documents key generation. Losing this key makes existing encrypted TOTP seeds undecryptable, so store it in a managed secret store and include it in the protected recovery procedure.
 
+## Backup and recovery preparation
+
+Local PostgreSQL custom-format backup and guarded restore scripts are available in `backend/scripts/`. Follow [the backup and recovery runbook](./backup-recovery.md). These scripts are not a substitute for encrypted off-site backups, scheduled monitoring or a successful isolated restore drill.
+
 ## Production gates
 
 - Set `APP_ENV=production`, unique JWT and valid Fernet MFA encryption secrets, and exact HTTPS frontend origins. Production startup rejects the development MFA key and malformed Fernet keys.
