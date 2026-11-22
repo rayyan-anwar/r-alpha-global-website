@@ -27,3 +27,32 @@ def test_readiness_endpoint_checks_database():
     response = client.get("/ready")
     assert response.status_code == 200
     assert response.json()["status"] == "ready"
+
+from app.core.csrf import create_csrf_token
+
+def test_cookie_mutation_rejects_missing_csrf_token():
+    response = client.post(
+        "/health",
+        headers={"Origin": "http://localhost:3000"},
+        cookies={"ralpha_admin_session": "session-placeholder"},
+    )
+    assert response.status_code == 403
+    assert response.json()["detail"] == "CSRF validation failed"
+
+def test_cookie_mutation_accepts_valid_signed_csrf_token():
+    token = create_csrf_token()
+    response = client.post(
+        "/health",
+        headers={"Origin": "http://localhost:3000", "X-CSRF-Token": token},
+        cookies={"ralpha_admin_session": "session-placeholder", "ralpha_csrf": token},
+    )
+    assert response.status_code == 405
+
+def test_cookie_mutation_rejects_tampered_csrf_token():
+    token = create_csrf_token()
+    response = client.post(
+        "/health",
+        headers={"Origin": "http://localhost:3000", "X-CSRF-Token": token + "tampered"},
+        cookies={"ralpha_admin_session": "session-placeholder", "ralpha_csrf": token},
+    )
+    assert response.status_code == 403
