@@ -7,16 +7,25 @@ FastAPI backend foundation with PostgreSQL, SQLAlchemy and Alembic.
 2. Install: `pip install -r requirements-dev.txt`
 3. Copy `.env.example` to `.env` and set a unique local database password.
 4. Start PostgreSQL: `docker compose up -d db`
-5. Run migrations: `alembic upgrade head` (includes page revisions and editorial content tables)
+5. Run migrations: `alembic upgrade head`
 6. Start API: `uvicorn app.main:app --reload --port 8000`
 
-## API routes
+## Authentication and security
+- `POST /api/auth/login`: password plus optional TOTP/recovery code when MFA is enabled.
+- `GET /api/auth/me`
+- `POST /api/auth/logout`
+- `GET /api/auth/sessions`, `POST /api/auth/sessions/revoke-others`
+- `POST /api/auth/mfa/setup`, `POST /api/auth/mfa/enable`, `POST /api/auth/mfa/disable`
+- MFA secrets are Fernet-encrypted at rest; recovery codes are high-entropy, one-time values stored as hashes.
+- TOTP counters are tracked to reject replayed codes.
+- Login attempts are atomically limited in PostgreSQL to five per 15-minute window per client-IP and normalized-account key.
+- Set `MFA_ENCRYPTION_KEY` to a unique Fernet key for every deployed environment. The development fallback is public and must never be used in production.
+
+## Other API routes
 - `GET /health`
 - `GET /api/ventures`
 - `GET /api/pages/{slug}` published page only
 - `POST /api/contact`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
 - `GET /api/admin/workspace`
 - `GET/POST /api/admin/ventures`, `PATCH /api/admin/ventures/{id}`
 - `GET/POST /api/admin/pages`, `GET/PATCH /api/admin/pages/{id}`, `POST /api/admin/pages/{id}/publish`, `POST /api/admin/pages/{id}/archive`, `GET /api/admin/pages/{id}/revisions`, `POST /api/admin/pages/{id}/revisions/{revision_id}/restore`
@@ -33,4 +42,4 @@ After migration, run from backend/ with environment variables set outside source
 Use unique values. The script will not overwrite an existing account.
 
 ## Production readiness
-Set `APP_ENV=production`, a unique random `JWT_SECRET_KEY` (at least 32 characters), and exact trusted `ALLOWED_ORIGINS`. Production config rejects the default JWT secret and wildcard CORS. The API still needs distributed rate limiting, spam protection, MFA enrollment/verification, password reset, session revocation, backups, monitoring and security review before public deployment. The admin frontend has an in-memory bearer-token session and API-backed user directory, contact inbox and audit viewer. The token is cleared on refresh; MFA, HttpOnly cookie sessions, session revocation, password reset and complete frontend route protection are not implemented.
+Set `APP_ENV=production`, a unique random `JWT_SECRET_KEY` (at least 32 characters), a unique Fernet-compatible `MFA_ENCRYPTION_KEY`, and exact trusted `ALLOWED_ORIGINS`. Production config rejects the default JWT secret, default MFA key and wildcard CORS. The admin frontend uses an in-memory bearer-token session. HttpOnly cookie sessions, CSRF protection, trusted-proxy configuration, monitoring, backup restoration and independent security review remain deployment gates. PostgreSQL login throttling is not a distributed Redis limiter.
