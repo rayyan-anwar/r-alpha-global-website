@@ -13,7 +13,7 @@ This repository is not production-deployed. Complete and verify every item befor
 
 ## Implemented security foundations
 
-- Argon2 password hashing and signed, short-lived bearer tokens.
+- Argon2 password hashing, short-lived signed sessions, HttpOnly admin session cookies, signed double-submit CSRF tokens, and bearer compatibility for existing API clients.
 - TOTP MFA enrollment and verification, encrypted authenticator secrets, hashed one-time recovery codes, and TOTP replay prevention.
 - Atomic PostgreSQL login throttling: five attempts per 15-minute window, independently keyed by client IP and normalized account email.
 - Database-backed administrator sessions, expiry checks, revocation and audit events.
@@ -35,7 +35,7 @@ Use the [production smoke-test checklist](./production-smoke-test.md) in staging
 
 - Set `APP_ENV=production`, unique JWT and valid Fernet MFA encryption secrets, and exact HTTPS frontend origins. Production startup rejects the development MFA key and malformed Fernet keys.
 - Put the API behind a TLS-terminating reverse proxy; do not expose the database port. Configure trusted proxy handling before relying on client IP limits.
-- Implement HttpOnly cookie sessions and cookie-bound CSRF tokens (or a documented equivalent); current browser authentication still uses an in-memory bearer token. Origin allowlist checks are defense-in-depth, not a complete cookie-session CSRF design.
+- Configure `SESSION_COOKIE_SECURE=true` and the appropriate `SESSION_COOKIE_SAMESITE` value for the HTTPS deployment. Browser admin authentication now uses an HttpOnly session cookie and signed double-submit CSRF token, with exact Origin allowlist checks. Validate the actual frontend/API site relationship before choosing `lax` versus `none`.
 - Decide whether PostgreSQL throttling is sufficient for the deployment topology or replace it with a shared Redis limiter for multi-region/multi-database deployments.
 - Configure managed backups and test restoration.
 - Add security monitoring, alerting, log retention and incident response.
@@ -44,4 +44,4 @@ Use the [production smoke-test checklist](./production-smoke-test.md) in staging
 
 ## Current limitations
 
-The Admin UI is an active development CMS, not a production-certified service. Media uploads are not enabled. HttpOnly cookie sessions, CSRF protection, production monitoring, tested backup restoration, trusted-proxy configuration and independent security review remain outstanding. Docker health checks and passing CI do not replace deployment verification.
+The Admin UI is an active development CMS, not a production-certified service. Media uploads are not enabled. Production monitoring, tested off-site backup restoration, trusted-proxy configuration, HTTPS cookie deployment verification and independent security review remain outstanding. Cookie authentication and CSRF safeguards are implemented in the application but still require deployment-level verification. Docker health checks and passing CI do not replace deployment verification.
