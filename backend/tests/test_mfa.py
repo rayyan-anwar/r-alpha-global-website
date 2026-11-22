@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 import pyotp
 
 def test_totp_counter_matches_current_window():
-    secret = "JBSWY3DPEHPK3PXP"
+    secret = pyotp.random_base32()
     now = datetime(2026, 11, 22, 12, 0, 0, tzinfo=timezone.utc)
     code = pyotp.TOTP(secret).at(now)
     assert mfa.matching_totp_counter(secret, code, now) == pyotp.TOTP(secret).timecode(now)
