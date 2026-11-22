@@ -86,7 +86,7 @@ def test_user_role_update_rejects_unapproved_roles():
  
 def test_editorial_content_schema_validates_slug_and_type():
     valid = ContentCreate(slug="launch-update", title="Launch update", content_type="announcement")
-    assert valid.status if hasattr(valid, "status") else valid.content_type == "announcement"
+    assert valid.content_type == "announcement"
     with pytest.raises(ValidationError):
         ContentCreate(slug="../unsafe", title="Unsafe")
     with pytest.raises(ValidationError):
