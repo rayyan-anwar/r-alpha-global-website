@@ -1,13 +1,19 @@
 # R-Alpha Website API
 
-FastAPI service foundation.
+FastAPI backend foundation with PostgreSQL, SQLAlchemy and Alembic.
 
 ## Local development
-
 1. Create and activate a Python virtual environment.
-2. Install: `pip install -r requirements.txt`
-3. Copy `.env.example` to `.env` and replace local credentials.
-4. Run from this directory: `uvicorn app.main:app --reload --port 8000`
-5. Health check: `GET http://localhost:8000/health`
+2. Install: `pip install -r requirements-dev.txt`
+3. Copy `.env.example` to `.env` and set a unique local database password.
+4. Start PostgreSQL: `docker compose up -d db`
+5. Run migrations: `alembic upgrade head`
+6. Start API: `uvicorn app.main:app --reload --port 8000`
 
-The API currently exposes a health endpoint only. Authentication, database migrations, contact persistence and CMS routes are not implemented yet.
+## API
+- `GET /health` service health
+- `GET /api/ventures` public venture directory
+- `POST /api/contact` validated contact inquiry persistence
+
+## Production readiness
+The contact endpoint still needs rate limiting, spam controls, abuse monitoring, retention rules and operational alerts. Admin authentication and role-protected management APIs are not implemented. Never use the local fallback password in production.
