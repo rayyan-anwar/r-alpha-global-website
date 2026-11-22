@@ -20,12 +20,13 @@ This roadmap reflects the repository state as of 22 November 2026. A checked ite
 
 - [x] FastAPI and PostgreSQL foundation with SQLAlchemy and Alembic
 - [x] Authentication, role checks and MFA foundations
+- [x] HttpOnly browser session cookie and signed CSRF request-token implementation
 - [x] Admin audit log and protected user/contact workflows
 - [x] Venture, page and section management APIs
 - [x] Editorial content workflows and public content endpoints
 - [x] Page/content revision snapshots and restore endpoints
 - [x] Frontend admin workspace integrations for implemented workflows
-- [ ] Migrate browser admin auth from in-memory bearer token to HttpOnly cookie sessions and complete CSRF flow
+- [ ] Staging verification of cookie attributes, CSRF rejection, logout and session expiry
 - [ ] End-to-end tests for admin workflows against a staging-like environment
 - [ ] Distributed rate limiting and monitoring/alerting verification
 
@@ -53,4 +54,4 @@ The current Admin Media page is intentionally a capability preview. Uploads are 
 
 ## Release gate
 
-Do not describe the website or CMS as production-ready until media/security work, cookie-session/CSRF migration, backup restore drill, accessibility/performance review, staging smoke tests and production configuration have been completed. CI success applies only to the exact commit tested and does not prove deployment readiness.
+Do not describe the website or CMS as production-ready until media/security work, staging verification, backup restore drill, accessibility/performance review, staging smoke tests and production configuration have been completed. CI success applies only to the exact commit tested and does not prove deployment readiness.
