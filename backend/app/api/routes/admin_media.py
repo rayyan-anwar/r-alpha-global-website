@@ -1,6 +1,6 @@
 from pathlib import Path
 from uuid import UUID
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
@@ -45,8 +45,8 @@ def list_media(
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def upload_media(
     file: UploadFile = File(...),
-    alt_text: str = "",
-    caption: str = "",
+    alt_text: str = Form(default="", max_length=500),
+    caption: str = Form(default="", max_length=1000),
     user: User = Depends(require_roles(*MEDIA_ROLES)),
     db: Session = Depends(get_db),
 ) -> dict:
