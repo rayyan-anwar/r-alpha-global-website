@@ -46,8 +46,9 @@ Use the [production smoke-test checklist](./production-smoke-test.md) in staging
 - Configure scheduled managed backups, private/versioned off-site storage, retention, alerting and isolated restore drills.
 - Add security monitoring, alerting, log retention and incident response.
 - Complete dependency and container vulnerability scans, end-to-end tests, privacy/legal review and independent security review.
+- For Media Library production use, configure private object storage, malware scanning/quarantine, lifecycle cleanup, access logging and restore coverage; do not expose the development local-storage directory.
 - Do not create a public admin account with a shared or committed password.
 
 ## Current limitations
 
-The Admin UI is an active development CMS, not a production-certified service. Media uploads are not enabled. Production monitoring, tested off-site backup restoration, trusted-proxy configuration, staging verification of cookie/CSRF behavior and independent security review remain outstanding. Docker health checks and passing CI do not replace deployment verification.
+The Admin UI is an active development CMS, not a production-certified service. The Media Library upload flow is implemented for development with private local filesystem storage, role checks, a 10 MB limit, file-signature validation, metadata updates, protected delivery and soft deletion. This local adapter is not a production object-storage solution. Before production, add a private S3-compatible storage adapter, malware scanning/quarantine, lifecycle cleanup and storage monitoring. Production monitoring, tested off-site backup restoration, trusted-proxy configuration, staging verification of cookie/CSRF behavior and independent security review remain outstanding. Docker health checks and passing CI do not replace deployment verification.
