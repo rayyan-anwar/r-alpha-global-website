@@ -58,7 +58,8 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
     const base = process.env.NEXT_PUBLIC_API_BASE_URL;
     if (!base) throw new Error("Admin API is not configured.");
     const headers = new Headers(init.headers);
-    headers.set("Content-Type", "application/json");
+    const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
+    if (!isFormData && init.body !== undefined) headers.set("Content-Type", "application/json");
     const method = (init.method ?? "GET").toUpperCase();
     let csrf = csrfToken;
     if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
