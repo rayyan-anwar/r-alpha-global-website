@@ -31,3 +31,8 @@
 .admin-inline-check input{width:16px;height:16px;accent-color:#c8a96a}
 .admin-user-row .admin-user-actions a{color:#c8a96a;font-size:11px;text-decoration:none;padding:10px 0}
 .admin-user-row .admin-user-actions button:last-child{border-color:rgba(190,90,90,.45)}
+
+.public-article-body{max-width:850px;margin:45px auto 0;color:var(--text);font:15px/2 'DM Sans';white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-user-row>h2{font:500 21px Manrope;color:var(--text)}
+.admin-user-row>p{color:var(--muted);font-size:13px;line-height:1.8}
+.admin-user-row>a{color:#c8a96a;text-decoration:none;font-size:12px}
