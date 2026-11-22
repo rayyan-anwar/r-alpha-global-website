@@ -1,10 +1,12 @@
 from typing import Literal
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 ContentType = Literal["news", "announcement", "research_update", "press_release", "careers"]
 
 
 class ContentCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     slug: str = Field(min_length=2, max_length=180, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
     title: str = Field(min_length=2, max_length=240)
     summary: str = Field(default="", max_length=1000)
@@ -18,6 +20,8 @@ class ContentCreate(BaseModel):
 
 
 class ContentUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     title: str | None = Field(default=None, min_length=2, max_length=240)
     summary: str | None = Field(default=None, max_length=1000)
     body: str | None = Field(default=None, max_length=30000)
