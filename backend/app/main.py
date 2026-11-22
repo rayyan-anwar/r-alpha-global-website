@@ -9,6 +9,8 @@ from app.api.routes.admin_ventures import router as admin_ventures_router
 from app.api.routes.admin_sections import router as admin_sections_router
 from app.api.routes.contact import router as contact_router
 from app.api.routes.ventures import router as ventures_router
+from app.api.routes.public_pages import router as public_pages_router
+from app.api.routes.admin_audit import router as admin_audit_router
 
 app = FastAPI(title="R-Alpha Website API", version="0.3.0")
 app.add_middleware(SecurityHeadersMiddleware)
@@ -26,6 +28,8 @@ app.include_router(admin_ventures_router, prefix="/api")
 app.include_router(admin_sections_router, prefix="/api")
 app.include_router(contact_router, prefix="/api")
 app.include_router(ventures_router, prefix="/api")
+app.include_router(public_pages_router, prefix="/api")
+app.include_router(admin_audit_router, prefix="/api")
 
 @app.get("/health", tags=["system"])
 def health() -> dict[str, str]:
