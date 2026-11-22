@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useAdminSession } from "@/components/admin-session";
 
 type Section = { id: string; section_type: string; heading: string; body: string; position: number; is_visible: boolean };
+type Revision = { id: string; action: string; actor_user_id: string | null; created_at: string };
 const sectionTypes = ["hero", "rich_text", "feature_grid", "venture_grid", "metrics", "image", "call_to_action", "faq", "editorial"];
 
 export default function BuilderAdmin() {
@@ -12,6 +13,7 @@ export default function BuilderAdmin() {
   const [pageId, setPageId] = useState("");
   const [pageTitle, setPageTitle] = useState("");
   const [sections, setSections] = useState<Section[]>([]);
+  const [revisions, setRevisions] = useState<Revision[]>([]);
   const [sectionType, setSectionType] = useState("rich_text");
   const [heading, setHeading] = useState("");
   const [body, setBody] = useState("");
@@ -26,12 +28,14 @@ export default function BuilderAdmin() {
 
   const load = useCallback(async () => {
     if (!pageId) return;
-    const [page, list] = await Promise.all([
+    const [page, list, history] = await Promise.all([
       request<{ title: string }>("/api/admin/pages/" + pageId),
       request<Section[]>("/api/admin/pages/" + pageId + "/sections"),
+      request<Revision[]>("/api/admin/pages/" + pageId + "/revisions?limit=50"),
     ]);
     setPageTitle(page.title);
     setSections(list);
+    setRevisions(history);
   }, [request, pageId]);
 
   useEffect(() => {
@@ -67,6 +71,16 @@ export default function BuilderAdmin() {
     setBusy(id); setError("");
     try { await request("/api/admin/pages/" + pageId + "/sections/" + id, { method: "DELETE" }); await load(); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not delete section."); }
+    finally { setBusy(""); }
+  }
+
+  async function restoreRevision(revision: Revision) {
+    if (!window.confirm("Restore this page revision? The current page will first be saved as a new revision.")) return;
+    setBusy("restore"); setError("");
+    try {
+      await request("/api/admin/pages/" + pageId + "/revisions/" + revision.id + "/restore", { method: "POST" });
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not restore revision."); }
     finally { setBusy(""); }
   }
 
@@ -117,6 +131,17 @@ export default function BuilderAdmin() {
         </div>}
       </article>)}</div>
       {!sections.length && <p>No sections yet. Add the first section above.</p>}
+      <section className="admin-revision-history">
+        <h2>Revision history</h2>
+        <p>Previous page snapshots are retained by the CMS before section changes and publishing operations.</p>
+        <div className="admin-list">{revisions.map(revision => <article className="admin-user-row" key={revision.id}>
+          <span>{revision.action.replaceAll("_", " ").toUpperCase()}</span>
+          <b>{new Date(revision.created_at).toLocaleString()}</b>
+          <small>Revision {revision.id} · Actor {revision.actor_user_id ?? "system"}</small>
+          {["super_admin", "website_admin"].includes(user?.role ?? "") && <button type="button" disabled={busy !== ""} onClick={() => restoreRevision(revision)}>Restore this revision</button>}
+        </article>)}</div>
+        {!revisions.length && <p>No revisions have been captured yet.</p>}
+      </section>
     </>}
   </main>;
 }
