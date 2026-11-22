@@ -20,7 +20,8 @@ from app.api.routes.admin_content import router as admin_content_router
 from app.api.routes.public_content import router as public_content_router
 
 app = FastAPI(title="R-Alpha Website API", version="0.4.0")
-app.add_middleware(SecurityHeadersMiddleware)\napp.add_middleware(RequestObservabilityMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(RequestObservabilityMiddleware)
 app.add_middleware(TrustedOriginMiddleware)
 app.add_middleware(
     CORSMiddleware,
