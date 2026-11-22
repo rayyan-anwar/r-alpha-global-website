@@ -1,0 +1,54 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+from app.api.dependencies import require_roles
+from app.db.session import get_db
+from app.models.content import Page
+from app.models.identity import User, AuditLog
+from app.schemas.admin import PageCreate, PageUpdate
+
+router = APIRouter(prefix="/admin/pages", tags=["admin pages"])
+EDIT_ROLES = ("super_admin", "website_admin", "content_editor")
+
+@router.get("")
+def list_pages(user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")), db: Session = Depends(get_db)) -> list[dict]:
+    pages = db.scalars(select(Page).order_by(Page.updated_at.desc())).all()
+    return [{"id": str(p.id), "slug": p.slug, "title": p.title, "description": p.description, "status": p.status} for p in pages]
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_page(payload: PageCreate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
+    page = Page(slug=payload.slug, title=payload.title, description=payload.description, status="draft")
+    db.add(page)
+    try:
+        db.flush()
+        db.add(AuditLog(actor_user_id=user.id, action="page.create", resource_type="page", resource_id=str(page.id), details={"slug": page.slug}))
+        db.commit()
+        db.refresh(page)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="A page with this slug already exists")
+    return {"id": str(page.id), "slug": page.slug, "title": page.title, "status": page.status}
+
+@router.patch("/{page_id}")
+def update_page(page_id: str, payload: PageUpdate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
+    page = db.get(Page, page_id)
+    if page is None:
+        raise HTTPException(status_code=404, detail="Page not found")
+    changes = payload.model_dump(exclude_unset=True)
+    for key, value in changes.items():
+        setattr(page, key, value)
+    db.add(AuditLog(actor_user_id=user.id, action="page.update", resource_type="page", resource_id=str(page.id), details={"fields": sorted(changes)}))
+    db.commit()
+    db.refresh(page)
+    return {"id": str(page.id), "slug": page.slug, "title": page.title, "status": page.status}
+
+@router.post("/{page_id}/publish")
+def publish_page(page_id: str, user: User = Depends(require_roles("super_admin", "website_admin")), db: Session = Depends(get_db)) -> dict:
+    page = db.get(Page, page_id)
+    if page is None:
+        raise HTTPException(status_code=404, detail="Page not found")
+    page.status = "published"
+    db.add(AuditLog(actor_user_id=user.id, action="page.publish", resource_type="page", resource_id=str(page.id), details={}))
+    db.commit()
+    return {"id": str(page.id), "status": page.status}
