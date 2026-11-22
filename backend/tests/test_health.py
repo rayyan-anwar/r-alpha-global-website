@@ -94,3 +94,18 @@ def test_admin_api_responses_are_not_cacheable():
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     assert response.headers["pragma"] == "no-cache"
+
+
+
+def test_security_headers_are_present_on_public_health_response():
+    response = client.get("/health")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert response.headers["permissions-policy"] == "camera=(), microphone=(), geolocation=()"
+    assert response.headers["cross-origin-resource-policy"] == "same-site"
+
+
+def test_health_response_is_not_cached_by_default():
+    response = client.get("/health")
+    assert "no-store" not in response.headers.get("cache-control", "")
