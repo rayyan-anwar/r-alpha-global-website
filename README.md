@@ -21,7 +21,8 @@ This repository contains the public-facing Next.js website, a FastAPI/PostgreSQL
 
 - FastAPI and PostgreSQL
 - SQLAlchemy models and Alembic migrations
-- Password hashing and short-lived signed bearer tokens
+- Argon2 password hashing, TOTP MFA with encrypted secrets and one-time recovery codes, and short-lived signed bearer tokens
+- Atomic PostgreSQL login throttling (five attempts per 15-minute IP/account window)
 - Role-protected venture, page, section, user, editorial content, contact inquiry and audit APIs
 - Page revision snapshots and restore workflow
 - Docker Compose for local development
@@ -38,7 +39,7 @@ See [backend/README.md](backend/README.md), [deployment readiness](docs/deployme
 
 ## Security status
 
-The admin UI now includes an in-memory sign-in session and API-backed user directory, contact inbox and audit viewer. Page builder, page publishing, venture lifecycle management and editorial publishing are API-connected. Media uploads and several advanced CMS workflows remain previews. The browser token is not stored in persistent storage, but HttpOnly cookie sessions, MFA, session revocation, login throttling, distributed rate limiting, monitoring, backup restoration drills and a full security review remain deployment gates. Do not expose the CMS as production-ready. Never commit real secrets or administrator credentials.
+The admin UI now includes an in-memory sign-in session and API-backed user directory, contact inbox and audit viewer. Page builder, page publishing, venture lifecycle management and editorial publishing are API-connected. Media uploads and several advanced CMS workflows remain previews. The browser token is not stored in persistent storage, but HttpOnly cookie sessions, CSRF protection, monitoring, backup restoration drills, trusted-proxy configuration and a full security review remain deployment gates. Login throttling is currently PostgreSQL-backed and is not a distributed Redis limiter. Do not expose the CMS as production-ready. Never commit real secrets or administrator credentials.
 
 ## CI
 
