@@ -1,9 +1,11 @@
+from datetime import datetime, timezone
+from uuid import UUID
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 from app.core.security import decode_access_token
 from app.db.session import get_db
-from app.models.identity import User
+from app.models.identity import User, AdminSession
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -14,10 +16,20 @@ def get_current_user(credentials: HTTPAuthorizationCredentials | None = Depends(
     try:
         payload = decode_access_token(credentials.credentials)
         user_id = payload.get("sub")
-        if not user_id:
+        session_id = payload.get("sid")
+        if not user_id or not session_id:
             raise unauthorized
-        user = db.get(User, user_id)
-        if user is None or not user.is_active:
+        user = db.get(User, UUID(user_id))
+        session = db.get(AdminSession, UUID(session_id))
+        now = datetime.now(timezone.utc)
+        if (
+            user is None
+            or not user.is_active
+            or session is None
+            or str(session.user_id) != str(user.id)
+            or session.revoked_at is not None
+            or session.expires_at <= now
+        ):
             raise unauthorized
         return user
     except HTTPException:
