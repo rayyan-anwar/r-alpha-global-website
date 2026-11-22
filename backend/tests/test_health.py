@@ -21,3 +21,9 @@ def test_mutating_request_accepts_configured_origin():
 def test_non_browser_mutating_request_without_origin_reaches_route():
     response = client.post("/health")
     assert response.status_code == 405
+
+
+def test_readiness_endpoint_checks_database():
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
