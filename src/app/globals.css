@@ -36,3 +36,9 @@
 .admin-user-row>h2{font:500 21px Manrope;color:var(--text)}
 .admin-user-row>p{color:var(--muted);font-size:13px;line-height:1.8}
 .admin-user-row>a{color:#c8a96a;text-decoration:none;font-size:12px}
+
+.admin-revision-history{margin-top:55px;border-top:1px solid var(--line);padding-top:25px}
+.admin-revision-history h2{font:500 22px Manrope;color:var(--text)}
+.admin-revision-history>p{color:var(--muted);font-size:12px;line-height:1.8}
+.admin-revision-history .admin-list{margin-top:18px}
+.admin-revision-history .admin-user-row>button{justify-self:start;background:var(--panel);border:1px solid var(--line);padding:10px 14px;color:var(--text);font-size:11px;cursor:pointer}
