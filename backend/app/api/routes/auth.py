@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4, UUID
-from fastapi import APIRouter, Depends, HTTPException, status
+import hashlib
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -8,11 +10,52 @@ from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, decode_a
 from app.core.mfa import encrypt_totp_secret, decrypt_totp_secret, new_totp_secret, provisioning_uri, verify_totp, create_recovery_codes, consume_recovery_code
 from app.core.config import settings
 from app.db.session import get_db
-from app.models.identity import User, Role, AuditLog, AdminSession
+from app.models.identity import User, Role, AuditLog, AdminSession, LoginAttempt
 from app.schemas.auth import LoginRequest, TokenResponse, MfaCodeRequest
 from app.api.dependencies import get_current_user, bearer
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
+
+_LOGIN_LIMIT = 5
+_LOGIN_WINDOW = timedelta(minutes=15)
+
+def _login_key(request: Request, email: str) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    client_ip = forwarded or (request.client.host if request.client else "unknown")
+    material = f"{client_ip}|{email}".encode()
+    return hashlib.sha256(material).hexdigest()
+
+def _check_login_limit(db: Session, key: str) -> None:
+    now = datetime.now(timezone.utc)
+    stmt = pg_insert(LoginAttempt).values(key=key, window_started_at=now, attempts=1)
+    stmt = stmt.on_conflict_do_update(
+        index_elements=[LoginAttempt.key],
+        set_={"window_started_at": now, "attempts": 1},
+        where=LoginAttempt.window_started_at < now - _LOGIN_WINDOW,
+    )
+    db.execute(stmt)
+    db.commit()
+    row = db.get(LoginAttempt, key)
+    if row and row.attempts > _LOGIN_LIMIT:
+        retry_after = max(1, int((_LOGIN_WINDOW - (now - row.window_started_at)).total_seconds()))
+        raise HTTPException(status_code=429, detail="Too many sign-in attempts. Try again later.", headers={"Retry-After": str(retry_after)})
+
+def _record_failed_login(db: Session, key: str) -> None:
+    now = datetime.now(timezone.utc)
+    stmt = pg_insert(LoginAttempt).values(key=key, window_started_at=now, attempts=1)
+    stmt = stmt.on_conflict_do_update(
+        index_elements=[LoginAttempt.key],
+        set_={
+            "attempts": LoginAttempt.attempts + 1,
+            "window_started_at": LoginAttempt.window_started_at,
+        },
+    )
+    db.execute(stmt)
+    db.commit()
+
+def _clear_login_attempts(db: Session, key: str) -> None:
+    db.query(LoginAttempt).filter(LoginAttempt.key == key).delete()
+    db.commit()
 
 def _verify_mfa(user: User, code: str) -> bool:
     if user.mfa_secret_encrypted:
@@ -28,14 +71,19 @@ def _verify_mfa(user: User, code: str) -> bool:
     return False
 
 @router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)) -> TokenResponse:
+    attempt_key = _login_key(request, payload.email)
+    _check_login_limit(db, attempt_key)
     user = db.scalar(select(User).where(User.email == payload.email))
     stored_hash = user.password_hash if user else DUMMY_PASSWORD_HASH
     password_ok = verify_password(payload.password, stored_hash)
     if user is None or not password_ok or not user.is_active:
+        _record_failed_login(db, attempt_key)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     if user.mfa_enabled and (not payload.mfa_code or not _verify_mfa(user, payload.mfa_code)):
+        _record_failed_login(db, attempt_key)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="A valid authenticator or recovery code is required")
+    _clear_login_attempts(db, attempt_key)
     role = db.get(Role, user.role_id) if user.role_id else None
     if role is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account role is not configured")
