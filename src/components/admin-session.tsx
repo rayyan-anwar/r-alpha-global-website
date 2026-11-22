@@ -71,7 +71,8 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
     try {
       const base = process.env.NEXT_PUBLIC_API_BASE_URL;
       if (base && activeToken) {
-        await fetch(base.replace(/\\/$/, "") + "/api/auth/logout", {
+        const apiBase = base.endsWith("/") ? base.slice(0, -1) : base;
+        await fetch(apiBase + "/api/auth/logout", {
           method: "POST",
           headers: { Authorization: "Bearer " + activeToken },
           cache: "no-store",
