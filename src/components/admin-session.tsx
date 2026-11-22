@@ -12,13 +12,13 @@ type SessionContextValue = {
 };
 const AdminSessionContext = createContext<SessionContextValue | null>(null);
 
-function apiUrl(base: string, path: string) {
+function apiUrl(base: string, path: string): string {
   const normalized = base.endsWith("/") ? base.slice(0, -1) : base;
   return normalized + path;
 }
 
 async function obtainCsrfToken(base: string): Promise<string> {
-  const response = await fetch(base.replace(/\\/$/, "") + "/api/auth/csrf", {
+  const response = await fetch(apiUrl(base, "/api/auth/csrf"), {
     credentials: "include",
     cache: "no-store",
   });
@@ -42,7 +42,7 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
         const csrf = await obtainCsrfToken(base);
         if (!active) return;
         setCsrfToken(csrf);
-        const response = await fetch(base.replace(/\\/$/, "") + "/api/auth/me", {
+        const response = await fetch(apiUrl(base, "/api/auth/me"), {
           credentials: "include",
           cache: "no-store",
         });
@@ -66,8 +66,11 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
       headers.set("X-CSRF-Token", csrf);
       if (!csrfToken) setCsrfToken(csrf);
     }
-    const response = await fetch(base.replace(/\\/$/, "") + path, {
-      ...init, headers, credentials: "include", cache: "no-store",
+    const response = await fetch(apiUrl(base, path), {
+      ...init,
+      headers,
+      credentials: "include",
+      cache: "no-store",
     });
     if (!response.ok) {
       const body = await response.json().catch(() => null) as { detail?: string } | null;
@@ -81,7 +84,7 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
     const base = process.env.NEXT_PUBLIC_API_BASE_URL;
     if (!base) throw new Error("Admin API is not configured.");
     const csrf = csrfToken || await obtainCsrfToken(base);
-    const response = await fetch(base.replace(/\\/$/, "") + "/api/auth/login", {
+    const response = await fetch(apiUrl(base, "/api/auth/login"), {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
       credentials: "include",
@@ -95,7 +98,7 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
     const result = await response.json() as { csrf_token?: string };
     if (!result.csrf_token) throw new Error("The API did not establish a secure session.");
     setCsrfToken(result.csrf_token);
-    const profileResponse = await fetch(base.replace(/\\/$/, "") + "/api/auth/me", {
+    const profileResponse = await fetch(apiUrl(base, "/api/auth/me"), {
       credentials: "include",
       cache: "no-store",
     });
