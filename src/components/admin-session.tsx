@@ -28,13 +28,12 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
     const base = process.env.NEXT_PUBLIC_API_BASE_URL;
     if (!base) throw new Error("Admin API is not configured.");
     if (!token) throw new Error("Sign in to access the admin API.");
+    const headers = new Headers(init.headers);
+    headers.set("Content-Type", "application/json");
+    headers.set("Authorization", "Bearer " + token);
     const response = await fetch(base.replace(/\/$/, "") + path, {
       ...init,
-      headers: {
-        "Content-Type": "application/json",
-        ...(init.headers ?? {}),
-        Authorization: "Bearer " + token,
-      },
+      headers,
       cache: "no-store",
     });
     if (!response.ok) {
