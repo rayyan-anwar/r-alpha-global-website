@@ -22,7 +22,7 @@ This repository contains the public-facing Next.js website, a FastAPI/PostgreSQL
 - FastAPI and PostgreSQL
 - SQLAlchemy models and Alembic migrations
 - Password hashing and short-lived signed bearer tokens
-- Role-protected venture, page, section, user, contact inquiry and audit APIs
+- Role-protected venture, page, section, user, editorial content, contact inquiry and audit APIs
 - Page revision snapshots and restore workflow
 - Docker Compose for local development
 
