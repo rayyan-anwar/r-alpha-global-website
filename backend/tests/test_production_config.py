@@ -29,3 +29,11 @@ def test_production_accepts_unique_fernet_key(monkeypatch):
         allowed_origins=["https://www.example.com"],
     )
     assert settings.mfa_encryption_key != ""
+
+def test_production_rejects_malformed_mfa_key(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(ValidationError):
+        Settings(
+            jwt_secret_key="a-unique-secret-key-with-at-least-32-characters",
+            mfa_encryption_key="not-a-fernet-key",
+        )
