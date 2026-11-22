@@ -78,6 +78,8 @@ def update_user_role(
     if role is None:
         raise HTTPException(status_code=422, detail="Unknown role")
     previous_role = db.get(Role, target.role_id) if target.role_id else None
+    if target.id == actor.id and role.name != "super_admin":
+        raise HTTPException(status_code=400, detail="You cannot remove your own super-admin role")
     target.role_id = role.id
     db.add(AuditLog(
         actor_user_id=actor.id,
