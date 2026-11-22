@@ -43,6 +43,22 @@ def update_page(page_id: str, payload: PageUpdate, user: User = Depends(require_
     db.refresh(page)
     return {"id": str(page.id), "slug": page.slug, "title": page.title, "status": page.status}
 
+@router.get("/{page_id}")
+def get_page(page_id: str, user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")), db: Session = Depends(get_db)) -> dict:
+    page = db.get(Page, page_id)
+    if page is None:
+        raise HTTPException(status_code=404, detail="Page not found")
+    return {
+        "id": str(page.id), "slug": page.slug, "title": page.title,
+        "description": page.description, "status": page.status,
+        "sections": [
+            {"id": str(section.id), "section_type": section.section_type,
+             "heading": section.heading, "body": section.body,
+             "position": section.position, "is_visible": section.is_visible}
+            for section in page.sections
+        ],
+    }
+
 @router.post("/{page_id}/publish")
 def publish_page(page_id: str, user: User = Depends(require_roles("super_admin", "website_admin")), db: Session = Depends(get_db)) -> dict:
     page = db.get(Page, page_id)
@@ -50,5 +66,15 @@ def publish_page(page_id: str, user: User = Depends(require_roles("super_admin",
         raise HTTPException(status_code=404, detail="Page not found")
     page.status = "published"
     db.add(AuditLog(actor_user_id=user.id, action="page.publish", resource_type="page", resource_id=str(page.id), details={}))
+    db.commit()
+    return {"id": str(page.id), "status": page.status}
+
+@router.post("/{page_id}/archive")
+def archive_page(page_id: str, user: User = Depends(require_roles("super_admin", "website_admin")), db: Session = Depends(get_db)) -> dict:
+    page = db.get(Page, page_id)
+    if page is None:
+        raise HTTPException(status_code=404, detail="Page not found")
+    page.status = "archived"
+    db.add(AuditLog(actor_user_id=user.id, action="page.archive", resource_type="page", resource_id=str(page.id), details={}))
     db.commit()
     return {"id": str(page.id), "status": page.status}
