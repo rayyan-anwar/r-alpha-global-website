@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -88,14 +88,14 @@ def archive_page(page_id: str, user: User = Depends(require_roles("super_admin",
 @router.get("/{page_id}/revisions")
 def list_page_revisions(
     page_id: str,
-    limit: int = 50,
+    limit: int = Query(default=50, ge=1, le=100),
     user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")),
     db: Session = Depends(get_db),
 ) -> list[dict]:
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
-    rows = db.scalars(select(PageRevision).where(PageRevision.page_id == page.id).order_by(PageRevision.created_at.desc()).limit(max(1, min(limit, 100)))).all()
+    rows = db.scalars(select(PageRevision).where(PageRevision.page_id == page.id).order_by(PageRevision.created_at.desc()).limit(limit)).all()
     return [
         {"id": str(row.id), "action": row.action, "actor_user_id": str(row.actor_user_id) if row.actor_user_id else None, "created_at": row.created_at.isoformat()}
         for row in rows
