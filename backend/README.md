@@ -7,7 +7,7 @@ FastAPI backend foundation with PostgreSQL, SQLAlchemy and Alembic.
 2. Install: `pip install -r requirements-dev.txt`
 3. Copy `.env.example` to `.env` and set a unique local database password.
 4. Start PostgreSQL: `docker compose up -d db`
-5. Run migrations: `alembic upgrade head`
+5. Run migrations: `alembic upgrade head` (includes immutable page revision history)
 6. Start API: `uvicorn app.main:app --reload --port 8000`
 
 ## API routes
@@ -19,7 +19,7 @@ FastAPI backend foundation with PostgreSQL, SQLAlchemy and Alembic.
 - `GET /api/auth/me`
 - `GET /api/admin/workspace`
 - `GET/POST /api/admin/ventures`, `PATCH /api/admin/ventures/{id}`
-- `GET/POST /api/admin/pages`, `GET/PATCH /api/admin/pages/{id}`, `POST /api/admin/pages/{id}/publish`, `POST /api/admin/pages/{id}/archive`
+- `GET/POST /api/admin/pages`, `GET/PATCH /api/admin/pages/{id}`, `POST /api/admin/pages/{id}/publish`, `POST /api/admin/pages/{id}/archive`, `GET /api/admin/pages/{id}/revisions`, `POST /api/admin/pages/{id}/revisions/{revision_id}/restore`
 - `GET/POST /api/admin/pages/{id}/sections`, `PATCH /api/admin/pages/{id}/sections/{section_id}`, `PUT /api/admin/pages/{id}/sections/reorder`
 - `GET /api/admin/audit-logs`
 
