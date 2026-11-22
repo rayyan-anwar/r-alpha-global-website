@@ -32,7 +32,7 @@ export default function UsersAdmin() {
     <h1>Users &amp; roles.</h1>
     <p className="profile-intro">Live user directory from the protected admin API. Role changes and access controls require Super Admin permissions.</p>
     {!token ? <div className="admin-warning">Sign in first to load administrator records. <Link href="/admin/login">Open admin sign in</Link></div> : <>
-      <div className="admin-warning">Signed in as {user?.display_name} · {user?.role}. MFA is not yet available in this development session.</div>
+      <div className="admin-warning">Signed in as {user?.display_name} · {user?.role}. MFA status is shown per account; TOTP setup is available in the Security Centre.</div>
       {error && <p className="form-notice" role="alert">{error}</p>}
       {!data ? <p>Loading users…</p> : <>
         <p>{data.total} account(s) · Showing {data.items.length} on this page</p>
