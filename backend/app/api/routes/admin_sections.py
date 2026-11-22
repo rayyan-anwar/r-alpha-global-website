@@ -1,3 +1,4 @@
+from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, Response
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
@@ -30,7 +31,7 @@ class SectionUpdate(BaseModel):
         return self
 
 @router.get("")
-def list_sections(page_id: str, user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")), db: Session = Depends(get_db)) -> list[dict]:
+def list_sections(page_id: UUID, user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")), db: Session = Depends(get_db)) -> list[dict]:
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
@@ -45,15 +46,15 @@ def create_section(page_id: str, payload: SectionCreate, user: User = Depends(re
     section = PageSection(page_id=page_id, **payload.model_dump())
     db.add(section)
     db.flush()
-    db.add(AuditLog(actor_user_id=user.id, action="page_section.create", resource_type="page_section", resource_id=str(section.id), details={"page_id": page_id, "section_type": section.section_type}))
+    db.add(AuditLog(actor_user_id=user.id, action="page_section.create", resource_type="page_section", resource_id=str(section.id), details={"page_id": str(page_id), "section_type": section.section_type}))
     db.commit()
     db.refresh(section)
     return {"id": str(section.id), "section_type": section.section_type, "position": section.position}
 
 @router.patch("/{section_id}")
-def update_section(page_id: str, section_id: str, payload: SectionUpdate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
+def update_section(page_id: str, section_id: UUID, payload: SectionUpdate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
     section = db.get(PageSection, section_id)
-    if section is None or str(section.page_id) != page_id:
+    if section is None or section.page_id != page_id:
         raise HTTPException(status_code=404, detail="Section not found")
     changes = payload.model_dump(exclude_unset=True)
     if changes:
