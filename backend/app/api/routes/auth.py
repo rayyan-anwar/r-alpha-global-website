@@ -30,6 +30,7 @@ def _check_login_limit(db: Session, keys: tuple[str, str]) -> None:
     now = datetime.now(timezone.utc)
     expired = LoginAttempt.window_started_at < now - _LOGIN_WINDOW
     retry_after = 1
+    blocked = False
     for key in keys:
         stmt = pg_insert(LoginAttempt).values(key=key, window_started_at=now, attempts=1)
         stmt = stmt.on_conflict_do_update(
@@ -41,9 +42,10 @@ def _check_login_limit(db: Session, keys: tuple[str, str]) -> None:
         ).returning(LoginAttempt.attempts, LoginAttempt.window_started_at)
         row = db.execute(stmt).one()
         if row.attempts > _LOGIN_LIMIT:
+            blocked = True
             retry_after = max(retry_after, int((_LOGIN_WINDOW - (now - row.window_started_at)).total_seconds()))
     db.commit()
-    if retry_after > 1:
+    if blocked:
         raise HTTPException(status_code=429, detail="Too many sign-in attempts. Try again later.", headers={"Retry-After": str(retry_after)})
 
 def _clear_login_attempts(db: Session, keys: tuple[str, str]) -> None:
