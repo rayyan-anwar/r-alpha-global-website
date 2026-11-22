@@ -27,6 +27,7 @@ def list_admin_users(
     actor: User = Depends(require_roles("super_admin", "website_admin")),
     db: Session = Depends(get_db),
 ) -> dict:
+    total = db.scalar(select(func.count(User.id))) or 0
     users = db.scalars(select(User).order_by(User.created_at.desc()).offset(offset).limit(limit)).all()
     roles = {str(role.id): role.name for role in db.scalars(select(Role)).all()}
     return {"items": [
@@ -40,7 +41,7 @@ def list_admin_users(
             "created_at": user.created_at.isoformat(),
         }
         for user in users
-    ], "limit": limit, "offset": offset}
+    ], "total": total, "limit": limit, "offset": offset}
 
 
 @router.patch("/{user_id}/access")
