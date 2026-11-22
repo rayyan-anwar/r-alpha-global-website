@@ -35,6 +35,9 @@ Using a designated staging administrator:
 - Verify incorrect password and incorrect MFA code are rejected.
 - Verify rate limiting blocks repeated attempts and returns a retry response.
 - Verify disabled users and users without an assigned role cannot access admin APIs.
+- Verify the login response sets an HttpOnly `ralpha_admin_session` cookie with the configured Secure, SameSite and path attributes; no session token is exposed in the response body.
+- Verify `/api/auth/csrf` issues an HttpOnly CSRF cookie and returns the signed token for the frontend to hold in memory.
+- Verify cookie-authenticated POST/PUT/PATCH/DELETE requests fail without a valid `X-CSRF-Token` and allowed Origin, and pass with the matching signed token.
 - Verify session listing, logout, expiry and revocation behave as expected.
 - Verify no access token, password, MFA seed or recovery code is written to browser local storage, logs or analytics.
 
