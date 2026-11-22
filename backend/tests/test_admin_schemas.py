@@ -105,3 +105,18 @@ def test_editorial_routes_are_registered():
     assert "/api/admin/content/{entry_id}/publish" in paths
     assert "/api/content" in paths
     assert "/api/content/{slug}" in paths
+
+
+def test_editorial_payloads_reject_unknown_workflow_fields():
+    with pytest.raises(ValidationError):
+        ContentCreate(slug="news-item", title="News item", status="published")
+    with pytest.raises(ValidationError):
+        ContentUpdate(status="published")
+    with pytest.raises(ValidationError):
+        ContentUpdate(published_at="2026-11-22T12:00:00Z")
+
+
+def test_editorial_text_fields_are_trimmed_on_create():
+    payload = ContentCreate(slug="news-item", title="  News item  ", summary="  Summary  ")
+    assert payload.title == "News item"
+    assert payload.summary == "Summary"
