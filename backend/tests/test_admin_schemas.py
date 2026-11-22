@@ -74,3 +74,9 @@ def test_admin_user_management_routes_are_registered():
     assert "/api/admin/users" in paths
     assert "/api/admin/users/{user_id}/access" in paths
     assert "/api/admin/users/{user_id}/role" in paths
+
+
+def test_user_role_update_rejects_unapproved_roles():
+    with pytest.raises(ValidationError):
+        UserRoleUpdate(role_name="owner")
+    assert UserRoleUpdate(role_name="website_admin").role_name == "website_admin"
