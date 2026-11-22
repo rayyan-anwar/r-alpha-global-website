@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from app.api.dependencies import require_roles
@@ -80,3 +80,22 @@ def reorder_sections(page_id: str, payload: SectionOrder, user: User = Depends(r
     db.add(AuditLog(actor_user_id=user.id, action="page_section.reorder", resource_type="page", resource_id=str(page.id), details={"section_count": len(sections)}))
     db.commit()
     return {"page_id": str(page.id), "ordered_section_ids": payload.section_ids}
+
+@router.delete("/{section_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_section(
+    page_id: str,
+    section_id: str,
+    user: User = Depends(require_roles(*EDIT_ROLES)),
+    db: Session = Depends(get_db),
+) -> Response:
+    page = db.get(Page, page_id)
+    if page is None:
+        raise HTTPException(status_code=404, detail="Page not found")
+    section = db.get(PageSection, section_id)
+    if section is None or str(section.page_id) != page_id:
+        raise HTTPException(status_code=404, detail="Section not found")
+    capture_page_revision(db, page, user, "before_section_delete")
+    db.add(AuditLog(actor_user_id=user.id, action="page_section.delete", resource_type="page_section", resource_id=str(section.id), details={"page_id": page_id}))
+    db.delete(section)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
