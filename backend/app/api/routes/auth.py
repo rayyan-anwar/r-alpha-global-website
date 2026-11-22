@@ -8,7 +8,7 @@ from sqlalchemy import select, case
 from sqlalchemy.orm import Session
 from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, decode_access_token, verify_password
 from app.core.config import settings
-from app.core.csrf import create_csrf_token
+from app.core.csrf import create_csrf_token, verify_csrf_token
 from app.core.mfa import encrypt_totp_secret, decrypt_totp_secret, new_totp_secret, provisioning_uri, matching_totp_counter, create_recovery_codes, consume_recovery_code
 from app.db.session import get_db
 from app.models.identity import User, Role, AuditLog, AdminSession, LoginAttempt
@@ -74,7 +74,7 @@ def _verify_mfa(user: User, code: str) -> bool:
 @router.get("/csrf")
 def csrf_token(request: Request, response: Response) -> dict:
     token = request.cookies.get("ralpha_csrf")
-    if not token or not __import__("app.core.csrf", fromlist=["verify_csrf_token"]).verify_csrf_token(token):
+    if not token or not verify_csrf_token(token):
         token = create_csrf_token()
         response.set_cookie(
             key="ralpha_csrf",
