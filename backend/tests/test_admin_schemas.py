@@ -33,3 +33,19 @@ def test_section_order_rejects_duplicate_ids():
 def test_section_order_accepts_unique_ids():
     payload = SectionOrder(section_ids=["section-a", "section-b"])
     assert payload.section_ids == ["section-a", "section-b"]
+
+
+from app.api.routes.admin_contacts import InquiryStatusUpdate
+from app.main import app
+
+
+def test_contact_inquiry_status_is_restricted_to_workflow_values():
+    assert InquiryStatusUpdate(status="reviewing").status == "reviewing"
+    with pytest.raises(ValidationError):
+        InquiryStatusUpdate(status="deleted")
+
+
+def test_admin_contact_inquiry_routes_are_registered():
+    paths = app.openapi()["paths"]
+    assert "/api/admin/contact-inquiries" in paths
+    assert "/api/admin/contact-inquiries/{inquiry_id}/status" in paths
