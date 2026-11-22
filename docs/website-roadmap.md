@@ -25,8 +25,8 @@ This roadmap reflects the repository state as of 22 November 2026. A checked ite
 - [x] Editorial content workflows and public content endpoints
 - [x] Page/content revision snapshots and restore endpoints
 - [x] Frontend admin workspace integrations for implemented workflows
+- [ ] Migrate browser admin auth from in-memory bearer token to HttpOnly cookie sessions and complete CSRF flow
 - [ ] End-to-end tests for admin workflows against a staging-like environment
-- [ ] HttpOnly cookie session migration and complete CSRF verification
 - [ ] Distributed rate limiting and monitoring/alerting verification
 
 ## Media library
@@ -53,4 +53,4 @@ The current Admin Media page is intentionally a capability preview. Uploads are 
 
 ## Release gate
 
-Do not describe the website or CMS as production-ready until the media/security work, backup restore drill, accessibility/performance review, staging smoke tests and production configuration have been completed. CI success applies only to the exact commit tested and does not prove deployment readiness.
+Do not describe the website or CMS as production-ready until media/security work, cookie-session/CSRF migration, backup restore drill, accessibility/performance review, staging smoke tests and production configuration have been completed. CI success applies only to the exact commit tested and does not prove deployment readiness.
