@@ -52,6 +52,65 @@ def logout(
         db.commit()
     return None
 
+
+def _current_session_id(credentials: HTTPAuthorizationCredentials) -> UUID:
+    try:
+        return UUID(decode_access_token(credentials.credentials)["sid"])
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid session")
+
+@router.get("/sessions")
+def list_sessions(
+    user: User = Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> dict:
+    current_id = _current_session_id(credentials)
+    rows = db.scalars(
+        select(AdminSession)
+        .where(AdminSession.user_id == user.id)
+        .order_by(AdminSession.created_at.desc())
+        .limit(100)
+    ).all()
+    return {
+        "items": [{
+            "id": str(row.id),
+            "created_at": row.created_at.isoformat(),
+            "expires_at": row.expires_at.isoformat(),
+            "revoked": row.revoked_at is not None,
+            "current": row.id == current_id,
+        } for row in rows],
+        "total": len(rows),
+    }
+
+@router.post("/sessions/revoke-others")
+def revoke_other_sessions(
+    user: User = Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> dict:
+    current_id = _current_session_id(credentials)
+    now = datetime.now(timezone.utc)
+    rows = db.scalars(
+        select(AdminSession).where(
+            AdminSession.user_id == user.id,
+            AdminSession.id != current_id,
+            AdminSession.revoked_at.is_(None),
+            AdminSession.expires_at > now,
+        )
+    ).all()
+    for row in rows:
+        row.revoked_at = now
+    db.add(AuditLog(
+        actor_user_id=user.id,
+        action="auth.sessions_revoke_others",
+        resource_type="user",
+        resource_id=str(user.id),
+        details={"revoked_count": len(rows)},
+    ))
+    db.commit()
+    return {"revoked_count": len(rows)}
+
 @router.get("/me")
 def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
     role = db.get(Role, user.role_id) if user.role_id else None
