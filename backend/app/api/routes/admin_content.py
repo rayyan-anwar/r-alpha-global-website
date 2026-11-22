@@ -28,6 +28,7 @@ def snapshot(entry: ContentEntry) -> dict:
         "slug": entry.slug, "title": entry.title, "summary": entry.summary,
         "body": entry.body, "content_type": entry.content_type,
         "status": entry.status, "published_at": entry.published_at.isoformat() if entry.published_at else None,
+        "scheduled_at": entry.scheduled_at.isoformat() if entry.scheduled_at else None,
     }
 
 
