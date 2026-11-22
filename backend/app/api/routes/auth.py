@@ -1,16 +1,18 @@
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4, UUID
 import hashlib
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import select, case
 from sqlalchemy.orm import Session
 from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, decode_access_token, verify_password
+from app.core.config import settings
+from app.core.csrf import create_csrf_token
 from app.core.mfa import encrypt_totp_secret, decrypt_totp_secret, new_totp_secret, provisioning_uri, matching_totp_counter, create_recovery_codes, consume_recovery_code
 from app.db.session import get_db
 from app.models.identity import User, Role, AuditLog, AdminSession, LoginAttempt
-from app.schemas.auth import LoginRequest, TokenResponse, MfaCodeRequest
+from app.schemas.auth import LoginRequest, MfaCodeRequest
 from app.api.dependencies import get_current_user, bearer
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -69,8 +71,8 @@ def _verify_mfa(user: User, code: str) -> bool:
         return True
     return False
 
-@router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)) -> TokenResponse:
+@router.post("/login")
+def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)) -> dict:
     attempt_keys = _login_keys(request, payload.email)
     _check_login_limit(db, attempt_keys)
     user = db.scalar(select(User).where(User.email == payload.email).with_for_update())
@@ -89,7 +91,26 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     db.add(AdminSession(id=session_id, user_id=user.id, expires_at=datetime.now(timezone.utc) + timedelta(seconds=expires)))
     db.add(AuditLog(actor_user_id=user.id, action="auth.login", resource_type="user", resource_id=str(user.id), details={"mfa": user.mfa_enabled}))
     db.commit()
-    return TokenResponse(access_token=token, expires_in=expires)
+    csrf_token = create_csrf_token()
+    cookie_options = {
+        "max_age": expires,
+        "path": "/api",
+        "secure": settings.session_cookie_secure,
+        "samesite": settings.session_cookie_samesite.lower(),
+    }
+    response.set_cookie(
+        key="ralpha_admin_session",
+        value=token,
+        httponly=True,
+        **cookie_options,
+    )
+    response.set_cookie(
+        key="ralpha_csrf",
+        value=csrf_token,
+        httponly=False,
+        **cookie_options,
+    )
+    return {"authenticated": True, "expires_in": expires}
 
 @router.post("/mfa/setup")
 def setup_mfa(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
@@ -132,10 +153,16 @@ def disable_mfa(payload: MfaCodeRequest, user: User = Depends(get_current_user),
     db.commit()
     return {"enabled": False}
 
+def _request_session_token(request: Request, credentials: HTTPAuthorizationCredentials | None) -> str:
+    token = credentials.credentials if credentials is not None else request.cookies.get("ralpha_admin_session")
+    if not token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid session")
+    return token
+
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(user: User = Depends(get_current_user), credentials: HTTPAuthorizationCredentials = Depends(bearer), db: Session = Depends(get_db)):
+def logout(request: Request, response: Response, user: User = Depends(get_current_user), credentials: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)):
     try:
-        session_id = UUID(decode_access_token(credentials.credentials)["sid"])
+        session_id = UUID(decode_access_token(_request_session_token(request, credentials))["sid"])
     except Exception:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid session")
     session = db.get(AdminSession, session_id)
@@ -143,23 +170,25 @@ def logout(user: User = Depends(get_current_user), credentials: HTTPAuthorizatio
         session.revoked_at = datetime.now(timezone.utc)
         db.add(AuditLog(actor_user_id=user.id, action="auth.logout", resource_type="user", resource_id=str(user.id), details={"session_id": str(session_id)}))
         db.commit()
+    response.delete_cookie("ralpha_admin_session", path="/api", secure=settings.session_cookie_secure, httponly=True, samesite=settings.session_cookie_samesite.lower())
+    response.delete_cookie("ralpha_csrf", path="/api", secure=settings.session_cookie_secure, httponly=False, samesite=settings.session_cookie_samesite.lower())
     return None
 
-def _current_session_id(credentials: HTTPAuthorizationCredentials) -> UUID:
+def _current_session_id(request: Request, credentials: HTTPAuthorizationCredentials | None) -> UUID:
     try:
-        return UUID(decode_access_token(credentials.credentials)["sid"])
+        return UUID(decode_access_token(_request_session_token(request, credentials))["sid"])
     except Exception:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid session")
 
 @router.get("/sessions")
-def list_sessions(user: User = Depends(get_current_user), credentials: HTTPAuthorizationCredentials = Depends(bearer), db: Session = Depends(get_db)) -> dict:
-    current_id = _current_session_id(credentials)
+def list_sessions(request: Request, user: User = Depends(get_current_user), credentials: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)) -> dict:
+    current_id = _current_session_id(request, credentials)
     rows = db.scalars(select(AdminSession).where(AdminSession.user_id == user.id).order_by(AdminSession.created_at.desc()).limit(100)).all()
     return {"items": [{"id": str(row.id), "created_at": row.created_at.isoformat(), "expires_at": row.expires_at.isoformat(), "revoked": row.revoked_at is not None, "current": row.id == current_id} for row in rows], "total": len(rows)}
 
 @router.post("/sessions/revoke-others")
-def revoke_other_sessions(user: User = Depends(get_current_user), credentials: HTTPAuthorizationCredentials = Depends(bearer), db: Session = Depends(get_db)) -> dict:
-    current_id = _current_session_id(credentials)
+def revoke_other_sessions(request: Request, user: User = Depends(get_current_user), credentials: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)) -> dict:
+    current_id = _current_session_id(request, credentials)
     now = datetime.now(timezone.utc)
     rows = db.scalars(select(AdminSession).where(AdminSession.user_id == user.id, AdminSession.id != current_id, AdminSession.revoked_at.is_(None), AdminSession.expires_at > now)).all()
     for row in rows:
