@@ -1,0 +1,1 @@
+import type {MetadataRoute} from "next"; export default function manifest():MetadataRoute.Manifest{return {name:"R-Alpha Global Ecosystem",short_name:"R-Alpha",description:"Engineering Tomorrow. Creating Possibilities.",start_url:"/",display:"standalone",background_color:"#080d18",theme_color:"#080d18",icons:[{src:"/favicon.svg",sizes:"any",type:"image/svg+xml"}]}}
