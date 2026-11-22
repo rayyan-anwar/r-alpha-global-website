@@ -155,7 +155,7 @@ def test_media_permissions_and_csrf_cookie_protection(media_api, monkeypatch, tm
 
     # Cookie-authenticated browser mutations require both the signed CSRF cookie
     # and matching header, even when the session itself is valid.
-    client.cookies.set("ralpha_admin_session", tokens["media_admin], path="/api")
+    client.cookies.set("ralpha_admin_session", tokens["media_admin"], path="/api")
     blocked = client.post(
         "/api/admin/media",
         headers={"Origin": "http://localhost:3000"},
