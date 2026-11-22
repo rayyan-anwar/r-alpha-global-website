@@ -12,11 +12,14 @@ from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 from app.core.security import create_access_token
+from app.core.config import settings
 from app.models.identity import AdminSession, Role, User
 
 
 @pytest.fixture()
-def media_api():
+def media_api(monkeypatch):
+    # Keep test credentials valid even on runners with clock skew.
+    monkeypatch.setattr(settings, "access_token_minutes", 120)
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -44,7 +47,7 @@ def media_api():
         db.add(AdminSession(
             id=session_id,
             user_id=user.id,
-            expires_at=datetime.now(timezone.utc) + timedelta(minutes=20),
+            expires_at=datetime.now(timezone.utc) + timedelta(hours=2),
         ))
         token, _ = create_access_token(str(user.id), role_name, str(session_id))
         users[role_name] = user
