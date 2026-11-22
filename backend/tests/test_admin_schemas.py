@@ -16,3 +16,20 @@ def test_page_slug_and_section_type_validation():
         PageCreate(slug="Bad Slug", title="Bad")
     with pytest.raises(ValidationError):
         SectionCreate(section_type="<script>")
+
+from app.api.routes.admin_sections import SectionOrder, SectionUpdate
+
+
+def test_section_update_rejects_explicit_null_values():
+    with pytest.raises(ValidationError):
+        SectionUpdate(heading=None)
+
+
+def test_section_order_rejects_duplicate_ids():
+    with pytest.raises(ValidationError):
+        SectionOrder(section_ids=["section-a", "section-a"])
+
+
+def test_section_order_accepts_unique_ids():
+    payload = SectionOrder(section_ids=["section-a", "section-b"])
+    assert payload.section_ids == ["section-a", "section-b"]
