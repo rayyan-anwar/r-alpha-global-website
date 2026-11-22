@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useAdminSession } from "@/components/admin-session";
 
-type Entry = { id: string; slug: string; title: string; summary: string; body: string; content_type: string; status: string; published_at: string | null };
+type Entry = { id: string; slug: string; title: string; summary: string; body: string; content_type: string; status: string; published_at: string | null; scheduled_at: string | null };
 type Revision = { id: string; action: string; actor_user_id: string | null; created_at: string };
 const types = ["news", "announcement", "research_update", "press_release", "careers"];
 
@@ -20,6 +20,7 @@ export default function ContentAdmin() {
   const [busy, setBusy] = useState("");
   const [history, setHistory] = useState<Record<string, Revision[]>>({});
   const [historyLoading, setHistoryLoading] = useState("");
+  const [scheduleInputs, setScheduleInputs] = useState<Record<string, string>>({});
   const load = useCallback(async () => setItems(await request<Entry[]>("/api/admin/content")), [request]);
   useEffect(() => { if (token) load().catch(e => setError(e instanceof Error ? e.message : "Could not load editorial entries.")); }, [token, load]);
 
@@ -45,6 +46,18 @@ export default function ContentAdmin() {
     setBusy(entry.id); setError("");
     try { await request("/api/admin/content/" + entry.id + "/" + action, { method: "POST" }); await load(); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not update entry status."); }
+    finally { setBusy(""); }
+  }
+
+  async function schedule(entry: Entry) {
+    const localValue = scheduleInputs[entry.id];
+    if (!localValue) { setError("Choose a future publication date and time."); return; }
+    setBusy(entry.id); setError("");
+    try {
+      const scheduled_at = new Date(localValue).toISOString();
+      await request("/api/admin/content/" + entry.id + "/schedule", { method: "POST", body: JSON.stringify({ scheduled_at }) });
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not schedule publication."); }
     finally { setBusy(""); }
   }
 
@@ -86,11 +99,11 @@ export default function ContentAdmin() {
         <button type="submit" disabled={busy === "create"}>{busy === "create" ? "Creating…" : "Save draft"}</button>
       </form>}
       <div className="admin-list">{items.map(entry => <article className="admin-user-row" key={entry.id}>
-        <span>{entry.status.toUpperCase()} · {entry.content_type.replaceAll("_", " ").toUpperCase()}</span>
+        <span>{entry.status.toUpperCase()} · {entry.content_type.replaceAll("_", " ").toUpperCase()}{entry.scheduled_at ? " · " + new Date(entry.scheduled_at).toLocaleString() : ""}</span>
         <label>Title<input value={entry.title} disabled={!canEdit || busy === entry.id} onChange={e => setItems(old => old.map(x => x.id === entry.id ? { ...x, title: e.target.value } : x))}/></label>
         <label>Summary<textarea rows={2} value={entry.summary} disabled={!canEdit || busy === entry.id} onChange={e => setItems(old => old.map(x => x.id === entry.id ? { ...x, summary: e.target.value } : x))}/></label>
         <label>Body<textarea rows={5} value={entry.body} disabled={!canEdit || busy === entry.id} onChange={e => setItems(old => old.map(x => x.id === entry.id ? { ...x, body: e.target.value } : x))}/></label>
-        {canEdit && <div className="admin-user-actions"><button type="button" disabled={busy !== ""} onClick={() => save(entry)}>{busy === entry.id ? "Saving…" : "Save changes"}</button>{canPublish && entry.status !== "published" && <button type="button" disabled={busy !== ""} onClick={() => setStatus(entry, "publish")}>Publish</button>}{canPublish && entry.status !== "archived" && <button type="button" disabled={busy !== ""} onClick={() => setStatus(entry, "archive")}>Archive</button>}{entry.status === "published" && <Link href={"/news/" + entry.slug}>View public article</Link>}<button type="button" disabled={busy !== "" || historyLoading === entry.id} onClick={() => loadHistory(entry)}>{historyLoading === entry.id ? "Loading history…" : "Revision history"}</button></div>}
+        {canEdit && <div className="admin-user-actions"><button type="button" disabled={busy !== ""} onClick={() => save(entry)}>{busy === entry.id ? "Saving…" : "Save changes"}</button>{canPublish && entry.status !== "published" && <button type="button" disabled={busy !== ""} onClick={() => setStatus(entry, "publish")}>Publish now</button>}{canPublish && entry.status !== "published" && <><label>Schedule publication<input aria-label={"Schedule publication for " + entry.title} type="datetime-local" value={scheduleInputs[entry.id] ?? ""} onChange={e => setScheduleInputs(old => ({ ...old, [entry.id]: e.target.value }))}/></label><button type="button" disabled={busy !== "" || !scheduleInputs[entry.id]} onClick={() => schedule(entry)}>Schedule</button></>}{canPublish && entry.status !== "archived" && <button type="button" disabled={busy !== ""} onClick={() => setStatus(entry, "archive")}>Archive</button>}{entry.status === "published" && <Link href={"/news/" + entry.slug}>View public article</Link>}<button type="button" disabled={busy !== "" || historyLoading === entry.id} onClick={() => loadHistory(entry)}>{historyLoading === entry.id ? "Loading history…" : "Revision history"}</button></div>}
         {history[entry.id] && <section aria-label="Revision history" className="admin-revision-history">
           <h3>Revision history ({history[entry.id].length})</h3>
           {!history[entry.id].length && <p>No saved revisions yet.</p>}
