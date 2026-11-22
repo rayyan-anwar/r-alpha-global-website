@@ -17,16 +17,12 @@ export const metadata: Metadata = {
     "Engineering Tomorrow. Creating Possibilities. Explore R-Alpha's developing ecosystem across AI, software, food technology, commerce and wellness.",
   applicationName: "R-Alpha",
   category: "technology",
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     siteName: "R-Alpha",
     title: "R-Alpha | Engineering Tomorrow. Creating Possibilities.",
     description:
       "Explore R-Alpha's developing ecosystem across AI, software, food technology, commerce and wellness.",
-    url: "/",
     images: [{ url: "/favicon.svg", alt: "R-Alpha brand mark" }],
   },
   twitter: {
