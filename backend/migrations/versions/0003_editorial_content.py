@@ -14,7 +14,7 @@ def upgrade() -> None:
         "content_entries",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
         sa.Column("author_user_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
-        sa.Column("slug", sa.String(180), nullable=False, unique=True),
+        sa.Column("slug", sa.String(180), nullable=False),
         sa.Column("title", sa.String(240), nullable=False),
         sa.Column("summary", sa.String(1000), nullable=False, server_default=""),
         sa.Column("body", sa.Text(), nullable=False, server_default=""),
@@ -24,7 +24,7 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
     )
-    op.create_index("ix_content_entries_slug", "content_entries", ["slug"])
+    op.create_index("ix_content_entries_slug", "content_entries", ["slug"], unique=True)
     op.create_index("ix_content_entries_status", "content_entries", ["status"])
     op.create_index("ix_content_entries_content_type", "content_entries", ["content_type"])
     op.create_index("ix_content_entries_status_published_at", "content_entries", ["status", "published_at"])
