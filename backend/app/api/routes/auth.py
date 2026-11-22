@@ -71,6 +71,22 @@ def _verify_mfa(user: User, code: str) -> bool:
         return True
     return False
 
+@router.get("/csrf")
+def csrf_token(request: Request, response: Response) -> dict:
+    token = request.cookies.get("ralpha_csrf")
+    if not token or not __import__("app.core.csrf", fromlist=["verify_csrf_token"]).verify_csrf_token(token):
+        token = create_csrf_token()
+        response.set_cookie(
+            key="ralpha_csrf",
+            value=token,
+            max_age=settings.access_token_minutes * 60,
+            path="/api",
+            secure=settings.session_cookie_secure,
+            httponly=True,
+            samesite=settings.session_cookie_samesite.lower(),
+        )
+    return {"csrf_token": token}
+
 @router.post("/login")
 def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)) -> dict:
     attempt_keys = _login_keys(request, payload.email)
@@ -107,13 +123,13 @@ def login(payload: LoginRequest, request: Request, response: Response, db: Sessi
     response.set_cookie(
         key="ralpha_csrf",
         value=csrf_token,
-        httponly=False,
-        path="/",
+        httponly=True,
+        path="/api",
         secure=settings.session_cookie_secure,
         samesite=settings.session_cookie_samesite.lower(),
         max_age=expires,
     )
-    return {"authenticated": True, "expires_in": expires}
+    return {"authenticated": True, "expires_in": expires, "csrf_token": csrf_token}
 
 @router.post("/mfa/setup")
 def setup_mfa(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
@@ -174,7 +190,7 @@ def logout(request: Request, response: Response, user: User = Depends(get_curren
         db.add(AuditLog(actor_user_id=user.id, action="auth.logout", resource_type="user", resource_id=str(user.id), details={"session_id": str(session_id)}))
         db.commit()
     response.delete_cookie("ralpha_admin_session", path="/api", secure=settings.session_cookie_secure, httponly=True, samesite=settings.session_cookie_samesite.lower())
-    response.delete_cookie("ralpha_csrf", path="/", secure=settings.session_cookie_secure, httponly=False, samesite=settings.session_cookie_samesite.lower())
+    response.delete_cookie("ralpha_csrf", path="/api", secure=settings.session_cookie_secure, httponly=True, samesite=settings.session_cookie_samesite.lower())
     return None
 
 def _current_session_id(request: Request, credentials: HTTPAuthorizationCredentials | None) -> UUID:
