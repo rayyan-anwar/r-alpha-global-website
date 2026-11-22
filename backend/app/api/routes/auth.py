@@ -16,6 +16,8 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
     password_ok = verify_password(payload.password, stored_hash)
     if user is None or not password_ok or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
+    if user.mfa_enabled:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="MFA verification is required but is not configured yet")
     role = db.get(Role, user.role_id) if user.role_id else None
     if role is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account role is not configured")
