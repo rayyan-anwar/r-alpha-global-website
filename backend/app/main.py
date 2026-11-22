@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
+from app.core.middleware import SecurityHeadersMiddleware
 from app.api.routes.auth import router as auth_router
 from app.api.routes.admin import router as admin_router
 from app.api.routes.admin_pages import router as admin_pages_router
@@ -10,6 +11,7 @@ from app.api.routes.contact import router as contact_router
 from app.api.routes.ventures import router as ventures_router
 
 app = FastAPI(title="R-Alpha Website API", version="0.3.0")
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
