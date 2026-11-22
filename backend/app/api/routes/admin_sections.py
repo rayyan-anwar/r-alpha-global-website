@@ -38,7 +38,7 @@ def list_sections(page_id: UUID, user: User = Depends(require_roles("super_admin
     return [{"id": str(s.id), "section_type": s.section_type, "heading": s.heading, "body": s.body, "position": s.position, "is_visible": s.is_visible} for s in page.sections]
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_section(page_id: str, payload: SectionCreate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
+def create_section(page_id: UUID, payload: SectionCreate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
     if db.get(Page, page_id) is None:
         raise HTTPException(status_code=404, detail="Page not found")
     page = db.get(Page, page_id)
@@ -52,7 +52,7 @@ def create_section(page_id: str, payload: SectionCreate, user: User = Depends(re
     return {"id": str(section.id), "section_type": section.section_type, "position": section.position}
 
 @router.patch("/{section_id}")
-def update_section(page_id: str, section_id: UUID, payload: SectionUpdate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
+def update_section(page_id: UUID, section_id: UUID, payload: SectionUpdate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
     section = db.get(PageSection, section_id)
     if section is None or section.page_id != page_id:
         raise HTTPException(status_code=404, detail="Section not found")
@@ -75,7 +75,7 @@ class SectionOrder(BaseModel):
         return self
 
 @router.put("/reorder")
-def reorder_sections(page_id: str, payload: SectionOrder, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
+def reorder_sections(page_id: UUID, payload: SectionOrder, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
@@ -93,8 +93,8 @@ def reorder_sections(page_id: str, payload: SectionOrder, user: User = Depends(r
 
 @router.delete("/{section_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_section(
-    page_id: str,
-    section_id: str,
+    page_id: UUID,
+    section_id: UUID,
     user: User = Depends(require_roles(*EDIT_ROLES)),
     db: Session = Depends(get_db),
 ) -> Response:
@@ -102,10 +102,10 @@ def delete_section(
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
     section = db.get(PageSection, section_id)
-    if section is None or str(section.page_id) != page_id:
+    if section is None or section.page_id != page_id:
         raise HTTPException(status_code=404, detail="Section not found")
     capture_page_revision(db, page, user, "before_section_delete")
-    db.add(AuditLog(actor_user_id=user.id, action="page_section.delete", resource_type="page_section", resource_id=str(section.id), details={"page_id": page_id}))
+    db.add(AuditLog(actor_user_id=user.id, action="page_section.delete", resource_type="page_section", resource_id=str(section.id), details={"page_id": str(page_id)}))
     db.delete(section)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
