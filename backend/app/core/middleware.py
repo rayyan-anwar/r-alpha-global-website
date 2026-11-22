@@ -17,6 +17,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 from fastapi.responses import JSONResponse
 from app.core.config import settings
+from app.core.csrf import verify_csrf_token
 
 class TrustedOriginMiddleware(BaseHTTPMiddleware):
     """Reject cross-origin browser mutations before they reach application routes."""
@@ -30,4 +31,17 @@ class TrustedOriginMiddleware(BaseHTTPMiddleware):
                     status_code=403,
                     content={"detail": "Untrusted request origin"},
                 )
+            if request.cookies.get("ralpha_admin_session"):
+                csrf_cookie = request.cookies.get("ralpha_csrf")
+                csrf_header = request.headers.get("x-csrf-token")
+                if (
+                    origin not in settings.allowed_origins
+                    or not csrf_cookie
+                    or csrf_header != csrf_cookie
+                    or not verify_csrf_token(csrf_cookie)
+                ):
+                    return JSONResponse(
+                        status_code=403,
+                        content={"detail": "CSRF validation failed"},
+                    )
         return await call_next(request)
