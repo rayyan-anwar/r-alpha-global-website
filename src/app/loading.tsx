@@ -1,0 +1,1 @@
+export default function Loading(){return <main className="profile-shell" aria-label="Loading"><div className="profile-kicker">R-ALPHA · GLOBAL ECOSYSTEM</div><h1>Loading<span style={{color:"#c8a96a"}}>.</span></h1><p className="profile-intro">Preparing this page…</p></main>}
