@@ -1,1 +1,10 @@
-node_modules\n.next\n.env*\n!.env.example\n.DS_Store\ncoverage\n
+node_modules
+.next
+.env*
+!.env.example
+.DS_Store
+coverage
+
+# Database backups contain private data and must never be committed.
+backend/backups/
+*.dump
