@@ -1,6 +1,22 @@
-from starlette.middleware.base import BaseHTTPMiddleware
+import re\nimport time\nfrom uuid import uuid4\nfrom starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
+
+
+class RequestObservabilityMiddleware(BaseHTTPMiddleware):
+    """Attach a safe correlation ID and prevent caching private API responses."""
+
+    async def dispatch(self, request: Request, call_next) -> Response:
+        supplied = request.headers.get("x-request-id", "")
+        request_id = supplied if re.fullmatch(r"[A-Za-z0-9_-]{8,64}", supplied) else uuid4().hex
+        started = time.perf_counter()
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        if request.url.path.startswith(("/api/auth", "/api/admin")):
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["Pragma"] = "no-cache"
+        response.headers["Server-Timing"] = f"app;dur={(time.perf_counter() - started) * 1000:.1f}"
+        return response
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> Response:
