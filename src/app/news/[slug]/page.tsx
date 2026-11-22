@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 type Article = { slug: string; title: string; summary: string; body: string; content_type: string; published_at: string | null };
@@ -13,6 +14,17 @@ async function getArticle(slug: string): Promise<Article | null> {
   } catch {
     return null;
   }
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const article = await getArticle(slug);
+  if (!article) return { title: "Article not found" };
+  return {
+    title: article.title,
+    description: article.summary,
+    openGraph: { type: "article", title: article.title, description: article.summary },
+  };
 }
 
 export default async function NewsArticlePage({ params }: { params: Promise<{ slug: string }> }) {
