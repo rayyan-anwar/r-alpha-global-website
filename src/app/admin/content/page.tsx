@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useAdminSession } from "@/components/admin-session";
 
 type Entry = { id: string; slug: string; title: string; summary: string; body: string; content_type: string; status: string; published_at: string | null };
+type Revision = { id: string; action: string; actor_user_id: string | null; created_at: string };
 const types = ["news", "announcement", "research_update", "press_release", "careers"];
 
 export default function ContentAdmin() {
@@ -16,7 +17,7 @@ export default function ContentAdmin() {
   const [body, setBody] = useState("");
   const [type, setType] = useState("news");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState("");
+  const [busy, setBusy] = useState("");\n  const [history, setHistory] = useState<Record<string, Revision[]>>({});\n  const [historyLoading, setHistoryLoading] = useState("");
   const load = useCallback(async () => setItems(await request<Entry[]>("/api/admin/content")), [request]);
   useEffect(() => { if (token) load().catch(e => setError(e instanceof Error ? e.message : "Could not load editorial entries.")); }, [token, load]);
 
@@ -45,6 +46,25 @@ export default function ContentAdmin() {
     finally { setBusy(""); }
   }
 
+  async function loadHistory(entry: Entry) {
+    setHistoryLoading(entry.id); setError("");
+    try {
+      const rows = await request<Revision[]>("/api/admin/content/" + entry.id + "/revisions");
+      setHistory(old => ({ ...old, [entry.id]: rows }));
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not load revision history."); }
+    finally { setHistoryLoading(""); }
+  }
+
+  async function restore(entry: Entry, revision: Revision) {
+    if (!window.confirm("Restore this revision? Current content will be saved as a new revision first.")) return;
+    setBusy(entry.id); setError("");
+    try {
+      await request("/api/admin/content/" + entry.id + "/revisions/" + revision.id + "/restore", { method: "POST" });
+      await load(); await loadHistory(entry);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not restore revision."); }
+    finally { setBusy(""); }
+  }
+
   const canEdit = ["super_admin", "website_admin", "content_editor"].includes(user?.role ?? "");
   const canPublish = ["super_admin", "website_admin"].includes(user?.role ?? "");
   return <main className="profile-shell">
@@ -68,7 +88,15 @@ export default function ContentAdmin() {
         <label>Title<input value={entry.title} disabled={!canEdit || busy === entry.id} onChange={e => setItems(old => old.map(x => x.id === entry.id ? { ...x, title: e.target.value } : x))}/></label>
         <label>Summary<textarea rows={2} value={entry.summary} disabled={!canEdit || busy === entry.id} onChange={e => setItems(old => old.map(x => x.id === entry.id ? { ...x, summary: e.target.value } : x))}/></label>
         <label>Body<textarea rows={5} value={entry.body} disabled={!canEdit || busy === entry.id} onChange={e => setItems(old => old.map(x => x.id === entry.id ? { ...x, body: e.target.value } : x))}/></label>
-        {canEdit && <div className="admin-user-actions"><button type="button" disabled={busy !== ""} onClick={() => save(entry)}>{busy === entry.id ? "Saving…" : "Save changes"}</button>{canPublish && entry.status !== "published" && <button type="button" disabled={busy !== ""} onClick={() => setStatus(entry, "publish")}>Publish</button>}{canPublish && entry.status !== "archived" && <button type="button" disabled={busy !== ""} onClick={() => setStatus(entry, "archive")}>Archive</button>}{entry.status === "published" && <Link href={"/news/" + entry.slug}>View public article</Link>}</div>}
+        {canEdit && <div className="admin-user-actions"><button type="button" disabled={busy !== ""} onClick={() => save(entry)}>{busy === entry.id ? "Saving…" : "Save changes"}</button>{canPublish && entry.status !== "published" && <button type="button" disabled={busy !== ""} onClick={() => setStatus(entry, "publish")}>Publish</button>}{canPublish && entry.status !== "archived" && <button type="button" disabled={busy !== ""} onClick={() => setStatus(entry, "archive")}>Archive</button>}{entry.status === "published" && <Link href={"/news/" + entry.slug}>View public article</Link>}<button type="button" disabled={busy !== "" || historyLoading === entry.id} onClick={() => loadHistory(entry)}>{historyLoading === entry.id ? "Loading history…" : "Revision history"}</button></div>
+        {history[entry.id] && <section aria-label="Revision history" className="admin-revision-history">
+          <h3>Revision history ({history[entry.id].length})</h3>
+          {!history[entry.id].length && <p>No saved revisions yet.</p>}
+          {history[entry.id].map(revision => <div className="admin-user-actions" key={revision.id}>
+            <span>{revision.action.replaceAll("_", " ")} · {new Date(revision.created_at).toLocaleString()}</span>
+            {canPublish && <button type="button" disabled={busy !== ""} onClick={() => restore(entry, revision)}>Restore this version</button>}
+          </div>)}
+        </section>}
       </article>)}</div>
       {!items.length && <p>No editorial entries yet.</p>}
     </>}
