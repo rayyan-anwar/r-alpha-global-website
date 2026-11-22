@@ -3,5 +3,6 @@ from app.models.venture import Venture
 from app.models.contact import ContactInquiry
 from app.models.identity import User, Role, AuditLog
 from app.models.revision import PageRevision
+from app.models.editorial import ContentEntry
 
-__all__ = ["Page", "PageSection", "Venture", "ContactInquiry", "User", "Role", "AuditLog", "PageRevision"]
+__all__ = ["Page", "PageSection", "Venture", "ContactInquiry", "User", "Role", "AuditLog", "PageRevision", "ContentEntry"]
