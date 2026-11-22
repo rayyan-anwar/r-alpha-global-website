@@ -5,12 +5,27 @@ from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, decode_access_token, verify_password
+from app.core.mfa import encrypt_totp_secret, decrypt_totp_secret, new_totp_secret, provisioning_uri, verify_totp, create_recovery_codes, consume_recovery_code
+from app.core.config import settings
 from app.db.session import get_db
 from app.models.identity import User, Role, AuditLog, AdminSession
-from app.schemas.auth import LoginRequest, TokenResponse
+from app.schemas.auth import LoginRequest, TokenResponse, MfaCodeRequest
 from app.api.dependencies import get_current_user, bearer
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
+
+def _verify_mfa(user: User, code: str) -> bool:
+    if user.mfa_secret_encrypted:
+        try:
+            if verify_totp(decrypt_totp_secret(user.mfa_secret_encrypted), code):
+                return True
+        except ValueError:
+            return False
+    remaining = consume_recovery_code(code, user.mfa_recovery_codes or [])
+    if remaining is not None:
+        user.mfa_recovery_codes = remaining
+        return True
+    return False
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
@@ -19,28 +34,58 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
     password_ok = verify_password(payload.password, stored_hash)
     if user is None or not password_ok or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
-    if user.mfa_enabled:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="MFA verification is required but is not configured yet")
+    if user.mfa_enabled and (not payload.mfa_code or not _verify_mfa(user, payload.mfa_code)):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="A valid authenticator or recovery code is required")
     role = db.get(Role, user.role_id) if user.role_id else None
     if role is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account role is not configured")
     session_id = uuid4()
     token, expires = create_access_token(str(user.id), role.name, str(session_id))
-    db.add(AdminSession(
-        id=session_id,
-        user_id=user.id,
-        expires_at=datetime.now(timezone.utc) + timedelta(seconds=expires),
-    ))
-    db.add(AuditLog(actor_user_id=user.id, action="auth.login", resource_type="user", resource_id=str(user.id), details={}))
+    db.add(AdminSession(id=session_id, user_id=user.id, expires_at=datetime.now(timezone.utc) + timedelta(seconds=expires)))
+    db.add(AuditLog(actor_user_id=user.id, action="auth.login", resource_type="user", resource_id=str(user.id), details={"mfa": user.mfa_enabled}))
     db.commit()
     return TokenResponse(access_token=token, expires_in=expires)
 
+@router.post("/mfa/setup")
+def setup_mfa(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+    if user.mfa_enabled:
+        raise HTTPException(status_code=409, detail="MFA is already enabled")
+    secret = new_totp_secret()
+    user.mfa_pending_secret_encrypted = encrypt_totp_secret(secret)
+    db.add(AuditLog(actor_user_id=user.id, action="auth.mfa_setup_started", resource_type="user", resource_id=str(user.id), details={}))
+    db.commit()
+    return {"secret": secret, "otpauth_uri": provisioning_uri(secret, user.email), "issuer": "R-Alpha Admin"}
+
+@router.post("/mfa/enable")
+def enable_mfa(payload: MfaCodeRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+    if user.mfa_enabled or not user.mfa_pending_secret_encrypted:
+        raise HTTPException(status_code=409, detail="Start MFA setup before confirming")
+    secret = decrypt_totp_secret(user.mfa_pending_secret_encrypted)
+    if not verify_totp(secret, payload.code):
+        raise HTTPException(status_code=400, detail="Invalid authenticator code")
+    codes, hashes = create_recovery_codes()
+    user.mfa_secret_encrypted = user.mfa_pending_secret_encrypted
+    user.mfa_pending_secret_encrypted = None
+    user.mfa_recovery_codes = hashes
+    user.mfa_enabled = True
+    db.add(AuditLog(actor_user_id=user.id, action="auth.mfa_enabled", resource_type="user", resource_id=str(user.id), details={"recovery_codes_issued": len(codes)}))
+    db.commit()
+    return {"enabled": True, "recovery_codes": codes, "warning": "Save these codes now. They will not be shown again."}
+
+@router.post("/mfa/disable")
+def disable_mfa(payload: MfaCodeRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+    if not user.mfa_enabled or not _verify_mfa(user, payload.code):
+        raise HTTPException(status_code=400, detail="Valid MFA code required")
+    user.mfa_enabled = False
+    user.mfa_secret_encrypted = None
+    user.mfa_pending_secret_encrypted = None
+    user.mfa_recovery_codes = []
+    db.add(AuditLog(actor_user_id=user.id, action="auth.mfa_disabled", resource_type="user", resource_id=str(user.id), details={}))
+    db.commit()
+    return {"enabled": False}
+
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(
-    user: User = Depends(get_current_user),
-    credentials: HTTPAuthorizationCredentials = Depends(bearer),
-    db: Session = Depends(get_db),
-):
+def logout(user: User = Depends(get_current_user), credentials: HTTPAuthorizationCredentials = Depends(bearer), db: Session = Depends(get_db)):
     try:
         session_id = UUID(decode_access_token(credentials.credentials)["sid"])
     except Exception:
@@ -52,7 +97,6 @@ def logout(
         db.commit()
     return None
 
-
 def _current_session_id(credentials: HTTPAuthorizationCredentials) -> UUID:
     try:
         return UUID(decode_access_token(credentials.credentials)["sid"])
@@ -60,54 +104,19 @@ def _current_session_id(credentials: HTTPAuthorizationCredentials) -> UUID:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid session")
 
 @router.get("/sessions")
-def list_sessions(
-    user: User = Depends(get_current_user),
-    credentials: HTTPAuthorizationCredentials = Depends(bearer),
-    db: Session = Depends(get_db),
-) -> dict:
+def list_sessions(user: User = Depends(get_current_user), credentials: HTTPAuthorizationCredentials = Depends(bearer), db: Session = Depends(get_db)) -> dict:
     current_id = _current_session_id(credentials)
-    rows = db.scalars(
-        select(AdminSession)
-        .where(AdminSession.user_id == user.id)
-        .order_by(AdminSession.created_at.desc())
-        .limit(100)
-    ).all()
-    return {
-        "items": [{
-            "id": str(row.id),
-            "created_at": row.created_at.isoformat(),
-            "expires_at": row.expires_at.isoformat(),
-            "revoked": row.revoked_at is not None,
-            "current": row.id == current_id,
-        } for row in rows],
-        "total": len(rows),
-    }
+    rows = db.scalars(select(AdminSession).where(AdminSession.user_id == user.id).order_by(AdminSession.created_at.desc()).limit(100)).all()
+    return {"items": [{"id": str(row.id), "created_at": row.created_at.isoformat(), "expires_at": row.expires_at.isoformat(), "revoked": row.revoked_at is not None, "current": row.id == current_id} for row in rows], "total": len(rows)}
 
 @router.post("/sessions/revoke-others")
-def revoke_other_sessions(
-    user: User = Depends(get_current_user),
-    credentials: HTTPAuthorizationCredentials = Depends(bearer),
-    db: Session = Depends(get_db),
-) -> dict:
+def revoke_other_sessions(user: User = Depends(get_current_user), credentials: HTTPAuthorizationCredentials = Depends(bearer), db: Session = Depends(get_db)) -> dict:
     current_id = _current_session_id(credentials)
     now = datetime.now(timezone.utc)
-    rows = db.scalars(
-        select(AdminSession).where(
-            AdminSession.user_id == user.id,
-            AdminSession.id != current_id,
-            AdminSession.revoked_at.is_(None),
-            AdminSession.expires_at > now,
-        )
-    ).all()
+    rows = db.scalars(select(AdminSession).where(AdminSession.user_id == user.id, AdminSession.id != current_id, AdminSession.revoked_at.is_(None), AdminSession.expires_at > now)).all()
     for row in rows:
         row.revoked_at = now
-    db.add(AuditLog(
-        actor_user_id=user.id,
-        action="auth.sessions_revoke_others",
-        resource_type="user",
-        resource_id=str(user.id),
-        details={"revoked_count": len(rows)},
-    ))
+    db.add(AuditLog(actor_user_id=user.id, action="auth.sessions_revoke_others", resource_type="user", resource_id=str(user.id), details={"revoked_count": len(rows)}))
     db.commit()
     return {"revoked_count": len(rows)}
 
