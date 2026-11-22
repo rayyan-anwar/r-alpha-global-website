@@ -1,3 +1,4 @@
+from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -33,7 +34,7 @@ def create_page(payload: PageCreate, user: User = Depends(require_roles(*EDIT_RO
     return {"id": str(page.id), "slug": page.slug, "title": page.title, "status": page.status}
 
 @router.patch("/{page_id}")
-def update_page(page_id: str, payload: PageUpdate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
+def update_page(page_id: UUID, payload: PageUpdate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
@@ -104,7 +105,7 @@ def list_page_revisions(
 @router.post("/{page_id}/revisions/{revision_id}/restore")
 def restore_page_revision(
     page_id: str,
-    revision_id: str,
+    revision_id: UUID,
     user: User = Depends(require_roles("super_admin", "website_admin")),
     db: Session = Depends(get_db),
 ) -> dict:
