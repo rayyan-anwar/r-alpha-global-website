@@ -129,6 +129,7 @@ def publish_content(entry_id: str, user: User = Depends(require_roles(*PUBLISH_R
     capture_revision(db, entry, user, "before_publish")
     entry.status = "published"
     entry.published_at = datetime.now(timezone.utc)
+    entry.scheduled_at = None
     db.add(AuditLog(actor_user_id=user.id, action="content.publish", resource_type="content_entry", resource_id=str(entry.id), details={}))
     db.commit()
     db.refresh(entry)
@@ -142,6 +143,7 @@ def archive_content(entry_id: str, user: User = Depends(require_roles(*PUBLISH_R
         raise HTTPException(status_code=404, detail="Content entry not found")
     capture_revision(db, entry, user, "before_archive")
     entry.status = "archived"
+    entry.scheduled_at = None
     db.add(AuditLog(actor_user_id=user.id, action="content.archive", resource_type="content_entry", resource_id=str(entry.id), details={}))
     db.commit()
     db.refresh(entry)
@@ -185,6 +187,8 @@ def restore_content_revision(
     entry.status = data.get("status", "draft")
     published_at = data.get("published_at")
     entry.published_at = datetime.fromisoformat(published_at) if published_at else None
+    scheduled_at = data.get("scheduled_at")
+    entry.scheduled_at = datetime.fromisoformat(scheduled_at) if scheduled_at else None
     db.add(AuditLog(actor_user_id=user.id, action="content.restore", resource_type="content_entry", resource_id=str(entry.id), details={"revision_id": str(revision.id)}))
     try:
         db.commit()
