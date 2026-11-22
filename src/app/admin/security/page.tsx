@@ -10,7 +10,7 @@ const controls = [
   ["Administrative audit logging", "Implemented for recorded actions"],
   ["Contact form honeypot", "Basic spam trap implemented"],
   ["Multi-factor authentication", "TOTP API, encrypted secrets, one-time recovery codes and login verification"],
-  ["Login throttling and distributed rate limiting", "Pending"],
+  ["Login throttling", "Implemented with atomic PostgreSQL counter, five attempts per 15-minute window per IP/account pair"],
   ["Database-backed session expiry and revocation", "Implemented"],
   ["CSRF strategy and monitoring", "Pending"],
   ["Backups and recovery drills", "Pending"],
@@ -66,7 +66,7 @@ export default function SecurityAdmin() {
       </section>}
       {!user && <div className="admin-warning">Sign in to configure MFA for your administrator account.</div>}
       <div className="admin-list">{controls.map(([item,status],i)=><div key={item}><span>{String(i+1).padStart(2,"0")}</span><b>{item}</b><small>{status}</small></div>)}</div>
-      <div className="admin-warning">Production deployment still requires a unique Fernet-compatible MFA_ENCRYPTION_KEY, HttpOnly cookie sessions, login rate limiting, CSRF protection, monitoring, tested backups and independent security review. The development encryption key is public and must never be used in production. Access tokens remain in browser memory.</div>
+      <div className="admin-warning">Production deployment still requires a unique Fernet-compatible MFA_ENCRYPTION_KEY, HttpOnly cookie sessions, CSRF protection, monitoring, tested backups and independent security review. The development encryption key is public and must never be used in production. Access tokens remain in browser memory.</div>
     </main>
   );
 }
