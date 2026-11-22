@@ -28,7 +28,7 @@ const sourceFiles = [
 const missing = [];
 for (const file of sourceFiles) {
   const source = readFileSync(file, "utf8");
-  const pattern = /href=["'](\\/[^"'#?]*)/g;
+  const pattern = /href=["']([/][^"'#?]*)/g;
   for (const match of source.matchAll(pattern)) {
     const hrefPath = match[1] || "/";
     if (!routeExists(hrefPath)) missing.push({ file: path.relative(root, file), href: hrefPath });
@@ -40,7 +40,7 @@ if (!existsSync(profileFile)) {
   missing.push({ file: "src/app/ventures/[slug]/page.tsx", href: "dynamic venture route" });
 } else {
   const profiles = readFileSync(profileFile, "utf8");
-  const slugs = [...profiles.matchAll(/^"([^"]+)":\\{/gm)].map((match) => match[1]);
+  const slugs = [...profiles.matchAll(/^"([^"]+)":[{]/gm)].map((match) => match[1]);
   if (slugs.length !== 8) missing.push({ file: path.relative(root, profileFile), href: `expected 8 venture profiles, found ${slugs.length}` });
 }
 
