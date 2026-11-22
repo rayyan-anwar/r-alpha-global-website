@@ -5,7 +5,7 @@ This repository is not production-deployed. Complete and verify every item befor
 ## Local backend
 
 1. Copy `backend/.env.example` to `backend/.env`.
-2. Replace example secrets with unique random values; configure a Fernet-compatible `MFA_ENCRYPTION_KEY`.
+2. Replace example secrets with unique random values. Generate `MFA_ENCRYPTION_KEY` with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` and keep the value backed up securely. The API container now requires this variable at startup.
 3. Keep `backend/.env` out of Git.
 4. Start services from the backend directory with Docker Compose.
 5. Run Alembic migrations explicitly before using CMS APIs.
@@ -19,9 +19,13 @@ This repository is not production-deployed. Complete and verify every item befor
 - Database-backed administrator sessions, expiry checks, revocation and audit events.
 - Exact-origin CORS configuration and baseline security response headers.
 
+## Container configuration
+
+Docker Compose passes `MFA_ENCRYPTION_KEY` into the API and fails fast if it is missing. The backend environment example documents key generation. Losing this key makes existing encrypted TOTP seeds undecryptable, so store it in a managed secret store and include it in the protected recovery procedure.
+
 ## Production gates
 
-- Set `APP_ENV=production`, unique JWT and MFA encryption secrets, and exact HTTPS frontend origins.
+- Set `APP_ENV=production`, unique JWT and valid Fernet MFA encryption secrets, and exact HTTPS frontend origins. Production startup rejects the development MFA key and malformed Fernet keys.
 - Put the API behind a TLS-terminating reverse proxy; do not expose the database port. Configure trusted proxy handling before relying on client IP limits.
 - Implement HttpOnly cookie sessions and a CSRF strategy; current browser authentication still uses an in-memory bearer token.
 - Decide whether PostgreSQL throttling is sufficient for the deployment topology or replace it with a shared Redis limiter for multi-region/multi-database deployments.
