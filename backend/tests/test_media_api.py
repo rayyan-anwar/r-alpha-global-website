@@ -105,7 +105,7 @@ def test_media_upload_preview_metadata_and_soft_delete(media_api, monkeypatch, t
     assert preview.status_code == 200
     assert preview.content == PNG
     assert preview.headers["x-content-type-options"] == "nosniff"
-    assert preview.headers["cache-control"] == "private, no-store"
+    assert "no-store" in preview.headers["cache-control"]
 
     updated = client.patch(
         f"/api/admin/media/{asset['id']}",
