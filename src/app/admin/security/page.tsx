@@ -7,7 +7,7 @@ const controls = [
   ["Contact form honeypot", "Basic spam trap implemented"],
   ["Multi-factor authentication", "Pending"],
   ["Login throttling and distributed rate limiting", "Pending"],
-  ["HttpOnly sessions and session revocation", "Pending"],
+  ["Database-backed session expiry and revocation", "Session checks and logout revocation implemented"],
   ["CSRF strategy and monitoring", "Pending"],
   ["Backups and recovery drills", "Pending"],
   ["Upload validation and malware scanning", "Pending"],
@@ -32,7 +32,7 @@ export default function SecurityAdmin() {
         ))}
       </div>
       <div className="admin-warning">
-        Production access remains blocked until MFA, secure browser sessions, rate limiting, monitoring, tested backups and independent security review are complete.
+        Production access remains blocked until MFA, secure HttpOnly browser sessions, login rate limiting, monitoring, tested backups and independent security review are complete. Access tokens are currently held in browser memory and are not an HttpOnly-cookie session.
       </div>
     </main>
   );
