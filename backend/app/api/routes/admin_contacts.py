@@ -2,7 +2,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import require_roles
@@ -25,12 +25,12 @@ def list_contact_inquiries(
     status_filter: InquiryStatus | None = Query(default=None, alias="status"),
     user: User = Depends(require_roles("super_admin", "website_admin", "analyst")),
     db: Session = Depends(get_db),
-) -> list[dict]:
-    statement = select(ContactInquiry).order_by(ContactInquiry.created_at.desc()).offset(offset).limit(limit)
-    if status_filter:
-        statement = statement.where(ContactInquiry.status == status_filter)
+) -> dict:
+    filters = [ContactInquiry.status == status_filter] if status_filter else []
+    total = db.scalar(select(func.count(ContactInquiry.id)).where(*filters)) or 0
+    statement = select(ContactInquiry).where(*filters).order_by(ContactInquiry.created_at.desc()).offset(offset).limit(limit)
     rows = db.scalars(statement).all()
-    return [
+    return {"items": [
         {
             "id": str(row.id),
             "name": row.name,
@@ -41,7 +41,7 @@ def list_contact_inquiries(
             "created_at": row.created_at.isoformat(),
         }
         for row in rows
-    ]
+    ], "total": total, "limit": limit, "offset": offset}
 
 
 @router.patch("/{inquiry_id}/status")
