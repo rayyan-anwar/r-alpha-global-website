@@ -74,3 +74,23 @@ def test_csrf_bootstrap_reuses_valid_cookie():
     assert response.status_code == 200
     assert response.json()["csrf_token"] == token
     assert "set-cookie" not in response.headers
+
+
+def test_request_observability_adds_correlation_and_timing_headers():
+    response = client.get("/health", headers={"X-Request-ID": "trace-id-123456"})
+    assert response.headers["x-request-id"] == "trace-id-123456"
+    assert response.headers["server-timing"].startswith("app;dur=")
+
+
+def test_invalid_request_id_is_replaced():
+    response = client.get("/health", headers={"X-Request-ID": "bad value with spaces"})
+    assert response.status_code == 200
+    assert " " not in response.headers["x-request-id"]
+    assert len(response.headers["x-request-id"]) == 32
+
+
+def test_admin_api_responses_are_not_cacheable():
+    response = client.get("/api/auth/csrf")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["pragma"] == "no-cache"
