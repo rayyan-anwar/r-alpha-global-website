@@ -120,3 +120,8 @@ def test_editorial_text_fields_are_trimmed_on_create():
     payload = ContentCreate(slug="news-item", title="  News item  ", summary="  Summary  ")
     assert payload.title == "News item"
     assert payload.summary == "Summary"
+
+def test_content_revision_routes_are_registered():
+    paths = app.openapi()["paths"]
+    assert "/api/admin/content/{entry_id}/revisions" in paths
+    assert "/api/admin/content/{entry_id}/revisions/{revision_id}/restore" in paths
