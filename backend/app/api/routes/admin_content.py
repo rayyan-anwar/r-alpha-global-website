@@ -86,7 +86,7 @@ def update_content(entry_id: str, payload: ContentUpdate, user: User = Depends(r
 
 @router.post("/{entry_id}/schedule")
 def schedule_content(entry_id: str, payload: SchedulePayload, user: User = Depends(require_roles(*PUBLISH_ROLES)), db: Session = Depends(get_db)) -> dict:
-    entry = db.get(ContentEntry, entry_id)
+    entry = db.get(ContentEntry, UUID(entry_id))
     if entry is None:
         raise HTTPException(status_code=404, detail="Content entry not found")
     scheduled_at = payload.scheduled_at
@@ -120,7 +120,7 @@ def publish_due_content(user: User = Depends(require_roles("super_admin")), db: 
 
 @router.post("/{entry_id}/publish")
 def publish_content(entry_id: str, user: User = Depends(require_roles(*PUBLISH_ROLES)), db: Session = Depends(get_db)) -> dict:
-    entry = db.get(ContentEntry, entry_id)
+    entry = db.get(ContentEntry, UUID(entry_id))
     if entry is None:
         raise HTTPException(status_code=404, detail="Content entry not found")
     capture_revision(db, entry, user, "before_publish")
@@ -135,7 +135,7 @@ def publish_content(entry_id: str, user: User = Depends(require_roles(*PUBLISH_R
 
 @router.post("/{entry_id}/archive")
 def archive_content(entry_id: str, user: User = Depends(require_roles(*PUBLISH_ROLES)), db: Session = Depends(get_db)) -> dict:
-    entry = db.get(ContentEntry, entry_id)
+    entry = db.get(ContentEntry, UUID(entry_id))
     if entry is None:
         raise HTTPException(status_code=404, detail="Content entry not found")
     capture_revision(db, entry, user, "before_archive")
@@ -154,7 +154,7 @@ def list_content_revisions(
     user: User = Depends(require_roles("super_admin", "website_admin", "content_editor", "analyst")),
     db: Session = Depends(get_db),
 ) -> list[dict]:
-    entry = db.get(ContentEntry, entry_id)
+    entry = db.get(ContentEntry, UUID(entry_id))
     if entry is None:
         raise HTTPException(status_code=404, detail="Content entry not found")
     rows = db.scalars(select(ContentRevision).where(ContentRevision.content_entry_id == entry.id).order_by(ContentRevision.created_at.desc()).limit(limit)).all()
@@ -168,7 +168,7 @@ def restore_content_revision(
     user: User = Depends(require_roles(*PUBLISH_ROLES)),
     db: Session = Depends(get_db),
 ) -> dict:
-    entry = db.get(ContentEntry, entry_id)
+    entry = db.get(ContentEntry, UUID(entry_id))
     if entry is None:
         raise HTTPException(status_code=404, detail="Content entry not found")
     revision = db.get(ContentRevision, UUID(revision_id))
