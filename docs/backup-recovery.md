@@ -13,6 +13,20 @@ docker compose up -d db
 
 The script creates a PostgreSQL custom-format dump under `backend/backups/`, validates its archive index with `pg_restore --list`, restricts local permissions, and removes local dump files older than 14 days by default. Override `BACKUP_DIR` or `RETENTION_DAYS` as needed.\n\nFor an optional S3-compatible Amazon S3 destination, install and configure the AWS CLI using an IAM role or external credential provider, then set `AWS_S3_URI=s3://your-private-bucket/ralpha` in the shell before running the script. The script uploads using S3-managed AES-256 server-side encryption (`--sse AES256`). Keep the bucket private, enable versioning/object-lock as appropriate, restrict IAM access, and configure bucket lifecycle retention separately. The repository does not provision the bucket, IAM policy, schedule or alerts. A successful upload is not proof that a restore works.
 
+## Configure scheduled GitHub Actions backup
+
+The repository includes `.github/workflows/scheduled-database-backup.yml`. It runs daily at 20:23 UTC (02:23 IST the next day) and can also be started manually from Actions. Before enabling it, add these repository Actions secrets:
+
+- `BACKUP_DATABASE_URL`: PostgreSQL connection URL for a backup-only user with read access to required tables.
+- `BACKUP_AWS_REGION`: AWS region, e.g. `ap-south-1`.
+- `BACKUP_S3_BUCKET`: private S3 bucket name (bucket name only).
+- `BACKUP_AWS_ACCESS_KEY_ID` and `BACKUP_AWS_SECRET_ACCESS_KEY`: dedicated least-privilege credentials. Prefer OIDC role-based AWS authentication over long-lived keys for production; this workflow currently uses key secrets.
+
+Optional repository Actions variable:
+- `BACKUP_S3_PREFIX`: relative prefix for the backup objects.
+
+The workflow checks the dump using `pg_restore --list`, creates a SHA-256 checksum, uploads both files using S3 AES-256 server-side encryption, and checks uploaded dump size. It does not verify a restore, configure S3 bucket policy/versioning/retention, or alert on missed schedules. Configure these separately and perform an isolated restore drill before relying on this as disaster recovery.
+
 ## Restore a backup
 
 **Restore is destructive.** Confirm the target database and take a fresh backup before proceeding. Then:
