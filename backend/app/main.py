@@ -41,4 +41,4 @@ app.include_router(public_content_router, prefix="/api")
 
 @app.get("/health", tags=["system"])
 def health() -> dict[str, str]:
-    return {"status": "ok", "service": "r-alpha-website-api", "version": "0.3.0"}
+    return {"status": "ok", "service": "r-alpha-website-api", "version": "0.4.0"}
