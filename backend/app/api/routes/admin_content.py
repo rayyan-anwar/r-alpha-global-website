@@ -87,6 +87,40 @@ def update_content(entry_id: str, payload: ContentUpdate, user: User = Depends(r
     return serialize(entry)
 
 
+@router.post("/{entry_id}/schedule")
+def schedule_content(entry_id: str, payload: SchedulePayload, user: User = Depends(require_roles(*PUBLISH_ROLES)), db: Session = Depends(get_db)) -> dict:
+    entry = db.get(ContentEntry, entry_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Content entry not found")
+    scheduled_at = payload.scheduled_at
+    if scheduled_at.tzinfo is None or scheduled_at.utcoffset() is None:
+        raise HTTPException(status_code=422, detail="scheduled_at must include a timezone")
+    scheduled_at = scheduled_at.astimezone(timezone.utc)
+    if scheduled_at <= datetime.now(timezone.utc):
+        raise HTTPException(status_code=422, detail="scheduled_at must be in the future")
+    capture_revision(db, entry, user, "before_schedule")
+    entry.status = "scheduled"
+    entry.scheduled_at = scheduled_at
+    entry.published_at = None
+    db.add(AuditLog(actor_user_id=user.id, action="content.schedule", resource_type="content_entry", resource_id=str(entry.id), details={"scheduled_at": scheduled_at.isoformat()}))
+    db.commit()
+    db.refresh(entry)
+    return serialize(entry)
+
+
+@router.post("/publish-due")
+def publish_due_content(user: User = Depends(require_roles("super_admin")), db: Session = Depends(get_db)) -> dict:
+    now = datetime.now(timezone.utc)
+    entries = db.scalars(select(ContentEntry).where(ContentEntry.status == "scheduled", ContentEntry.scheduled_at <= now).order_by(ContentEntry.scheduled_at.asc()).limit(100)).all()
+    for entry in entries:
+        entry.status = "published"
+        entry.published_at = now
+        entry.scheduled_at = None
+        db.add(AuditLog(actor_user_id=user.id, action="content.publish_scheduled", resource_type="content_entry", resource_id=str(entry.id), details={}))
+    db.commit()
+    return {"published": len(entries), "ids": [str(entry.id) for entry in entries]}
+
+
 @router.post("/{entry_id}/publish")
 def publish_content(entry_id: str, user: User = Depends(require_roles(*PUBLISH_ROLES)), db: Session = Depends(get_db)) -> dict:
     entry = db.get(ContentEntry, entry_id)
