@@ -78,11 +78,11 @@ def reorder_sections(page_id: str, payload: SectionOrder, user: User = Depends(r
     page = db.get(Page, page_id)
     if page is None:
         raise HTTPException(status_code=404, detail="Page not found")
-    capture_page_revision(db, page, user, "before_section_reorder")
     sections = db.query(PageSection).filter(PageSection.page_id == page_id).all()
     existing_ids = {str(section.id) for section in sections}
     if existing_ids != set(payload.section_ids):
         raise HTTPException(status_code=422, detail="Provide every section on this page exactly once")
+    capture_page_revision(db, page, user, "before_section_reorder")
     by_id = {str(section.id): section for section in sections}
     for position, section_id in enumerate(payload.section_ids):
         by_id[section_id].position = position
