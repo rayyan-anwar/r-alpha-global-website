@@ -13,7 +13,7 @@ This repository is not production-deployed. Complete and verify every item befor
 
 ## Implemented security foundations
 
-- Argon2 password hashing, short-lived signed sessions, HttpOnly admin session cookies, signed double-submit CSRF tokens, and bearer compatibility for existing API clients.
+- Argon2 password hashing, short-lived signed sessions, HttpOnly admin session cookies, signed double-submit CSRF tokens,; API dependencies also accept explicitly supplied bearer tokens for trusted integrations.
 - TOTP MFA enrollment and verification, encrypted authenticator secrets, hashed one-time recovery codes, and TOTP replay prevention.
 - Atomic PostgreSQL login throttling: five attempts per 15-minute window, independently keyed by client IP and normalized account email.
 - Database-backed administrator sessions, expiry checks, revocation and audit events.
