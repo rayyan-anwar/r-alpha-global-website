@@ -27,7 +27,7 @@ This repository contains the public-facing Next.js website, a FastAPI/PostgreSQL
 - Page revision snapshots and restore workflow
 - Docker Compose for local development
 
-See [backend/README.md](backend/README.md), [deployment readiness](docs/deployment-readiness.md), [CMS scope](docs/admin-cms-scope.md) and [website roadmap](docs/website-roadmap.md).
+See [backend/README.md](backend/README.md), [deployment readiness](docs/deployment-readiness.md), [security audit](docs/production-security-audit.md), [CMS scope](docs/admin-cms-scope.md) and [website roadmap](docs/website-roadmap.md).
 
 ## Local frontend development
 
@@ -39,8 +39,8 @@ See [backend/README.md](backend/README.md), [deployment readiness](docs/deployme
 
 ## Security status
 
-The admin UI now includes an in-memory sign-in session and API-backed user directory, contact inbox and audit viewer. Page builder, page publishing, venture lifecycle management and editorial publishing are API-connected. Media uploads and several advanced CMS workflows remain previews. The browser token is not stored in persistent storage, but HttpOnly cookie sessions, CSRF protection, monitoring, backup restoration drills, trusted-proxy configuration and a full security review remain deployment gates. Login throttling is currently PostgreSQL-backed and is not a distributed Redis limiter. Do not expose the CMS as production-ready. Never commit real secrets or administrator credentials.
+The admin UI includes an in-memory sign-in session and API-backed user directory, contact inbox and audit viewer. Page builder, page publishing, venture lifecycle management and editorial publishing are API-connected. Media uploads and several advanced CMS workflows remain previews. The browser token is held in memory and is not stored in persistent browser storage; **HttpOnly cookie sessions and a complete browser CSRF flow are not yet implemented**. Monitoring, backup restoration drills, trusted-proxy configuration and a full security review remain deployment gates. Login throttling is PostgreSQL-backed and is not a distributed Redis limiter. Do not expose the CMS as production-ready. Never commit real secrets or administrator credentials.
 
 ## CI
 
-GitHub Actions runs frontend typechecking/build and backend tests on pushes and pull requests. A successful CI run is evidence for that exact commit only; it does not mean the site is deployed or production-ready.
+GitHub Actions runs frontend typechecking/build and backend tests/migration verification on pushes and pull requests. A successful CI run is evidence for that exact commit only; it does not mean the site is deployed or production-ready.
