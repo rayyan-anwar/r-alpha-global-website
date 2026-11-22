@@ -1,3 +1,4 @@
+from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Literal
 
@@ -51,7 +52,7 @@ def update_user_access(
     actor: User = Depends(require_roles("super_admin")),
     db: Session = Depends(get_db),
 ) -> dict:
-    target = db.get(User, user_id)
+    target = db.get(User, UUID(user_id))
     if target is None:
         raise HTTPException(status_code=404, detail="User not found")
     if target.id == actor.id and not payload.is_active:
@@ -81,7 +82,7 @@ def update_user_role(
     actor: User = Depends(require_roles("super_admin")),
     db: Session = Depends(get_db),
 ) -> dict:
-    target = db.get(User, user_id)
+    target = db.get(User, UUID(user_id))
     if target is None:
         raise HTTPException(status_code=404, detail="User not found")
     role = db.scalar(select(Role).where(Role.name == payload.role_name))
