@@ -1,0 +1,13 @@
+import pytest
+from pydantic import ValidationError
+from app.core.config import Settings
+
+def test_production_rejects_default_jwt_secret(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(ValidationError):
+        Settings(jwt_secret_key="local-development-only-change-before-deploy-000000000000")
+
+def test_production_rejects_wildcard_cors(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(ValidationError):
+        Settings(jwt_secret_key="a-unique-secret-key-with-at-least-32-characters", allowed_origins=["*"])
