@@ -37,7 +37,7 @@ See [backend/README.md](backend/README.md), [deployment readiness](docs/deployme
 
 ## Security status
 
-The admin UI is still an informational preview and must not be exposed as a production CMS. MFA, secure HttpOnly browser sessions, session revocation, login throttling, distributed rate limiting, monitoring, backup restoration drills and a full security review remain deployment gates. Never commit real secrets or administrator credentials.
+The admin UI now includes an in-memory sign-in session and API-backed user directory, contact inbox and audit viewer. Page builder, media and editorial tools remain previews. The browser token is not stored in persistent storage, but HttpOnly cookie sessions, MFA, session revocation, login throttling, distributed rate limiting, monitoring, backup restoration drills and a full security review remain deployment gates. Do not expose the CMS as production-ready. Never commit real secrets or administrator credentials.
 
 ## CI
 
