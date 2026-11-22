@@ -18,3 +18,16 @@ def test_recovery_code_is_single_use():
 def test_totp_requires_six_digit_code():
     assert not mfa.verify_totp("JBSWY3DPEHPK3PXP", "123")
     assert not mfa.verify_totp("JBSWY3DPEHPK3PXP", "abcdef")
+
+from datetime import datetime, timezone
+import pyotp
+
+def test_totp_counter_matches_current_window():
+    secret = "JBSWY3DPEHPK3PXP"
+    now = datetime(2026, 11, 22, 12, 0, 0, tzinfo=timezone.utc)
+    code = pyotp.TOTP(secret).at(now)
+    assert mfa.matching_totp_counter(secret, code, now) == pyotp.TOTP(secret).timecode(now)
+
+def test_recovery_codes_have_high_entropy():
+    codes, _ = mfa.create_recovery_codes(1)
+    assert len(codes[0]) == 20
