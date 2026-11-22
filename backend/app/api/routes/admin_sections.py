@@ -52,3 +52,25 @@ def update_section(page_id: str, section_id: str, payload: SectionUpdate, user: 
     db.add(AuditLog(actor_user_id=user.id, action="page_section.update", resource_type="page_section", resource_id=str(section.id), details={"fields": sorted(changes)}))
     db.commit()
     return {"id": str(section.id), "position": section.position, "is_visible": section.is_visible}
+
+from pydantic import BaseModel, Field
+
+class SectionOrder(BaseModel):
+    section_ids: list[str] = Field(min_length=1, max_length=100)
+
+@router.put("/reorder")
+def reorder_sections(page_id: str, payload: SectionOrder, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
+    if len(set(payload.section_ids)) != len(payload.section_ids):
+        raise HTTPException(status_code=422, detail="Section IDs must be unique")
+    page = db.get(Page, page_id)
+    if page is None:
+        raise HTTPException(status_code=404, detail="Page not found")
+    sections = db.query(PageSection).filter(PageSection.page_id == page_id, PageSection.id.in_(payload.section_ids)).all()
+    if len(sections) != len(payload.section_ids):
+        raise HTTPException(status_code=422, detail="Every section must belong to the requested page")
+    by_id = {str(section.id): section for section in sections}
+    for position, section_id in enumerate(payload.section_ids):
+        by_id[section_id].position = position
+    db.add(AuditLog(actor_user_id=user.id, action="page_section.reorder", resource_type="page", resource_id=str(page.id), details={"section_count": len(sections)}))
+    db.commit()
+    return {"page_id": str(page.id), "ordered_section_ids": payload.section_ids}
