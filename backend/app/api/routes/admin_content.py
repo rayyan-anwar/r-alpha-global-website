@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from uuid import UUID
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import select
@@ -24,7 +25,7 @@ def snapshot(entry: ContentEntry) -> dict:
         "slug": entry.slug, "title": entry.title, "summary": entry.summary,
         "body": entry.body, "content_type": entry.content_type,
         "status": entry.status, "published_at": entry.published_at.isoformat() if entry.published_at else None,
-        "scheduled_at": entry.scheduled_at.isoformat() if entry.scheduled_at else None,
+        "scheduled_at": entry.scheduled_at.isoformat() if getattr(entry, "scheduled_at", None) else None,
     }
 
 
@@ -69,7 +70,7 @@ def create_content(payload: ContentCreate, user: User = Depends(require_roles(*E
 
 @router.patch("/{entry_id}")
 def update_content(entry_id: str, payload: ContentUpdate, user: User = Depends(require_roles(*EDIT_ROLES)), db: Session = Depends(get_db)) -> dict:
-    entry = db.get(ContentEntry, entry_id)
+    entry = db.get(ContentEntry, UUID(entry_id))
     if entry is None:
         raise HTTPException(status_code=404, detail="Content entry not found")
     changes = payload.model_dump(exclude_unset=True)
@@ -170,7 +171,7 @@ def restore_content_revision(
     entry = db.get(ContentEntry, entry_id)
     if entry is None:
         raise HTTPException(status_code=404, detail="Content entry not found")
-    revision = db.get(ContentRevision, revision_id)
+    revision = db.get(ContentRevision, UUID(revision_id))
     if revision is None or revision.content_entry_id != entry.id:
         raise HTTPException(status_code=404, detail="Revision not found")
     capture_revision(db, entry, user, "before_restore")
