@@ -5,6 +5,7 @@ from app.api.routes.auth import router as auth_router
 from app.api.routes.admin import router as admin_router
 from app.api.routes.admin_pages import router as admin_pages_router
 from app.api.routes.admin_ventures import router as admin_ventures_router
+from app.api.routes.admin_sections import router as admin_sections_router
 from app.api.routes.contact import router as contact_router
 from app.api.routes.ventures import router as ventures_router
 
@@ -20,6 +21,7 @@ app.include_router(auth_router, prefix="/api")
 app.include_router(admin_router, prefix="/api")
 app.include_router(admin_pages_router, prefix="/api")
 app.include_router(admin_ventures_router, prefix="/api")
+app.include_router(admin_sections_router, prefix="/api")
 app.include_router(contact_router, prefix="/api")
 app.include_router(ventures_router, prefix="/api")
 
