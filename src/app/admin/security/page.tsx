@@ -12,7 +12,7 @@ const controls = [
   ["Multi-factor authentication", "TOTP API, encrypted secrets, one-time recovery codes and login verification"],
   ["Login throttling", "Implemented with atomic PostgreSQL counter, five attempts per 15-minute window per IP/account pair"],
   ["Database-backed session expiry and revocation", "Implemented"],
-  ["CSRF strategy and monitoring", "Pending"],
+  ["CSRF strategy and monitoring", "Unsafe API mutations reject untrusted Origin headers; cookie-bound CSRF tokens and monitoring remain pending"],
   ["Backups and recovery drills", "Pending"],
   ["Upload validation and malware scanning", "Pending; media upload is not enabled"],
 ];
