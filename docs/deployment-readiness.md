@@ -13,15 +13,17 @@ This repository is not production-deployed. Complete and verify every item befor
 
 ## Implemented security foundations
 
-- Argon2 password hashing and short-lived signed bearer tokens.
+- Argon2 password hashing and short-lived signed admin session tokens.
+- Browser admin authentication uses an HttpOnly `ralpha_admin_session` cookie; the frontend uses `credentials: include` and does not persist the session token in local storage.
+- A signed CSRF token is issued in an HttpOnly `ralpha_csrf` cookie and returned to the frontend for an in-memory request header. Unsafe cookie-authenticated requests require a matching valid token and an allow-listed Origin.
 - TOTP MFA enrollment and verification, encrypted authenticator secrets, hashed one-time recovery codes, and TOTP replay prevention.
 - Atomic PostgreSQL login throttling: five attempts per 15-minute window, independently keyed by client IP and normalized account email.
 - Database-backed administrator sessions, expiry checks, revocation and audit events.
-- Exact-origin CORS configuration, baseline security response headers, Origin allowlist checks for browser mutation requests, request correlation IDs, server timing headers, private admin/auth API no-store headers, and database-backed readiness checks.
+- Exact-origin CORS configuration, baseline security response headers, request correlation IDs, server timing headers, private admin/auth API no-store headers, and database-backed readiness checks.
 
-## Authentication limitation: release blocker
+## Authentication and CSRF verification still required
 
-The current browser admin frontend uses an in-memory bearer token. It does **not** yet use an HttpOnly session cookie with a complete browser CSRF flow. Do not claim cookie-based browser authentication or mark this requirement complete. Before production, implement and test the cookie-session migration, signed CSRF token lifecycle, exact Origin checks, logout/revocation, expiry and cross-site cookie behavior. Keep tokens out of persistent browser storage.
+The cookie-session and CSRF mechanisms are implemented in the application code, but deployment-level verification remains outstanding. Test login cookie attributes, CSRF token issuance/rotation, rejection of missing or invalid CSRF headers, exact Origin behavior, logout cookie deletion, session expiry/revocation, and the real frontend/API SameSite relationship in staging. Confirm all browser mutation routes are covered and that no sensitive token is exposed in response bodies or logs.
 
 ## Container configuration
 
@@ -39,7 +41,7 @@ Use the [production smoke-test checklist](./production-smoke-test.md) in staging
 
 - Set `APP_ENV=production`, unique JWT and valid Fernet MFA encryption secrets, and exact HTTPS frontend origins. Production startup rejects unsafe development settings.
 - Put the API behind a TLS-terminating reverse proxy; do not expose the database port. Configure trusted proxy handling before relying on client IP limits.
-- Complete and verify the HttpOnly cookie-session and CSRF migration before production browser-admin use. Test Secure and SameSite cookie settings against the actual frontend/API site relationship.
+- Verify `SESSION_COOKIE_SECURE=true` and the appropriate SameSite value against the real frontend/API site relationship.
 - Decide whether PostgreSQL throttling is sufficient for the deployment topology or replace it with a shared Redis limiter for multi-region/multi-database deployments.
 - Configure scheduled managed backups, private/versioned off-site storage, retention, alerting and isolated restore drills.
 - Add security monitoring, alerting, log retention and incident response.
@@ -48,4 +50,4 @@ Use the [production smoke-test checklist](./production-smoke-test.md) in staging
 
 ## Current limitations
 
-The Admin UI is an active development CMS, not a production-certified service. Media uploads are not enabled. Browser admin authentication still uses an in-memory bearer token; cookie-session and CSRF migration remains outstanding. Production monitoring, tested off-site backup restoration, trusted-proxy configuration, HTTPS deployment verification and independent security review also remain outstanding. Docker health checks and passing CI do not replace deployment verification.
+The Admin UI is an active development CMS, not a production-certified service. Media uploads are not enabled. Production monitoring, tested off-site backup restoration, trusted-proxy configuration, staging verification of cookie/CSRF behavior and independent security review remain outstanding. Docker health checks and passing CI do not replace deployment verification.
