@@ -1,0 +1,164 @@
+import uuid
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+import app.models  # noqa: F401 - register all ORM models
+from app.db.base import Base
+from app.db.session import get_db
+from app.main import app
+from app.core.security import create_access_token
+from app.models.identity import AdminSession, Role, User
+
+
+@pytest.fixture()
+def media_api():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    db = TestingSession()
+    roles = {name: Role(name=name, description=name) for name in ("media_admin", "analyst", "content_editor")}
+    db.add_all(roles.values())
+    db.flush()
+    users = {}
+    tokens = {}
+    for role_name, role in roles.items():
+        user = User(
+            email=f"{role_name}@example.test",
+            password_hash="not-used",
+            display_name=role_name,
+            role_id=role.id,
+            is_active=True,
+        )
+        db.add(user)
+        db.flush()
+        session_id = uuid.uuid4()
+        db.add(AdminSession(
+            id=session_id,
+            user_id=user.id,
+            expires_at=datetime.now(timezone.utc) + timedelta(minutes=20),
+        ))
+        token, _ = create_access_token(str(user.id), role_name, str(session_id))
+        users[role_name] = user
+        tokens[role_name] = token
+    db.commit()
+
+    def override_get_db():
+        try:
+            yield db
+        finally:
+            pass
+
+    app.dependency_overrides[get_db] = override_get_db
+    client = TestClient(app)
+    try:
+        yield client, db, users, tokens
+    finally:
+        client.close()
+        app.dependency_overrides.clear()
+        db.close()
+        Base.metadata.drop_all(engine)
+        engine.dispose()
+
+
+def auth(token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}
+
+
+PNG = b"\\x89PNG\\r\\n\\x1a\\n" + b"minimal-test-image"
+
+
+def test_media_upload_preview_metadata_and_soft_delete(media_api, monkeypatch, tmp_path):
+    client, db, users, tokens = media_api
+    monkeypatch.setenv("MEDIA_STORAGE_DIR", str(tmp_path))
+
+    response = client.post(
+        "/api/admin/media",
+        headers=auth(tokens["media_admin"]),
+        files={"file": ("brand.png", PNG, "image/png")},
+        data={"alt_text": "  R-Alpha mark  ", "caption": "  Brand asset  "},
+    )
+    assert response.status_code == 201, response.text
+    asset = response.json()
+    assert asset["filename"] == "brand.png"
+    assert asset["alt_text"] == "R-Alpha mark"
+    assert asset["caption"] == "Brand asset"
+    assert asset["size_bytes"] == len(PNG)
+
+    listing = client.get("/api/admin/media", headers=auth(tokens["analyst"]))
+    assert listing.status_code == 200
+    assert listing.json()["total"] == 1
+    assert listing.json()["items"][0]["id"] == asset["id"]
+
+    preview = client.get(asset["preview_url"], headers=auth(tokens["analyst"]))
+    assert preview.status_code == 200
+    assert preview.content == PNG
+    assert preview.headers["x-content-type-options"] == "nosniff"
+    assert preview.headers["cache-control"] == "private, no-store"
+
+    updated = client.patch(
+        f"/api/admin/media/{asset['id']}",
+        headers=auth(tokens["media_admin"]),
+        json={"alt_text": "Updated accessible description"},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["alt_text"] == "Updated accessible description"
+
+    deleted = client.delete(f"/api/admin/media/{asset['id']}", headers=auth(tokens["media_admin"]))
+    assert deleted.status_code == 204
+    assert client.get("/api/admin/media", headers=auth(tokens["analyst"])).json()["total"] == 0
+    assert client.get(asset["preview_url"], headers=auth(tokens["analyst"])).status_code == 404
+
+
+def test_media_upload_rejects_unsupported_and_oversized_files(media_api):
+    client, _, _, tokens = media_api
+    unsupported = client.post(
+        "/api/admin/media",
+        headers=auth(tokens["media_admin"]),
+        files={"file": ("script.svg", b"<svg></svg>", "image/svg+xml")},
+    )
+    assert unsupported.status_code == 415
+
+    oversized = client.post(
+        "/api/admin/media",
+        headers=auth(tokens["media_admin"]),
+        files={"file": ("large.png", PNG + (b"x" * (10 * 1024 * 1024)), "image/png")},
+    )
+    assert oversized.status_code == 413
+
+
+def test_media_permissions_and_csrf_cookie_protection(media_api, monkeypatch, tmp_path):
+    client, _, _, tokens = media_api
+    monkeypatch.setenv("MEDIA_STORAGE_DIR", str(tmp_path))
+
+    denied = client.post(
+        "/api/admin/media",
+        headers=auth(tokens["analyst"]),
+        files={"file": ("brand.png", PNG, "image/png")},
+    )
+    assert denied.status_code == 403
+
+    editor_denied = client.post(
+        "/api/admin/media",
+        headers=auth(tokens["content_editor"]),
+        files={"file": ("brand.png", PNG, "image/png")},
+    )
+    assert editor_denied.status_code == 403
+
+    # Cookie-authenticated browser mutations require both the signed CSRF cookie
+    # and matching header, even when the session itself is valid.
+    client.cookies.set("ralpha_admin_session", tokens["media_admin], path="/api")
+    blocked = client.post(
+        "/api/admin/media",
+        headers={"Origin": "http://localhost:3000"},
+        files={"file": ("brand.png", PNG, "image/png")},
+    )
+    assert blocked.status_code == 403
