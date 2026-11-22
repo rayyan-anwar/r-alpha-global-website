@@ -21,7 +21,8 @@ This repository contains the public-facing Next.js website, a FastAPI/PostgreSQL
 
 - FastAPI and PostgreSQL
 - SQLAlchemy models and Alembic migrations
-- Argon2 password hashing, TOTP MFA with encrypted secrets and one-time recovery codes, and short-lived signed bearer tokens
+- Argon2 password hashing, TOTP MFA with encrypted secrets and one-time recovery codes, and short-lived signed admin sessions
+- HttpOnly cookie-based browser sessions with signed CSRF token checks on unsafe cookie-authenticated requests
 - Atomic PostgreSQL login throttling (five attempts per 15-minute IP/account window)
 - Role-protected venture, page, section, user, editorial content, contact inquiry and audit APIs
 - Page revision snapshots and restore workflow
@@ -39,7 +40,7 @@ See [backend/README.md](backend/README.md), [deployment readiness](docs/deployme
 
 ## Security status
 
-The admin UI includes an in-memory sign-in session and API-backed user directory, contact inbox and audit viewer. Page builder, page publishing, venture lifecycle management and editorial publishing are API-connected. Media uploads and several advanced CMS workflows remain previews. The browser token is held in memory and is not stored in persistent browser storage; **HttpOnly cookie sessions and a complete browser CSRF flow are not yet implemented**. Monitoring, backup restoration drills, trusted-proxy configuration and a full security review remain deployment gates. Login throttling is PostgreSQL-backed and is not a distributed Redis limiter. Do not expose the CMS as production-ready. Never commit real secrets or administrator credentials.
+The admin UI uses an HttpOnly cookie session, in-memory CSRF request token and API-backed user directory, contact inbox, audit viewer, page builder, publishing, venture lifecycle management and editorial publishing. Media uploads and several advanced CMS workflows remain previews. Cookie/CSRF behavior still needs staging verification against the actual HTTPS frontend/API topology. Monitoring, backup restoration drills, trusted-proxy configuration and independent security review remain deployment gates. Login throttling is PostgreSQL-backed and is not a distributed Redis limiter. Do not expose the CMS as production-ready. Never commit real secrets or administrator credentials.
 
 ## CI
 
