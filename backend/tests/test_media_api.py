@@ -76,7 +76,7 @@ def auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-PNG = b"\\x89PNG\\r\\n\\x1a\\n" + b"minimal-test-image"
+PNG = bytes.fromhex("89504e470d0a1a0a") + b"minimal-test-image"
 
 
 def test_media_upload_preview_metadata_and_soft_delete(media_api, monkeypatch, tmp_path):
@@ -208,7 +208,7 @@ def test_cms_page_sections_publish_revision_and_restore_workflow(media_api):
     revisions = client.get(f"/api/admin/pages/{page_id}/revisions", headers=editor_headers)
     assert revisions.status_code == 200
     assert len(revisions.json()) >= 2
-    revision_id = revisions.json()[-1]["id"]
+    revision_id = next(row["id"] for row in revisions.json() if row["action"] == "before_update")
 
     denied_publish = client.post(f"/api/admin/pages/{page_id}/publish", headers=editor_headers)
     assert denied_publish.status_code == 403
