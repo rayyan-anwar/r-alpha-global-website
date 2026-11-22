@@ -10,7 +10,6 @@ class ContentEntry(Base):
     __tablename__ = "content_entries"
     __table_args__ = (
         Index("ix_content_entries_status_published_at", "status", "published_at"),
-        Index("ix_content_entries_content_type", "content_type"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
