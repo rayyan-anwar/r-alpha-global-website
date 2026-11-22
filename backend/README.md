@@ -20,7 +20,7 @@ FastAPI backend foundation with PostgreSQL, SQLAlchemy and Alembic.
 - `GET /api/admin/workspace`
 - `GET/POST /api/admin/ventures`, `PATCH /api/admin/ventures/{id}`
 - `GET/POST /api/admin/pages`, `GET/PATCH /api/admin/pages/{id}`, `POST /api/admin/pages/{id}/publish`, `POST /api/admin/pages/{id}/archive`, `GET /api/admin/pages/{id}/revisions`, `POST /api/admin/pages/{id}/revisions/{revision_id}/restore`
-- `GET/POST /api/admin/pages/{id}/sections`, `PATCH /api/admin/pages/{id}/sections/{section_id}`, `PUT /api/admin/pages/{id}/sections/reorder`
+- `GET/POST /api/admin/pages/{id}/sections`, `PATCH /api/admin/pages/{id}/sections/{section_id}`, `PUT /api/admin/pages/{id}/sections/reorder`, `DELETE /api/admin/pages/{id}/sections/{section_id}`
 - `GET /api/admin/audit-logs`
 
 ## Bootstrap first administrator
