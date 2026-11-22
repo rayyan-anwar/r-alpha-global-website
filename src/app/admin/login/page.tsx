@@ -24,7 +24,7 @@ export default function AdminLoginPage() {
       <Link href="/admin" className="profile-back">← Admin workspace</Link>
       <div className="profile-kicker">R-ALPHA · ADMIN AUTHENTICATION</div>
       <h1>Administrator sign in.</h1>
-      <p className="profile-intro">Sign in to access role-protected CMS APIs. Access tokens stay in page memory and clear on refresh.</p>
+      <p className="profile-intro">Sign in to access role-protected CMS APIs. Sessions use HttpOnly cookies and signed CSRF protection. Your session is restored securely when you return.</p>
       {user ? <div className="admin-warning">Signed in as {user.display_name} ({user.role ?? "No role"}). <button type="button" onClick={logout}>Sign out</button></div> : (
         <form className="contact-form" onSubmit={submit}>
           <label>Email address<input type="email" autoComplete="username" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} /></label>
@@ -34,7 +34,7 @@ export default function AdminLoginPage() {
         </form>
       )}
       {message && <p className="form-notice" role="alert">{message}</p>}
-      <div className="admin-warning">HttpOnly cookie sessions, login rate limiting, server-side page protection, monitoring and independent security review remain outstanding. This development login is not production-certified.</div>
+      <div className="admin-warning">Production still requires HTTPS cookie configuration, server-side page protection, monitoring and independent security review. This development login is not production-certified.</div>
     </main>
   );
 }
