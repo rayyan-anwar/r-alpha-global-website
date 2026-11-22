@@ -17,7 +17,7 @@ This repository is not production-deployed. Complete and verify every item befor
 - TOTP MFA enrollment and verification, encrypted authenticator secrets, hashed one-time recovery codes, and TOTP replay prevention.
 - Atomic PostgreSQL login throttling: five attempts per 15-minute window, independently keyed by client IP and normalized account email.
 - Database-backed administrator sessions, expiry checks, revocation and audit events.
-- Exact-origin CORS configuration and baseline security response headers.
+- Exact-origin CORS configuration, baseline security response headers, and Origin allowlist checks for browser mutation requests when an Origin header is present.
 
 ## Container configuration
 
@@ -31,7 +31,7 @@ Local PostgreSQL custom-format backup and guarded restore scripts are available 
 
 - Set `APP_ENV=production`, unique JWT and valid Fernet MFA encryption secrets, and exact HTTPS frontend origins. Production startup rejects the development MFA key and malformed Fernet keys.
 - Put the API behind a TLS-terminating reverse proxy; do not expose the database port. Configure trusted proxy handling before relying on client IP limits.
-- Implement HttpOnly cookie sessions and a CSRF strategy; current browser authentication still uses an in-memory bearer token.
+- Implement HttpOnly cookie sessions and cookie-bound CSRF tokens (or a documented equivalent); current browser authentication still uses an in-memory bearer token. Origin allowlist checks are defense-in-depth, not a complete cookie-session CSRF design.
 - Decide whether PostgreSQL throttling is sufficient for the deployment topology or replace it with a shared Redis limiter for multi-region/multi-database deployments.
 - Configure managed backups and test restoration.
 - Add security monitoring, alerting, log retention and incident response.
