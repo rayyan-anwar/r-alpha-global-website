@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 from uuid import uuid4
 
@@ -13,6 +14,15 @@ ALLOWED_TYPES = {
 
 class InvalidMedia(ValueError):
     pass
+
+
+def sanitize_filename(filename: str | None) -> str:
+    # Treat both POSIX and Windows separators as path separators, even on Linux.
+    basename = (filename or "upload").replace("\\\\", "/").split("/")[-1]
+    basename = re.sub(r"[\\x00-\\x1f\\x7f]", "", basename).strip()
+    if not basename or basename in {".", ".."}:
+        return "upload"
+    return basename[:255]
 
 
 def detect_media_type(data: bytes) -> str:
