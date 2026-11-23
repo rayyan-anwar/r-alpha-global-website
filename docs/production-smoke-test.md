@@ -41,7 +41,7 @@ Using a designated staging administrator:
 - Verify session listing, logout, expiry and revocation behave as expected.
 - Verify no access token, password, MFA seed or recovery code is written to browser local storage, logs or analytics.
 
-Current frontend authentication uses an in-memory bearer token. Do not represent this as HttpOnly cookie authentication. Complete cookie-session and CSRF work before making that architecture a production requirement.
+The current browser frontend is designed to use HttpOnly cookie sessions with signed CSRF protection. Bearer-token authentication is also accepted for API clients. Verify the browser cookie flow end-to-end in staging before production sign-off.
 
 ## 4. CMS and public website
 
