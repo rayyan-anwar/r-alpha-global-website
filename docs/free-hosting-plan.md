@@ -29,6 +29,7 @@ This is a deployment plan, not a statement that the application is already hoste
 - Confirm the API host supports Python 3.12 containers and outbound database connections.
 - Confirm PostgreSQL persistence, connection limits, inactivity/suspension rules and backup/export options.
 - Confirm the actual frontend/API origin relationship supports secure cookies, SameSite and exact CORS allow-lists.
+- Prefer a same-site frontend/API hostname arrangement (for example, sibling subdomains under one registrable domain) or a same-origin API reverse proxy. Provider-issued subdomains on unrelated registrable domains can make the browser session cookie cross-site; `SameSite=Lax` will not support that flow, while `SameSite=None` may still be blocked by browser third-party-cookie policies. Do not select separate free providers until this is proven in real browsers.
 - Confirm provider subdomain naming availability; the example name is not reserved.
 
 ## Preview launch gates
