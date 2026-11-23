@@ -18,8 +18,8 @@ class InvalidMedia(ValueError):
 
 def sanitize_filename(filename: str | None) -> str:
     # Treat both POSIX and Windows separators as path separators, even on Linux.
-    basename = (filename or "upload").replace("\\\\", "/").split("/")[-1]
-    basename = re.sub(r"[\\x00-\\x1f\\x7f]", "", basename).strip()
+    basename = (filename or "upload").replace("\\", "/").split("/")[-1]
+    basename = re.sub(r"[\x00-\x1f\x7f]", "", basename).strip()
     if not basename or basename in {".", ".."}:
         return "upload"
     return basename[:255]
