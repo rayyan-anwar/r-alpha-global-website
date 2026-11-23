@@ -27,9 +27,16 @@ class Settings(BaseSettings):
                 raise ValueError("At least one HTTPS ALLOWED_ORIGINS entry is required in production")
             for origin in self.allowed_origins:
                 parsed_origin = urlsplit(origin)
+                try:
+                    parsed_origin.port  # Validate the port syntax and range.
+                except ValueError as exc:
+                    raise ValueError("Production ALLOWED_ORIGINS entries must contain a valid host and port") from exc
                 if (
                     parsed_origin.scheme != "https"
                     or not parsed_origin.netloc
+                    or not parsed_origin.hostname
+                    or any(character.isspace() for character in origin)
+                    or parsed_origin.netloc.endswith(":")
                     or parsed_origin.username is not None
                     or parsed_origin.password is not None
                     or parsed_origin.path
