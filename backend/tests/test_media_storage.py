@@ -60,3 +60,13 @@ def test_save_media_uses_generated_key_and_round_trips(tmp_path, monkeypatch):
     key = save_media(b"\\x89PNG\\r\\n\\x1a\\ncontent", "image/png")
     assert key.endswith(".png")
     assert media_path(key).read_bytes() == b"\\x89PNG\\r\\n\\x1a\\ncontent"
+
+
+def test_sanitize_filename_handles_windows_paths_and_control_characters():
+    from app.core.media_storage import sanitize_filename
+
+    assert sanitize_filename(r"C:\\private\\brand.png") == "brand.png"
+    assert sanitize_filename("../../brand.png") == "brand.png"
+    assert sanitize_filename("bad\\x00name.png") == "badname.png"
+    assert sanitize_filename(None) == "upload"
+    assert sanitize_filename("   ") == "upload"
