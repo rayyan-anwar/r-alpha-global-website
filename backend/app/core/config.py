@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlsplit
 from cryptography.fernet import Fernet
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import model_validator
@@ -22,6 +23,20 @@ class Settings(BaseSettings):
                 raise ValueError("A unique JWT_SECRET_KEY of at least 32 characters is required in production")
             if "*" in self.allowed_origins:
                 raise ValueError("Wildcard CORS origins are not allowed in production")
+            if not self.allowed_origins:
+                raise ValueError("At least one HTTPS ALLOWED_ORIGINS entry is required in production")
+            for origin in self.allowed_origins:
+                parsed_origin = urlsplit(origin)
+                if (
+                    parsed_origin.scheme != "https"
+                    or not parsed_origin.netloc
+                    or parsed_origin.username is not None
+                    or parsed_origin.password is not None
+                    or parsed_origin.path
+                    or parsed_origin.query
+                    or parsed_origin.fragment
+                ):
+                    raise ValueError("Production ALLOWED_ORIGINS entries must be exact HTTPS origins without paths or credentials")
             if not self.session_cookie_secure:
                 raise ValueError("SESSION_COOKIE_SECURE must be enabled in production")
             if self.session_cookie_samesite.lower() not in {"lax", "strict", "none"}:
