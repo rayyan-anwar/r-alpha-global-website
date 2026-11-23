@@ -31,6 +31,8 @@ def test_production_accepts_exact_https_origin(monkeypatch):
         ["https://www.example.com/admin"],
         ["https://user:password@example.com"],
         ["https://www.example.com?debug=1"],
+        ["https://example.com:99999"],
+        ["https://bad host.example"],
     ],
 )
 def test_production_rejects_unsafe_or_non_origin_cors_entries(monkeypatch, origins):
