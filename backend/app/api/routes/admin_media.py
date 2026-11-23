@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from app.api.dependencies import require_roles
-from app.core.media_storage import InvalidMedia, MAX_MEDIA_BYTES, media_path, save_media, validate_media
+from app.core.media_storage import InvalidMedia, MAX_MEDIA_BYTES, media_path, sanitize_filename, save_media, validate_media
 from app.db.session import get_db
 from app.models.identity import AuditLog, User
 from app.models.media import MediaAsset
@@ -50,7 +50,7 @@ async def upload_media(
     user: User = Depends(require_roles(*MEDIA_ROLES)),
     db: Session = Depends(get_db),
 ) -> dict:
-    filename = Path(file.filename or "upload").name[:255]
+    filename = sanitize_filename(file.filename)
     if len(alt_text) > 500 or len(caption) > 1000:
         raise HTTPException(status_code=422, detail="Media metadata is too long")
     chunks = []
