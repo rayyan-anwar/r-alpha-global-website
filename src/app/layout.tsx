@@ -3,9 +3,20 @@ import type { ReactNode } from "react";
 import { SiteNavigation, SiteFooter } from "@/components/site-navigation";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SITE_URL)
-  : undefined;
+function getMetadataBase(): URL | undefined {
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!configuredUrl) return undefined;
+
+  try {
+    const url = new URL(configuredUrl);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
+    return url;
+  } catch {
+    return undefined;
+  }
+}
+
+const siteUrl = getMetadataBase();
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
