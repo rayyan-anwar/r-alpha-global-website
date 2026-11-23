@@ -67,6 +67,6 @@ def test_sanitize_filename_handles_windows_paths_and_control_characters():
 
     assert sanitize_filename(r"C:\\private\\brand.png") == "brand.png"
     assert sanitize_filename("../../brand.png") == "brand.png"
-    assert sanitize_filename("bad\\x00name.png") == "badname.png"
+    assert sanitize_filename("bad" + chr(0) + "name.png") == "badname.png"
     assert sanitize_filename(None) == "upload"
     assert sanitize_filename("   ") == "upload"
