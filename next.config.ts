@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  poweredBy: false,
+  poweredByHeader: false,
   async headers() {
     return [
       {
