@@ -17,6 +17,18 @@ This repository contains the public-facing Next.js website, a FastAPI/PostgreSQL
 - Contact form connected to the API when configured
 - Published editorial news and article pages with dynamic sitemap entries
 
+## Admin access
+
+Once the frontend is deployed, open these routes on the same website domain:
+
+- Dashboard: `/admin`
+- Sign in: `/admin/login`
+- Contact enquiries: `/admin/contact-inquiries`
+
+The sign-in page is not a public registration page. There is no default username or password. An administrator must first be created on the deployed backend after PostgreSQL migrations have run. Follow the **Bootstrap first administrator** instructions in [backend/README.md](backend/README.md). Never put the admin password or production secrets in GitHub, frontend environment variables, screenshots or chat messages.
+
+The frontend also needs `NEXT_PUBLIC_API_BASE_URL` set to the deployed FastAPI API base URL, and the backend must allow the exact HTTPS website origin in `ALLOWED_ORIGINS`. If the API/database is not deployed and reachable, admin sign-in and contact enquiry storage cannot work. A frontend-only Vercel deployment does not create or host the backend database.
+
 ## Backend
 
 - FastAPI and PostgreSQL
