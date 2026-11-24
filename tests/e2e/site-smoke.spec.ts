@@ -33,3 +33,27 @@ test("keyboard focus is visible on the first interactive element", async ({ page
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus-visible")).toBeVisible();
 });
+
+
+test("public pages render on narrow mobile viewports without horizontal overflow", async ({ page }) => {
+  for (const width of [320, 360, 375, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/", "/ecosystem", "/about", "/contact", "/technology", "/ventures/aivora"]) {
+      await page.goto(path);
+      await expect(page.locator("body")).toBeVisible();
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+      }));
+      expect(dimensions.content, path + " overflows at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+    }
+  }
+});
+
+test("admin entry routes render and expose the login route", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/admin");
+  await expect(page.getByRole("link", { name: /administrator sign in/i })).toHaveAttribute("href", "/admin/login");
+  await page.goto("/admin/login");
+  await expect(page.getByRole("heading", { name: /administrator sign in/i })).toBeVisible();
+});
