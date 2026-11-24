@@ -23,16 +23,23 @@ jobs:
       AWS_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
       AWS_S3_PREFIX: ${{ vars.BACKUP_S3_PREFIX }}
     steps:
-      - name: Validate required configuration
+      - name: Check backup configuration
+        id: config
         shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
         run: |
           set -Eeuo pipefail
-          for name in DATABASE_URL AWS_REGION AWS_S3_BUCKET; do
-            if [[ -z "${!name}" ]]; then
-              echo "::error::Missing required secret/configuration: $name"
-              exit 1
-            fi
+          missing=()
+          for name in DATABASE_URL AWS_REGION AWS_S3_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [[ -z "${!name}" ]]; then missing+=("$name"); fi
           done
+          if (( ${#missing[@]} > 0 )); then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Database backup is not configured. Missing GitHub secrets: ${missing[*]}. No backup was created."
+            exit 0
+          fi
           if [[ ! "$AWS_S3_BUCKET" =~ ^[A-Za-z0-9.-]{3,63}$ ]]; then
             echo "::error::BACKUP_S3_BUCKET must be a bucket name, not a URI."
             exit 1
@@ -41,13 +48,16 @@ jobs:
             echo "::error::BACKUP_S3_PREFIX must be a relative object prefix."
             exit 1
           fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Install PostgreSQL client
+        if: steps.config.outputs.ready == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
 
       - name: Configure AWS credentials
+        if: steps.config.outputs.ready == 'true'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
@@ -55,6 +65,7 @@ jobs:
           aws-region: ${{ secrets.BACKUP_AWS_REGION }}
 
       - name: Create and validate custom-format dump
+        if: steps.config.outputs.ready == 'true'
         id: dump
         shell: bash
         run: |
@@ -69,6 +80,7 @@ jobs:
           echo "file=$file" >> "$GITHUB_OUTPUT"
 
       - name: Upload backup with server-side encryption
+        if: steps.config.outputs.ready == 'true'
         shell: bash
         env:
           BACKUP_FILE: ${{ steps.dump.outputs.file }}
