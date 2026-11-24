@@ -8,6 +8,17 @@ Corporate website and CMS foundation for the R-Alpha ecosystem.
 
 This repository contains the public-facing Next.js website, a FastAPI/PostgreSQL backend foundation, role-protected CMS APIs, page revision history, audit logging, and CI checks. It is an active development project, not a production deployment. Venture stages shown on the site must be treated as planning or development states, not claims of incorporated subsidiaries or launched services.
 
+## Founder profiles
+
+- Portfolio: https://rayyan-anwar.github.io/Portfolio/
+- GitHub: https://github.com/rayyan-anwar
+- LinkedIn: https://www.linkedin.com/in/rayyananwar21/
+- Instagram: https://www.instagram.com/rayyananwar03/
+- X: https://x.com/rayyananwar03
+- YouTube: https://www.youtube.com/@rayyananwar03
+
+These links are displayed on the homepage, About page and global footer.
+
 ## Website
 
 - Next.js App Router, TypeScript and Tailwind CSS
