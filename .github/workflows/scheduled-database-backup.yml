@@ -1,6 +1,9 @@
 name: Scheduled database backup
 
 on:
+  push:
+    paths:
+      - .github/workflows/scheduled-database-backup.yml
   workflow_dispatch:
   schedule:
     - cron: "23 20 * * *"
