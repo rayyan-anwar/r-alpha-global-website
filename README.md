@@ -33,7 +33,7 @@ See [backend/README.md](backend/README.md), [deployment readiness](docs/deployme
 ## Local frontend development
 
 1. Install Node.js 20 or later.
-2. Install dependencies with `npm ci`.
+2. Install dependencies with `npm install` (this repository currently has no committed npm lockfile).
 3. Create a local `.env.local` and set `NEXT_PUBLIC_SITE_URL` and, when using the API, `NEXT_PUBLIC_API_BASE_URL`.
 4. Run `npm run dev`.
 5. Run `npm run lint` and `npm run build` before proposing changes.
