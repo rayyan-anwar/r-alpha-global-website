@@ -25,7 +25,7 @@ The repository includes `.github/workflows/scheduled-database-backup.yml`. It ru
 Optional repository Actions variable:
 - `BACKUP_S3_PREFIX`: relative prefix for the backup objects.
 
-The workflow checks the dump using `pg_restore --list`, creates a SHA-256 checksum, uploads both files using S3 AES-256 server-side encryption, and checks uploaded dump size. It does not verify a restore, configure S3 bucket policy/versioning/retention, or alert on missed schedules. Configure these separately and perform an isolated restore drill before relying on this as disaster recovery.
+The workflow checks all five required secrets before doing any work. If one or more are absent, it emits a warning and skips the backup steps without creating a dump; a green workflow run in that state does **not** mean a backup exists. Once configured, it checks the dump using `pg_restore --list`, creates a SHA-256 checksum, uploads both files using S3 AES-256 server-side encryption, and checks uploaded dump size. It does not verify a restore, configure S3 bucket policy/versioning/retention, or alert on missed schedules. Configure these separately and perform an isolated restore drill before relying on this as disaster recovery.
 
 ## Restore a backup
 
