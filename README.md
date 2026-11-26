@@ -68,3 +68,8 @@ The admin UI uses an HttpOnly cookie session, in-memory CSRF request token and A
 ## CI
 
 GitHub Actions runs frontend typechecking/build and backend tests/migration verification on pushes and pull requests. A successful CI run is evidence for that exact commit only; it does not mean the site is deployed or production-ready.
+
+
+## Release tracking
+
+Use the [master pending-work and release gate](docs/master-pending-work.md) to track remaining deployment, security, operations, accessibility, QA and launch tasks. The website is not production-deployed until all required gates are verified.
