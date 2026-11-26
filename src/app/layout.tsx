@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteNavigation, SiteFooter } from "@/components/site-navigation";
+import ScrollMotion from "@/components/scroll-motion";
 import "./globals.css";
 
 function getMetadataBase(): URL | undefined {
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <SiteNavigation />
+        <ScrollMotion />
         <div id="main-content" tabIndex={-1}>{children}</div>
         <SiteFooter />
       </body>
