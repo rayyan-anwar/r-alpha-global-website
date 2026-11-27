@@ -257,3 +257,8 @@ a,button{ -webkit-tap-highlight-color:transparent}
 
 /* Accessibility contrast correction: secondary text remains readable on dark surfaces. */
 .contact-method small,.contact-response-note{color:#a6b4c7}
+
+/* Founder footer links: readable secondary text on the dark footer surface. */
+.global-footer .footer-socials > span,
+.global-footer .footer-socials a { color: #a6b4c7; }
+.global-footer .footer-socials a:hover { color: #ffffff; }
