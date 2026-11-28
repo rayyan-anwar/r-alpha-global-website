@@ -23,9 +23,9 @@ test("mobile layout has no horizontal overflow", async ({ page }) => {
 test("primary pages pass automated accessibility scan", async ({ page }) => {
   for (const path of ["/", "/ecosystem", "/about", "/contact", "/accessibility"]) {
     await page.goto(path);
-    // Wait for visible scroll-reveal transitions so axe measures final rendered colors, not mid-fade opacity.
+    // Wait for visible scroll-reveal transitions on every route; not all pages use #main-content.
     await page.waitForFunction(() =>
-      [...document.querySelectorAll("#main-content .motion-reveal.motion-visible")].every(
+      [...document.querySelectorAll(".motion-reveal.motion-visible")].every(
         (element) => Number(getComputedStyle(element).opacity) >= 0.99
       )
     );
