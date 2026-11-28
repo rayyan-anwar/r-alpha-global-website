@@ -21,6 +21,8 @@ test("mobile layout has no horizontal overflow", async ({ page }) => {
 });
 
 test("primary pages pass automated accessibility scan", async ({ page }) => {
+  // Audit the fully rendered reduced-motion state; off-screen reveal elements otherwise remain translucent.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of ["/", "/ecosystem", "/about", "/contact", "/accessibility"]) {
     await page.goto(path);
     // Wait for visible scroll-reveal transitions on every route; not all pages use #main-content.
