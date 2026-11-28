@@ -1,6 +1,6 @@
 # R-Alpha Website — Master Pending Work & Release Gate
 
-Last checked: 28 November 2026. Latest verified Website CI: run [46025073066](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/46025073066), commit `9edd2192ac0de4796f76f9fc7b255f750ed4ac2d`; all three jobs passed. CI evidence does not mean deployment is live.
+Last checked: 28 November 2026. Latest fully successful Website CI: run [46025073066](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/46025073066), commit `9edd2192ac0de4796f76f9fc7b255f750ed4ac2d`. A later run [46092770919](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/46092770919) exposed an accessibility-test timing issue during scroll-reveal fade; frontend and backend jobs passed, browser job had 22 passing tests and 2 failures on the accessibility page. The test now waits for visible reveal transitions to finish (commit `af647d1`); this fix is awaiting CI verification. CI evidence does not mean deployment is live.
 
 ## Current verified repository state
 - [x] Frontend build and typecheck in GitHub Actions
@@ -9,7 +9,8 @@ Last checked: 28 November 2026. Latest verified Website CI: run [46025073066](ht
 - [x] Responsive/mobile and accessibility smoke checks
 - [x] Public pages, venture profiles, contact page, admin UI foundations and Software Hub present in code
 - [x] CSS orbital animation syntax correction committed
-- [x] Latest CI run 46025073066 passed: frontend build/typecheck, backend tests/migrations, Chromium/Firefox/WebKit, mobile and accessibility checks
+- [x] CI run 46092770919: frontend build/typecheck and backend tests/migrations passed
+- [ ] Re-run cross-browser accessibility suite after scroll-reveal timing fix (`af647d1`)
 
 ## P0 — Deployment and public preview
 - [ ] Owner signs in to hosting provider and imports `rayyan-anwar/r-alpha-global-website`
