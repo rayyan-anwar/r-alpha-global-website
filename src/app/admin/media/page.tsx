@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, FileImage, FileText, RefreshCw, Search, Trash2, UploadCloud } from "lucide-react";
 import { useAdminSession } from "@/components/admin-session";
 
@@ -137,7 +138,7 @@ export default function MediaAdmin() {
             const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ?? "";
             const src = base + asset.preview_url;
             return <article className="admin-card" key={asset.id}>
-              {asset.mime_type.startsWith("image/") ? <img src={src} alt={asset.alt_text} style={{width:"100%",height:180,objectFit:"cover",borderRadius:12}}/> : <FileText size={36}/>}
+              {asset.mime_type.startsWith("image/") ? <Image src={src} alt={asset.alt_text} width={1200} height={800} unoptimized style={{width:"100%",height:180,objectFit:"cover",borderRadius:12}}/> : <FileText size={36}/>}
               <h3>{asset.filename}</h3>
               <p>{asset.mime_type} · {formatBytes(asset.size_bytes)}</p>
               <label htmlFor={"alt-" + asset.id}>Alt text</label>
