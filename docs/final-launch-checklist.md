@@ -8,7 +8,13 @@
 - [x] Automated desktop/mobile viewport checks
 - [x] Automated accessibility smoke tests
 
-Latest CI evidence: [run 45170065241](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/45170065241), commit `765456d5b116ed28e34e9fb143c3f9ddf15b8f8c`, conclusion: success. All three jobs and their steps completed successfully. This verifies the tested commit in CI; it does not verify a live deployment or production services.
+Latest CI evidence: [run 46025073066](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/46025073066), commit `9edd2192ac0de4796f76f9fc7b255f750ed4ac2d`, conclusion: success. All three jobs and their steps completed successfully. This verifies the tested commit in CI; it does not verify a live deployment or production services.
+
+## Deferred integrations
+
+- Shopify: intentionally deferred until the owner explicitly requests connection. It is not a release dependency.
+- Figma: master design file created; editable screen build remains pending because the connected Starter plan reached its Figma MCP call limit.
+- Vercel: team access approval is required before project inspection and deployment can proceed.
 
 ## Public frontend preview launch
 
