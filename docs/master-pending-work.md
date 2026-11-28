@@ -1,6 +1,6 @@
 # R-Alpha Website — Master Pending Work & Release Gate
 
-Last checked: 26 November 2026. CI evidence is recorded separately and does not mean deployment is live.
+Last checked: 28 November 2026. Latest verified Website CI: run [46025073066](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/46025073066), commit `9edd2192ac0de4796f76f9fc7b255f750ed4ac2d`; all three jobs passed. CI evidence does not mean deployment is live.
 
 ## Current verified repository state
 - [x] Frontend build and typecheck in GitHub Actions
@@ -9,6 +9,7 @@ Last checked: 26 November 2026. CI evidence is recorded separately and does not 
 - [x] Responsive/mobile and accessibility smoke checks
 - [x] Public pages, venture profiles, contact page, admin UI foundations and Software Hub present in code
 - [x] CSS orbital animation syntax correction committed
+- [x] Latest CI run 46025073066 passed: frontend build/typecheck, backend tests/migrations, Chromium/Firefox/WebKit, mobile and accessibility checks
 
 ## P0 — Deployment and public preview
 - [ ] Owner signs in to hosting provider and imports `rayyan-anwar/r-alpha-global-website`
@@ -57,6 +58,12 @@ Last checked: 26 November 2026. CI evidence is recorded separately and does not 
 
 ## Release approval
 Launch only after critical gates above are verified and evidence recorded. Record deployment SHA, operator, date, environment, test results, backup/restore evidence, unresolved issues and rollback plan.
+
+## Integrations and scope decisions
+- [x] Shopify deliberately deferred until the owner explicitly requests connection; no Shopify dependency, product sync or checkout is part of this release.
+- [ ] Figma master design file created, but editable screen construction is pending because the connected Figma Starter plan reached its MCP tool-call limit. Do not describe the file as a completed design yet.
+- [ ] Vercel team access approval required before project inspection/deployment can continue. No deployment is claimed.
+- Carryo and Adalo are not used as parallel website/app hosts for this Next.js repository; they would create a separate product surface rather than complete this codebase.
 
 ## External access blockers
 Hosting provider account, DNS/domain controls, production secrets, managed database, storage and monitoring accounts require account-owner access. These are not assumed or simulated.
