@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
   async rewrites() {
-    const apiTarget = process.env.API_PROXY_TARGET?.replace(/\\/+$/, "");
+    const apiTarget = process.env.API_PROXY_TARGET?.replace(/\/+$/, "");
     return apiTarget
       ? [{ source: "/api/:path*", destination: `${apiTarget}/api/:path*` }]
       : [];
