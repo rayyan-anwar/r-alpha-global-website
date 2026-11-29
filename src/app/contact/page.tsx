@@ -37,7 +37,7 @@ export default function ContactPage() {
       <Link href="/" className="profile-back">← Back to R-Alpha</Link>
       <div className="profile-kicker">R-ALPHA · GET IN TOUCH</div>
       <h1>Let&apos;s talk.</h1>
-      <p className="profile-intro">For general questions, project information or collaboration proposals, use this contact form. Messages are sent only when the API service is configured and reachable.</p>
+      <p className="profile-intro">For general questions, project information or collaboration proposals, use this contact form. Inquiries are stored in the admin inbox. Email notifications are sent when SMTP delivery is configured.</p>
       <div className="contact-layout">
         <section className="contact-details">
           <h2>Start a conversation</h2>
@@ -56,7 +56,7 @@ export default function ContactPage() {
           <label>Message<textarea value={message} onChange={(e) => setMessage(e.target.value)} required minLength={10} maxLength={3000} rows={5} placeholder="How can we help?" /></label>
           <button type="submit" disabled={state === "sending"}><Send size={16} />{state === "sending" ? "Sending…" : "Send inquiry"}</button>
           {state === "success" && <p className="form-notice" role="status">Your inquiry was saved and an email notification was sent to the R-Alpha contact inbox.</p>}
-          {state === "saved_no_email" && <p className="form-notice" role="status">Your inquiry was saved in the R-Alpha admin inbox. Email notification is not configured yet, but your message has been received.</p>}
+          {state === "saved_no_email" && <p className="form-notice" role="status">Your inquiry was saved in the R-Alpha admin inbox. Email notification is currently unavailable, but your message has been received.</p>}
           {state === "unconfigured" && <div className="form-notice" role="status">The website enquiry service is currently offline. Your message has not been sent.<a className="email-fallback" href={emailFallback}><Mail size={14} /> Send this inquiry by email instead <ExternalLink size={14} /></a></div>}
           {state === "error" && <div className="form-notice" role="alert">The enquiry service could not be reached. Your message was not sent.<a className="email-fallback" href={emailFallback}><Mail size={14} /> Send by email instead <ExternalLink size={14} /></a></div>}
         </form>
