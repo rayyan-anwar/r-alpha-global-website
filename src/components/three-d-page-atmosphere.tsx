@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import type { WebGLRenderer } from "three";
 
 export default function ThreeDPageAtmosphere() {
   const pathname = usePathname();
@@ -19,7 +20,7 @@ export default function ThreeDPageAtmosphere() {
 
     void import("three").then((THREE) => {
       if (disposed) return;
-      let renderer: THREE.WebGLRenderer;
+      let renderer: WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "low-power" });
       } catch {
