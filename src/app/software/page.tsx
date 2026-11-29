@@ -6,7 +6,7 @@ const products = [
   { name: "COOKSY", category: "Food technology", status: "In development", description: "Cooking assistance, recipes and food discovery in one platform.", href: "/ventures/cooksy", icon: Layers3 },
   { name: "VAYRO", category: "Commerce platform", status: "In development", description: "A footwear marketplace for customers, brands and independent sellers.", href: "/ventures/vayro", icon: Globe2 },
   { name: "BotForge", category: "AI development", status: "Coming soon", description: "A planned toolkit for creating and managing intelligent bots.", href: "/ventures/botforge", icon: Sparkles },
-  { name: "FORTIS", category: "Programming language", status: "Coming soon", description: "A developer-focused language and tooling ecosystem.", href: "/ventures/fortis", icon: Code2 },
+  { name: "FORTIS", category: "Programming language", status: "In development", description: "R-Alpha’s programming language and developer technology initiative.", href: "/ventures/fortis", icon: Code2 },
 ];
 
 export default function SoftwareHubPage() {
