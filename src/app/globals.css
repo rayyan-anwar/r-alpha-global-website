@@ -288,12 +288,13 @@ a,button{ -webkit-tap-highlight-color:transparent}
   .hero-3d-scene { right: -16%; width: 76vw; opacity: .58; }
 }
 @media (max-width: 720px) {
+  .hero { min-height: 590px; padding: 72px 6% 30px; }
   .hero-3d-scene {
-    top: 18%;
-    right: -48%;
-    width: 118vw;
-    height: 76%;
-    opacity: .24;
+    top: 15%;
+    right: -30%;
+    width: 112vw;
+    height: 80%;
+    opacity: .38;
     pointer-events: none;
   }
 }
