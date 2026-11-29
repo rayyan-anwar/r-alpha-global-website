@@ -1,6 +1,6 @@
 # R-Alpha Website — Master Pending Work & Release Gate
 
-Last checked: 28 November 2026. Latest fully successful Website CI: run [46025073066](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/46025073066), commit `9edd2192ac0de4796f76f9fc7b255f750ed4ac2d`. A later run [46092770919](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/46092770919) exposed an accessibility-test timing issue during scroll-reveal fade; frontend and backend jobs passed, browser job had 22 passing tests and 2 failures on the accessibility page. The test now waits for visible reveal transitions to finish (commit `af647d1`); this fix is awaiting CI verification. CI evidence does not mean deployment is live.
+Last checked: 29 November 2026. Frontend production deployment is live at https://r-alpha-global-website.vercel.app. Latest confirmed READY deployment before the current CSS compatibility cleanup: commit `ec0ebd344a3c60cd477159002d4ed42d3ddd2097`, Vercel deployment `dpl_93HzWj5efXLKhm2wiDiQ3DLnbzho`. CI run [46252377475](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/46252377475) passed frontend build/typecheck, backend tests/migrations and Chromium/Firefox/WebKit mobile/accessibility smoke tests for that commit. CSS flex-alignment compatibility cleanup commit `5959fbf` is currently building and its CI run [46252963274](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/46252963274) is in progress. CI evidence does not replace manual visual QA or production acceptance.
 
 ## Current verified repository state
 - [x] Frontend build and typecheck in GitHub Actions
@@ -10,14 +10,15 @@ Last checked: 28 November 2026. Latest fully successful Website CI: run [4602507
 - [x] Public pages, venture profiles, contact page, admin UI foundations and Software Hub present in code
 - [x] CSS orbital animation syntax correction committed
 - [x] CI run 46092770919: frontend build/typecheck and backend tests/migrations passed
-- [ ] Re-run cross-browser accessibility suite after scroll-reveal timing fix (`af647d1`)
+- [x] Re-run cross-browser accessibility suite after scroll-reveal timing fix (later successful run 46252377475)
+- [ ] Verify CSS flex-alignment cleanup commit `5959fbf` in CI and production deployment
 
 ## P0 — Deployment and public preview
-- [ ] Owner signs in to hosting provider and imports `rayyan-anwar/r-alpha-global-website`
-- [ ] Select compatible Next.js runtime and deploy frontend
-- [ ] Record deployment URL, commit SHA and build log
-- [ ] Set `NEXT_PUBLIC_SITE_URL` to the exact deployed HTTPS URL
-- [ ] Keep `NEXT_PUBLIC_API_BASE_URL` empty until a backend is deployed and secured
+- [x] Owner hosting connection and GitHub project import completed
+- [x] Compatible Next.js frontend deployed to Vercel
+- [x] Record production URL and deployment commit; latest deployment history is available in Vercel
+- [x] Stable free Vercel HTTPS URL is assigned: https://r-alpha-global-website.vercel.app
+- [x] Keep `NEXT_PUBLIC_API_BASE_URL` empty until a backend is deployed and secured
 - [ ] Verify HTTPS, homepage, all internal routes, navigation, theme, footer, privacy/terms and 404 on desktop and phone
 - [ ] Contact form must clearly show unconfigured state; do not claim delivery
 
@@ -63,7 +64,7 @@ Launch only after critical gates above are verified and evidence recorded. Recor
 ## Integrations and scope decisions
 - [x] Shopify deliberately deferred until the owner explicitly requests connection; no Shopify dependency, product sync or checkout is part of this release.
 - [ ] Figma master design file created, but editable screen construction is pending because the connected Figma Starter plan reached its MCP tool-call limit. Do not describe the file as a completed design yet.
-- [ ] Vercel team access approval required before project inspection/deployment can continue. No deployment is claimed.
+- [x] Vercel team access approved; frontend deployment is live. Backend, database and operational launch gates remain open.
 - Carryo and Adalo are not used as parallel website/app hosts for this Next.js repository; they would create a separate product surface rather than complete this codebase.
 
 ## External access blockers
