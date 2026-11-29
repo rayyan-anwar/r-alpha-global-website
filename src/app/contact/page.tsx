@@ -16,8 +16,8 @@ export default function ContactPage() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (website.trim()) return;
-    const base = process.env.NEXT_PUBLIC_API_BASE_URL;
-    if (!base) { setState("unconfigured"); return; }
+    const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? (process.env.NEXT_PUBLIC_API_PROXY_ENABLED === "true" ? "" : null);
+    if (base === null) { setState("unconfigured"); return; }
     setState("sending");
     try {
       const response = await fetch(base.replace(/\/$/, "") + "/api/contact", {
