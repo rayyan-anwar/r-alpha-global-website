@@ -15,6 +15,13 @@ class Settings(BaseSettings):
     access_token_minutes: int = 20
     session_cookie_secure: bool = False
     session_cookie_samesite: str = "lax"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = ""
+    contact_notification_email: str = ""
+    smtp_starttls: bool = True
 
     @model_validator(mode="after")
     def enforce_production_secret(self):
