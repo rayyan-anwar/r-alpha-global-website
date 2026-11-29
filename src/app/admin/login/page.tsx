@@ -34,7 +34,7 @@ export default function AdminLoginPage() {
         </form>
       )}
       {message && <p className="form-notice" role="alert">{message}</p>}
-      <div className="admin-warning">Sign-in requires a provisioned administrator account and a reachable, securely configured R-Alpha API. If the API is not deployed or NEXT_PUBLIC_API_BASE_URL is missing, sign-in cannot work. Do not use guessed or shared credentials.</div>
+      <div className="admin-warning">Sign-in requires a provisioned administrator account and a reachable, securely configured R-Alpha API. If the API is not deployed or the same-origin API proxy is not configured, sign-in cannot work. Do not use guessed or shared credentials.</div>
     </main>
   );
 }
