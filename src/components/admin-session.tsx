@@ -12,6 +12,12 @@ type SessionContextValue = {
 };
 const AdminSessionContext = createContext<SessionContextValue | null>(null);
 
+function apiBase(): string | null {
+  if (process.env.NEXT_PUBLIC_API_BASE_URL) return process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (process.env.NEXT_PUBLIC_API_PROXY_ENABLED === "true") return "";
+  return process.env.NODE_ENV === "development" ? "http://localhost:8000" : null;
+}
+
 function apiUrl(base: string, path: string): string {
   const normalized = base.endsWith("/") ? base.slice(0, -1) : base;
   return normalized + path;
@@ -34,8 +40,8 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AdminUser | null>(null);
 
   useEffect(() => {
-    const base = process.env.NEXT_PUBLIC_API_BASE_URL;
-    if (!base) return;
+    const base = apiBase();
+    if (base === null) return;
     let active = true;
     (async () => {
       try {
@@ -55,8 +61,8 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
-    const base = process.env.NEXT_PUBLIC_API_BASE_URL;
-    if (!base) throw new Error("Admin API is not configured.");
+    const base = apiBase();
+    if (base === null) throw new Error("Admin API is not configured.");
     const headers = new Headers(init.headers);
     const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
     if (!isFormData && init.body !== undefined) headers.set("Content-Type", "application/json");
@@ -82,8 +88,8 @@ export function AdminSessionProvider({ children }: { children: ReactNode }) {
   }, [csrfToken]);
 
   const login = useCallback(async (email: string, password: string, mfaCode?: string) => {
-    const base = process.env.NEXT_PUBLIC_API_BASE_URL;
-    if (!base) throw new Error("Admin API is not configured.");
+    const base = apiBase();
+    if (base === null) throw new Error("Admin API is not configured.");
     const csrf = csrfToken || await obtainCsrfToken(base);
     const response = await fetch(apiUrl(base, "/api/auth/login"), {
       method: "POST",
