@@ -300,3 +300,26 @@ a,button{ -webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion: reduce) {
   .hero-3d-scene { opacity: .35; }
 }
+
+
+/* Shared WebGL depth layer for public inner pages */
+.three-d-page-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .17;
+  contain: strict;
+}
+.three-d-page-atmosphere canvas { display: block; width: 100%; height: 100%; }
+#main-content { position: relative; z-index: 1; }
+.global-nav, .nav, .global-footer { position: relative; z-index: 2; }
+@media (max-width: 720px) {
+  .three-d-page-atmosphere { opacity: .1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .three-d-page-atmosphere { opacity: .08; }
+}
