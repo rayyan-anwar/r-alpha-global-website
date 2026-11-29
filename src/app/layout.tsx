@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteNavigation, SiteFooter } from "@/components/site-navigation";
 import ScrollMotion from "@/components/scroll-motion";
+import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
 import "./globals.css";
 
 function getMetadataBase(): URL | undefined {
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <ThreeDPageAtmosphere />
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <SiteNavigation />
         <ScrollMotion />
