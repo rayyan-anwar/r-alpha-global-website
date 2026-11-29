@@ -10,7 +10,7 @@ export default function ContactPage() {
   const [topic, setTopic] = useState("General inquiry");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "success" | "error" | "unconfigured">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "success" | "saved_no_email" | "error" | "unconfigured">("idle");
   const emailFallback = `mailto:anwarrayyan8979@gmail.com?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nInquiry: ${topic}\n\n${message}`)}`;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -26,7 +26,9 @@ export default function ContactPage() {
         body: JSON.stringify({ name, email, topic, message, website }),
       });
       if (!response.ok) throw new Error("Request failed");
-      setState("success"); setName(""); setEmail(""); setTopic("General inquiry"); setMessage("");
+      const result = await response.json() as { notification_status?: string };
+      setState(result.notification_status === "sent" ? "success" : "saved_no_email");
+      setName(""); setEmail(""); setTopic("General inquiry"); setMessage("");
     } catch { setState("error"); }
   }
 
@@ -53,7 +55,8 @@ export default function ContactPage() {
           <label>Inquiry type<select value={topic} onChange={(e) => setTopic(e.target.value)}><option>General inquiry</option><option>Partnership</option><option>Media</option><option>Careers</option><option>Investor discussion</option><option>Product or venture question</option></select></label>
           <label>Message<textarea value={message} onChange={(e) => setMessage(e.target.value)} required minLength={10} maxLength={3000} rows={5} placeholder="How can we help?" /></label>
           <button type="submit" disabled={state === "sending"}><Send size={16} />{state === "sending" ? "Sending…" : "Send inquiry"}</button>
-          {state === "success" && <p className="form-notice" role="status">Your inquiry was received by the website API.</p>}
+          {state === "success" && <p className="form-notice" role="status">Your inquiry was saved and an email notification was sent to the R-Alpha contact inbox.</p>}
+          {state === "saved_no_email" && <p className="form-notice" role="status">Your inquiry was saved in the R-Alpha admin inbox. Email notification is not configured yet, but your message has been received.</p>}
           {state === "unconfigured" && <div className="form-notice" role="status">The website enquiry service is currently offline. Your message has not been sent.<a className="email-fallback" href={emailFallback}><Mail size={14} /> Send this inquiry by email instead <ExternalLink size={14} /></a></div>}
           {state === "error" && <div className="form-notice" role="alert">The enquiry service could not be reached. Your message was not sent.<a className="email-fallback" href={emailFallback}><Mail size={14} /> Send by email instead <ExternalLink size={14} /></a></div>}
         </form>
