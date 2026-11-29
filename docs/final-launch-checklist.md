@@ -83,3 +83,18 @@ Owner budget is **₹0**. Launch work must use free tiers, existing accounts/dom
 ## Release approval
 
 Launch only after critical gates are verified and evidence recorded. Record deployment SHA, operator, date, environment, test results, backup/restore evidence, unresolved issues and rollback plan. Never commit production secrets or shared/default admin credentials.
+
+## Verified live account state (2026-11-29)
+
+- [x] Vercel team authorization completed; project access verified.
+- [x] Vercel project exists: `r-alpha-global-website` (Next.js).
+- [x] Latest production deployment record is `READY` for commit `8823c9a3c340c1b3ca7969a5d36d902b71ce02ee`.
+- [x] Project's `r-alpha-global-website.vercel.app` domain is verified and attached.
+- [ ] Public visitor access is not verified: Vercel SSO protection is enabled for all deployments except custom domains. Do not weaken this protection blindly; attach and verify the owner's existing domain first.
+- [ ] Vercel project environment-variable list is empty; `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_API_BASE_URL` are not configured.
+- [ ] Render workspace inspection found no web services and no PostgreSQL instances. No backend or production database is currently provisioned.
+- [ ] Owner's existing custom domain name is still needed before it can be attached and DNS instructions can be prepared.
+- [ ] Contact submission cannot be considered delivered until a production API/database and an explicit delivery channel are configured and tested.
+- [ ] Admin sign-in/CMS cannot be considered operational until the backend/database are deployed, migrations run, first admin is securely bootstrapped and MFA is verified.
+
+These are account-state observations, not proof of successful public browsing, API delivery, database persistence, or end-to-end production QA. No paid resource was created or upgraded.
