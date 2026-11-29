@@ -262,3 +262,41 @@ a,button{ -webkit-tap-highlight-color:transparent}
 .global-footer .footer-socials > span,
 .global-footer .footer-socials a { color: #a6b4c7; }
 .global-footer .footer-socials a:hover { color: #ffffff; }
+
+
+/* Real-time Three.js hero scene */
+.hero-3d-scene {
+  position: absolute;
+  z-index: 1;
+  top: 3%;
+  right: 1.5%;
+  width: min(58vw, 820px);
+  height: 94%;
+  pointer-events: auto;
+  opacity: .96;
+  contain: layout paint;
+  mask-image: radial-gradient(ellipse at 52% 48%, #000 35%, rgba(0,0,0,.82) 58%, transparent 78%);
+}
+.hero-3d-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-copy { z-index: 2; }
+.hero .orbit { display: none; }
+@media (max-width: 900px) {
+  .hero-3d-scene { right: -16%; width: 76vw; opacity: .58; }
+}
+@media (max-width: 720px) {
+  .hero-3d-scene {
+    top: 18%;
+    right: -48%;
+    width: 118vw;
+    height: 76%;
+    opacity: .24;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-3d-scene { opacity: .35; }
+}
