@@ -65,3 +65,21 @@ test("admin entry routes render and expose the login route", async ({ page }) =>
   await page.goto("/admin/login");
   await expect(page.getByRole("heading", { name: /administrator sign in/i })).toBeVisible();
 });
+
+
+test("glassmorphism is visibly enabled on navigation and content cards", async ({ page }) => {
+  await page.goto("/");
+  const nav = await page.locator(".nav").first().evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { blur: style.backdropFilter || style.webkitBackdropFilter, background: style.backgroundColor };
+  });
+  expect(nav.blur).toContain("blur(");
+  expect(nav.background).toMatch(/rgba\(/);
+  const card = await page.locator(".venture").first().evaluate((element) => getComputedStyle(element).backdropFilter);
+  expect(card).toContain("blur(");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  const mobileNavBlur = await page.locator(".nav").first().evaluate((element) => getComputedStyle(element).backdropFilter);
+  expect(mobileNavBlur).toContain("blur(");
+});
