@@ -7,7 +7,7 @@ import type { WebGLRenderer } from "three";
 export default function ThreeDPageAtmosphere() {
   const pathname = usePathname();
   const hostRef = useRef<HTMLDivElement>(null);
-  const isHomeOrAdmin = pathname === "/" || pathname.startsWith("/admin");
+  const isHomeOrAdmin = pathname.startsWith("/admin");
 
   useEffect(() => {
     if (isHomeOrAdmin) return;
