@@ -397,3 +397,129 @@ body{background:var(--theme-bg);color:var(--theme-text)}
 .pulse,.venture .card-icon,.software-symbol,.signal-symbol,.principles svg{color:var(--theme-accent)}
 @media(max-width:760px){.theme-picker-panel{position:fixed;top:76px;right:12px;width:min(344px,calc(100vw - 24px));max-height:calc(100dvh - 96px);overflow:auto}.global-actions{gap:7px}.theme-picker-trigger{padding:8px 10px}.theme-picker-trigger span{display:none}}
 @media(prefers-reduced-motion:reduce){.theme-option,.venture,.software-grid article,.software-page-grid article,.profile-focus-grid article,.updates-roadmap-grid article,.signal-grid article,.primary,.nav-cta,.global-cta,.profile-cta{transition:none!important;transform:none!important}}
+
+
+/* Visible glass UI pass: translucent surfaces need contrast and light behind them. */
+body {
+  background-color: var(--theme-bg);
+  background-image:
+    radial-gradient(ellipse at 12% 12%, color-mix(in srgb, var(--theme-accent) 15%, transparent), transparent 38%),
+    radial-gradient(ellipse at 88% 42%, rgba(73, 155, 220, .11), transparent 34%),
+    radial-gradient(ellipse at 52% 92%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 42%);
+  background-attachment: fixed;
+}
+.site {
+  background: transparent;
+  isolation: isolate;
+}
+.global-nav, .nav, .global-footer {
+  background: color-mix(in srgb, var(--theme-panel) 42%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-line) 85%, rgba(255,255,255,.24));
+  box-shadow: 0 10px 34px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.2);
+  backdrop-filter: blur(32px) saturate(185%);
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
+}
+.venture, .software-grid article, .software-page-grid article,
+.profile-focus-grid article, .updates-roadmap-grid article,
+.contact-form, .contact-method, .admin-card, .signal-grid article,
+.updates-status {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--theme-panel) 52%, rgba(255,255,255,.12)),
+    color-mix(in srgb, var(--theme-panel) 28%, transparent));
+  border: 1px solid color-mix(in srgb, var(--theme-line) 78%, rgba(255,255,255,.34));
+  box-shadow: 0 18px 48px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.06);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+}
+.venture::after, .software-grid article::after, .software-page-grid article::after,
+.profile-focus-grid article::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255,255,255,.2), transparent 30%, transparent 72%, rgba(255,255,255,.045));
+  opacity: .7;
+}
+.primary, .nav-cta, .global-cta, .profile-cta, .contact-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 12px 19px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 62%, rgba(255,255,255,.45));
+  border-radius: 999px;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--theme-accent) 34%, transparent),
+    color-mix(in srgb, var(--theme-accent) 14%, var(--theme-panel)));
+  color: var(--theme-text);
+  box-shadow: 0 10px 28px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.34);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+}
+.primary:hover, .nav-cta:hover, .global-cta:hover, .profile-cta:hover,
+.contact-form button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--theme-accent) 18%, transparent), inset 0 1px 0 rgba(255,255,255,.42);
+}
+.textlink, .software-grid a, .signal-grid a, .founder-home-links a,
+.card-link, .secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.textlink svg, .software-grid a svg, .signal-grid a svg,
+.founder-home-links a svg, .card-link svg, .primary svg,
+.nav-cta svg, .global-cta svg, .profile-cta svg,
+.contact-form button svg, .global-menu svg, .menubtn svg {
+  display: block;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+.card-link {
+  width: 38px;
+  height: 38px;
+  justify-content: center;
+  border: 1px solid var(--theme-line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--theme-panel) 42%, transparent);
+  color: var(--theme-text);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.card-link svg { width: 17px; height: 17px; }
+.global-theme, .theme-picker-done, .theme-option, .global-menu, .menubtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--theme-line);
+  background: color-mix(in srgb, var(--theme-panel) 42%, transparent);
+  color: var(--theme-text);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+}
+.theme-option { border-radius: 13px; }
+.theme-picker-done { background: color-mix(in srgb, var(--theme-accent) 30%, transparent); border-color: var(--theme-accent); color: var(--theme-text); }
+.global-menu, .menubtn { width: 42px; height: 42px; padding: 0; cursor: pointer; }
+.global-theme { min-height: 40px; cursor: pointer; }
+.global-theme:hover, .theme-option:hover, .global-menu:hover, .menubtn:hover {
+  border-color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 15%, var(--theme-panel));
+}
+.global-theme svg, .theme-picker-trigger svg { flex: 0 0 auto; }
+@media (max-width: 760px) {
+  .global-theme { display: inline-flex; }
+  .theme-picker-trigger span { display: none; }
+  .nav-actions { gap: 10px; }
+  .global-actions { gap: 10px; }
+  .hero-links { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary, .nav-cta, .global-cta, .profile-cta, .contact-form button { transition: none; }
+}
