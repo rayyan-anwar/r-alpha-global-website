@@ -5,6 +5,7 @@ import ScrollMotion from "@/components/scroll-motion";
 import FeedbackButton from "@/components/feedback-button";
 import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
 import InteractionSprinkles from "@/components/interaction-sprinkles";
+import LiquidGlassMotion from "@/components/liquid-glass-motion";
 import "./globals.css";
 
 function getMetadataBase(): URL | undefined {
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThreeDPageAtmosphere />
         <SiteNavigation />
         <ScrollMotion />
+        <LiquidGlassMotion />
         <div id="main-content" tabIndex={-1}>{children}<InteractionSprinkles /></div>
         <SiteFooter />
         <FeedbackButton />
