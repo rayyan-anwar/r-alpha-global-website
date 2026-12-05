@@ -41,7 +41,7 @@ if (!existsSync(profileFile)) {
 } else {
   const profiles = readFileSync(profileFile, "utf8");
   const slugs = [...profiles.matchAll(/^"([^"]+)":[{]/gm)].map((match) => match[1]);
-  if (slugs.length !== 8) missing.push({ file: path.relative(root, profileFile), href: `expected 8 venture profiles, found ${slugs.length}` });
+  if (slugs.length !== 9) missing.push({ file: path.relative(root, profileFile), href: `expected 9 venture profiles, found ${slugs.length}` });
 }
 
 if (missing.length) {
@@ -49,4 +49,4 @@ if (missing.length) {
   for (const item of missing) console.error(`- ${item.file}: ${item.href}`);
   process.exit(1);
 }
-console.log(`Verified ${routes.size} app routes, internal literal links and 8 venture profiles.`);
+console.log(`Verified ${routes.size} app routes, internal literal links and 9 venture profiles.`);
