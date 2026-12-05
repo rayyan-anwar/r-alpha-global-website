@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteNavigation, SiteFooter } from "@/components/site-navigation";
 import ScrollMotion from "@/components/scroll-motion";
+import FeedbackButton from "@/components/feedback-button";
 import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
 import "./globals.css";
 
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ScrollMotion />
         <div id="main-content" tabIndex={-1}>{children}</div>
         <SiteFooter />
+        <FeedbackButton />
       </body>
     </html>
   );
