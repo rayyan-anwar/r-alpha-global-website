@@ -1561,3 +1561,63 @@ html, body {
     max-height: min(68dvh, 560px) !important;
   }
 }
+
+
+/* Appearance controls: keep 3D above Style and anchor Style at the bottom. */
+.theme-picker {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  justify-content: flex-end !important;
+  gap: 9px !important;
+}
+.theme-picker > .global-depth-toggle,
+.theme-picker > .theme-picker-trigger {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(175%);
+  box-shadow: 0 8px 24px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.24);
+}
+.theme-picker > .theme-picker-trigger {
+  order: 2;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 48%, rgba(255,255,255,.24));
+  background: color-mix(in srgb, var(--theme-panel) 58%, transparent);
+  color: var(--theme-text);
+}
+.theme-picker > .global-depth-toggle { order: 1; }
+.theme-picker-panel {
+  width: min(380px, calc(100vw - 28px)) !important;
+  max-height: min(78dvh, 700px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--theme-accent) 65%, transparent) transparent;
+  touch-action: pan-y;
+}
+.theme-picker-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+@media (max-width: 760px) {
+  .theme-picker {
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+    gap: 7px !important;
+  }
+  .theme-picker > .global-depth-toggle,
+  .theme-picker > .theme-picker-trigger {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+  .theme-picker-panel {
+    width: min(360px, calc(100vw - 24px)) !important;
+    max-height: min(76dvh, 680px) !important;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
