@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Cpu, Gauge, MonitorCog, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Gauge, MonitorCog, ShieldCheck } from "lucide-react";
 
 const current = [
   { title: "Browser-based device analysis", detail: "The Analyze now flow checks browser-visible CPU capacity, estimates available memory, checks WebGPU support and detects an available adapter when the browser exposes one.", icon: MonitorCog },
