@@ -2085,3 +2085,40 @@ html, body {
   .theme-option-circle { width: 43px; height: 43px; }
   .theme-option-label { font-size: 9px; }
 }
+
+
+/* Custom RGB theme creator: native spectrum picker, channel sliders and saved palettes. */
+.theme-editor-panel { width: min(430px, calc(100vw - 24px)) !important; }
+.theme-customizer { margin: 16px 0; padding: 14px; border: 1px solid var(--theme-line); border-radius: 16px; background: color-mix(in srgb, var(--theme-panel) 68%, transparent); }
+.theme-customizer-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
+.theme-customizer-heading strong,.theme-customizer-heading small { display:block; }
+.theme-customizer-heading strong { color:var(--theme-text); font-size:13px; }
+.theme-customizer-heading small,.theme-saved-list>small { color:var(--theme-muted); font-size:10px; margin-top:4px; }
+.theme-custom-preview { width:42px; height:42px; flex:none; border-radius:50%; border:2px solid rgba(255,255,255,.65); box-shadow:0 3px 14px #0004; }
+.theme-colour-roles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-bottom:14px; }
+.theme-colour-role { display:flex; align-items:center; gap:8px; min-width:0; padding:9px; border:1px solid var(--theme-line); border-radius:10px; color:var(--theme-text); background:transparent; text-align:left; font-size:10px; cursor:pointer; }
+.theme-colour-role.active { border-color:var(--theme-accent); background:color-mix(in srgb,var(--theme-accent) 13%,transparent); }
+.theme-colour-role>span { width:20px; height:20px; flex:none; border-radius:50%; border:1px solid #ffffff70; }
+.theme-colour-spectrum-label,.theme-hex-label { display:block; color:var(--theme-muted); font-size:10px; margin:10px 0 6px; }
+.theme-native-picker-wrap { display:flex; align-items:center; gap:10px; padding:8px; border:1px solid var(--theme-line); border-radius:12px; color:var(--theme-muted); font-size:10px; }
+.theme-native-colour { width:56px !important; height:42px !important; padding:3px !important; border-radius:8px !important; cursor:pointer; flex:none; }
+.theme-hex-row { display:flex; align-items:center; gap:9px; }
+.theme-hex-row input,.theme-save-row>input { min-width:0; width:100%; padding:9px 10px; border:1px solid var(--theme-line); border-radius:9px; color:var(--theme-text); background:color-mix(in srgb,var(--theme-bg) 60%,transparent); font:12px ui-monospace,monospace; }
+.theme-rgb-readout { color:var(--theme-muted); white-space:nowrap; font-size:9px; }
+.theme-rgb-controls { display:grid; gap:8px; margin:12px 0; }
+.theme-rgb-controls label>span { display:flex; justify-content:space-between; color:var(--theme-muted); font-size:10px; }
+.theme-rgb-controls b { color:var(--theme-text); font-variant-numeric:tabular-nums; }
+.theme-rgb-controls input { width:100%; accent-color:var(--theme-accent); padding:0 !important; }
+.theme-custom-preview-card { display:flex; flex-direction:column; gap:5px; padding:14px; border:1px solid; border-radius:12px; }
+.theme-custom-preview-card strong { font-size:12px; }
+.theme-custom-preview-card span { opacity:.75; font-size:10px; }
+.theme-custom-preview-card button { align-self:flex-start; margin-top:5px; padding:8px 12px; border:0; border-radius:8px; font-size:10px; font-weight:700; }
+.theme-save-row { display:flex; gap:7px; margin-top:12px; }
+.theme-save-row button { display:flex; align-items:center; justify-content:center; gap:5px; flex:none; padding:8px 10px; border:1px solid var(--theme-line); border-radius:9px; color:var(--theme-text); background:color-mix(in srgb,var(--theme-panel) 70%,transparent); font-size:10px; cursor:pointer; }
+.theme-saved-list { display:grid; gap:7px; margin-top:12px; }
+.theme-saved-list button { display:flex; align-items:center; gap:8px; padding:7px; border:1px solid var(--theme-line); border-radius:8px; color:var(--theme-text); background:transparent; text-align:left; font-size:10px; cursor:pointer; }
+.theme-saved-list button span { width:24px; height:24px; border-radius:50%; border:1px solid #ffffff66; }
+@media(max-width:760px) {
+  .theme-editor-panel { width:min(430px,calc(100vw - 24px)) !important; max-height:min(78dvh,700px) !important; }
+  .theme-customizer { padding:11px; }
+}
