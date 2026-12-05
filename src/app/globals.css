@@ -1541,6 +1541,7 @@ html, body {
   max-width: calc(100vw - 28px);
 }
 .theme-picker-panel {
+  position: absolute !important;
   top: auto !important;
   bottom: calc(100% + 10px) !important;
   right: 0 !important;
