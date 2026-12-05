@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Box, Check, Palette, Type } from "lucide-react";
+import { Box, Check, Palette, Type, RotateCcw, Save } from "lucide-react";
 
 const themes = [
   { id: "midnight", label: "Midnight", colors: ["#080d18", "#c8a96a"] },
@@ -27,126 +27,194 @@ const themes = [
 ] as const;
 
 type ThemeId = (typeof themes)[number]["id"];
-
-const fonts = [
-  { id: "dm-sans", label: "DM Sans" },
-  { id: "manrope", label: "Manrope" },
-  { id: "system", label: "System Default" },
-  { id: "serif", label: "Classic Serif" },
+type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono";
+type ColourKey = "background" | "surface" | "text" | "accent";
+type CustomPalette = Record<ColourKey, string>;
+const defaultPalette: CustomPalette = {
+  background: "#080d18", surface: "#18263a", text: "#eef3fb", accent: "#c8a96a",
+};
+const colourLabels: { id: ColourKey; label: string }[] = [
+  { id: "background", label: "Background" },
+  { id: "surface", label: "Cards & surfaces" },
+  { id: "text", label: "Text" },
+  { id: "accent", label: "Accent & buttons" },
+];
+const fonts: { id: FontId; label: string }[] = [
+  { id: "dm-sans", label: "DM Sans" }, { id: "manrope", label: "Manrope" },
+  { id: "system", label: "System Default" }, { id: "serif", label: "Classic Serif" },
   { id: "mono", label: "Monospace" },
-] as const;
-type FontId = (typeof fonts)[number]["id"];
+];
+function hexToRgb(hex: string) {
+  const value = hex.replace("#", "");
+  const full = value.length === 3 ? value.split("").map((x) => x + x).join("") : value;
+  const number = Number.parseInt(full, 16);
+  return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
+}
+function rgbToHex(rgb: number[]) {
+  return "#" + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+}
+function readableText(hex: string) {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+  });
+  return .2126 * r + .7152 * g + .0722 * b > .42 ? "#111827" : "#ffffff";
+}
 
 export default function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>("midnight");
   const [open, setOpen] = useState(false);
   const [depth, setDepth] = useState(false);
   const [font, setFont] = useState<FontId>("dm-sans");
+  const [customMode, setCustomMode] = useState(false);
+  const [palette, setPalette] = useState<CustomPalette>(defaultPalette);
+  const [activeColour, setActiveColour] = useState<ColourKey>("accent");
+  const [themeName, setThemeName] = useState("My custom theme");
+  const [savedPalettes, setSavedPalettes] = useState<{ name: string; palette: CustomPalette }[]>([]);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("ralpha-theme") as ThemeId | null;
     const initial = themes.some((item) => item.id === saved) ? saved! : "midnight";
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
-
     const savedFont = window.localStorage.getItem("ralpha-font") as FontId | null;
     const initialFont = fonts.some((item) => item.id === savedFont) ? savedFont! : "dm-sans";
     setFont(initialFont);
     document.documentElement.dataset.font = initialFont;
-
     const savedDepth = window.localStorage.getItem("ralpha-3d") === "on";
     setDepth(savedDepth);
     document.documentElement.dataset.depth = savedDepth ? "on" : "off";
+    try {
+      const custom = window.localStorage.getItem("ralpha-custom-palette");
+      const stored = window.localStorage.getItem("ralpha-saved-palettes");
+      if (custom) {
+        const parsed = JSON.parse(custom) as CustomPalette;
+        setPalette(parsed);
+        setCustomMode(true);
+        applyPalette(parsed);
+      }
+      if (stored) setSavedPalettes(JSON.parse(stored));
+    } catch { /* Ignore invalid local theme data and keep the default palette. */ }
   }, []);
 
   useEffect(() => {
     if (!open) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
+    function onKeyDown(event: KeyboardEvent) { if (event.key === "Escape") setOpen(false); }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
+  function applyPalette(next: CustomPalette) {
+    const root = document.documentElement;
+    root.dataset.customTheme = "on";
+    root.style.setProperty("--theme-bg", next.background);
+    root.style.setProperty("--theme-panel", next.surface);
+    root.style.setProperty("--theme-text", next.text);
+    root.style.setProperty("--theme-muted", next.text);
+    root.style.setProperty("--theme-accent", next.accent);
+    root.style.setProperty("--theme-accent-contrast", readableText(next.accent));
+    root.style.setProperty("--theme-line", next.accent + "55");
+    root.style.setProperty("--bg", next.background);
+    root.style.setProperty("--panel", next.surface);
+    root.style.setProperty("--text", next.text);
+    root.style.setProperty("--muted", next.text);
+    root.style.setProperty("--line", next.accent + "55");
+    root.style.colorScheme = readableText(next.background) === "#ffffff" ? "dark" : "light";
+  }
+  function chooseTheme(next: ThemeId) {
+    setTheme(next); setCustomMode(false);
+    document.documentElement.dataset.customTheme = "off";
+    document.documentElement.dataset.theme = next;
+    ["--theme-bg", "--theme-panel", "--theme-text", "--theme-muted", "--theme-line", "--theme-accent", "--theme-accent-contrast", "--bg", "--panel", "--text", "--muted", "--line"].forEach((key) => document.documentElement.style.removeProperty(key));
+    window.localStorage.setItem("ralpha-theme", next);
+    window.localStorage.removeItem("ralpha-custom-palette");
+  }
+  function updateColour(key: ColourKey, value: string) {
+    const next = { ...palette, [key]: value };
+    setPalette(next); setCustomMode(true); applyPalette(next);
+    window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
+  }
+  function changeRgb(channel: number, value: number) {
+    const rgb = hexToRgb(palette[activeColour]);
+    rgb[channel] = value;
+    updateColour(activeColour, rgbToHex(rgb));
+  }
+  function savePalette() {
+    const next = [...savedPalettes.filter((item) => item.name !== themeName.trim()), { name: themeName.trim() || "My custom theme", palette }];
+    setSavedPalettes(next);
+    window.localStorage.setItem("ralpha-saved-palettes", JSON.stringify(next));
+    window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(palette));
+    setCustomMode(true);
+  }
+  function loadPalette(next: CustomPalette) {
+    setPalette(next); setCustomMode(true); applyPalette(next);
+    window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
+  }
+  function resetPalette() {
+    setPalette(defaultPalette); loadPalette(defaultPalette);
+  }
   function toggleDepth() {
-    const next = !depth;
-    setDepth(next);
+    const next = !depth; setDepth(next);
     document.documentElement.dataset.depth = next ? "on" : "off";
     window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
   }
-
   function chooseFont(next: FontId) {
-    setFont(next);
-    document.documentElement.dataset.font = next;
+    setFont(next); document.documentElement.dataset.font = next;
     window.localStorage.setItem("ralpha-font", next);
   }
-
-  function chooseTheme(next: ThemeId) {
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("ralpha-theme", next);
-  }
+  const rgb = hexToRgb(palette[activeColour]);
 
   return (
     <div className="theme-picker">
       <button className={depth ? "global-depth-toggle active" : "global-depth-toggle"} type="button" aria-label="Toggle 3D effects" aria-pressed={depth} onClick={toggleDepth}>
         <Box size={15} /> <span>3D</span>
       </button>
-      <button
-        className="global-theme theme-picker-trigger"
-        type="button"
-        aria-label="Choose website style"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        onClick={() => setOpen((value) => !value)}
-      >
+      <button className="global-theme theme-picker-trigger" type="button" aria-label="Choose website style" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((value) => !value)}>
         <Palette size={15} /> <span>Style</span>
       </button>
       {open && (
-        <div className="theme-picker-panel" role="dialog" aria-label="Website appearance settings">
-          <div className="theme-picker-heading">
-            <span>Appearance settings</span>
-            <small>Personalise your website</small>
-          </div>
-
+        <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-label="Website appearance settings">
+          <div className="theme-picker-heading"><span>Appearance settings</span><small>Presets or build your own colour theme</small></div>
           <section className="theme-picker-section" aria-labelledby="theme-picker-colours">
-            <div className="theme-picker-section-title" id="theme-picker-colours">Colour theme</div>
+            <div className="theme-picker-section-title" id="theme-picker-colours">Preset themes</div>
             <div className="theme-picker-grid">
               {themes.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={theme === item.id ? "theme-option selected" : "theme-option"}
-                  aria-label={item.label}
-                  title={item.label}
-                  aria-pressed={theme === item.id}
-                  onClick={() => chooseTheme(item.id)}
-                >
-                  <span className="theme-option-circle" aria-hidden="true">
-                    <span style={{ background: `conic-gradient(${item.colors[0]} 0 50%, ${item.colors[1]} 50% 100%)` }} />
-                  </span>
+                <button key={item.id} type="button" className={!customMode && theme === item.id ? "theme-option selected" : "theme-option"} aria-label={item.label} title={item.label} aria-pressed={!customMode && theme === item.id} onClick={() => chooseTheme(item.id)}>
+                  <span className="theme-option-circle" aria-hidden="true"><span style={{ background: `conic-gradient(${item.colors[0]} 0 50%, ${item.colors[1]} 50% 100%)` }} /></span>
                   <span className="theme-option-label">{item.label}</span>
                   {("premium" in item && item.premium) ? <small className="theme-premium-tag">PREMIUM</small> : <small className="theme-category-tag">STANDARD</small>}
-                  {theme === item.id && <Check className="theme-option-check" size={13} aria-hidden="true" />}
+                  {!customMode && theme === item.id && <Check className="theme-option-check" size={13} aria-hidden="true" />}
                 </button>
               ))}
             </div>
           </section>
 
+          <section className="theme-customizer" aria-label="Custom RGB colour theme builder">
+            <div className="theme-customizer-heading"><div><strong>Build your own theme</strong><small>Full RGB / HEX colour control</small></div><span className="theme-custom-preview" style={{ background: `linear-gradient(135deg, ${palette.background}, ${palette.accent})` }} /></div>
+            <div className="theme-colour-roles">
+              {colourLabels.map((item) => <button key={item.id} type="button" className={activeColour === item.id ? "theme-colour-role active" : "theme-colour-role"} onClick={() => setActiveColour(item.id)}><span style={{ background: palette[item.id] }} />{item.label}</button>)}
+            </div>
+            <label className="theme-colour-spectrum-label">Colour spectrum</label>
+            <div className="theme-native-picker-wrap">
+              <input className="theme-native-colour" aria-label={`${activeColour} colour spectrum picker`} type="color" value={palette[activeColour]} onChange={(event) => updateColour(activeColour, event.target.value)} />
+              <span>Tap the colour field to open the full colour spectrum</span>
+            </div>
+            <label className="theme-hex-label" htmlFor="theme-hex-value">HEX colour</label>
+            <div className="theme-hex-row"><input id="theme-hex-value" value={palette[activeColour]} maxLength={7} onChange={(event) => { const value = event.target.value; if (/^#[0-9a-fA-F]{6}$/.test(value)) updateColour(activeColour, value); }} /><span className="theme-rgb-readout">RGB {rgb.join(" / ")}</span></div>
+            <div className="theme-rgb-controls">
+              {(["R", "G", "B"] as const).map((channel, index) => <label key={channel}><span>{channel}<b>{rgb[index]}</b></span><input aria-label={`${channel} value`} type="range" min="0" max="255" value={rgb[index]} onChange={(event) => changeRgb(index, Number(event.target.value))} /></label>)}
+            </div>
+            <div className="theme-custom-preview-card" style={{ background: palette.background, color: palette.text, borderColor: palette.accent }}><strong>Live theme preview</strong><span>Text and surface preview</span><button type="button" style={{ background: palette.accent, color: readableText(palette.accent) }}>Accent button</button></div>
+            <div className="theme-save-row"><input aria-label="Custom theme name" value={themeName} onChange={(event) => setThemeName(event.target.value)} maxLength={28} /><button type="button" onClick={savePalette}><Save size={13} /> Save</button><button type="button" title="Reset custom colours" onClick={resetPalette}><RotateCcw size={13} /></button></div>
+            {savedPalettes.length > 0 && <div className="theme-saved-list"><small>Saved custom themes</small>{savedPalettes.map((item) => <button key={item.name} type="button" onClick={() => { setThemeName(item.name); loadPalette(item.palette); }}><span style={{ background: `linear-gradient(135deg, ${item.palette.background}, ${item.palette.accent})` }} />{item.name}</button>)}</div>}
+          </section>
+
           <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
-            <label className="theme-picker-section-title" id="theme-picker-font" htmlFor="ralpha-font-select">
-              <Type size={14} /> Typography
-            </label>
-            <select
-              id="ralpha-font-select"
-              className="theme-picker-font-select"
-              value={font}
-              onChange={(event) => chooseFont(event.target.value as FontId)}
-            >
+            <label className="theme-picker-section-title" id="theme-picker-font" htmlFor="ralpha-font-select"><Type size={14} /> Typography</label>
+            <select id="ralpha-font-select" className="theme-picker-font-select" value={font} onChange={(event) => chooseFont(event.target.value as FontId)}>
               {fonts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </section>
-
           <button className="theme-picker-done" type="button" onClick={() => setOpen(false)}>Done</button>
         </div>
       )}
