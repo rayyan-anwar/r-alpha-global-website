@@ -1889,3 +1889,24 @@ html, body {
     transition: none !important;
   }
 }
+
+/* Progressive optical refraction where the browser supports SVG backdrop filters. */
+@supports (backdrop-filter: url("#ra-liquid-refraction")) {
+  :where(.global-nav, .nav, .global-footer, .theme-picker-panel,
+    .venture, .software-grid article, .software-page-grid article,
+    .profile-focus-grid article, .updates-roadmap-grid article,
+    .signal-grid article, .contact-form, .contact-method,
+    .admin-card, .admin-panel, .research-card, .business-card,
+    .career-card, .technology-card, .innovation-card) {
+    -webkit-backdrop-filter: url("#ra-liquid-refraction") blur(13px) saturate(185%) !important;
+    backdrop-filter: url("#ra-liquid-refraction") blur(13px) saturate(185%) !important;
+  }
+}
+:where(.global-nav, .nav, .global-footer, .theme-picker-panel,
+  .venture, .software-grid article, .software-page-grid article,
+  .profile-focus-grid article, .updates-roadmap-grid article,
+  .signal-grid article, .contact-form, .contact-method,
+  .admin-card, .admin-panel, .research-card, .business-card,
+  .career-card, .technology-card, .innovation-card)::after {
+  z-index: -1;
+}
