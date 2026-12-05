@@ -1071,3 +1071,189 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
     backdrop-filter: blur(16px) saturate(150%);
   }
 }
+
+
+/* Unified premium button system: clear hierarchy, tactile 3D depth and restrained motion. */
+:root {
+  --button-ease: cubic-bezier(.2,.75,.22,1);
+}
+.primary, .nav-cta, .global-cta, .profile-cta,
+.contact-form button, .software-all, .theme-picker-done,
+.global-depth-toggle, .feedback-float,
+.admin-user-actions button, .admin-revision-history .admin-user-row > button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 12px 19px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 68%, white 18%);
+  border-radius: 999px;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--theme-accent) 92%, white 8%),
+    color-mix(in srgb, var(--theme-accent) 86%, black 14%));
+  color: var(--theme-accent-contrast);
+  font: 700 12px/1.2 var(--site-font, "DM Sans", sans-serif);
+  text-decoration: none;
+  cursor: pointer;
+  isolation: isolate;
+  transform: perspective(900px) translate3d(0,0,0) rotateX(0deg);
+  transform-style: preserve-3d;
+  box-shadow:
+    0 7px 0 color-mix(in srgb, var(--theme-accent) 58%, #111 42%),
+    0 12px 24px color-mix(in srgb, var(--theme-accent) 24%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.58),
+    inset 0 -2px 0 rgba(0,0,0,.12);
+  transition:
+    transform .24s var(--button-ease),
+    box-shadow .24s var(--button-ease),
+    filter .24s ease,
+    background-position .5s ease;
+  background-size: 180% 180%;
+  background-position: 0% 50%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.primary::before, .nav-cta::before, .global-cta::before,
+.profile-cta::before, .contact-form button::before, .software-all::before,
+.theme-picker-done::before, .global-depth-toggle::before, .feedback-float::before,
+.admin-user-actions button::before,
+.admin-revision-history .admin-user-row > button::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 18%, rgba(255,255,255,.38) 48%, transparent 72%);
+  background-size: 220% 100%;
+  background-position: 120% 0;
+  opacity: .72;
+  transition: background-position .65s var(--button-ease), opacity .25s ease;
+}
+.primary svg, .nav-cta svg, .global-cta svg, .profile-cta svg,
+.contact-form button svg, .software-all svg,
+.software-grid article > a svg, .software-page-grid article > a svg,
+.textlink svg, .signal-grid article > a svg {
+  flex: 0 0 auto;
+  transition: transform .24s var(--button-ease);
+}
+.primary:focus-visible, .nav-cta:focus-visible, .global-cta:focus-visible,
+.profile-cta:focus-visible, .contact-form button:focus-visible,
+.software-all:focus-visible, .theme-picker-done:focus-visible,
+.global-depth-toggle:focus-visible, .feedback-float:focus-visible,
+.admin-user-actions button:focus-visible,
+.admin-revision-history .admin-user-row > button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--theme-accent) 55%, white 45%);
+  outline-offset: 4px;
+}
+.primary:active, .nav-cta:active, .global-cta:active, .profile-cta:active,
+.contact-form button:active, .software-all:active, .theme-picker-done:active,
+.global-depth-toggle:active, .feedback-float:active,
+.admin-user-actions button:active,
+.admin-revision-history .admin-user-row > button:active {
+  transform: perspective(900px) translate3d(0,5px,-8px) rotateX(-5deg) scale(.985);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--theme-accent) 58%, #111 42%),
+    0 4px 10px rgba(0,0,0,.2),
+    inset 0 3px 7px rgba(0,0,0,.18);
+  filter: saturate(.94);
+}
+.primary:disabled, .contact-form button:disabled,
+.admin-user-actions button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover, .nav-cta:hover, .global-cta:hover, .profile-cta:hover,
+  .contact-form button:hover, .software-all:hover, .theme-picker-done:hover,
+  .global-depth-toggle:hover, .feedback-float:hover,
+  .admin-user-actions button:hover,
+  .admin-revision-history .admin-user-row > button:hover {
+    transform: perspective(900px) translate3d(0,-5px,12px) rotateX(5deg) rotateY(-2deg);
+    box-shadow:
+      0 12px 0 color-mix(in srgb, var(--theme-accent) 58%, #111 42%),
+      0 22px 36px color-mix(in srgb, var(--theme-accent) 30%, transparent),
+      inset 0 1px 0 rgba(255,255,255,.68),
+      inset 0 -2px 0 rgba(0,0,0,.1);
+    background-position: 100% 50%;
+    filter: brightness(1.04) saturate(1.08);
+  }
+  .primary:hover::before, .nav-cta:hover::before, .global-cta:hover::before,
+  .profile-cta:hover::before, .contact-form button:hover::before,
+  .software-all:hover::before, .theme-picker-done:hover::before,
+  .global-depth-toggle:hover::before, .feedback-float:hover::before,
+  .admin-user-actions button:hover::before,
+  .admin-revision-history .admin-user-row > button:hover::before {
+    background-position: -120% 0;
+    opacity: 1;
+  }
+  .primary:hover svg, .nav-cta:hover svg, .global-cta:hover svg,
+  .profile-cta:hover svg, .contact-form button:hover svg,
+  .software-all:hover svg, .software-grid article > a:hover svg,
+  .software-page-grid article > a:hover svg,
+  .textlink:hover svg, .signal-grid article > a:hover svg {
+    transform: translate3d(3px,-2px,8px);
+  }
+}
+/* Text actions stay lightweight; only their icon and underline respond. */
+.software-grid article > a, .software-page-grid article > a,
+.textlink, .signal-grid article > a, .card-link {
+  transition: color .2s ease, transform .2s var(--button-ease);
+}
+.software-grid article > a:hover, .software-page-grid article > a:hover,
+.textlink:hover, .signal-grid article > a:hover, .card-link:hover {
+  color: var(--theme-accent);
+  transform: translate3d(0,-2px,3px);
+}
+:root[data-depth="on"] .primary, :root[data-depth="on"] .nav-cta,
+:root[data-depth="on"] .global-cta, :root[data-depth="on"] .profile-cta,
+:root[data-depth="on"] .contact-form button, :root[data-depth="on"] .software-all {
+  transform: perspective(900px) translate3d(0,-2px,10px) rotateX(7deg);
+}
+:root[data-depth="on"] .primary:hover, :root[data-depth="on"] .nav-cta:hover,
+:root[data-depth="on"] .global-cta:hover, :root[data-depth="on"] .profile-cta:hover,
+:root[data-depth="on"] .contact-form button:hover, :root[data-depth="on"] .software-all:hover {
+  transform: perspective(900px) translate3d(0,-7px,22px) rotateX(0deg) rotateY(-5deg);
+}
+/* A subtle floating rhythm connects the hero's WebGL object with the page motion. */
+.hero-3d-scene canvas { transform-origin: 50% 50%; animation: scene-breathe 8s ease-in-out infinite; }
+@keyframes scene-breathe {
+  0%,100% { transform: translate3d(0,0,0) scale(1); }
+  50% { transform: translate3d(0,-5px,0) scale(1.012); }
+}
+.venture, .software-grid article, .software-page-grid article,
+.signal-grid article, .admin-card, .profile-focus-grid article,
+.updates-roadmap-grid article {
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+@media (max-width: 760px) {
+  .primary, .nav-cta, .global-cta, .profile-cta, .contact-form button,
+  .software-all, .theme-picker-done, .global-depth-toggle, .feedback-float,
+  .admin-user-actions button, .admin-revision-history .admin-user-row > button {
+    min-height: 46px;
+    padding: 12px 16px;
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--theme-accent) 54%, #111 46%),
+      0 9px 18px color-mix(in srgb, var(--theme-accent) 18%, transparent),
+      inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .hero-3d-scene canvas { animation-duration: 11s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-3d-scene canvas { animation: none !important; }
+  .primary, .nav-cta, .global-cta, .profile-cta, .contact-form button,
+  .software-all, .theme-picker-done, .global-depth-toggle, .feedback-float,
+  .admin-user-actions button, .admin-revision-history .admin-user-row > button {
+    transition: none !important;
+    transform: none !important;
+  }
+  .primary::before, .nav-cta::before, .global-cta::before,
+  .profile-cta::before, .contact-form button::before, .software-all::before,
+  .theme-picker-done::before, .global-depth-toggle::before, .feedback-float::before,
+  .admin-user-actions button::before,
+  .admin-revision-history .admin-user-row > button::before { display: none !important; }
+}
