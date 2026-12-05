@@ -65,7 +65,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <ThreeDPageAtmosphere />
-        <a className="skip-link" href="#main-content">Skip to main content</a>
         <SiteNavigation />
         <ScrollMotion />
         <div id="main-content" tabIndex={-1}>{children}<InteractionSprinkles /></div>
