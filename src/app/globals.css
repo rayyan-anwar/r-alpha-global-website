@@ -2148,3 +2148,47 @@ html, body {
   .theme-picker-panel .theme-option-circle { width: 36px; height: 36px; }
   .theme-picker-panel .theme-option-label { font-size: 8px; }
 }
+
+
+/* Keep the Style editor fully reachable; swipe/scroll the preset list to reveal every theme. */
+.theme-picker-panel.theme-editor-panel {
+  position: fixed !important;
+  inset: auto 18px 18px auto !important;
+  width: min(430px, calc(100vw - 36px)) !important;
+  max-height: min(86dvh, 760px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-block: 12px;
+}
+.theme-picker-panel .theme-picker-section[aria-labelledby="theme-picker-colours"] {
+  min-height: 0;
+}
+.theme-picker-panel .theme-picker-grid {
+  max-height: min(34dvh, 270px);
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  padding: 4px 3px 8px;
+  scroll-snap-type: y proximity;
+}
+.theme-picker-panel .theme-option { scroll-snap-align: start; }
+.theme-picker-panel .theme-picker-done {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  width: 100%;
+  margin-top: 10px;
+}
+@media (max-width: 760px) {
+  .theme-picker-panel.theme-editor-panel {
+    inset: auto 10px calc(10px + env(safe-area-inset-bottom)) 10px !important;
+    width: auto !important;
+    max-height: min(88dvh, 820px) !important;
+  }
+  .theme-picker-panel .theme-picker-grid { max-height: 30dvh; }
+}
