@@ -523,3 +523,137 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .primary, .nav-cta, .global-cta, .profile-cta, .contact-form button { transition: none; }
 }
+
+
+/* R-Alpha glass + user-controlled depth mode */
+body {
+  min-height: 100%;
+  background-color: var(--theme-bg);
+  background-image:
+    radial-gradient(ellipse 62% 42% at 14% 8%, color-mix(in srgb,var(--theme-accent) 24%,transparent), transparent 72%),
+    radial-gradient(ellipse 55% 45% at 88% 36%, rgba(75,145,220,.18), transparent 72%),
+    radial-gradient(ellipse 70% 42% at 52% 100%, color-mix(in srgb,var(--theme-accent) 13%,transparent), transparent 72%);
+  background-attachment: fixed;
+}
+.site, #main-content { background: transparent !important; }
+.section { background-color: transparent; }
+.global-nav, .nav, .global-footer {
+  background: color-mix(in srgb,var(--theme-panel) 48%,transparent) !important;
+  border: 1px solid color-mix(in srgb,var(--theme-line) 75%,rgba(255,255,255,.34));
+  box-shadow: 0 14px 42px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.3);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+}
+.venture, .software-grid article, .software-page-grid article,
+.profile-focus-grid article, .updates-roadmap-grid article, .contact-form,
+.contact-method, .admin-card, .signal-grid article, .updates-status,
+.founder-home-links a, .principles > div {
+  background: linear-gradient(145deg,
+    color-mix(in srgb,var(--theme-panel) 48%,rgba(255,255,255,.13)),
+    color-mix(in srgb,var(--theme-panel) 34%,transparent)) !important;
+  border: 1px solid color-mix(in srgb,var(--theme-line) 70%,rgba(255,255,255,.32));
+  box-shadow: 0 18px 46px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.25);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: blur(26px) saturate(175%);
+}
+.primary, .nav-cta, .global-cta, .profile-cta, .contact-form button,
+.software-all, .theme-picker-done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 12px 20px;
+  border: 1px solid color-mix(in srgb,var(--theme-accent) 65%,rgba(255,255,255,.5));
+  border-radius: 999px;
+  background: linear-gradient(135deg,
+    color-mix(in srgb,var(--theme-accent) 48%,transparent),
+    color-mix(in srgb,var(--theme-accent) 22%,var(--theme-panel))) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.17), inset 0 1px 0 rgba(255,255,255,.38);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  transition: transform .24s ease, box-shadow .24s ease, filter .24s ease;
+}
+.primary:hover, .nav-cta:hover, .global-cta:hover, .profile-cta:hover,
+.contact-form button:hover, .software-all:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.12);
+  box-shadow: 0 16px 38px color-mix(in srgb,var(--theme-accent) 24%,transparent), inset 0 1px 0 rgba(255,255,255,.48);
+}
+.theme-picker { display: inline-flex; align-items: center; gap: 8px; }
+.global-depth-toggle {
+  min-width: 42px; min-height: 40px; padding: 8px 11px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid var(--theme-line); border-radius: 999px;
+  background: color-mix(in srgb,var(--theme-panel) 50%,transparent);
+  color: var(--theme-text); cursor: pointer; font: 700 10px 'DM Sans',sans-serif;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+}
+.global-depth-toggle svg { width: 15px; height: 15px; }
+.global-depth-toggle:hover, .global-depth-toggle.active {
+  border-color: var(--theme-accent);
+  background: color-mix(in srgb,var(--theme-accent) 22%,var(--theme-panel));
+  box-shadow: 0 7px 22px color-mix(in srgb,var(--theme-accent) 20%,transparent), inset 0 1px 0 rgba(255,255,255,.32);
+}
+.global-depth-toggle:active { transform: perspective(400px) rotateX(18deg) scale(.94); }
+:root[data-depth="on"] .primary,
+:root[data-depth="on"] .nav-cta,
+:root[data-depth="on"] .global-cta,
+:root[data-depth="on"] .profile-cta,
+:root[data-depth="on"] .contact-form button,
+:root[data-depth="on"] .software-all {
+  transform: perspective(700px) rotateX(8deg) translateZ(8px);
+  box-shadow: 0 17px 30px rgba(0,0,0,.22), inset 0 2px 0 rgba(255,255,255,.48), 0 0 0 1px color-mix(in srgb,var(--theme-accent) 22%,transparent);
+}
+:root[data-depth="on"] .primary:hover,
+:root[data-depth="on"] .nav-cta:hover,
+:root[data-depth="on"] .global-cta:hover,
+:root[data-depth="on"] .profile-cta:hover,
+:root[data-depth="on"] .contact-form button:hover,
+:root[data-depth="on"] .software-all:hover {
+  transform: perspective(700px) rotateX(0deg) rotateY(-5deg) translateY(-5px) translateZ(14px);
+}
+:root[data-depth="on"] .venture,
+:root[data-depth="on"] .software-grid article,
+:root[data-depth="on"] .software-page-grid article,
+:root[data-depth="on"] .profile-focus-grid article,
+:root[data-depth="on"] .updates-roadmap-grid article,
+:root[data-depth="on"] .signal-grid article,
+:root[data-depth="on"] .admin-card {
+  transform-style: preserve-3d;
+  box-shadow: 0 22px 48px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.3);
+}
+:root[data-depth="on"] .venture:hover,
+:root[data-depth="on"] .software-grid article:hover,
+:root[data-depth="on"] .software-page-grid article:hover,
+:root[data-depth="on"] .profile-focus-grid article:hover,
+:root[data-depth="on"] .updates-roadmap-grid article:hover,
+:root[data-depth="on"] .signal-grid article:hover,
+:root[data-depth="on"] .admin-card:hover {
+  transform: perspective(900px) rotateX(4deg) rotateY(-3deg) translateY(-8px) translateZ(10px);
+}
+:root[data-depth="on"] .card-icon,
+:root[data-depth="on"] .software-symbol,
+:root[data-depth="on"] .signal-symbol { transform: translateZ(18px); }
+.global-theme, .global-depth-toggle, .global-menu, .menubtn { flex: 0 0 auto; }
+@media (max-width:760px) {
+  .theme-picker { gap: 6px; }
+  .global-depth-toggle { min-width: 38px; min-height: 38px; padding: 7px 9px; }
+  .global-depth-toggle span { display: inline; }
+  .nav-actions, .global-actions { gap: 8px; }
+  .hero-links { gap: 12px; }
+  .section-head { gap: 14px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-depth="on"] .primary, :root[data-depth="on"] .nav-cta,
+  :root[data-depth="on"] .global-cta, :root[data-depth="on"] .profile-cta,
+  :root[data-depth="on"] .contact-form button, :root[data-depth="on"] .software-all,
+  :root[data-depth="on"] .venture, :root[data-depth="on"] .software-grid article,
+  :root[data-depth="on"] .software-page-grid article, :root[data-depth="on"] .profile-focus-grid article,
+  :root[data-depth="on"] .updates-roadmap-grid article, :root[data-depth="on"] .signal-grid article,
+  :root[data-depth="on"] .admin-card { transform: none !important; }
+}
