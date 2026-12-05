@@ -1364,3 +1364,41 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
   .theme-option-label { font-size: 9px; }
   .theme-picker-font-section { grid-template-columns: 1fr; gap: 8px; }
 }
+
+
+/* Theme-aware typography: primary text, muted copy and highlighted text follow the active palette. */
+body, .site { color: var(--theme-text); }
+.site :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,blockquote,figcaption) {
+  text-decoration-color: var(--theme-accent);
+}
+.site :is(.hero h1 span,.section h2 em,.founder-home h2 em,.signal-grid h3 em,
+  .profile-type,.profile-kicker,.profile-focus-grid article>span,.profile-focus-grid span,
+  .software-symbol,.software-grid article>a,.software-all,.software-page-grid article>a,
+  .software-page-top svg,.contact-details svg,.contact-method-icon,.admin-card>svg,
+  .admin-card b,.admin-list span,.admin-user-row>span,.admin-inquiry-row>span,
+  .admin-user-row>a,.admin-warning a,.update-label,.update-date svg,.roadmap-card-top,
+  .card-icon,.principles svg,.signal-symbol,.signal-grid article>a svg,
+  .founder-home-links svg,.founder-links svg,.global-mark) {
+  color: var(--theme-accent);
+}
+.site :is(.subhead,.intro-content p,.innovation-inner p,.contact p,.section-head p,
+  .description,.software-grid p,.software-page-grid article p,.profile-intro,
+  .profile-note,.contact-details p,.contact-response-note,.global-footer p,
+  .global-footer>small,.updates-roadmap-grid p,.update-content li,.signal-top>p) {
+  color: var(--theme-muted);
+}
+.site :is(.global-links a,.global-footer-links a,.footer-socials a):hover {
+  color: var(--theme-accent);
+}
+.site :is(.contact-form input,.contact-form select,.contact-form textarea,
+  .admin-user-actions input,.admin-user-actions select,.admin-inquiry-row select,
+  .admin-user-row>label input,.admin-user-row>label textarea,.admin-user-row>label select) {
+  color: var(--theme-text);
+  caret-color: var(--theme-accent);
+}
+.site :is(.contact-form input,.contact-form select,.contact-form textarea,
+  .admin-user-actions input,.admin-user-actions select,.admin-inquiry-row select,
+  .admin-user-row>label input,.admin-user-row>label textarea,.admin-user-row>label select)::placeholder {
+  color: var(--theme-muted);
+  opacity: .85;
+}
