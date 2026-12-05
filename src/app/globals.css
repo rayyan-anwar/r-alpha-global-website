@@ -770,3 +770,8 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
 
 /* Preserve the translucent nav while keeping the brand tagline readable over gold hero content. */
 .nav{background:color-mix(in srgb,var(--bg) 97%,transparent)!important}
+
+
+/* Lightweight global click, touch-scroll and wheel sprinkles. */
+.interaction-sprinkles{position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;contain:strict}
+@media(prefers-reduced-motion:reduce){.interaction-sprinkles{display:none}}
