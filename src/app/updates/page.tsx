@@ -70,7 +70,7 @@ export default function UpdatesPage() {
       </section>
 
       <section className="updates-roadmap" aria-labelledby="roadmap-heading">
-        <div className="updates-section-heading"><span className="section-tag">02 — WHAT'S NEXT</span><h2 id="roadmap-heading">Development roadmap</h2></div>
+        <div className="updates-section-heading"><span className="section-tag">02 — WHAT&apos;S NEXT</span><h2 id="roadmap-heading">Development roadmap</h2></div>
         <div className="updates-roadmap-grid">
           {roadmap.map((item) => { const Icon = item.icon; return <article key={item.title}><div className="roadmap-card-top"><Icon size={19}/><span>{item.status === "Planned" ? <CircleDashed size={14}/> : <CheckCircle2 size={14}/>} {item.status}</span></div><h3>{item.title}</h3><p>{item.detail}</p></article>; })}
         </div>
