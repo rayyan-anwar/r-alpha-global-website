@@ -4,6 +4,7 @@ import { SiteNavigation, SiteFooter } from "@/components/site-navigation";
 import ScrollMotion from "@/components/scroll-motion";
 import FeedbackButton from "@/components/feedback-button";
 import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
+import InteractionSprinkles from "@/components/interaction-sprinkles";
 import "./globals.css";
 
 function getMetadataBase(): URL | undefined {
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <ThreeDPageAtmosphere />
+        <InteractionSprinkles />
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <SiteNavigation />
         <ScrollMotion />
