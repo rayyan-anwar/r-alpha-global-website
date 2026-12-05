@@ -16,6 +16,14 @@ const themes = [
   { id: "amber", label: "Amber", colors: ["#211b0d", "#e6bd58"] },
   { id: "graphite", label: "Graphite", colors: ["#17191d", "#b7c0ca"] },
   { id: "cyber", label: "Cyber", colors: ["#080d20", "#73e6ff"] },
+  { id: "aurora", label: "Aurora", colors: ["#10172b", "#7cf7d4"], premium: true },
+  { id: "crimson", label: "Crimson", colors: ["#250d18", "#ff6685"] },
+  { id: "lavender", label: "Lavender", colors: ["#f0eafa", "#8064b5"] },
+  { id: "champagne", label: "Champagne", colors: ["#211a17", "#e7c99b"], premium: true },
+  { id: "obsidian", label: "Obsidian", colors: ["#090a0e", "#d8e0ed"], premium: true },
+  { id: "sapphire", label: "Sapphire", colors: ["#09152e", "#6d9eff"], premium: true },
+  { id: "jade", label: "Jade", colors: ["#09251f", "#69e0b1"], premium: true },
+  { id: "copper", label: "Copper", colors: ["#24150f", "#e69a6b"], premium: true },
 ] as const;
 
 type ThemeId = (typeof themes)[number]["id"];
@@ -118,7 +126,7 @@ export default function ThemeSwitcher() {
                     <i style={{ background: item.colors[0] }} />
                     <i style={{ background: item.colors[1] }} />
                   </span>
-                  <span className="theme-option-label">{item.label}</span>
+                  <span className="theme-option-label">{item.label}{("premium" in item && item.premium) ? <small className="theme-premium-tag">PREMIUM</small> : null}</span>
                   {theme === item.id && <Check size={13} aria-hidden="true" />}
                 </button>
               ))}
