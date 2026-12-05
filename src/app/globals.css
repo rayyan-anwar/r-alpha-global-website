@@ -767,3 +767,6 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
 
 /* Keep the compact brand tagline readable over translucent mobile navigation surfaces. */
 .brand small,.global-brand small{color:#fff}
+
+/* Preserve the translucent nav while keeping the brand tagline readable over gold hero content. */
+.nav{background:color-mix(in srgb,var(--bg) 97%,transparent)!important}
