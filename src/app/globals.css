@@ -657,3 +657,30 @@ body {
   :root[data-depth="on"] .updates-roadmap-grid article, :root[data-depth="on"] .signal-grid article,
   :root[data-depth="on"] .admin-card { transform: none !important; }
 }
+
+
+/* Responsive content and control alignment */
+.nav { gap: clamp(12px,1.8vw,24px); }
+.nav nav { flex: 1; justify-content: center; flex-wrap: wrap; gap: clamp(9px,1.2vw,18px); }
+.nav nav a { white-space: nowrap; }
+.nav-actions, .global-actions { flex-shrink: 0; }
+.hero-links { flex-wrap: wrap; gap: 14px; }
+.section-head { gap: 24px; }
+.section-head > h2, .section-head > p { margin-top: 0; }
+@media (min-width:1051px) {
+  .cards { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (min-width:761px) and (max-width:1100px) {
+  .nav { padding-inline: 3.5%; }
+  .nav nav { gap: 9px 12px; }
+  .nav nav a { font-size: 10px; }
+  .nav-cta { padding: 10px 12px; }
+  .global-links { flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width:760px) {
+  .nav nav { flex: initial; }
+  .nav-actions { gap: 7px; }
+  .hero-links > a { min-height: 44px; }
+  .section-head { align-items: flex-start; }
+  .section-head > p { max-width: 100%; }
+}
