@@ -59,8 +59,8 @@ export default function ThreeDPageAtmosphere() {
 
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const render = () => {
-        frame = window.requestAnimationFrame(render);
         if (!reducedMotion) {
+          frame = window.requestAnimationFrame(render);
           group.rotation.y += 0.0015;
           group.rotation.x = Math.sin(performance.now() * 0.00018) * 0.12;
           ring.rotation.z += 0.0007;
