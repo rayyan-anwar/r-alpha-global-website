@@ -4,18 +4,18 @@ import { useEffect, useState } from "react";
 import { Box, Check, Palette, Type } from "lucide-react";
 
 const themes = [
-  { id: "midnight", colors: ["#080d18", "#c8a96a"] },
-  { id: "arctic", colors: ["#edf5fb", "#2875b9"] },
-  { id: "silver", colors: ["#e8ebf0", "#52657c"] },
-  { id: "ocean", colors: ["#071b2c", "#42b9d5"] },
-  { id: "emerald", colors: ["#071d18", "#45c49a"] },
-  { id: "forest", colors: ["#142016", "#a4bd75"] },
-  { id: "amethyst", colors: ["#171128", "#b59aff"] },
-  { id: "rose", colors: ["#26141e", "#f09ab7"] },
-  { id: "sunset", colors: ["#271710", "#f19b63"] },
-  { id: "amber", colors: ["#211b0d", "#e6bd58"] },
-  { id: "graphite", colors: ["#17191d", "#b7c0ca"] },
-  { id: "cyber", colors: ["#080d20", "#73e6ff"] },
+  { id: "midnight", label: "Midnight", colors: ["#080d18", "#c8a96a"] },
+  { id: "arctic", label: "Arctic", colors: ["#edf5fb", "#2875b9"] },
+  { id: "silver", label: "Silver", colors: ["#e8ebf0", "#52657c"] },
+  { id: "ocean", label: "Ocean", colors: ["#071b2c", "#42b9d5"] },
+  { id: "emerald", label: "Emerald", colors: ["#071d18", "#45c49a"] },
+  { id: "forest", label: "Forest", colors: ["#142016", "#a4bd75"] },
+  { id: "amethyst", label: "Amethyst", colors: ["#171128", "#b59aff"] },
+  { id: "rose", label: "Rose", colors: ["#26141e", "#f09ab7"] },
+  { id: "sunset", label: "Sunset", colors: ["#271710", "#f19b63"] },
+  { id: "amber", label: "Amber", colors: ["#211b0d", "#e6bd58"] },
+  { id: "graphite", label: "Graphite", colors: ["#17191d", "#b7c0ca"] },
+  { id: "cyber", label: "Cyber", colors: ["#080d20", "#73e6ff"] },
 ] as const;
 
 type ThemeId = (typeof themes)[number]["id"];
@@ -23,7 +23,7 @@ type ThemeId = (typeof themes)[number]["id"];
 const fonts = [
   { id: "dm-sans", label: "DM Sans" },
   { id: "manrope", label: "Manrope" },
-  { id: "system", label: "System" },
+  { id: "system", label: "System Default" },
   { id: "serif", label: "Classic Serif" },
   { id: "mono", label: "Monospace" },
 ] as const;
@@ -40,14 +40,25 @@ export default function ThemeSwitcher() {
     const initial = themes.some((item) => item.id === saved) ? saved! : "midnight";
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
+
     const savedFont = window.localStorage.getItem("ralpha-font") as FontId | null;
     const initialFont = fonts.some((item) => item.id === savedFont) ? savedFont! : "dm-sans";
     setFont(initialFont);
     document.documentElement.dataset.font = initialFont;
+
     const savedDepth = window.localStorage.getItem("ralpha-3d") === "on";
     setDepth(savedDepth);
     document.documentElement.dataset.depth = savedDepth ? "on" : "off";
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   function toggleDepth() {
     const next = !depth;
@@ -76,7 +87,7 @@ export default function ThemeSwitcher() {
       <button
         className="global-theme theme-picker-trigger"
         type="button"
-        aria-label="Choose website theme"
+        aria-label="Choose website style"
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((value) => !value)}
@@ -84,29 +95,50 @@ export default function ThemeSwitcher() {
         <Palette size={15} /> <span>Style</span>
       </button>
       {open && (
-        <div className="theme-picker-panel" role="dialog" aria-label="Choose a colour theme">
+        <div className="theme-picker-panel" role="dialog" aria-label="Website appearance settings">
           <div className="theme-picker-heading">
-            <span>Appearance</span>
+            <span>Appearance settings</span>
+            <small>Personalise your website</small>
           </div>
-          <div className="theme-picker-grid">
-            {themes.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                className={theme === item.id ? "theme-option selected" : "theme-option"}
-                aria-label={`Colour palette ${index + 1}`}
-                title={`Colour palette ${index + 1}`}
-                aria-pressed={theme === item.id}
-                onClick={() => chooseTheme(item.id)}
-              >
-                <span className="theme-swatches" aria-hidden="true">
-                  <i style={{ background: item.colors[0] }} />
-                  <i style={{ background: item.colors[1] }} />
-                </span>
-                {theme === item.id && <Check size={13} />}
-              </button>
-            ))}
-          </div>
+
+          <section className="theme-picker-section" aria-labelledby="theme-picker-colours">
+            <div className="theme-picker-section-title" id="theme-picker-colours">Colour theme</div>
+            <div className="theme-picker-grid">
+              {themes.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={theme === item.id ? "theme-option selected" : "theme-option"}
+                  aria-label={item.label}
+                  title={item.label}
+                  aria-pressed={theme === item.id}
+                  onClick={() => chooseTheme(item.id)}
+                >
+                  <span className="theme-swatches" aria-hidden="true">
+                    <i style={{ background: item.colors[0] }} />
+                    <i style={{ background: item.colors[1] }} />
+                  </span>
+                  <span className="theme-option-label">{item.label}</span>
+                  {theme === item.id && <Check size={13} aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
+            <label className="theme-picker-section-title" id="theme-picker-font" htmlFor="ralpha-font-select">
+              <Type size={14} /> Typography
+            </label>
+            <select
+              id="ralpha-font-select"
+              className="theme-picker-font-select"
+              value={font}
+              onChange={(event) => chooseFont(event.target.value as FontId)}
+            >
+              {fonts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+            </select>
+          </section>
+
           <button className="theme-picker-done" type="button" onClick={() => setOpen(false)}>Done</button>
         </div>
       )}
