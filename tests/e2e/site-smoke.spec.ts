@@ -74,7 +74,7 @@ test("glassmorphism is visibly enabled on navigation and content cards", async (
     return { blur: style.backdropFilter || style.webkitBackdropFilter, background: style.backgroundColor };
   });
   expect(nav.blur).toContain("blur(");
-  expect(nav.background).toMatch(/rgba\(/);
+  expect(nav.background).not.toBe("rgba(0, 0, 0, 0)");
   const card = await page.locator(".venture").first().evaluate((element) => getComputedStyle(element).backdropFilter);
   expect(card).toContain("blur(");
 
