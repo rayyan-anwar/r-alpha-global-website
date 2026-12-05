@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Box, Check, Palette, Type, RotateCcw, Save } from "lucide-react";
 
 const themes = [
@@ -99,9 +100,14 @@ export default function ThemeSwitcher() {
 
   useEffect(() => {
     if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     function onKeyDown(event: KeyboardEvent) { if (event.key === "Escape") setOpen(false); }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   function applyPalette(next: CustomPalette) {
@@ -172,7 +178,7 @@ export default function ThemeSwitcher() {
       <button className="global-theme theme-picker-trigger" type="button" aria-label="Choose website style" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((value) => !value)}>
         <Palette size={15} /> <span>Style</span>
       </button>
-      {open && (
+      {open && typeof document !== "undefined" && createPortal(
         <>
         <button className="theme-editor-backdrop" type="button" aria-label="Close appearance settings" onClick={() => setOpen(false)} />
         <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-modal="true" aria-label="Website appearance settings">
@@ -219,7 +225,8 @@ export default function ThemeSwitcher() {
           </section>
           <button className="theme-picker-done" type="button" onClick={() => setOpen(false)}>Done</button>
         </div>
-        </>
+        </>,
+        document.body
       )}
     </div>
   );
