@@ -4,6 +4,17 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 const updates = [
   {
     date: "05 December 2026",
+    label: "Themes and visual experience",
+    title: "Twelve themes, glass surfaces and deeper 3D styling",
+    details: [
+      "Added twelve selectable colour palettes with a saved user preference shared across the website.",
+      "Applied Apple-inspired glassmorphism, translucent panels, backdrop blur and layered depth styling.",
+      "Retained the existing Three.js visual scenes and responsive motion behaviour, including reduced-motion accessibility support.",
+      "Verified frontend, backend, cross-browser, mobile and accessibility checks; the production deployment for this change is READY."
+    ],
+  },
+  {
+    date: "05 December 2026",
     label: "Venture directory",
     title: "CACE added to the R-Alpha technology ecosystem",
     details: [
