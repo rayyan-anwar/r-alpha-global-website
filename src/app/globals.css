@@ -1000,3 +1000,15 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
  :root[data-depth="on"] .primary,:root[data-depth="on"] .nav-cta,:root[data-depth="on"] .global-cta,:root[data-depth="on"] .profile-cta,:root[data-depth="on"] .contact-form button,:root[data-depth="on"] .software-all { transform:none!important; }
 }
 @media(max-width:760px) { .font-picker-row select { max-width:132px; } .theme-picker-panel { max-width:calc(100vw - 24px); } }
+
+
+/* Apply the selected typeface consistently to headings, navigation, controls and body copy. */
+:root[data-font="dm-sans"] { --site-font: "DM Sans", sans-serif; }
+:root[data-font="manrope"] { --site-font: "Manrope", sans-serif; }
+:root[data-font="system"] { --site-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+:root[data-font="serif"] { --site-font: Georgia, "Times New Roman", serif; }
+:root[data-font="mono"] { --site-font: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+:root[data-font] body,
+:root[data-font] body *:not(svg):not(svg *) {
+  font-family: var(--site-font) !important;
+}
