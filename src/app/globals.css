@@ -764,3 +764,6 @@ html, body { overflow-x: clip; }
 /* Keep the WebGL layer visible behind, never above, interactive content. */ 
 .three-d-page-atmosphere { z-index:0; opacity:.27; } 
 body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; } 
+
+/* Keep the compact brand tagline readable over translucent mobile navigation surfaces. */
+.brand small,.global-brand small{color:#fff}
