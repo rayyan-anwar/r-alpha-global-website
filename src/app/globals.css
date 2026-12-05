@@ -772,6 +772,33 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
 .nav{background:color-mix(in srgb,var(--bg) 97%,transparent)!important}
 
 
-/* Lightweight global click, touch-scroll and wheel sprinkles. */
-.interaction-sprinkles{position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;contain:strict}
-@media(prefers-reduced-motion:reduce){.interaction-sprinkles{display:none}}
+
+
+/* Page-scoped interaction effects: canvas only reacts inside #main-content. */
+#main-content { position: relative; isolation: isolate; }
+.interaction-sprinkles {
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  z-index: 55; pointer-events: none; contain: strict;
+}
+.interaction-effect-picker {
+  position: fixed; z-index: 86; left: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 8px 10px 8px 13px; border: 1px solid var(--theme-line);
+  border-radius: 999px; color: var(--theme-text);
+  background: color-mix(in srgb,var(--theme-panel) 72%,transparent);
+  box-shadow: 0 10px 28px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.22);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  font: 600 10px 'DM Sans',sans-serif;
+}
+.interaction-effect-picker select {
+  max-width: 112px; border: 0; outline: 0; cursor: pointer;
+  color: var(--theme-text); background: transparent;
+  font: 600 11px 'DM Sans',sans-serif;
+}
+.interaction-effect-picker option { color: #111827; background: #fff; }
+@media(max-width:760px) {
+  .interaction-effect-picker { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); padding: 7px 9px 7px 11px; }
+}
+@media(prefers-reduced-motion:reduce) { .interaction-sprinkles { display:none; } }
