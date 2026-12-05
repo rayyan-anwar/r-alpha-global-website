@@ -324,3 +324,30 @@ a,button{ -webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion: reduce) {
   .three-d-page-atmosphere { opacity: .08; }
 }
+
+
+/* Daily development journal */
+.updates-status{display:grid;grid-template-columns:minmax(220px,.7fr) 1.3fr;gap:24px;align-items:center;padding:22px 24px;margin:38px 0 72px;border:1px solid var(--line);background:var(--panel)}
+.updates-status>div{display:flex;align-items:center;gap:14px;color:#c8a96a}
+.updates-status>div span{display:grid;gap:5px}
+.updates-status strong{font:600 14px Manrope;color:var(--text)}
+.updates-status small{font-size:10px;color:var(--muted)}
+.updates-status>p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.updates-section-heading{margin-bottom:24px}
+.updates-section-heading h2{font:400 clamp(30px,4vw,46px)/1.15 Manrope;letter-spacing:-1.5px;margin:14px 0 0}
+.updates-feed{margin-bottom:80px}
+.update-entry{display:grid;grid-template-columns:210px minmax(0,1fr);gap:30px;padding:28px 0;border-top:1px solid var(--line)}
+.update-date{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px}
+.update-date svg{color:#c8a96a}
+.update-label{font-size:9px;letter-spacing:1.7px;text-transform:uppercase;color:#c8a96a}
+.update-content h3{font:600 20px Manrope;margin:10px 0 14px}
+.update-content ul{padding-left:18px;margin:0;display:grid;gap:9px}
+.update-content li{color:var(--muted);font-size:12px;line-height:1.8}
+.updates-roadmap{margin-bottom:55px}
+.updates-roadmap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.updates-roadmap-grid article{padding:22px;border:1px solid var(--line);background:var(--panel);min-width:0}
+.roadmap-card-top{display:flex;align-items:center;justify-content:space-between;color:#c8a96a}
+.roadmap-card-top span{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}
+.updates-roadmap-grid h3{font:600 16px Manrope;margin:24px 0 9px}
+.updates-roadmap-grid p{font-size:12px;line-height:1.8;color:var(--muted);margin:0}
+@media(max-width:720px){.updates-status{grid-template-columns:1fr;padding:18px;margin:28px 0 55px}.update-entry{grid-template-columns:1fr;gap:14px;padding:22px 0}.updates-roadmap-grid{grid-template-columns:1fr}.update-content h3{font-size:18px}}
