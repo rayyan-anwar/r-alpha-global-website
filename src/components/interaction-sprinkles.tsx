@@ -47,7 +47,8 @@ export default function InteractionSprinkles() {
     };
 
     const isInsidePage = (target: EventTarget | null) =>
-      target instanceof Node && page.contains(target);
+      target instanceof Node && page.contains(target) &&
+      !(target instanceof Element && target.closest(".interaction-effect-picker"));
 
     const addParticles = (x: number, y: number, count: number, power: number) => {
       if (mode === "off" || reducedMotion.matches) return;
