@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layers3, ShieldCheck, Smartphone } from "lucide-react";
+
+const updates = [
+  {
+    date: "05 December 2026",
+    label: "Website experience",
+    title: "FORTIS becomes part of the public ecosystem story",
+    details: [
+      "Added a dedicated FORTIS programming-language profile and connected it to the homepage, Technology page, Ecosystem and Software Hub.",
+      "Expanded the homepage with a clearer founder section, software discovery cards and a more detailed venture overview.",
+      "Kept development status explicit so concepts are not presented as launched products."
+    ],
+  },
+  {
+    date: "04 December 2026",
+    label: "Experience and quality",
+    title: "Responsive and motion refinements",
+    details: [
+      "Continued responsive layout refinements for narrow phones, tablets and desktop screens.",
+      "Improved motion handling and respect for reduced-motion accessibility preferences.",
+      "Continued keyboard focus and contrast improvements."
+    ],
+  },
+  {
+    date: "03 December 2026",
+    label: "Platform foundations",
+    title: "Operational foundations and publishing readiness",
+    details: [
+      "Continued the deployment runbook and environment configuration checklist.",
+      "Kept backend-dependent features clearly separated until production API, database and storage are configured.",
+      "Maintained the free-hosting approach while the project is being prepared."
+    ],
+  },
+];
+
+const roadmap = [
+  { title: "Public website and venture profiles", status: "In progress", detail: "Corporate pages, venture profiles, responsive navigation and product discovery.", icon: Layers3 },
+  { title: "Daily development journal", status: "Started", detail: "A public record of dated changes, decisions and verified progress.", icon: CalendarDays },
+  { title: "Quality and accessibility", status: "In progress", detail: "Build checks, route checks, keyboard navigation, contrast and responsive browser testing.", icon: Smartphone },
+  { title: "Admin CMS and publishing", status: "Planned", detail: "Secure content editing, drafts, review, publishing and scheduled releases.", icon: ShieldCheck },
+];
+
+export const metadata = {
+  title: "Daily Updates & Roadmap",
+  description: "Dated development updates, product changes and the public roadmap for R-Alpha Global.",
+};
+
+export default function UpdatesPage() {
+  return (
+    <main className="profile-shell updates-page">
+      <Link href="/" className="profile-back">← Back to R-Alpha</Link>
+      <div className="profile-kicker">R-ALPHA · DEVELOPMENT JOURNAL</div>
+      <h1>Progress, made<br/>visible.</h1>
+      <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
+
+      <section className="updates-status" aria-label="Update policy">
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 05 December 2026</small></span></div>
+        <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
+      </section>
+
+      <section className="updates-feed" aria-labelledby="updates-heading">
+        <div className="updates-section-heading"><span className="section-tag">01 — CHANGE HISTORY</span><h2 id="updates-heading">Latest changes</h2></div>
+        {updates.map((item) => (
+          <article className="update-entry" key={item.date}>
+            <div className="update-date"><CalendarDays size={15}/><time>{item.date}</time></div>
+            <div className="update-content"><span className="update-label">{item.label}</span><h3>{item.title}</h3><ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></div>
+          </article>
+        ))}
+      </section>
+
+      <section className="updates-roadmap" aria-labelledby="roadmap-heading">
+        <div className="updates-section-heading"><span className="section-tag">02 — WHAT'S NEXT</span><h2 id="roadmap-heading">Development roadmap</h2></div>
+        <div className="updates-roadmap-grid">
+          {roadmap.map((item) => { const Icon = item.icon; return <article key={item.title}><div className="roadmap-card-top"><Icon size={19}/><span>{item.status === "Planned" ? <CircleDashed size={14}/> : <CheckCircle2 size={14}/>} {item.status}</span></div><h3>{item.title}</h3><p>{item.detail}</p></article>; })}
+        </div>
+      </section>
+
+      <div className="profile-note">Accuracy note: this journal does not imply that every venture is launched, that backend services are connected, or that pending automated tests have passed. Product availability and verified deployment status will be stated separately.</div>
+      <Link href="/ecosystem" className="profile-cta">Explore the ecosystem <ArrowUpRight size={16}/></Link>
+    </main>
+  );
+}
