@@ -18,7 +18,7 @@ export default function ContactPage() {
     }
   }, []);
 
-  const emailFallback = `mailto:anwarray8979@gmail.com?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nInquiry: ${topic}\n\n${message}`)}`;
+  const emailFallback = `mailto:anwarrayyan8979@gmail.com?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nInquiry: ${topic}\n\n${message}`)}`;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -50,7 +50,7 @@ export default function ContactPage() {
           <h2>Start a conversation</h2>
           <p>Choose the subject that best describes your message. Please do not submit sensitive personal or financial information.</p>
           <a className="contact-method" href="tel:+919084166707"><span className="contact-method-icon"><MessageSquare /></span><span><small>CALL / WHATSAPP</small><strong>+91 90841 66707</strong></span></a>
-          <a className="contact-method" href="mailto:anwarray8979@gmail.com"><span className="contact-method-icon"><Mail /></span><span><small>EMAIL</small><strong>anwarray8979@gmail.com</strong></span></a>
+          <a className="contact-method" href="mailto:anwarrayyan8979@gmail.com"><span className="contact-method-icon"><Mail /></span><span><small>EMAIL</small><strong>anwarrayyan8979@gmail.com</strong></span></a>
           <p className="contact-response-note">Submitted messages appear in the R-Alpha admin contact inbox when the API service is connected.</p>
         </section>
         <form className="contact-form" onSubmit={submit}>
