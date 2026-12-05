@@ -83,3 +83,33 @@ test("glassmorphism is visibly enabled on navigation and content cards", async (
   const mobileNavBlur = await page.locator(".nav").first().evaluate((element) => getComputedStyle(element).backdropFilter);
   expect(mobileNavBlur).toContain("blur(");
 });
+
+
+test("appearance controls remain usable and do not overlap feedback", async ({ page }) => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const controls = page.locator(".theme-picker");
+    const feedback = page.locator(".feedback-float");
+    await expect(controls).toBeVisible();
+    await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
+    await expect(feedback).toBeVisible();
+
+    const [controlsBox, feedbackBox] = await Promise.all([controls.boundingBox(), feedback.boundingBox()]);
+    expect(controlsBox).not.toBeNull();
+    expect(feedbackBox).not.toBeNull();
+    expect(controlsBox!.y + controlsBox!.height <= feedbackBox!.y || feedbackBox!.y + feedbackBox!.height <= controlsBox!.y).toBeTruthy();
+
+    await page.getByRole("button", { name: "Choose website style" }).click();
+    const panel = page.getByRole("dialog", { name: "Website appearance settings" });
+    await expect(panel).toBeVisible();
+    await expect(panel.locator(".theme-option")).toHaveCount(20);
+    await expect(panel.locator("#ralpha-font-select")).toBeVisible();
+    const panelBox = await panel.boundingBox();
+    expect(panelBox).not.toBeNull();
+    expect(panelBox!.x).toBeGreaterThanOrEqual(0);
+    expect(panelBox!.y).toBeGreaterThanOrEqual(0);
+    expect(panelBox!.x + panelBox!.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(viewport.height + 1);
+  }
+});
