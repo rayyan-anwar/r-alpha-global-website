@@ -1297,3 +1297,70 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
   .global-font-control span { display: none; }
   .global-font-control select { width: 88px; max-width: 88px; }
 }
+
+
+/* Complete, readable controls inside the Style popover. */
+.theme-picker-panel {
+  max-height: min(78vh, 680px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.theme-picker-section { margin-top: 15px; }
+.theme-picker-section-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 9px;
+  color: var(--theme-muted);
+  font: 700 10px/1.4 "DM Sans", sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.theme-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.theme-option {
+  min-height: 70px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 9px 8px;
+}
+.theme-option-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--theme-text);
+  font: 600 10px/1.2 "DM Sans", sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.theme-option > svg { grid-column: 2; grid-row: 2; }
+.theme-picker-font-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 1.15fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--theme-line);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--theme-panel) 76%, transparent);
+}
+.theme-picker-font-section .theme-picker-section-title { margin: 0; }
+.theme-picker-font-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 28px 7px 10px;
+  border: 1px solid var(--theme-line);
+  border-radius: 9px;
+  outline-offset: 3px;
+  color: var(--theme-text);
+  background: color-mix(in srgb, var(--theme-bg) 72%, transparent);
+  font: 600 11px "DM Sans", sans-serif;
+  cursor: pointer;
+}
+.theme-picker-font-select option { color: #17263b; background: #fff; }
+@media (max-width: 420px) {
+  .theme-picker-panel { right: -6px; padding: 13px; }
+  .theme-picker-grid { gap: 6px; }
+  .theme-option { min-height: 64px; padding: 7px 6px; }
+  .theme-option-label { font-size: 9px; }
+  .theme-picker-font-section { grid-template-columns: 1fr; gap: 8px; }
+}
