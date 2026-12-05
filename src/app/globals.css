@@ -1026,6 +1026,8 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
 .theme-picker-panel, .venture, .software-grid article, .software-page-grid article,
 .profile-focus-grid article, .updates-roadmap-grid article, .signal-grid article,
 .contact-form, .contact-method, .admin-card, .updates-status, .admin-list {
+  position: relative;
+  isolation: isolate;
   background: color-mix(in srgb, var(--theme-panel) 62%, transparent);
   border: 1px solid var(--theme-line);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.20), 0 16px 42px rgba(0,0,0,.14);
