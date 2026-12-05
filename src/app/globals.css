@@ -1777,3 +1777,115 @@ html, body {
     backdrop-filter: none !important;
   }
 }
+
+
+/* Liquid-glass treatment: optical layers, specular edge and pointer-following reflections. */
+:where(
+  .global-nav, .nav, .global-footer, .theme-picker-panel,
+  .venture, .software-grid article, .software-page-grid article,
+  .profile-focus-grid article, .updates-roadmap-grid article,
+  .signal-grid article, .contact-form, .contact-method,
+  .admin-card, .admin-panel, .research-card, .business-card,
+  .career-card, .technology-card, .innovation-card
+) {
+  --liquid-x: 50%;
+  --liquid-y: 0%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.018) 38%, rgba(255,255,255,.035) 72%, rgba(255,255,255,.075)),
+    var(--ra-glass-fill) !important;
+  border-color: rgba(255,255,255,.24) !important;
+  box-shadow:
+    0 18px 54px rgba(0,0,0,.19),
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 1px 0 0 rgba(255,255,255,.16),
+    inset 0 -1px 0 rgba(255,255,255,.12),
+    inset -1px 0 0 rgba(255,255,255,.08) !important;
+}
+:where(
+  .global-nav, .nav, .global-footer, .theme-picker-panel,
+  .venture, .software-grid article, .software-page-grid article,
+  .profile-focus-grid article, .updates-roadmap-grid article,
+  .signal-grid article, .contact-form, .contact-method,
+  .admin-card, .admin-panel, .research-card, .business-card,
+  .career-card, .technology-card, .innovation-card
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(240px circle at var(--liquid-x) var(--liquid-y), rgba(255,255,255,.27), rgba(255,255,255,.09) 28%, transparent 68%),
+    linear-gradient(125deg, rgba(255,255,255,.18), transparent 24%, transparent 68%, rgba(255,255,255,.07));
+  opacity: .9;
+  transition: opacity .25s ease;
+}
+:where(
+  .global-nav, .nav, .global-footer, .theme-picker-panel,
+  .venture, .software-grid article, .software-page-grid article,
+  .profile-focus-grid article, .updates-roadmap-grid article,
+  .signal-grid article, .contact-form, .contact-method,
+  .admin-card, .admin-panel, .research-card, .business-card,
+  .career-card, .technology-card, .innovation-card
+)::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22), transparent 13%, transparent 84%, rgba(255,255,255,.045)),
+    linear-gradient(112deg, transparent 22%, rgba(255,255,255,.10) 46%, transparent 62%);
+  opacity: .5;
+  mix-blend-mode: screen;
+  transition: opacity .3s ease;
+}
+:where(
+  .global-nav, .nav, .global-footer, .theme-picker-panel,
+  .venture, .software-grid article, .software-page-grid article,
+  .profile-focus-grid article, .updates-roadmap-grid article,
+  .signal-grid article, .contact-form, .contact-method,
+  .admin-card, .admin-panel, .research-card, .business-card,
+  .career-card, .technology-card, .innovation-card
+):hover::before { opacity: 1; }
+:where(
+  .global-nav, .nav, .global-footer, .theme-picker-panel,
+  .venture, .software-grid article, .software-page-grid article,
+  .profile-focus-grid article, .updates-roadmap-grid article,
+  .signal-grid article, .contact-form, .contact-method,
+  .admin-card, .admin-panel, .research-card, .business-card,
+  .career-card, .technology-card, .innovation-card
+):hover::after { opacity: .85; }
+@media (pointer: coarse) {
+  :where(.global-nav, .nav, .global-footer, .theme-picker-panel,
+    .venture, .software-grid article, .software-page-grid article,
+    .profile-focus-grid article, .updates-roadmap-grid article,
+    .signal-grid article, .contact-form, .contact-method,
+    .admin-card, .admin-panel, .research-card, .business-card,
+    .career-card, .technology-card, .innovation-card)::before {
+    background:
+      radial-gradient(220px circle at 20% 0%, rgba(255,255,255,.19), transparent 72%),
+      linear-gradient(125deg, rgba(255,255,255,.15), transparent 35%, rgba(255,255,255,.045));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.global-nav, .nav, .global-footer, .theme-picker-panel,
+    .venture, .software-grid article, .software-page-grid article,
+    .profile-focus-grid article, .updates-roadmap-grid article,
+    .signal-grid article, .contact-form, .contact-method,
+    .admin-card, .admin-panel, .research-card, .business-card,
+    .career-card, .technology-card, .innovation-card)::before,
+  :where(.global-nav, .nav, .global-footer, .theme-picker-panel,
+    .venture, .software-grid article, .software-page-grid article,
+    .profile-focus-grid article, .updates-roadmap-grid article,
+    .signal-grid article, .contact-form, .contact-method,
+    .admin-card, .admin-panel, .research-card, .business-card,
+    .career-card, .technology-card, .innovation-card)::after {
+    transition: none !important;
+  }
+}
