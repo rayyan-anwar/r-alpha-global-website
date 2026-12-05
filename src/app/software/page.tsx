@@ -3,6 +3,7 @@ import { ArrowUpRight, Cpu, Layers3, Globe2, Sparkles, Code2 } from "lucide-reac
 
 const products = [
   { name: "AIVora", category: "AI workspace", status: "In development", description: "A unified workspace for AI models, tools and workflows.", href: "/ventures/aivora", icon: Cpu },
+  { name: "CACE", category: "AI computing engine", status: "In development", description: "Local-first CPU/GPU device analysis and computing research; native CUDA validation remains in development.", href: "/ventures/cace", icon: Cpu },
   { name: "COOKSY", category: "Food technology", status: "In development", description: "Cooking assistance, recipes and food discovery in one platform.", href: "/ventures/cooksy", icon: Layers3 },
   { name: "VAYRO", category: "Commerce platform", status: "In development", description: "A footwear marketplace for customers, brands and independent sellers.", href: "/ventures/vayro", icon: Globe2 },
   { name: "BotForge", category: "AI development", status: "Coming soon", description: "A planned toolkit for creating and managing intelligent bots.", href: "/ventures/botforge", icon: Sparkles },
