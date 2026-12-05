@@ -35,12 +35,15 @@ export default function LiquidGlassMotion() {
     }
 
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerout", (event) => {
+    function pointerOut(event: PointerEvent) {
       if (!event.relatedTarget) clear();
-    });
+    }
+
+    window.addEventListener("pointerout", pointerOut);
     window.addEventListener("blur", clear);
     return () => {
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerout", pointerOut);
       window.removeEventListener("blur", clear);
       clear();
     };
