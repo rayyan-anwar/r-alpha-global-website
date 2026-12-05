@@ -173,7 +173,9 @@ export default function ThemeSwitcher() {
         <Palette size={15} /> <span>Style</span>
       </button>
       {open && (
-        <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-label="Website appearance settings">
+        <>
+        <button className="theme-editor-backdrop" type="button" aria-label="Close appearance settings" onClick={() => setOpen(false)} />
+        <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-modal="true" aria-label="Website appearance settings">
           <div className="theme-picker-heading"><span>Appearance settings</span><small>Presets or build your own colour theme</small></div>
           <section className="theme-picker-section" aria-labelledby="theme-picker-colours">
             <div className="theme-picker-section-title" id="theme-picker-colours">Preset themes</div>
@@ -217,6 +219,7 @@ export default function ThemeSwitcher() {
           </section>
           <button className="theme-picker-done" type="button" onClick={() => setOpen(false)}>Done</button>
         </div>
+        </>
       )}
     </div>
   );
