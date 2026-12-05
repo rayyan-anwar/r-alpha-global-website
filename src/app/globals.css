@@ -1444,3 +1444,84 @@ body, .site { color: var(--theme-text); }
   line-height:1.2; background:color-mix(in srgb,var(--theme-accent) 10%,transparent);
 }
 .theme-picker-panel { max-height:min(78vh,680px); overflow-y:auto; overscroll-behavior:contain; }
+
+
+/* Glass visibility correction: transparent surfaces need a textured backdrop to refract. */
+:root {
+  --glass-alpha: .46;
+  --glass-blur: 26px;
+  background-color: var(--theme-bg, #080d18);
+}
+html, body {
+  background-color: var(--theme-bg, #080d18) !important;
+  background-image:
+    radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--theme-accent, #c8a96a) 17%, transparent), transparent 38%),
+    radial-gradient(ellipse at 88% 26%, color-mix(in srgb, var(--theme-accent, #c8a96a) 11%, transparent), transparent 34%),
+    radial-gradient(ellipse at 52% 88%, rgba(76,125,190,.10), transparent 42%) !important;
+  background-attachment: fixed;
+}
+:root[data-theme="arctic"], :root[data-theme="silver"], :root[data-theme="lavender"] {
+  --glass-alpha: .52;
+}
+.global-nav, .nav, .global-footer,
+.theme-picker-panel, .venture, .software-grid article, .software-page-grid article,
+.profile-focus-grid article, .updates-roadmap-grid article, .signal-grid article,
+.contact-form, .contact-method, .admin-card, .updates-status, .admin-list,
+.founder-panel, .profile-panel, .software-detail-card, .research-card,
+.business-card, .career-card, .technology-card, .innovation-card {
+  background: color-mix(in srgb, var(--theme-panel, #142033) 46%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #c8a96a) 27%, rgba(255,255,255,.16)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 0 24px rgba(255,255,255,.025),
+    0 16px 46px rgba(0,0,0,.18) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(190%) contrast(1.04) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(190%) contrast(1.04) !important;
+}
+.global-nav, .nav, .global-footer {
+  background: color-mix(in srgb, var(--theme-panel, #142033) 42%, transparent) !important;
+  border-color: color-mix(in srgb, var(--theme-accent, #c8a96a) 25%, rgba(255,255,255,.16)) !important;
+}
+.theme-picker-panel {
+  background: color-mix(in srgb, var(--theme-panel, #142033) 62%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 24px 70px rgba(0,0,0,.3) !important;
+}
+.venture::after, .software-grid article::after, .software-page-grid article::after,
+.profile-focus-grid article::after, .updates-roadmap-grid article::after,
+.signal-grid article::after, .contact-method::after, .admin-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.13), transparent 34%, transparent 72%, rgba(255,255,255,.035));
+  opacity: .9;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .global-nav, .nav, .global-footer, .theme-picker-panel, .venture,
+  .software-grid article, .software-page-grid article, .profile-focus-grid article,
+  .updates-roadmap-grid article, .signal-grid article, .contact-form, .contact-method,
+  .admin-card, .updates-status, .admin-list {
+    background: var(--theme-panel, #142033) !important;
+  }
+}
+@media (max-width: 760px) {
+  :root { --glass-blur: 18px; }
+  .global-nav, .nav, .global-footer, .theme-picker-panel, .venture,
+  .software-grid article, .software-page-grid article, .profile-focus-grid article,
+  .updates-roadmap-grid article, .signal-grid article, .contact-form, .contact-method,
+  .admin-card, .updates-status, .admin-list {
+    -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+    backdrop-filter: blur(18px) saturate(165%) !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .global-nav, .nav, .global-footer, .theme-picker-panel, .venture,
+  .software-grid article, .software-page-grid article, .profile-focus-grid article,
+  .updates-roadmap-grid article, .signal-grid article, .contact-form, .contact-method,
+  .admin-card, .updates-status, .admin-list {
+    background: var(--theme-panel, #142033) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
