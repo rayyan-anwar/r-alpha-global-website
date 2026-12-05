@@ -939,3 +939,23 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
   .primary::after, .nav-cta::after, .global-cta::after,
   .profile-cta::after, .contact-form button::after { display: none; }
 }
+
+/* Keep the effect selector at the top-right, below the site navigation. */
+.interaction-effect-picker {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top) + 82px);
+  right: clamp(12px, 2vw, 24px);
+  left: auto !important;
+  bottom: auto !important;
+  z-index: 86;
+  transform: translate3d(0, 0, 0);
+}
+@media (max-width: 760px) {
+  .interaction-effect-picker {
+    top: calc(env(safe-area-inset-top) + 72px);
+    right: 10px;
+    left: auto !important;
+    bottom: auto !important;
+    max-width: calc(100vw - 20px);
+  }
+}
