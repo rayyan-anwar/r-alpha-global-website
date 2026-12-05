@@ -13,7 +13,10 @@ const modes: { value: EffectMode; label: string }[] = [
   { value:"stars", label:"Star burst" },
   { value:"hearts", label:"Hearts" },
   { value:"fireflies", label:"Fireflies" },
-  { value:"petals", label:"Petals" },\n  { value:"snow", label:"Snowfall" },\n  { value:"ripple", label:"Ripple rings" },\n  { value:"orbs", label:"Glow orbs" },
+  { value:"petals", label:"Petals" },
+  { value:"snow", label:"Snowfall" },
+  { value:"ripple", label:"Ripple rings" },
+  { value:"orbs", label:"Glow orbs" },
   { value:"off", label:"Off" },
 ];
 
@@ -53,7 +56,8 @@ export default function InteractionSprinkles() {
         if(p.life<=0){particles.splice(i,1);continue;}
         const a=Math.min(1,p.life*1.45);ctx.save();ctx.globalAlpha=a;ctx.fillStyle=`hsla(${p.hue},88%,${mode==="fireflies"?72:75}%,.95)`;ctx.strokeStyle=ctx.fillStyle;ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=mode==="fireflies"?18:mode==="sparkle"?11:6;
         if(mode==="bubbles"){ctx.beginPath();ctx.lineWidth=1.3;ctx.arc(p.x,p.y,p.size*a*1.8,0,Math.PI*2);ctx.stroke();}
-        else if(mode==="ripple"){ctx.beginPath();ctx.lineWidth=1.5;ctx.arc(p.x,p.y,p.size*(2.5+(1.5-p.life)*9),0,Math.PI*2);ctx.stroke();}\n        else if(mode==="confetti"||mode==="petals"){ctx.translate(p.x,p.y);ctx.rotate(p.rotation);ctx.beginPath();ctx.ellipse(0,0,mode==="petals"?p.size*.65:p.size,p.size*(mode==="petals"?1.7:.48),0,0,Math.PI*2);ctx.fill();}
+        else if(mode==="ripple"){ctx.beginPath();ctx.lineWidth=1.5;ctx.arc(p.x,p.y,p.size*(2.5+(1.5-p.life)*9),0,Math.PI*2);ctx.stroke();}
+        else if(mode==="confetti"||mode==="petals"){ctx.translate(p.x,p.y);ctx.rotate(p.rotation);ctx.beginPath();ctx.ellipse(0,0,mode==="petals"?p.size*.65:p.size,p.size*(mode==="petals"?1.7:.48),0,0,Math.PI*2);ctx.fill();}
         else if(mode==="hearts"){drawHeart(p.x,p.y,p.size*a);}
         else if(mode==="stars"||mode==="sparkle"){if(mode==="stars")drawStar(p.x,p.y,p.size*a);else{ctx.beginPath();ctx.arc(p.x,p.y,p.size*a,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(p.x-p.size*2,p.y);ctx.lineTo(p.x+p.size*2,p.y);ctx.moveTo(p.x,p.y-p.size*2);ctx.lineTo(p.x,p.y+p.size*2);ctx.lineWidth=.8;ctx.stroke();}}
         else {ctx.beginPath();ctx.arc(p.x,p.y,p.size*a*(mode==="fireflies"||mode==="orbs"?2:mode==="snow"?1.5:1),0,Math.PI*2);ctx.fill();}
