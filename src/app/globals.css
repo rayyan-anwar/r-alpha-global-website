@@ -1621,3 +1621,39 @@ html, body {
     padding-bottom: max(14px, env(safe-area-inset-bottom));
   }
 }
+
+
+/* Appearance controls live in the document footer and scroll with the page. */
+.theme-picker {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 30 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  width: fit-content;
+  max-width: 100%;
+  margin: 24px 0 0 auto;
+}
+.footer-appearance {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  padding: 14px 0 6px;
+}
+.theme-picker-panel {
+  position: absolute !important;
+  top: auto !important;
+  bottom: calc(100% + 12px) !important;
+  right: 0 !important;
+  left: auto !important;
+  max-height: min(72dvh, 620px) !important;
+  overflow-y: auto !important;
+}
+@media (max-width: 760px) {
+  .theme-picker { margin-top: 18px; gap: 8px !important; }
+  .footer-appearance { padding: 12px 0 4px; }
+  .theme-picker-panel { max-height: min(70dvh, 600px) !important; }
+}
