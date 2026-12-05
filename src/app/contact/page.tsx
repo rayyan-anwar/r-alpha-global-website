@@ -37,7 +37,7 @@ export default function ContactPage() {
       <Link href="/" className="profile-back">← Back to R-Alpha</Link>
       <div className="profile-kicker">R-ALPHA · GET IN TOUCH</div>
       <h1>Let&apos;s talk.</h1>
-      <p className="profile-intro">For general questions, project information or collaboration proposals, use this contact form. Inquiries are stored in the admin inbox. Email notifications are sent when SMTP delivery is configured.</p>
+      <p className="profile-intro">For general questions, project information or collaboration proposals, use this contact form. Inquiries and website feedback are stored in the admin contact inbox. Feedback is labelled Website feedback. Email notifications are sent when SMTP delivery is configured.</p>
       <div className="contact-layout">
         <section className="contact-details">
           <h2>Start a conversation</h2>
