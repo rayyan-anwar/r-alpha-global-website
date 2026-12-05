@@ -71,7 +71,7 @@ test("glassmorphism is visibly enabled on navigation and content cards", async (
   await page.goto("/");
   const nav = await page.locator(".nav").first().evaluate((element) => {
     const style = getComputedStyle(element);
-    return { blur: style.backdropFilter || style.webkitBackdropFilter, background: style.backgroundColor };
+    return { blur: style.backdropFilter || style.getPropertyValue("-webkit-backdrop-filter"), background: style.backgroundColor };
   });
   expect(nav.blur).toContain("blur(");
   expect(nav.background).not.toBe("rgba(0, 0, 0, 0)");
