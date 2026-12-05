@@ -1012,3 +1012,60 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
 :root[data-font] body *:not(svg):not(svg *) {
   font-family: var(--site-font) !important;
 }
+
+
+/* Consistent, visible glassmorphism across the site. Keep the backdrop visible through every surface. */
+.global-nav, .nav {
+  background: color-mix(in srgb, var(--theme-panel) 58%, transparent) !important;
+  border: 1px solid var(--theme-line);
+  border-left: 0;
+  border-right: 0;
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+.theme-picker-panel, .venture, .software-grid article, .software-page-grid article,
+.profile-focus-grid article, .updates-roadmap-grid article, .signal-grid article,
+.contact-form, .contact-method, .admin-card, .updates-status, .admin-list {
+  background: color-mix(in srgb, var(--theme-panel) 62%, transparent);
+  border: 1px solid var(--theme-line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.20), 0 16px 42px rgba(0,0,0,.14);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  backdrop-filter: blur(24px) saturate(175%);
+}
+.theme-picker-panel {
+  background: color-mix(in srgb, var(--theme-panel) 76%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
+  backdrop-filter: blur(32px) saturate(185%);
+}
+.contact-form, .admin-card, .venture, .signal-grid article,
+.profile-focus-grid article, .updates-roadmap-grid article {
+  border-radius: 18px;
+}
+.contact-form::before, .admin-card::before, .venture::before,
+.signal-grid article::before, .profile-focus-grid article::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.17), transparent 42%, rgba(125,181,255,.045));
+}
+:root[data-theme="arctic"] .global-nav, :root[data-theme="silver"] .global-nav,
+:root[data-theme="arctic"] .nav, :root[data-theme="silver"] .nav {
+  background: rgba(248,252,255,.62) !important;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .global-nav, .nav, .theme-picker-panel, .venture, .software-grid article,
+  .software-page-grid article, .profile-focus-grid article, .updates-roadmap-grid article,
+  .signal-grid article, .contact-form, .contact-method, .admin-card, .updates-status, .admin-list {
+    background: var(--theme-panel);
+  }
+}
+@media (max-width: 760px) {
+  .global-nav, .nav { -webkit-backdrop-filter: blur(18px) saturate(155%); backdrop-filter: blur(18px) saturate(155%); }
+  .venture, .software-grid article, .software-page-grid article, .profile-focus-grid article,
+  .updates-roadmap-grid article, .signal-grid article, .contact-form, .admin-card {
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
+}
