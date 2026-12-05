@@ -2122,3 +2122,29 @@ html, body {
   .theme-editor-panel { width:min(430px,calc(100vw - 24px)) !important; max-height:min(78dvh,700px) !important; }
   .theme-customizer { padding:11px; }
 }
+
+
+/* Preset themes: five choices per row (5-column chart). */
+.theme-picker-panel .theme-picker-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 9px 6px !important;
+}
+.theme-picker-panel .theme-option {
+  min-height: 88px !important;
+  padding: 7px 2px !important;
+  gap: 5px !important;
+}
+.theme-picker-panel .theme-option-circle {
+  width: 42px;
+  height: 42px;
+}
+.theme-picker-panel .theme-option-label {
+  font-size: 9px;
+}
+@media (max-width: 420px) {
+  .theme-picker-panel .theme-picker-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 8px 4px !important; }
+  .theme-picker-panel .theme-option { min-height: 82px !important; }
+  .theme-picker-panel .theme-option-circle { width: 36px; height: 36px; }
+  .theme-picker-panel .theme-option-label { font-size: 8px; }
+}
