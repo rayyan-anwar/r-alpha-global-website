@@ -43,6 +43,7 @@ export default function InteractionSprinkles() {
         const angle=(Math.PI*2*i)/count+Math.random()*.45,speed=power*(.45+Math.random()*.8),hues=palette[mode];
         particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(mode==="bubbles"||mode==="fireflies"||mode==="snow"?.9:.35),life:mode==="bubbles"||mode==="fireflies"||mode==="snow"?1.35+Math.random()*.55:.75+Math.random()*.5,size:2+Math.random()*3.2,hue:hues[Math.floor(Math.random()*hues.length)],rotation:Math.random()*Math.PI,spin:(Math.random()-.5)*.16});
       }
+      if(particles.length && !frame) frame=window.requestAnimationFrame(render);
     };
     const onDown=(e:PointerEvent)=>{if(!isInsidePage(e.target)||(e.pointerType==="mouse"&&e.button!==0))return;add(e.clientX,e.clientY,mode==="confetti"?19:mode==="hearts"?8:12,mode==="bubbles"?1.3:2.1);if(e.pointerType==="touch"){lastTouchAt=performance.now();lastTouchX=e.clientX;lastTouchY=e.clientY;}};
     const onMove=(e:PointerEvent)=>{if(e.pointerType!=="touch"||!isInsidePage(e.target))return;const now=performance.now(),dx=e.clientX-lastTouchX,dy=e.clientY-lastTouchY;if(now-lastTouchAt<75||dx*dx+dy*dy<625)return;add(e.clientX,e.clientY,mode==="confetti"?4:3,.85);lastTouchAt=now;lastTouchX=e.clientX;lastTouchY=e.clientY;};
@@ -63,9 +64,9 @@ export default function InteractionSprinkles() {
         else {ctx.beginPath();ctx.arc(p.x,p.y,p.size*a*(mode==="fireflies"||mode==="orbs"?2:mode==="snow"?1.5:1),0,Math.PI*2);ctx.fill();}
         ctx.restore();
       }
-      frame=window.requestAnimationFrame(render);
+      frame=particles.length?window.requestAnimationFrame(render):0;
     };
-    resize();frame=window.requestAnimationFrame(render);
+    resize();
     window.addEventListener("resize",resize,{passive:true});window.addEventListener("pointerdown",onDown,{passive:true});window.addEventListener("pointermove",onMove,{passive:true});window.addEventListener("wheel",onWheel,{passive:true});
     return()=>{window.cancelAnimationFrame(frame);window.removeEventListener("resize",resize);window.removeEventListener("pointerdown",onDown);window.removeEventListener("pointermove",onMove);window.removeEventListener("wheel",onWheel);particles.length=0;};
   },[mode,pathname]);
