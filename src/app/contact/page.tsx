@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Mail, MessageSquare, Send, ExternalLink } from "lucide-react";
 
@@ -10,7 +10,7 @@ export default function ContactPage() {
   const [topic, setTopic] = useState("General inquiry");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "success" | "saved_no_email" | "error" | "unconfigured">("idle");
+  useEffect(() => {\n    if (new URLSearchParams(window.location.search).get("topic") === "Website feedback") setTopic("Website feedback");\n  }, []);\n  const [state, setState] = useState<"idle" | "sending" | "success" | "saved_no_email" | "error" | "unconfigured">("idle");
   const emailFallback = `mailto:anwarrayyan8979@gmail.com?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nInquiry: ${topic}\n\n${message}`)}`;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -52,7 +52,7 @@ export default function ContactPage() {
           </div>
           <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} minLength={2} placeholder="Full name" /></label>
           <label>Email address<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} placeholder="you@example.com" /></label>
-          <label>Inquiry type<select value={topic} onChange={(e) => setTopic(e.target.value)}><option>General inquiry</option><option>Partnership</option><option>Media</option><option>Careers</option><option>Investor discussion</option><option>Product or venture question</option></select></label>
+          <label>Inquiry type<select value={topic} onChange={(e) => setTopic(e.target.value)}><option>General inquiry</option><option>Website feedback</option><option>Partnership</option><option>Media</option><option>Careers</option><option>Investor discussion</option><option>Product or venture question</option></select></label>
           <label>Message<textarea value={message} onChange={(e) => setMessage(e.target.value)} required minLength={10} maxLength={3000} rows={5} placeholder="How can we help?" /></label>
           <button type="submit" disabled={state === "sending"}><Send size={16} />{state === "sending" ? "Sending…" : "Send inquiry"}</button>
           {state === "success" && <p className="form-notice" role="status">Your inquiry was saved and an email notification was sent to the R-Alpha contact inbox.</p>}
