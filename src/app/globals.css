@@ -805,3 +805,137 @@ body > *:not(.three-d-page-atmosphere) { position:relative; z-index:1; }
 
 /* Keep keyboard skip navigation available without showing a banner on initial page load. */
 .skip-link:not(:focus) { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+
+
+/* Premium glass system: GPU-composited blur with readable fallbacks */
+:root {
+  --glass-fill: rgba(16, 25, 41, .58);
+  --glass-edge: rgba(255, 255, 255, .19);
+  --glass-highlight: rgba(255, 255, 255, .12);
+  --glass-shadow: 0 18px 55px rgba(0, 0, 0, .22);
+}
+:root[data-theme="light"] {
+  --glass-fill: rgba(255, 255, 255, .68);
+  --glass-edge: rgba(24, 42, 66, .15);
+  --glass-highlight: rgba(255, 255, 255, .76);
+  --glass-shadow: 0 18px 55px rgba(30, 50, 80, .12);
+}
+/* Keep blur surfaces on their own compositing layer; never blur the full page. */
+.global-nav, .nav, .global-footer,
+.interaction-effect-picker, .contact-form, .admin-card,
+.venture, .signal-grid article, .profile-focus-grid article,
+.updates-status, .updates-roadmap-grid article {
+  position: relative;
+  isolation: isolate;
+  transform: translate3d(0, 0, 0);
+  border-color: var(--glass-edge);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+}
+.global-nav, .nav {
+  background: rgba(8, 13, 24, .68);
+  border-bottom-color: var(--glass-edge);
+}
+.site.light .nav, :root[data-theme="light"] .global-nav {
+  background: rgba(255, 255, 255, .72);
+}
+.venture, .signal-grid article, .profile-focus-grid article,
+.admin-card, .updates-roadmap-grid article {
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 14px 38px rgba(0,0,0,.12);
+  transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease, background .28s ease;
+}
+.venture::before, .signal-grid article::before, .admin-card::before,
+.interaction-effect-picker::before, .contact-form::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,.13), transparent 38%, rgba(125,181,255,.035) 72%, transparent);
+  opacity: .85;
+}
+.venture:hover, .signal-grid article:hover, .admin-card:hover {
+  transform: translate3d(0, -5px, 0);
+  border-color: rgba(200,169,106,.52);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 22px 55px rgba(0,0,0,.2);
+}
+.primary, .nav-cta, .global-cta, .profile-cta, .contact-form button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.36), 0 8px 24px rgba(200,169,106,.18);
+  transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+}
+.primary::after, .nav-cta::after, .global-cta::after, .profile-cta::after,
+.contact-form button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 18%, rgba(255,255,255,.32) 48%, transparent 72%);
+  transform: translateX(-125%);
+  transition: transform .55s ease;
+}
+.primary:hover, .nav-cta:hover, .global-cta:hover, .profile-cta:hover,
+.contact-form button:hover {
+  transform: translate3d(0,-2px,0);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.42), 0 13px 32px rgba(200,169,106,.27);
+  filter: saturate(1.08);
+}
+.primary:hover::after, .nav-cta:hover::after, .global-cta:hover::after,
+.profile-cta:hover::after, .contact-form button:hover::after { transform: translateX(125%); }
+.interaction-effect-picker {
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: var(--glass-fill);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 12px 36px rgba(0,0,0,.24);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+.interaction-effect-picker select {
+  color: inherit;
+  background: rgba(255,255,255,.08);
+  border: 1px solid var(--glass-edge);
+  border-radius: 9px;
+  padding: 7px 26px 7px 10px;
+  outline-offset: 3px;
+}
+.site.light .interaction-effect-picker,
+:root[data-theme="light"] .interaction-effect-picker {
+  color: #17263b;
+  background: rgba(255,255,255,.78);
+}
+.site.light .interaction-effect-picker select,
+:root[data-theme="light"] .interaction-effect-picker select {
+  color: #17263b;
+  background: rgba(255,255,255,.78);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .global-nav, .nav, .global-footer, .interaction-effect-picker, .contact-form,
+  .admin-card, .venture, .signal-grid article, .profile-focus-grid article,
+  .updates-status, .updates-roadmap-grid article {
+    background: var(--panel);
+  }
+}
+@media (max-width: 720px) {
+  .interaction-effect-picker {
+    left: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 20px);
+    gap: 7px;
+    padding: 7px 8px 7px 10px;
+  }
+  .interaction-effect-picker select { max-width: 132px; }
+  .venture, .signal-grid article, .admin-card { box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px rgba(0,0,0,.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary, .nav-cta, .global-cta, .profile-cta, .contact-form button,
+  .venture, .signal-grid article, .admin-card { transition: none !important; }
+  .primary::after, .nav-cta::after, .global-cta::after,
+  .profile-cta::after, .contact-form button::after { display: none; }
+}
