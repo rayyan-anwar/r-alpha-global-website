@@ -88,12 +88,6 @@ export default function ThemeSwitcher() {
           <div className="theme-picker-heading">
             <span>Appearance</span>
           </div>
-          <div className="font-picker-row">
-            <label htmlFor="site-font"><Type size={14} /> Font</label>
-            <select id="site-font" value={font} onChange={(event) => chooseFont(event.target.value as FontId)}>
-              {fonts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-            </select>
-          </div>
           <div className="theme-picker-grid">
             {themes.map((item, index) => (
               <button
