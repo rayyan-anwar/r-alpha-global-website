@@ -122,12 +122,12 @@ export default function ThemeSwitcher() {
                   aria-pressed={theme === item.id}
                   onClick={() => chooseTheme(item.id)}
                 >
-                  <span className="theme-swatches" aria-hidden="true">
-                    <i style={{ background: item.colors[0] }} />
-                    <i style={{ background: item.colors[1] }} />
+                  <span className="theme-option-circle" aria-hidden="true">
+                    <span style={{ background: `conic-gradient(${item.colors[0]} 0 50%, ${item.colors[1]} 50% 100%)` }} />
                   </span>
-                  <span className="theme-option-label">{item.label}{("premium" in item && item.premium) ? <small className="theme-premium-tag">PREMIUM</small> : null}</span>
-                  {theme === item.id && <Check size={13} aria-hidden="true" />}
+                  <span className="theme-option-label">{item.label}</span>
+                  {("premium" in item && item.premium) ? <small className="theme-premium-tag">PREMIUM</small> : <small className="theme-category-tag">STANDARD</small>}
+                  {theme === item.id && <Check className="theme-option-check" size={13} aria-hidden="true" />}
                 </button>
               ))}
             </div>
