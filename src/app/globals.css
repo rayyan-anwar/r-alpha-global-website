@@ -2241,3 +2241,27 @@ html, body {
   }
   .theme-picker-panel.theme-editor-panel .theme-option { min-height: 90px !important; }
 }
+
+
+/* Modal backdrop hides and strongly blurs the page behind Style settings. */
+.theme-editor-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9998 !important;
+  display: block !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: rgba(4, 8, 16, .78) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(65%) brightness(.48) !important;
+  backdrop-filter: blur(32px) saturate(65%) brightness(.48) !important;
+  cursor: default;
+}
+.theme-picker-panel.theme-editor-panel {
+  z-index: 9999 !important;
+  background: color-mix(in srgb, var(--theme-panel) 94%, transparent) !important;
+  box-shadow: 0 0 0 1px var(--theme-line), 0 24px 90px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.3) !important;
+}
