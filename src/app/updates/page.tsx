@@ -4,6 +4,16 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 const updates = [
   {
     date: "05 December 2026",
+    label: "Venture directory",
+    title: "CACE added to the R-Alpha technology ecosystem",
+    details: [
+      "Added a dedicated CACE profile describing its local-first CPU/GPU computing direction and current browser-based device analysis scope.",
+      "Connected CACE to the homepage, venture directory, Software Hub and Technology page.",
+      "Clearly separated implemented browser analysis from future native hardware, CUDA and local AI execution work."
+    ],
+  },
+  {
+    date: "05 December 2026",
     label: "Website experience",
     title: "FORTIS becomes part of the public ecosystem story",
     details: [
