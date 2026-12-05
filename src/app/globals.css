@@ -1910,3 +1910,94 @@ html, body {
   .career-card, .technology-card, .innovation-card)::after {
   z-index: -1;
 }
+
+
+/* Repair: keep the footer appearance control usable above its glass layers. */
+.footer-appearance { position: relative; z-index: 100; }
+.theme-picker {
+  position: relative !important;
+  z-index: 1000 !important;
+  isolation: isolate;
+  overflow: visible !important;
+}
+.theme-picker > .global-depth-toggle,
+.theme-picker > .theme-picker-trigger {
+  min-height: 42px;
+  padding: 10px 15px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 48%, rgba(255,255,255,.42)) !important;
+  border-radius: 999px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--theme-panel) 52%, rgba(255,255,255,.2)), color-mix(in srgb, var(--theme-panel) 30%, transparent)) !important;
+  color: var(--theme-text) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.34) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  cursor: pointer;
+}
+.theme-picker > .global-depth-toggle:hover,
+.theme-picker > .theme-picker-trigger:hover {
+  border-color: var(--theme-accent) !important;
+  transform: translateY(-2px);
+}
+.theme-picker-panel {
+  position: absolute !important;
+  inset: auto 0 calc(100% + 12px) auto !important;
+  z-index: 1100 !important;
+  display: block;
+  width: min(380px, calc(100vw - 28px)) !important;
+  max-height: min(72dvh, 620px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 46%, rgba(255,255,255,.38)) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--theme-panel) 70%, rgba(255,255,255,.16)), color-mix(in srgb, var(--theme-panel) 78%, transparent)) !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.4) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+  backdrop-filter: blur(30px) saturate(190%) !important;
+  isolation: isolate;
+}
+.theme-picker-panel::before,
+.theme-picker-panel::after { pointer-events: none; z-index: -1 !important; }
+.theme-picker-panel > * { position: relative; z-index: 1; }
+.theme-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.theme-option {
+  min-height: 68px;
+  border: 1px solid var(--theme-line) !important;
+  border-radius: 13px !important;
+  background: color-mix(in srgb, var(--theme-panel) 45%, transparent) !important;
+  color: var(--theme-text) !important;
+}
+.theme-option.selected { border-color: var(--theme-accent) !important; }
+.theme-picker-done { min-height: 42px; border-radius: 12px !important; }
+@media (max-width: 760px) {
+  .theme-picker { margin: 18px 0 0 auto !important; }
+  .theme-picker > .global-depth-toggle,
+  .theme-picker > .theme-picker-trigger { min-height: 44px; padding: 10px 13px; }
+  .theme-picker > .theme-picker-trigger span { display: inline !important; }
+  .theme-picker-panel {
+    position: fixed !important;
+    inset: auto 12px calc(76px + env(safe-area-inset-bottom)) auto !important;
+    width: min(360px, calc(100vw - 24px)) !important;
+    max-height: min(72dvh, 620px) !important;
+  }
+}
+/* Optical sheen must sit above the glass fill, with content above the sheen. */
+:where(.global-nav, .nav, .global-footer, .venture, .software-grid article,
+  .software-page-grid article, .profile-focus-grid article, .updates-roadmap-grid article,
+  .signal-grid article, .contact-form, .contact-method, .admin-card, .admin-panel,
+  .research-card, .business-card, .career-card, .technology-card, .innovation-card)::before {
+  z-index: 0 !important;
+}
+:where(.global-nav, .nav, .global-footer, .venture, .software-grid article,
+  .software-page-grid article, .profile-focus-grid article, .updates-roadmap-grid article,
+  .signal-grid article, .contact-form, .contact-method, .admin-card, .admin-panel,
+  .research-card, .business-card, .career-card, .technology-card, .innovation-card)::after {
+  z-index: 0 !important;
+}
+:where(.global-nav, .nav, .global-footer, .venture, .software-grid article,
+  .software-page-grid article, .profile-focus-grid article, .updates-roadmap-grid article,
+  .signal-grid article, .contact-form, .contact-method, .admin-card, .admin-panel,
+  .research-card, .business-card, .career-card, .technology-card, .innovation-card) > :not(.card-link) {
+  position: relative;
+  z-index: 1;
+}
