@@ -3,6 +3,17 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "06 December 2026",
+    label: "Appearance editor accessibility",
+    title: "Style editor now layers above the full page",
+    details: [
+      "Rendered the appearance dialog through a document-level portal so it is not clipped or trapped by page stacking contexts.",
+      "Locked background scrolling while the dialog is open and retained Escape-key dismissal.",
+      "Verified the associated main-branch commit with successful frontend lint, route verification, typecheck, production build, backend migration and test checks, plus desktop, mobile and accessibility browser checks.",
+      "Confirmed the associated Vercel production deployment reached READY."
+    ],
+  },
+  {
     date: "05 December 2026",
     label: "Themes and visual experience",
     title: "Twelve themes, glass surfaces and deeper 3D styling",
@@ -76,14 +87,14 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 05 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 06 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
       <section className="updates-feed" aria-labelledby="updates-heading">
         <div className="updates-section-heading"><span className="section-tag">01 — CHANGE HISTORY</span><h2 id="updates-heading">Latest changes</h2></div>
         {updates.map((item) => (
-          <article className="update-entry" key={item.date}>
+          <article className="update-entry" key={item.title}>
             <div className="update-date"><CalendarDays size={15}/><time>{item.date}</time></div>
             <div className="update-content"><span className="update-label">{item.label}</span><h3>{item.title}</h3><ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></div>
           </article>
