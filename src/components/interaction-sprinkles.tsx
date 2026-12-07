@@ -62,13 +62,12 @@ export default function InteractionSprinkles() {
     const maxParticles=125;
     const resize=()=>{ width=window.innerWidth;height=window.innerHeight;const dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0); };
     const isInsidePage=(target:EventTarget|null)=>target instanceof Node && page.contains(target) && !(target instanceof Element && target.closest(".interaction-effect-picker"));
-    const palette:Record<EffectMode,number[]>={sparkle:[43,48,195],bubbles:[185,195,205],confetti:[12,42,195,285,330],stars:[42,48,205],hearts:[345,5,330],fireflies:[48,58,145],petals:[330,345,12,48],snow:[190,200,210],ripple:[185,205,220],orbs:[205,220,265,45],comets:[185,195,205,45],dust:[35,45,55,190],neon:[180,195,205,285],off:[]};
-    const customHue = (() => { const n = Number.parseInt(effectColour.slice(1), 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; const max = Math.max(r,g,b)/255, min = Math.min(r,g,b)/255, d = max-min; if (!d) return 0; let h = max===r/255 ? ((g-b)/255)/d%6 : max===g/255 ? (b-r)/255/d+2 : (r-g)/255/d+4; return Math.round((h*60+360)%360); })();
+    const customHue = (() => { const n = Number.parseInt(effectColour.slice(1), 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; const max = Math.max(r,g,b)/255, min = Math.min(r,g,b)/255, d = max-min; if (!d) return 0; const h = max===r/255 ? ((g-b)/255)/d%6 : max===g/255 ? (b-r)/255/d+2 : (r-g)/255/d+4; return Math.round((h*60+360)%360); })();
     const add=(x:number,y:number,count:number,power:number)=>{
       if(mode==="off"||reduced.matches)return;
       for(let i=0;i<count&&particles.length<maxParticles;i++){
-        const angle=(Math.PI*2*i)/count+Math.random()*.45,speed=power*(.45+Math.random()*.8),hues=[customHue];
-        particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(mode==="bubbles"||mode==="fireflies"||mode==="snow"?.9:.35),life:mode==="bubbles"||mode==="fireflies"||mode==="snow"?1.35+Math.random()*.55:.75+Math.random()*.5,size:(2+Math.random()*3.2)*(effectSize/100),hue:hues[Math.floor(Math.random()*hues.length)],rotation:Math.random()*Math.PI,spin:(Math.random()-.5)*.16});
+        const angle=(Math.PI*2*i)/count+Math.random()*.45,speed=power*(.45+Math.random()*.8);
+        particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(mode==="bubbles"||mode==="fireflies"||mode==="snow"?.9:.35),life:mode==="bubbles"||mode==="fireflies"||mode==="snow"?1.35+Math.random()*.55:.75+Math.random()*.5,size:(2+Math.random()*3.2)*(effectSize/100),hue:customHue,rotation:Math.random()*Math.PI,spin:(Math.random()-.5)*.16});
       }
       if(particles.length && !frame) frame=window.requestAnimationFrame(render);
     };
@@ -76,7 +75,7 @@ export default function InteractionSprinkles() {
     const onMove=(e:PointerEvent)=>{if(e.pointerType!=="touch"||!isInsidePage(e.target))return;const now=performance.now(),dx=e.clientX-lastTouchX,dy=e.clientY-lastTouchY;if(now-lastTouchAt<75||dx*dx+dy*dy<625)return;add(e.clientX,e.clientY,mode==="confetti"?4:3,.85);lastTouchAt=now;lastTouchX=e.clientX;lastTouchY=e.clientY;};
     const onWheel=(e:WheelEvent)=>{if(!isInsidePage(e.target)||Math.abs(e.deltaY)<8)return;const now=performance.now();if(now-lastWheelAt<90)return;lastWheelAt=now;const target=e.target as Element,rect=target.getBoundingClientRect();add(e.clientX||Math.min(Math.max(rect.left+rect.width/2,0),width),e.clientY||Math.min(Math.max(rect.top+rect.height/2,0),height),2,.6);};
     const drawHeart=(x:number,y:number,size:number)=>{ctx.beginPath();ctx.moveTo(x,y+size*.35);ctx.bezierCurveTo(x-size*1.3,y-size*.35,x-size*.65,y-size*1.25,x,y-size*.55);ctx.bezierCurveTo(x+size*.65,y-size*1.25,x+size*1.3,y-size*.35,x,y+size*.35);ctx.fill();};
-    const drawStar=(x:number,y:number,size:number)=>{ctx.beginPath();for(let j=0;j<8;j++){const a=(Math.PI/4)*j-Math.PI/2,r=j%2===0?size*1.8:size*.35;const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;j===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.closePath();ctx.fill();};
+    const drawStar=(x:number,y:number,size:number)=>{ctx.beginPath();for(let j=0;j<8;j++){const a=(Math.PI/4)*j-Math.PI/2,r=j%2===0?size*1.8:size*.35;const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(j===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);}ctx.closePath();ctx.fill();};
     const render=()=>{
       ctx.clearRect(0,0,width,height);
       for(let i=particles.length-1;i>=0;i--){
