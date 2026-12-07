@@ -11,7 +11,8 @@ type MotionMode =
   | "off" | "curtain" | "svg-draw" | "glass" | "neumorphism" | "clay" | "blobs"
   | "aurora" | "accordion" | "lightbox" | "micro";
 
-const modes: MotionMode[] = [\n  "off",
+const modes: MotionMode[] = [
+  "off",
   "parallax", "fade-slide", "scrollytelling", "horizontal", "pinned", "stacked",
   "zoom-reveal", "marquee", "card-lift", "underline", "magnetic", "tilt",
   "spotlight", "image-reveal", "ripple", "split-text", "typewriter", "glitch",
