@@ -105,7 +105,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await expect(panel).toBeVisible();
     await expect(panel.locator(".theme-option")).toHaveCount(20);
     await expect(panel.locator("#ralpha-font-select")).toBeVisible();
-    const panelBox = await panel.boundingBox();
+    const panelBox = await panel.evaluate((element) => { const rect = element.getBoundingClientRect(); return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }; });
     expect(panelBox).not.toBeNull();
     expect(panelBox!.x).toBeGreaterThanOrEqual(0);
     expect(panelBox!.y).toBeGreaterThanOrEqual(0);
