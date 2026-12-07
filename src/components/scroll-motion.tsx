@@ -79,6 +79,7 @@ export default function ScrollMotion() {
     let frame = 0;
     let curtainTimer = 0;
     let activeLightbox: HTMLDivElement | null = null;
+    let previousBodyOverflow = "";
     const savedCounterText = new WeakMap<HTMLElement, string>();
 
     const onPointerLeave = () => {
@@ -116,7 +117,7 @@ export default function ScrollMotion() {
             if (!host) return;
             const rect = host.getBoundingClientRect();
             const progress = Math.max(0, Math.min(1, (viewport - rect.top) / (viewport + rect.height)));
-            track.style.setProperty("--horizontal-progress", String(progress));
+            const overflow = Math.max(0, track.scrollWidth - host.clientWidth);\n            track.style.setProperty("--horizontal-shift", `${-progress * overflow}px`);
           });
         }
       });
@@ -128,7 +129,7 @@ export default function ScrollMotion() {
         const raw = element.dataset.count ?? element.dataset.counter;
         const value = Number(raw);
         if (!Number.isFinite(value)) return;
-        savedCounterText.set(element, element.textContent ?? "");
+        if (!savedCounterText.has(element)) savedCounterText.set(element, element.textContent ?? "");
         const duration = 1150;
         const start = performance.now();
         const prefix = element.dataset.prefix ?? "";
@@ -204,8 +205,7 @@ export default function ScrollMotion() {
           element.style.setProperty("--magnetic-y", inside ? `${y * 0.16}px` : "0px");
         });
       }
-      if (mode === "tilt" || mode === "spotlight") {
-        const active = target?.closest<HTMLElement>("[data-motion-tilt], .venture, .software-grid article, .profile-focus-grid article");
+      if (mode === "tilt" || mode === "spotlight") {\n        const active = target?.closest<HTMLElement>("[data-motion-tilt], .venture, .software-grid article, .profile-focus-grid article");\n        if (mode === "tilt") tiltTargets.forEach((element) => { if (element !== active) { element.style.removeProperty("--tilt-x"); element.style.removeProperty("--tilt-y"); } });
         if (active && mode === "tilt") {
           const rect = active.getBoundingClientRect();
           const x = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
@@ -262,7 +262,7 @@ export default function ScrollMotion() {
       if (!activeLightbox) return;
       activeLightbox.remove();
       activeLightbox = null;
-      document.body.style.removeProperty("overflow");
+      document.body.style.overflow = previousBodyOverflow;
     };
 
     const onClick = (event: MouseEvent) => {
@@ -289,8 +289,7 @@ export default function ScrollMotion() {
         overlay.addEventListener("click", (click) => {
           if (click.target === overlay || click.target === close) closeLightbox();
         });
-        document.body.append(overlay);
-        document.body.style.overflow = "hidden";
+        previousBodyOverflow = document.body.style.overflow;\n        document.body.append(overlay);\n        document.body.style.overflow = "hidden";
         activeLightbox = overlay;
         close.focus();
         return;
@@ -309,10 +308,6 @@ export default function ScrollMotion() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeLightbox();
-      if (mode === "glitch" && (event.key === "Enter" || event.key === " ")) {
-        const active = document.activeElement;
-        if (active instanceof HTMLElement && active.matches("#main-content .hero h1, #main-content [data-glitch]")) onPointerOver(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
-      }
     };
 
     const activateModeFeatures = () => {
@@ -354,7 +349,7 @@ export default function ScrollMotion() {
       [...magneticTargets, ...tiltTargets].forEach((element) => {
         ["--magnetic-x", "--magnetic-y", "--tilt-x", "--tilt-y"].forEach((property) => element.style.removeProperty(property));
       });
-      horizontalTracks.forEach((track) => track.style.removeProperty("--horizontal-progress"));
+      horizontalTracks.forEach((track) => track.style.removeProperty("--horizontal-shift"));
       spotlightTargets.forEach((element) => {
         element.classList.remove("motion-spotlight-active");
         element.style.removeProperty("--spotlight-x");
