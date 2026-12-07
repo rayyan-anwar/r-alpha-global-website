@@ -35,13 +35,37 @@ for (const file of sourceFiles) {
   }
 }
 
-const profileFile = path.join(appRoot, "ventures", "[slug]", "page.tsx");
-if (!existsSync(profileFile)) {
+const profileRouteFile = path.join(appRoot, "ventures", "[slug]", "page.tsx");
+const ventureContentFile = path.join(root, "src", "lib", "venture-content.ts");
+if (!existsSync(profileRouteFile)) {
   missing.push({ file: "src/app/ventures/[slug]/page.tsx", href: "dynamic venture route" });
+}
+if (!existsSync(ventureContentFile)) {
+  missing.push({ file: "src/lib/venture-content.ts", href: "venture content registry" });
 } else {
-  const profiles = readFileSync(profileFile, "utf8");
-  const slugs = [...profiles.matchAll(/^"([^"]+)":[{]/gm)].map((match) => match[1]);
-  if (slugs.length !== 9) missing.push({ file: path.relative(root, profileFile), href: `expected 9 venture profiles, found ${slugs.length}` });
+  // Venture records live in venture-content.ts, not in the dynamic route component.
+  // Accept both identifier keys (aivora) and quoted hyphenated keys ("r-trade").
+  const profiles = readFileSync(ventureContentFile, "utf8");
+  const slugs = [...profiles.matchAll(/^  "?([a-z0-9-]+)"?: \\{$/gm)].map((match) => match[1]);
+  const expectedSlugs = ["aivora", "fortis", "cace", "botforge", "fortisni", "cooksy", "vayro", "r-trade", "r-alpha-ayurveda"];
+  const actual = new Set(slugs);
+  const absent = expectedSlugs.filter((slug) => !actual.has(slug));
+  const unexpected = slugs.filter((slug) => !expectedSlugs.includes(slug));
+  if (slugs.length !== expectedSlugs.length || absent.length || unexpected.length) {
+    missing.push({
+      file: path.relative(root, ventureContentFile),
+      href: `expected 9 venture profiles; found ${slugs.length}. Missing: ${absent.join(", ") || "none"}. Unexpected: ${unexpected.join(", ") || "none"}.`,
+    });
+  }
+  for (const section of ["overview", "capabilities", "roadmap"]) {
+    const count = [...profiles.matchAll(new RegExp(`^      ${section}: page\\(`, "gm"))].length;
+    if (count !== expectedSlugs.length) {
+      missing.push({
+        file: path.relative(root, ventureContentFile),
+        href: `expected 9 ${section} pages, found ${count}`,
+      });
+    }
+  }
 }
 
 if (missing.length) {
