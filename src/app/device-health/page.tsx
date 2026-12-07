@@ -4,7 +4,7 @@ import "./device-health.css";
 
 export const metadata: Metadata = {
   title: "Device Health Monitor",
-  description: "Browser-based device and connection diagnostics from R-Alpha.",
+  description: "Free premium device and connection diagnostics for everyone, powered by R-Alpha.",
   robots: { index: false, follow: false },
 };
 
