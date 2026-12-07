@@ -168,7 +168,7 @@ export default function ScrollMotion() {
         textNodes.forEach((node) => {
           const fragment = document.createDocumentFragment();
           Array.from(node.textContent ?? "").forEach((character, index) => {
-            if (/\\s/.test(character)) fragment.append(document.createTextNode(character));
+            if (/\s/.test(character)) fragment.append(document.createTextNode(character));
             else {
               const span = document.createElement("span");
               span.className = "motion-split-char";
@@ -234,6 +234,9 @@ export default function ScrollMotion() {
         }
       });
       onPointerLeave();
+      if (next !== "split-text") restoreSplitText();
+      if (next === "split-text") applySplitText();
+      if (next !== "counter") resetCounters();
       if (next === "counter") animateCounters();
       if (next === "svg-draw") drawSvg();
       if (next === "curtain") runCurtain();
@@ -367,6 +370,7 @@ export default function ScrollMotion() {
     const activateModeFeatures = () => {
       onPointerLeave();
       if (mode === "counter") animateCounters();
+      if (mode === "split-text") applySplitText();
       if (mode === "svg-draw") drawSvg();
       if (mode === "curtain") runCurtain();
       updateScroll();
@@ -387,6 +391,8 @@ export default function ScrollMotion() {
       if (frame) window.cancelAnimationFrame(frame);
       window.clearTimeout(curtainTimer);
       closeLightbox();
+      restoreSplitText();
+      resetCounters();
       window.removeEventListener("ralpha-motion-change", onModeChange);
       window.removeEventListener("scroll", updateScroll);
       window.removeEventListener("resize", updateScroll);
