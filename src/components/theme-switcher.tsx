@@ -28,7 +28,8 @@ const themes = [
 ] as const;
 
 type ThemeId = (typeof themes)[number]["id"];
-type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono";
+type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono" | "arial" | "trebuchet" | "verdana" | "garamond" | "palatino" | "rounded" | "georgia";
+type GlassMode = "off" | "frosted" | "glass" | "liquid";
 type ColourKey = "background" | "surface" | "text" | "accent";
 type CustomPalette = Record<ColourKey, string>;
 type BackgroundGradient = { enabled: boolean; start: string; end: string; angle: number };
@@ -63,6 +64,10 @@ const fonts: { id: FontId; label: string }[] = [
   { id: "dm-sans", label: "DM Sans" }, { id: "manrope", label: "Manrope" },
   { id: "system", label: "System Default" }, { id: "serif", label: "Classic Serif" },
   { id: "mono", label: "Monospace" },
+  { id: "arial", label: "Arial" }, { id: "trebuchet", label: "Trebuchet" },
+  { id: "verdana", label: "Verdana" }, { id: "garamond", label: "Garamond" },
+  { id: "palatino", label: "Palatino" }, { id: "rounded", label: "Rounded" },
+  { id: "georgia", label: "Georgia" },
 ];
 function hexToRgb(hex: string) {
   const value = hex.replace("#", "");
@@ -86,6 +91,7 @@ export default function ThemeSwitcher() {
   const [open, setOpen] = useState(false);
   const [depth, setDepth] = useState(false);
   const [font, setFont] = useState<FontId>("dm-sans");
+  const [glassMode, setGlassMode] = useState<GlassMode>("liquid");
   const [customMode, setCustomMode] = useState(false);
   const [palette, setPalette] = useState<CustomPalette>(defaultPalette);
   const [activeColour, setActiveColour] = useState<ColourKey>("accent");
@@ -105,6 +111,10 @@ export default function ThemeSwitcher() {
     const initialFont = fonts.some((item) => item.id === savedFont) ? savedFont! : "dm-sans";
     setFont(initialFont);
     document.documentElement.dataset.font = initialFont;
+    const savedGlass = window.localStorage.getItem("ralpha-glass") as GlassMode | null;
+    const initialGlass: GlassMode = ["off", "frosted", "glass", "liquid"].includes(savedGlass || "") ? savedGlass! : "liquid";
+    setGlassMode(initialGlass);
+    document.documentElement.dataset.glass = initialGlass;
     const savedEffect = window.localStorage.getItem("ralpha-page-effect") as EffectMode | null;
     if (effectModes.some((item) => item.value === savedEffect)) setEffectMode(savedEffect!);
     const savedEffectColour = window.localStorage.getItem("ralpha-effect-colour");
@@ -224,6 +234,11 @@ export default function ThemeSwitcher() {
     document.documentElement.dataset.depth = next ? "on" : "off";
     window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
   }
+  function chooseGlass(next: GlassMode) {
+    setGlassMode(next);
+    document.documentElement.dataset.glass = next;
+    window.localStorage.setItem("ralpha-glass", next);
+  }
   function chooseFont(next: FontId) {
     setFont(next); document.documentElement.dataset.font = next;
     window.localStorage.setItem("ralpha-font", next);
@@ -307,7 +322,7 @@ export default function ThemeSwitcher() {
             </div>
           </section>
 
-          <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
+          <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">\n            <label className="theme-picker-section-title" id="theme-picker-glass" htmlFor="ralpha-glass-select"><WandSparkles size={14} /> Glassmorphism</label>\n            <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={(event) => chooseGlass(event.target.value as GlassMode)}>\n              <option value="off">Off</option><option value="frosted">Frosted glass</option><option value="glass">Crystal glass</option><option value="liquid">Liquid glass</option>\n            </select>\n            <p className="theme-effect-hint">Controls the transparency, blur, reflective edges and depth of cards, panels and navigation.</p>\n          </section>\n          <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
             <label className="theme-picker-section-title" id="theme-picker-font" htmlFor="ralpha-font-select"><Type size={14} /> Typography</label>
             <select id="ralpha-font-select" className="theme-picker-font-select" value={font} onChange={(event) => chooseFont(event.target.value as FontId)}>
               {fonts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
