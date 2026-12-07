@@ -42,7 +42,7 @@ export default function ScrollMotion() {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               entry.target.classList.add("motion-visible");
-              revealObserver.unobserve(entry.target);
+              revealObserver?.unobserve(entry.target);
             }
           });
         }, { threshold: 0.1, rootMargin: "0px 0px -32px 0px" })
