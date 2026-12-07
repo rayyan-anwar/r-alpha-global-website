@@ -120,6 +120,7 @@ export default function ThemeSwitcher() {
   const [importMessage, setImportMessage] = useState("");
 
   useEffect(() => {
+    applyElementStyle(defaultElementStyle);
     const saved = window.localStorage.getItem("ralpha-theme") as ThemeId | null;
     const initial = themes.some((item) => item.id === saved) ? saved! : "midnight";
     setTheme(initial);
