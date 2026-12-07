@@ -38,6 +38,7 @@ const updates = [
   },
   {
     date: "05 December 2026",
+    dateTime: "2026-12-05",
     label: "Venture directory",
     title: "CACE added to the R-Alpha technology ecosystem",
     details: [
@@ -48,6 +49,7 @@ const updates = [
   },
   {
     date: "05 December 2026",
+    dateTime: "2026-12-05",
     label: "Website experience",
     title: "FORTIS becomes part of the public ecosystem story",
     details: [
