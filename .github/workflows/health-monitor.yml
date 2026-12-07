@@ -1,0 +1,57 @@
+name: R-Alpha 5-minute health monitor
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ralpha-five-minute-health-monitor
+  cancel-in-progress: true
+
+jobs:
+  health-check:
+    name: Check website, API and database readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run production health checks
+        id: health
+        continue-on-error: true
+        env:
+          SITE_URL: https://r-alpha-global-website.vercel.app
+          API_URL: https://r-alpha-api.onrender.com
+        run: bash scripts/health-monitor.sh
+      - name: Open or update incident issue on failure
+        if: steps.health.outcome == 'failure'
+        uses: actions/github-script@v7
+        env:
+          SUMMARY: ${{ steps.health.outcome }}
+        with:
+          script: |
+            const title = "Automated production health check failing";
+            const { owner, repo } = context.repo;
+            const open = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
+            const existing = open.data.find(issue => issue.title === title && !issue.pull_request);
+            const body = [
+              "The five-minute production monitor detected one or more failing endpoints.",
+              "",
+              "Review the latest **R-Alpha 5-minute health monitor** workflow run for the endpoint report:",
+              `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`,
+              "",
+              "This monitor does not change production code, secrets, or database schemas automatically."
+            ].join("\n");
+            if (existing) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `Health check still failing. Latest run: ${context.runId}` });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, body, labels: ["automated-health-check"] .filter(Boolean) });
+            }
+      - name: Fail workflow if production health checks failed
+        if: steps.health.outcome == 'failure'
+        run: exit 1
