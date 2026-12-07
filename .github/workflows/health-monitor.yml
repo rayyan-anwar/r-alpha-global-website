@@ -50,7 +50,7 @@ jobs:
             if (existing) {
               await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `Health check still failing. Latest run: ${context.runId}` });
             } else {
-              await github.rest.issues.create({ owner, repo, title, body, labels: ["automated-health-check"] .filter(Boolean) });
+              await github.rest.issues.create({ owner, repo, title, body });
             }
       - name: Fail workflow if production health checks failed
         if: steps.health.outcome == 'failure'
