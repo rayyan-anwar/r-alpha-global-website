@@ -46,7 +46,7 @@ export default async function VentureDetailPage({ params }: { params: Promise<{ 
         {previous ? <Link href={`/ventures/${slug}/${previous.slug}`}><ArrowLeft size={16} /><span><small>PREVIOUS</small>{previous.label}</span></Link> : <span />}
         {next ? <Link href={`/ventures/${slug}/${next.slug}`}><span><small>NEXT</small>{next.label}</span><ArrowRight size={16} /></Link> : <Link href="/ecosystem"><span><small>EXPLORE</small>All ventures</span><ArrowUpRight size={16} /></Link>}
       </div>
-      <p className="profile-note">This page describes the initiative's current direction. Planned capabilities are not represented as released features, verified partnerships or completed work.</p>
+      <p className="profile-note">This page describes the initiative&apos;s current direction. Planned capabilities are not represented as released features, verified partnerships or completed work.</p>
     </main>
   );
 }
