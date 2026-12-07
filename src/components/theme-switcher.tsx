@@ -86,6 +86,12 @@ function readableText(hex: string) {
   return .2126 * r + .7152 * g + .0722 * b > .42 ? "#111827" : "#ffffff";
 }
 
+function applyBackgroundGradient(gradient: BackgroundGradient, baseBackground: string) {
+  const value = gradient.enabled ? `linear-gradient(${gradient.angle}deg, ${gradient.start}, ${gradient.end})` : baseBackground;
+  document.documentElement.style.setProperty("--theme-bg", value);
+  document.documentElement.style.setProperty("--bg", value);
+}
+
 export default function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>("midnight");
   const [open, setOpen] = useState(false);
@@ -137,7 +143,7 @@ export default function ThemeSwitcher() {
           const gradient = JSON.parse(storedGradient) as BackgroundGradient;
           if (gradient.enabled && /^#[0-9a-fA-F]{6}$/.test(gradient.start) && /^#[0-9a-fA-F]{6}$/.test(gradient.end) && gradient.angle >= 0 && gradient.angle <= 360) {
             setBackgroundGradient(gradient);
-            applyBackgroundGradient(gradient);
+            applyBackgroundGradient(gradient, parsed.background);
           }
         }
       }
@@ -174,15 +180,10 @@ export default function ThemeSwitcher() {
     root.style.setProperty("--line", next.accent + "55");
     root.style.colorScheme = readableText(next.background) === "#ffffff" ? "dark" : "light";
   }
-  function applyBackgroundGradient(gradient: BackgroundGradient) {
-    const value = gradient.enabled ? `linear-gradient(${gradient.angle}deg, ${gradient.start}, ${gradient.end})` : palette.background;
-    document.documentElement.style.setProperty("--theme-bg", value);
-    document.documentElement.style.setProperty("--bg", value);
-  }
   function updateBackgroundGradient(next: BackgroundGradient) {
     setBackgroundGradient(next);
     window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next));
-    applyBackgroundGradient(next);
+    applyBackgroundGradient(next, palette.background);
   }
   function chooseTheme(next: ThemeId) {
     setTheme(next); setCustomMode(false);
@@ -213,6 +214,7 @@ export default function ThemeSwitcher() {
   }
   function loadPalette(next: CustomPalette) {
     setPalette(next); setCustomMode(true); applyPalette(next);
+    applyBackgroundGradient(backgroundGradient, next.background);
     window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
   }
   function resetPalette() {
