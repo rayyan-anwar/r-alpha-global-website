@@ -21,7 +21,12 @@ export default function CacePage() {
       <h1>CACE</h1>
       <p className="profile-intro">CUDA AI Computing Engine is a local-first computing project exploring CPU/GPU capability analysis, accelerated AI/ML workloads and practical performance tooling. The initial target environment is Windows 11. CACE is in development, not a released or fully validated CUDA platform.</p>
 
-      <section className="profile-focus">
+      <nav className="venture-section-nav" aria-label="Project pages">
+  <Link href="/ventures/cace/overview"><span>01</span><strong>Overview</strong><small>Vision, purpose and intended users</small></Link>
+  <Link href="/ventures/cace/capabilities"><span>02</span><strong>Products & capabilities</strong><small>Planned features and use cases</small></Link>
+  <Link href="/ventures/cace/roadmap"><span>03</span><strong>Roadmap & collaboration</strong><small>Development stages and partnerships</small></Link>
+</nav>
+<section className="profile-focus">
         <h2>Current implementation</h2>
         <div className="profile-focus-grid">
           {current.map((item, index) => { const Icon = item.icon; return <article key={item.title}><span>0{index + 1} · IMPLEMENTED</span><Icon size={20}/><h3>{item.title}</h3><p>{item.detail}</p></article>; })}
