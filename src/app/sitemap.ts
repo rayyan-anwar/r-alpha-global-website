@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
+import { ventureSlugs, ventureSections } from "@/lib/venture-content";
 
 const routes = ["", "about", "ecosystem", "technology", "innovation-labs", "research", "solutions", "business", "partnerships", "investors", "careers", "news", "media", "contact", "support", "faq", "privacy", "terms", "cookies", "security", "accessibility", "sitemap", "ventures/aivora", "ventures/fortis", "ventures/botforge", "ventures/fortisni", "ventures/cooksy", "ventures/vayro", "ventures/r-trade", "ventures/r-alpha-ayurveda"];
 
-type PublishedEntry = {
+const ventureRoutes = ventureSlugs.flatMap(slug => [\n  "ventures/" + slug,\n  ...ventureSections.map(section => "ventures/" + slug + "/" + section.slug),\n]);\n\nconst allRoutes = [...new Set([...routes, ...ventureRoutes])];\n\ntype PublishedEntry = {
   slug: string;
   published_at?: string | null;
 };
@@ -28,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Static pages intentionally omit lastModified: generating the sitemap is
   // not evidence that the page content itself changed.
-  const pages: MetadataRoute.Sitemap = routes.map(route => ({
+  const pages: MetadataRoute.Sitemap = allRoutes.map(route => ({
     url: route ? base + "/" + route : base + "/",
     changeFrequency: route === "" ? "weekly" : "monthly",
     priority: route === "" ? 1 : 0.6,
