@@ -159,7 +159,9 @@ export default function ThemeSwitcher() {
     if (savedElementStyle) { try { const parsed = JSON.parse(savedElementStyle) as ElementStyle; if ([parsed.cardRadius, parsed.buttonRadius, parsed.shadow, parsed.headingScale].every(Number.isFinite)) { const safe = { ...defaultElementStyle, ...parsed, target: ["all", "cards", "buttons", "headings", "navigation"].includes(parsed.target) ? parsed.target : "all" } as ElementStyle; setElementStyle(safe); applyElementStyle(safe); } } catch { /* Ignore invalid saved controls. */ } }
     const contrast = window.localStorage.getItem("ralpha-high-contrast") === "on";
     setHighContrast(contrast); document.documentElement.dataset.contrast = contrast ? "high" : "normal";
-    const savedGlobe = window.localStorage.getItem("ralpha-globe-settings");\n    if (savedGlobe) { try { const parsed = JSON.parse(savedGlobe) as Partial<GlobeSettings>; const safe = { ...defaultGlobeSettings, ...parsed, style: globeStyles.some((item) => item.value === parsed.style) ? parsed.style! : "orbital", speed: Number.isFinite(parsed.speed) ? Math.min(250, Math.max(25, parsed.speed!)) : 100, scale: Number.isFinite(parsed.scale) ? Math.min(140, Math.max(70, parsed.scale!)) : 100, orbit: Number.isFinite(parsed.orbit) ? Math.min(250, Math.max(0, parsed.orbit!)) : 100 }; setGlobe(safe); } catch { /* Ignore invalid globe settings. */ } }\n    const savedDepth = window.localStorage.getItem("ralpha-3d") === "on";
+    const savedGlobe = window.localStorage.getItem("ralpha-globe-settings");
+    if (savedGlobe) { try { const parsed = JSON.parse(savedGlobe) as Partial<GlobeSettings>; const safe = { ...defaultGlobeSettings, ...parsed, style: globeStyles.some((item) => item.value === parsed.style) ? parsed.style! : "orbital", speed: Number.isFinite(parsed.speed) ? Math.min(250, Math.max(25, parsed.speed!)) : 100, scale: Number.isFinite(parsed.scale) ? Math.min(140, Math.max(70, parsed.scale!)) : 100, orbit: Number.isFinite(parsed.orbit) ? Math.min(250, Math.max(0, parsed.orbit!)) : 100 }; setGlobe(safe); } catch { /* Ignore invalid globe settings. */ } }
+    const savedDepth = window.localStorage.getItem("ralpha-3d") === "on";
     setDepth(savedDepth);
     document.documentElement.dataset.depth = savedDepth ? "on" : "off";
     try {
@@ -283,7 +285,8 @@ export default function ThemeSwitcher() {
     document.documentElement.dataset.depth = next ? "on" : "off";
     window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
   }
-  function updateGlobe(next: GlobeSettings) { remember(); setGlobe(next); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next })); }\n  function chooseGlass(next: GlassMode) {
+  function updateGlobe(next: GlobeSettings) { remember(); setGlobe(next); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next })); }
+  function chooseGlass(next: GlassMode) {
     remember(); setGlassMode(next);
     document.documentElement.dataset.glass = next;
     window.localStorage.setItem("ralpha-glass", next);
