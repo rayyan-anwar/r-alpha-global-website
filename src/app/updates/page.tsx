@@ -3,7 +3,18 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "07 December 2026",
+    dateTime: "2026-12-07",
+    label: "Journal semantics and accessibility",
+    title: "Development entries now expose machine-readable dates",
+    details: [
+      "Added valid ISO calendar dates to each journal entry and exposed them through the semantic time element.",
+      "Kept the visible date format unchanged while making publication dates easier for browsers, assistive technology and indexing systems to interpret."
+    ],
+  },
+  {
     date: "06 December 2026",
+    dateTime: "2026-12-06",
     label: "Appearance editor accessibility",
     title: "Style editor now layers above the full page",
     details: [
@@ -15,6 +26,7 @@ const updates = [
   },
   {
     date: "05 December 2026",
+    dateTime: "2026-12-05",
     label: "Themes and visual experience",
     title: "Twelve themes, glass surfaces and deeper 3D styling",
     details: [
@@ -46,6 +58,7 @@ const updates = [
   },
   {
     date: "04 December 2026",
+    dateTime: "2026-12-04",
     label: "Experience and quality",
     title: "Responsive and motion refinements",
     details: [
@@ -56,6 +69,7 @@ const updates = [
   },
   {
     date: "03 December 2026",
+    dateTime: "2026-12-03",
     label: "Platform foundations",
     title: "Operational foundations and publishing readiness",
     details: [
@@ -87,7 +101,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 06 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 07 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
@@ -95,7 +109,7 @@ export default function UpdatesPage() {
         <div className="updates-section-heading"><span className="section-tag">01 — CHANGE HISTORY</span><h2 id="updates-heading">Latest changes</h2></div>
         {updates.map((item) => (
           <article className="update-entry" key={item.title}>
-            <div className="update-date"><CalendarDays size={15}/><time>{item.date}</time></div>
+            <div className="update-date"><CalendarDays size={15}/><time dateTime={item.dateTime}>{item.date}</time></div>
             <div className="update-content"><span className="update-label">{item.label}</span><h3>{item.title}</h3><ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></div>
           </article>
         ))}
