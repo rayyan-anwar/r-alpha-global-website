@@ -26,6 +26,8 @@ const modes: { value: EffectMode; label: string }[] = [
 export default function InteractionSprinkles() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [mode,setMode] = useState<EffectMode>("sparkle");
+  const [effectColour,setEffectColour] = useState("#c8a96a");
+  const [effectSize,setEffectSize] = useState(100);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -36,7 +38,17 @@ export default function InteractionSprinkles() {
       if (modes.some((item) => item.value === next)) setMode(next);
     };
     window.addEventListener("ralpha-effect-change", onEffectChange);
-    return () => window.removeEventListener("ralpha-effect-change", onEffectChange);
+    const savedColour = window.localStorage.getItem("ralpha-effect-colour");
+    if (savedColour && /^#[0-9a-fA-F]{6}$/.test(savedColour)) setEffectColour(savedColour);
+    const savedSize = Number(window.localStorage.getItem("ralpha-effect-size"));
+    if (Number.isFinite(savedSize) && savedSize >= 50 && savedSize <= 250) setEffectSize(savedSize);
+    const onAppearanceChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ colour: string; size: number }>).detail;
+      if (detail && /^#[0-9a-fA-F]{6}$/.test(detail.colour)) setEffectColour(detail.colour);
+      if (detail && Number.isFinite(detail.size) && detail.size >= 50 && detail.size <= 250) setEffectSize(detail.size);
+    };
+    window.addEventListener("ralpha-effect-settings-change", onAppearanceChange);
+    return () => { window.removeEventListener("ralpha-effect-change", onEffectChange); window.removeEventListener("ralpha-effect-settings-change", onAppearanceChange); };
   }, []);
 
   useEffect(() => {
@@ -51,11 +63,12 @@ export default function InteractionSprinkles() {
     const resize=()=>{ width=window.innerWidth;height=window.innerHeight;const dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0); };
     const isInsidePage=(target:EventTarget|null)=>target instanceof Node && page.contains(target) && !(target instanceof Element && target.closest(".interaction-effect-picker"));
     const palette:Record<EffectMode,number[]>={sparkle:[43,48,195],bubbles:[185,195,205],confetti:[12,42,195,285,330],stars:[42,48,205],hearts:[345,5,330],fireflies:[48,58,145],petals:[330,345,12,48],snow:[190,200,210],ripple:[185,205,220],orbs:[205,220,265,45],comets:[185,195,205,45],dust:[35,45,55,190],neon:[180,195,205,285],off:[]};
+    const customHue = (() => { const n = Number.parseInt(effectColour.slice(1), 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; const max = Math.max(r,g,b)/255, min = Math.min(r,g,b)/255, d = max-min; if (!d) return 0; let h = max===r/255 ? ((g-b)/255)/d%6 : max===g/255 ? (b-r)/255/d+2 : (r-g)/255/d+4; return Math.round((h*60+360)%360); })();
     const add=(x:number,y:number,count:number,power:number)=>{
       if(mode==="off"||reduced.matches)return;
       for(let i=0;i<count&&particles.length<maxParticles;i++){
-        const angle=(Math.PI*2*i)/count+Math.random()*.45,speed=power*(.45+Math.random()*.8),hues=palette[mode];
-        particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(mode==="bubbles"||mode==="fireflies"||mode==="snow"?.9:.35),life:mode==="bubbles"||mode==="fireflies"||mode==="snow"?1.35+Math.random()*.55:.75+Math.random()*.5,size:2+Math.random()*3.2,hue:hues[Math.floor(Math.random()*hues.length)],rotation:Math.random()*Math.PI,spin:(Math.random()-.5)*.16});
+        const angle=(Math.PI*2*i)/count+Math.random()*.45,speed=power*(.45+Math.random()*.8),hues=[customHue];
+        particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(mode==="bubbles"||mode==="fireflies"||mode==="snow"?.9:.35),life:mode==="bubbles"||mode==="fireflies"||mode==="snow"?1.35+Math.random()*.55:.75+Math.random()*.5,size:(2+Math.random()*3.2)*(effectSize/100),hue:hues[Math.floor(Math.random()*hues.length)],rotation:Math.random()*Math.PI,spin:(Math.random()-.5)*.16});
       }
       if(particles.length && !frame) frame=window.requestAnimationFrame(render);
     };
@@ -86,7 +99,7 @@ export default function InteractionSprinkles() {
     resize();
     window.addEventListener("resize",resize,{passive:true});window.addEventListener("pointerdown",onDown,{passive:true});window.addEventListener("pointermove",onMove,{passive:true});window.addEventListener("wheel",onWheel,{passive:true});
     return()=>{window.cancelAnimationFrame(frame);window.removeEventListener("resize",resize);window.removeEventListener("pointerdown",onDown);window.removeEventListener("pointermove",onMove);window.removeEventListener("wheel",onWheel);particles.length=0;};
-  },[mode,pathname]);
+  },[mode,pathname,effectColour,effectSize]);
 
   return <><canvas ref={canvasRef} className="interaction-sprinkles" aria-hidden="true"/><label className="interaction-effect-picker"><span>Page effect</span><select value={mode} onChange={e=>setMode(e.target.value as EffectMode)} aria-label="Choose page interaction effect">{modes.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label></>;
 }
