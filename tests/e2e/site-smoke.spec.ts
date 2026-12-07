@@ -111,5 +111,10 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     expect(panelBox!.y).toBeGreaterThanOrEqual(0);
     expect(panelBox!.x + panelBox!.width).toBeLessThanOrEqual(viewport.width + 1);
     expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(viewport.height + 1);
+    await panel.getByRole("button", { name: "Ocean" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "ocean");
+    await expect(panel).toBeVisible();
+    await panel.getByRole("button", { name: "Done" }).click();
+    await expect(panel).toBeHidden();
   }
 });
