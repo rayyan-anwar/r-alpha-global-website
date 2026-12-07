@@ -117,7 +117,8 @@ export default function ScrollMotion() {
             if (!host) return;
             const rect = host.getBoundingClientRect();
             const progress = Math.max(0, Math.min(1, (viewport - rect.top) / (viewport + rect.height)));
-            const overflow = Math.max(0, track.scrollWidth - host.clientWidth);\n            track.style.setProperty("--horizontal-shift", `${-progress * overflow}px`);
+            const overflow = Math.max(0, track.scrollWidth - host.clientWidth);
+            track.style.setProperty("--horizontal-shift", `${-progress * overflow}px`);
           });
         }
       });
@@ -205,7 +206,9 @@ export default function ScrollMotion() {
           element.style.setProperty("--magnetic-y", inside ? `${y * 0.16}px` : "0px");
         });
       }
-      if (mode === "tilt" || mode === "spotlight") {\n        const active = target?.closest<HTMLElement>("[data-motion-tilt], .venture, .software-grid article, .profile-focus-grid article");\n        if (mode === "tilt") tiltTargets.forEach((element) => { if (element !== active) { element.style.removeProperty("--tilt-x"); element.style.removeProperty("--tilt-y"); } });
+      if (mode === "tilt" || mode === "spotlight") {
+        const active = target?.closest<HTMLElement>("[data-motion-tilt], .venture, .software-grid article, .profile-focus-grid article");
+        if (mode === "tilt") tiltTargets.forEach((element) => { if (element !== active) { element.style.removeProperty("--tilt-x"); element.style.removeProperty("--tilt-y"); } });
         if (active && mode === "tilt") {
           const rect = active.getBoundingClientRect();
           const x = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
@@ -289,7 +292,9 @@ export default function ScrollMotion() {
         overlay.addEventListener("click", (click) => {
           if (click.target === overlay || click.target === close) closeLightbox();
         });
-        previousBodyOverflow = document.body.style.overflow;\n        document.body.append(overlay);\n        document.body.style.overflow = "hidden";
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.append(overlay);
+        document.body.style.overflow = "hidden";
         activeLightbox = overlay;
         close.focus();
         return;
