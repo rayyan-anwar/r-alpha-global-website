@@ -34,9 +34,10 @@ type GlassMode = "off" | "frosted" | "glass" | "liquid";
 type ColourKey = "background" | "surface" | "text" | "accent";
 type CustomPalette = Record<ColourKey, string>;
 type BackgroundGradient = { enabled: boolean; start: string; end: string; angle: number };
-type ElementStyle = { cardRadius: number; buttonRadius: number; shadow: number; headingScale: number };
+type ElementStyle = { target: "all" | "cards" | "buttons" | "headings" | "navigation"; cardRadius: number; buttonRadius: number; shadow: number; headingScale: number };
+type PreviewMode = "desktop" | "tablet" | "mobile";
 type EditorSnapshot = { theme: ThemeId; customMode: boolean; palette: CustomPalette; gradient: BackgroundGradient; font: FontId; glass: GlassMode; effect: EffectMode; effectColour: string; effectSize: number; depth: boolean; elementStyle: ElementStyle };
-const defaultElementStyle: ElementStyle = { cardRadius: 18, buttonRadius: 12, shadow: 55, headingScale: 100 };
+const defaultElementStyle: ElementStyle = { target: "all", cardRadius: 18, buttonRadius: 12, shadow: 55, headingScale: 100 };
 type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "comets" | "dust" | "neon" | "off";
 const effectModes: { value: EffectMode; label: string; detail: string }[] = [
   { value: "sparkle", label: "Sparkles", detail: "Fine light particles on clicks and scroll" },
@@ -112,6 +113,7 @@ export default function ThemeSwitcher() {
   const [effectColour, setEffectColour] = useState("#c8a96a");
   const [effectSize, setEffectSize] = useState(100);
   const [elementStyle, setElementStyle] = useState<ElementStyle>(defaultElementStyle);
+  const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
   const [history, setHistory] = useState<EditorSnapshot[]>([]);
   const [future, setFuture] = useState<EditorSnapshot[]>([]);
   const [highContrast, setHighContrast] = useState(false);
@@ -137,7 +139,7 @@ export default function ThemeSwitcher() {
     const savedEffectSize = Number(window.localStorage.getItem("ralpha-effect-size"));
     if (Number.isFinite(savedEffectSize) && savedEffectSize >= 50 && savedEffectSize <= 250) setEffectSize(savedEffectSize);
     const savedElementStyle = window.localStorage.getItem("ralpha-element-style");
-    if (savedElementStyle) { try { const parsed = JSON.parse(savedElementStyle) as ElementStyle; if ([parsed.cardRadius, parsed.buttonRadius, parsed.shadow, parsed.headingScale].every(Number.isFinite)) { setElementStyle(parsed); applyElementStyle(parsed); } } catch { /* Ignore invalid saved controls. */ } }
+    if (savedElementStyle) { try { const parsed = JSON.parse(savedElementStyle) as ElementStyle; if ([parsed.cardRadius, parsed.buttonRadius, parsed.shadow, parsed.headingScale].every(Number.isFinite)) { const safe = { ...defaultElementStyle, ...parsed, target: ["all", "cards", "buttons", "headings", "navigation"].includes(parsed.target) ? parsed.target : "all" } as ElementStyle; setElementStyle(safe); applyElementStyle(safe); } } catch { /* Ignore invalid saved controls. */ } }
     const contrast = window.localStorage.getItem("ralpha-high-contrast") === "on";
     setHighContrast(contrast); document.documentElement.dataset.contrast = contrast ? "high" : "normal";
     const savedDepth = window.localStorage.getItem("ralpha-3d") === "on";
@@ -178,7 +180,7 @@ export default function ThemeSwitcher() {
 
   function currentSnapshot(): EditorSnapshot { return { theme, customMode, palette, gradient: backgroundGradient, font, glass: glassMode, effect: effectMode, effectColour, effectSize, depth, elementStyle }; }
   function remember() { setHistory((items) => [...items.slice(-19), currentSnapshot()]); setFuture([]); }
-  function applyElementStyle(next: ElementStyle) { const root = document.documentElement; root.style.setProperty("--editor-card-radius", `${next.cardRadius}px`); root.style.setProperty("--editor-button-radius", `${next.buttonRadius}px`); root.style.setProperty("--editor-shadow-strength", String(next.shadow / 100)); root.style.setProperty("--editor-heading-scale", String(next.headingScale / 100)); }
+  function applyElementStyle(next: ElementStyle) { const root = document.documentElement; root.dataset.editorTarget = next.target; root.style.setProperty("--editor-card-radius", `${next.cardRadius}px`); root.style.setProperty("--editor-button-radius", `${next.buttonRadius}px`); root.style.setProperty("--editor-shadow-strength", String(next.shadow / 100)); root.style.setProperty("--editor-heading-scale", String(next.headingScale / 100)); }
   function updateElementStyle(next: ElementStyle) { remember(); setElementStyle(next); applyElementStyle(next); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next)); }
   function applySnapshot(next: EditorSnapshot) {
     setTheme(next.theme); setCustomMode(next.customMode); setPalette(next.palette); setBackgroundGradient(next.gradient); setFont(next.font); setGlassMode(next.glass); setEffectMode(next.effect); setEffectColour(next.effectColour); setEffectSize(next.effectSize); setDepth(next.depth); setElementStyle(next.elementStyle);
@@ -325,7 +327,8 @@ export default function ThemeSwitcher() {
                 <label className="theme-gradient-angle">Angle <b>{backgroundGradient.angle}°</b><input type="range" min="0" max="360" step="5" value={backgroundGradient.angle} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, angle: Number(event.target.value) })} /></label>
               </div>
               <div className="theme-gradient-preview" style={{ background: `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` }}>Gradient preview</div>
-              <div className="theme-gradient-live-preview" data-effect={effectMode} data-glass={glassMode} style={{ background: `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})`, color: effectColour, fontSize: `${effectSize / 100}rem` }}>
+              <div className="theme-preview-modes" aria-label="Live preview size">{(["desktop", "tablet", "mobile"] as const).map((mode) => <button key={mode} type="button" className={previewMode === mode ? "active" : ""} aria-pressed={previewMode === mode} onClick={() => setPreviewMode(mode)}>{mode[0].toUpperCase() + mode.slice(1)}</button>)}</div>
+              <div className="theme-gradient-live-preview" data-preview={previewMode} data-effect={effectMode} data-glass={glassMode} style={{ background: `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})`, color: effectColour, fontSize: `${effectSize / 100}rem` }}>
                 <span className="gradient-preview-particle particle-one" aria-hidden="true" />
                 <span className="gradient-preview-particle particle-two" aria-hidden="true" />
                 <span className="gradient-preview-particle particle-three" aria-hidden="true" />
@@ -368,7 +371,8 @@ export default function ThemeSwitcher() {
 
           <section className="theme-picker-section theme-element-section" aria-labelledby="theme-picker-elements">
             <div className="theme-picker-section-title" id="theme-picker-elements"><Box size={14}/> Element-level design controls</div>
-            <p className="theme-effect-hint">Adjust the shared shape and depth of cards, buttons and headings.</p>
+            <p className="theme-effect-hint">Choose which element group receives the controls below.</p>
+            <label className="theme-range-control"><span>Apply settings to</span><select aria-label="Element group to customise" value={elementStyle.target} onChange={(event) => updateElementStyle({ ...elementStyle, target: event.target.value as ElementStyle["target"] })}><option value="all">All supported elements</option><option value="cards">Cards & panels</option><option value="buttons">Buttons & actions</option><option value="headings">Headings</option><option value="navigation">Navigation</option></select></label>
             <label className="theme-range-control"><span>Card corner radius <b>{elementStyle.cardRadius}px</b></span><input type="range" min="0" max="36" value={elementStyle.cardRadius} onChange={(event) => updateElementStyle({ ...elementStyle, cardRadius: Number(event.target.value) })}/></label>
             <label className="theme-range-control"><span>Button corner radius <b>{elementStyle.buttonRadius}px</b></span><input type="range" min="0" max="30" value={elementStyle.buttonRadius} onChange={(event) => updateElementStyle({ ...elementStyle, buttonRadius: Number(event.target.value) })}/></label>
             <label className="theme-range-control"><span>Shadow depth <b>{elementStyle.shadow}%</b></span><input type="range" min="0" max="100" step="5" value={elementStyle.shadow} onChange={(event) => updateElementStyle({ ...elementStyle, shadow: Number(event.target.value) })}/></label>
