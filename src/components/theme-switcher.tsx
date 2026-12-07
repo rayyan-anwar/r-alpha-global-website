@@ -337,7 +337,14 @@ export default function ThemeSwitcher() {
             </div>
           </section>
 
-          <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">\n            <label className="theme-picker-section-title" id="theme-picker-glass" htmlFor="ralpha-glass-select"><WandSparkles size={14} /> Glassmorphism</label>\n            <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={(event) => chooseGlass(event.target.value as GlassMode)}>\n              <option value="off">Off</option><option value="frosted">Frosted glass</option><option value="glass">Crystal glass</option><option value="liquid">Liquid glass</option>\n            </select>\n            <p className="theme-effect-hint">Controls the transparency, blur, reflective edges and depth of cards, panels and navigation.</p>\n          </section>\n          <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
+          <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">
+            <label className="theme-picker-section-title" id="theme-picker-glass" htmlFor="ralpha-glass-select"><WandSparkles size={14} /> Glassmorphism</label>
+            <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={(event) => chooseGlass(event.target.value as GlassMode)}>
+              <option value="off">Off</option><option value="frosted">Frosted glass</option><option value="glass">Crystal glass</option><option value="liquid">Liquid glass</option>
+            </select>
+            <p className="theme-effect-hint">Controls the transparency, blur, reflective edges and depth of cards, panels and navigation.</p>
+          </section>
+          <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
             <label className="theme-picker-section-title" id="theme-picker-font" htmlFor="ralpha-font-select"><Type size={14} /> Typography</label>
             <select id="ralpha-font-select" className="theme-picker-font-select" value={font} onChange={(event) => chooseFont(event.target.value as FontId)}>
               {fonts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
