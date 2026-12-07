@@ -83,9 +83,21 @@ jobs:
         run: pytest -q
 
   browser-e2e:
-    name: Cross-browser, mobile and accessibility smoke tests
+    name: Browser smoke tests (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium-desktop
+            browser: chromium
+          - project: firefox-desktop
+            browser: firefox
+          - project: webkit-desktop
+            browser: webkit
+          - project: chromium-mobile
+            browser: chromium
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -97,9 +109,9 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build production website
         run: npm run build
-      - name: Install Chromium, Firefox and WebKit
-        run: npx playwright install --with-deps chromium firefox webkit
-      - name: Run desktop, mobile and accessibility tests
-        run: npx playwright test
+      - name: Install only the required browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Run browser, mobile and accessibility tests
+        run: npx playwright test --project=${{ matrix.project }}
         env:
           CI: true
