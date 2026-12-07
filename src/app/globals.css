@@ -2537,3 +2537,12 @@ html, body {
     margin:14px 5% calc(20px + env(safe-area-inset-bottom)) auto;
   }
 }
+
+
+/* Keep feedback in its own footer-adjacent row, never over content. */
+.feedback-dock{display:flex;justify-content:flex-end;width:100%;padding:0 clamp(18px,7vw,90px) 22px;pointer-events:none}
+.feedback-dock .feedback-float{position:relative!important;inset:auto!important;z-index:2;display:inline-flex;pointer-events:auto;margin:0;min-height:46px;max-width:100%;white-space:nowrap}
+.feedback-dock .feedback-float::before,.feedback-dock .feedback-float::after{pointer-events:none}
+.contact .primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 25px;margin:0 auto 8px;max-width:100%;white-space:nowrap;position:relative;z-index:2;line-height:1.2;touch-action:manipulation}
+.contact .primary svg{flex:0 0 16px}
+@media(max-width:720px){.feedback-dock{padding:0 6% calc(18px + env(safe-area-inset-bottom))}.feedback-dock .feedback-float{min-height:46px;padding:0 16px}.contact .primary{min-height:50px;padding:13px 22px}}
