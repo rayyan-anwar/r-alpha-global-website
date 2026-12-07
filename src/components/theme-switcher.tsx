@@ -53,6 +53,39 @@ const globeStyles: { value: GlobeStyle; label: string; detail: string }[] = [
 ];
 type EditorSnapshot = { theme: ThemeId; customMode: boolean; palette: CustomPalette; gradient: BackgroundGradient; font: FontId; glass: GlassMode; effect: EffectMode; effectColour: string; effectSize: number; depth: boolean; elementStyle: ElementStyle; globe: GlobeSettings };
 const defaultElementStyle: ElementStyle = { target: "all", cardRadius: 18, buttonRadius: 12, shadow: 55, headingScale: 100 };
+type MotionMode = "parallax" | "fade-slide" | "scrollytelling" | "horizontal" | "pinned" | "stacked" | "zoom-reveal" | "marquee" | "card-lift" | "underline" | "magnetic" | "tilt" | "spotlight" | "image-reveal" | "ripple" | "split-text" | "typewriter" | "glitch" | "counter" | "preloader" | "curtain" | "svg-draw" | "glass" | "neumorphism" | "clay" | "blobs" | "aurora" | "accordion" | "lightbox" | "micro";
+const motionModes: { value: MotionMode; label: string }[] = [
+  { value: "parallax", label: "Parallax scrolling" },
+  { value: "fade-slide", label: "Fade in / Slide in" },
+  { value: "scrollytelling", label: "Scrollytelling" },
+  { value: "horizontal", label: "Horizontal scroll" },
+  { value: "pinned", label: "Pinned / Sticky section" },
+  { value: "stacked", label: "Stacked cards" },
+  { value: "zoom-reveal", label: "Scroll zoom / Reveal" },
+  { value: "marquee", label: "Infinite marquee / Ticker" },
+  { value: "card-lift", label: "Card lift / Scale up" },
+  { value: "underline", label: "Animated underline / Border draw" },
+  { value: "magnetic", label: "Magnetic button" },
+  { value: "tilt", label: "3D card tilt" },
+  { value: "spotlight", label: "Cursor follower / Spotlight" },
+  { value: "image-reveal", label: "Image swap / Hover reveal" },
+  { value: "ripple", label: "Ripple effect" },
+  { value: "split-text", label: "Split text / Stagger" },
+  { value: "typewriter", label: "Typewriter" },
+  { value: "glitch", label: "Text scramble / Glitch" },
+  { value: "counter", label: "Number counter" },
+  { value: "preloader", label: "Preloader / Skeleton" },
+  { value: "curtain", label: "Page transition / Curtain" },
+  { value: "svg-draw", label: "SVG line drawing" },
+  { value: "glass", label: "Glassmorphism" },
+  { value: "neumorphism", label: "Neumorphism" },
+  { value: "clay", label: "Claymorphism" },
+  { value: "blobs", label: "Morphing / Liquid blobs" },
+  { value: "aurora", label: "Animated gradient / Aurora" },
+  { value: "accordion", label: "Accordion / Smooth expand" },
+  { value: "lightbox", label: "Modal / Lightbox" },
+  { value: "micro", label: "Microinteractions" },
+];
 type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "comets" | "dust" | "neon" | "off";
 const effectModes: { value: EffectMode; label: string; detail: string }[] = [
   { value: "sparkle", label: "Sparkles", detail: "Fine light particles on clicks and scroll" },
@@ -126,6 +159,7 @@ export default function ThemeSwitcher() {
   const [themeName, setThemeName] = useState("My custom theme");
   const [savedPalettes, setSavedPalettes] = useState<{ name: string; palette: CustomPalette }[]>([]);
   const [effectMode, setEffectMode] = useState<EffectMode>("sparkle");
+  const [motionMode, setMotionMode] = useState<MotionMode>("fade-slide");
   const [effectColour, setEffectColour] = useState("#c8a96a");
   const [effectSize, setEffectSize] = useState(100);
   const [elementStyle, setElementStyle] = useState<ElementStyle>(defaultElementStyle);
@@ -149,6 +183,10 @@ export default function ThemeSwitcher() {
     const initialGlass: GlassMode = ["off", "frosted", "glass", "liquid"].includes(savedGlass || "") ? savedGlass! : "liquid";
     setGlassMode(initialGlass);
     document.documentElement.dataset.glass = initialGlass;
+    const savedMotion = window.localStorage.getItem("ralpha-motion-mode") as MotionMode | null;
+    const initialMotion = motionModes.some((item) => item.value === savedMotion) ? savedMotion! : "fade-slide";
+    setMotionMode(initialMotion);
+    document.documentElement.dataset.motion = initialMotion;
     const savedEffect = window.localStorage.getItem("ralpha-page-effect") as EffectMode | null;
     if (effectModes.some((item) => item.value === savedEffect)) setEffectMode(savedEffect!);
     const savedEffectColour = window.localStorage.getItem("ralpha-effect-colour");
@@ -268,6 +306,12 @@ export default function ThemeSwitcher() {
   }
   function resetPalette() {
     setPalette(defaultPalette); loadPalette(defaultPalette);
+  }
+  function chooseMotion(next: MotionMode) {
+    setMotionMode(next);
+    document.documentElement.dataset.motion = next;
+    window.localStorage.setItem("ralpha-motion-mode", next);
+    window.dispatchEvent(new CustomEvent<MotionMode>("ralpha-motion-change", { detail: next }));
   }
   function chooseEffect(next: EffectMode) {
     remember(); setEffectMode(next);
@@ -389,6 +433,24 @@ export default function ThemeSwitcher() {
             </div>
           </section>
 
+
+          <section className="theme-picker-section theme-motion-section" aria-labelledby="theme-picker-motion">
+            <div className="theme-picker-section-title" id="theme-picker-motion"><WandSparkles size={15}/> Motion & interaction library <span className="theme-effect-live">30 STYLES</span></div>
+            <p className="theme-effect-hint">Choose one motion style. Every tile has a moving mini-preview; the selected style is applied to supported page elements and saved on this device.</p>
+            <div className="motion-preview-panel" data-motion-preview={motionMode} aria-live="polite">
+              <div className="motion-preview-panel-head"><span>LIVE PREVIEW</span><strong>{motionModes.find((item) => item.value === motionMode)?.label}</strong></div>
+              <div className="motion-preview-stage"><span className="motion-preview-orb"/><span className="motion-preview-line"/><span className="motion-preview-card"><i/><i/><i/></span></div>
+              <small>Preview panel · animated sample</small>
+            </div>
+            <div className="motion-style-grid">
+              {motionModes.map((item) => <button key={item.value} type="button" className={motionMode === item.value ? "motion-style-option active" : "motion-style-option"} aria-pressed={motionMode === item.value} onClick={() => chooseMotion(item.value)}>
+                <span className="motion-style-demo" data-motion-preview={item.value} aria-hidden="true"><i/><b/><em/></span>
+                <span className="motion-style-name">{item.label}</span>
+                {motionMode === item.value && <Check size={13} className="motion-style-check" aria-label="Selected"/>}
+              </button>)}
+            </div>
+            <p className="theme-effect-hint">Some styles are motion-led visual treatments. Complex storytelling, horizontal scenes and content-specific counters activate only where the page has suitable content. Reduced-motion preferences are respected.</p>
+          </section>
           <section className="theme-picker-section theme-element-section" aria-labelledby="theme-picker-elements">
             <div className="theme-picker-section-title" id="theme-picker-elements"><Box size={14}/> Element-level design controls</div>
             <p className="theme-effect-hint">Choose which element group receives the controls below.</p>
