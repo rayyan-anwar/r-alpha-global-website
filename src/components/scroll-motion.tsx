@@ -85,6 +85,10 @@ export default function ScrollMotion() {
           target.classList.add("motion-visible");
         }
       });
+      onPointerLeave();
+      if (next === "counter") animateCounters();
+      if (next === "svg-draw") drawSvg();
+      updateScroll();
     };
 
     const onModeChange = (event: Event) => {
