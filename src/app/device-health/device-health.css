@@ -18,3 +18,6 @@
 @media(max-width:760px){.device-health-page{padding:42px 0 72px}.device-health-heading{align-items:start;flex-direction:column}.device-health-overview{grid-template-columns:1fr}.device-health-meta{border-left:0;border-top:1px solid var(--border,rgba(255,255,255,.12));padding:18px 0 0}.device-health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.device-health-grid{grid-template-columns:1fr}.device-health-card p{min-height:0}}
 @media(prefers-reduced-motion:reduce){.device-health-spin{animation:none}}
+
+.device-health-free-badge{display:inline-flex;align-items:center;margin-left:12px;padding:6px 10px;border:1px solid rgba(90,205,145,.45);border-radius:999px;color:#70d6a0;font-size:10px;letter-spacing:.09em;font-weight:700;vertical-align:middle}
+@media(max-width:460px){.device-health-free-badge{margin:10px 0 0;display:flex;width:max-content}}
