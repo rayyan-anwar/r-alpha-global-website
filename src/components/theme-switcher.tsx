@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Box, Check, Palette, Type, RotateCcw, Save, Sparkles, WandSparkles } from "lucide-react";
+import { Box, Check, Palette, Type, RotateCcw, Save, Sparkles, WandSparkles, Undo2, Redo2, Download, Upload } from "lucide-react";
 
 const themes = [
   { id: "midnight", label: "Midnight", colors: ["#080d18", "#c8a96a"] },
@@ -33,6 +33,9 @@ type GlassMode = "off" | "frosted" | "glass" | "liquid";
 type ColourKey = "background" | "surface" | "text" | "accent";
 type CustomPalette = Record<ColourKey, string>;
 type BackgroundGradient = { enabled: boolean; start: string; end: string; angle: number };
+type ElementStyle = { cardRadius: number; buttonRadius: number; shadow: number; headingScale: number };
+type EditorSnapshot = { theme: ThemeId; customMode: boolean; palette: CustomPalette; gradient: BackgroundGradient; font: FontId; glass: GlassMode; effect: EffectMode; effectColour: string; effectSize: number; depth: boolean; elementStyle: ElementStyle };
+const defaultElementStyle: ElementStyle = { cardRadius: 18, buttonRadius: 12, shadow: 55, headingScale: 100 };
 type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "comets" | "dust" | "neon" | "off";
 const effectModes: { value: EffectMode; label: string; detail: string }[] = [
   { value: "sparkle", label: "Sparkles", detail: "Fine light particles on clicks and scroll" },
@@ -107,6 +110,11 @@ export default function ThemeSwitcher() {
   const [effectMode, setEffectMode] = useState<EffectMode>("sparkle");
   const [effectColour, setEffectColour] = useState("#c8a96a");
   const [effectSize, setEffectSize] = useState(100);
+  const [elementStyle, setElementStyle] = useState<ElementStyle>(defaultElementStyle);
+  const [history, setHistory] = useState<EditorSnapshot[]>([]);
+  const [future, setFuture] = useState<EditorSnapshot[]>([]);
+  const [highContrast, setHighContrast] = useState(false);
+  const [importMessage, setImportMessage] = useState("");
 
   useEffect(() => {
     const saved = window.localStorage.getItem("ralpha-theme") as ThemeId | null;
@@ -127,6 +135,10 @@ export default function ThemeSwitcher() {
     if (savedEffectColour && /^#[0-9a-fA-F]{6}$/.test(savedEffectColour)) setEffectColour(savedEffectColour);
     const savedEffectSize = Number(window.localStorage.getItem("ralpha-effect-size"));
     if (Number.isFinite(savedEffectSize) && savedEffectSize >= 50 && savedEffectSize <= 250) setEffectSize(savedEffectSize);
+    const savedElementStyle = window.localStorage.getItem("ralpha-element-style");
+    if (savedElementStyle) { try { const parsed = JSON.parse(savedElementStyle) as ElementStyle; if ([parsed.cardRadius, parsed.buttonRadius, parsed.shadow, parsed.headingScale].every(Number.isFinite)) { setElementStyle(parsed); applyElementStyle(parsed); } } catch { /* Ignore invalid saved controls. */ } }
+    const contrast = window.localStorage.getItem("ralpha-high-contrast") === "on";
+    setHighContrast(contrast); document.documentElement.dataset.contrast = contrast ? "high" : "normal";
     const savedDepth = window.localStorage.getItem("ralpha-3d") === "on";
     setDepth(savedDepth);
     document.documentElement.dataset.depth = savedDepth ? "on" : "off";
@@ -163,6 +175,21 @@ export default function ThemeSwitcher() {
     };
   }, [open]);
 
+  function currentSnapshot(): EditorSnapshot { return { theme, customMode, palette, gradient: backgroundGradient, font, glass: glassMode, effect: effectMode, effectColour, effectSize, depth, elementStyle }; }
+  function remember() { setHistory((items) => [...items.slice(-19), currentSnapshot()]); setFuture([]); }
+  function applyElementStyle(next: ElementStyle) { const root = document.documentElement; root.style.setProperty("--editor-card-radius", `${next.cardRadius}px`); root.style.setProperty("--editor-button-radius", `${next.buttonRadius}px`); root.style.setProperty("--editor-shadow-strength", String(next.shadow / 100)); root.style.setProperty("--editor-heading-scale", String(next.headingScale / 100)); }
+  function updateElementStyle(next: ElementStyle) { remember(); setElementStyle(next); applyElementStyle(next); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next)); }
+  function applySnapshot(next: EditorSnapshot) {
+    setTheme(next.theme); setCustomMode(next.customMode); setPalette(next.palette); setBackgroundGradient(next.gradient); setFont(next.font); setGlassMode(next.glass); setEffectMode(next.effect); setEffectColour(next.effectColour); setEffectSize(next.effectSize); setDepth(next.depth); setElementStyle(next.elementStyle);
+    const root = document.documentElement; root.dataset.theme = next.theme; root.dataset.customTheme = next.customMode ? "on" : "off"; root.dataset.font = next.font; root.dataset.glass = next.glass; root.dataset.depth = next.depth ? "on" : "off"; applyPalette(next.palette); applyBackgroundGradient(next.gradient, next.palette.background); applyElementStyle(next.elementStyle);
+    window.localStorage.setItem("ralpha-theme", next.theme); window.localStorage.setItem("ralpha-font", next.font); window.localStorage.setItem("ralpha-glass", next.glass); window.localStorage.setItem("ralpha-3d", next.depth ? "on" : "off"); window.localStorage.setItem("ralpha-page-effect", next.effect); window.localStorage.setItem("ralpha-effect-colour", next.effectColour); window.localStorage.setItem("ralpha-effect-size", String(next.effectSize)); window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next.palette)); window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next.gradient)); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next.elementStyle));
+    window.dispatchEvent(new CustomEvent("ralpha-effect-change", { detail: next.effect })); window.dispatchEvent(new CustomEvent("ralpha-effect-settings-change", { detail: { colour: next.effectColour, size: next.effectSize } }));
+  }
+  function undo() { if (!history.length) return; const previous = history[history.length - 1]; setFuture((items) => [currentSnapshot(), ...items]); setHistory((items) => items.slice(0, -1)); applySnapshot(previous); }
+  function redo() { if (!future.length) return; const next = future[0]; setHistory((items) => [...items, currentSnapshot()]); setFuture((items) => items.slice(1)); applySnapshot(next); }
+  function exportTheme() { const data = { format: "r-alpha-theme", version: 1, name: themeName, ...currentSnapshot() }; const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${(themeName || "r-alpha-theme").trim().replace(/[^a-z0-9-_]+/gi, "-").toLowerCase()}.json`; anchor.click(); URL.revokeObjectURL(url); }
+  async function importTheme(event: React.ChangeEvent<HTMLInputElement>) { const file = event.target.files?.[0]; if (!file) return; try { const data = JSON.parse(await file.text()); const p = data.palette as CustomPalette; if (!p || !["background", "surface", "text", "accent"].every((key) => typeof p[key as ColourKey] === "string" && /^#[0-9a-fA-F]{6}$/.test(p[key as ColourKey]))) throw new Error("Invalid palette"); const next: EditorSnapshot = { theme: themes.some((item) => item.id === data.theme) ? data.theme : "midnight", customMode: true, palette: p, gradient: data.gradient && typeof data.gradient.enabled === "boolean" && /^#[0-9a-fA-F]{6}$/.test(data.gradient.start) && /^#[0-9a-fA-F]{6}$/.test(data.gradient.end) && Number.isFinite(data.gradient.angle) ? data.gradient : defaultGradient, font: fonts.some((item) => item.id === data.font) ? data.font : "dm-sans", glass: ["off", "frosted", "glass", "liquid"].includes(data.glass) ? data.glass : "liquid", effect: effectModes.some((item) => item.value === data.effect) ? data.effect : "sparkle", effectColour: /^#[0-9a-fA-F]{6}$/.test(data.effectColour) ? data.effectColour : "#c8a96a", effectSize: Number.isFinite(data.effectSize) ? Math.min(250, Math.max(50, data.effectSize)) : 100, depth: Boolean(data.depth), elementStyle: data.elementStyle && [data.elementStyle.cardRadius, data.elementStyle.buttonRadius, data.elementStyle.shadow, data.elementStyle.headingScale].every(Number.isFinite) ? data.elementStyle : defaultElementStyle }; remember(); applySnapshot(next); setThemeName(typeof data.name === "string" ? data.name.slice(0, 28) : "Imported theme"); setImportMessage("Theme imported successfully."); } catch { setImportMessage("Could not import this file. Choose a valid R-Alpha theme JSON."); } finally { event.target.value = ""; } }
+  function toggleContrast() { const next = !highContrast; remember(); setHighContrast(next); document.documentElement.dataset.contrast = next ? "high" : "normal"; window.localStorage.setItem("ralpha-high-contrast", next ? "on" : "off"); }
   function applyPalette(next: CustomPalette) {
     const root = document.documentElement;
     root.dataset.customTheme = "on";
@@ -181,12 +208,12 @@ export default function ThemeSwitcher() {
     root.style.colorScheme = readableText(next.background) === "#ffffff" ? "dark" : "light";
   }
   function updateBackgroundGradient(next: BackgroundGradient) {
-    setBackgroundGradient(next);
+    remember(); setBackgroundGradient(next);
     window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next));
     applyBackgroundGradient(next, palette.background);
   }
   function chooseTheme(next: ThemeId) {
-    setTheme(next); setCustomMode(false);
+    remember(); setTheme(next); setCustomMode(false);
     document.documentElement.dataset.customTheme = "off";
     setBackgroundGradient(defaultGradient);
     window.localStorage.removeItem("ralpha-background-gradient");
@@ -196,7 +223,7 @@ export default function ThemeSwitcher() {
     window.localStorage.removeItem("ralpha-custom-palette");
   }
   function updateColour(key: ColourKey, value: string) {
-    const next = { ...palette, [key]: value };
+    remember(); const next = { ...palette, [key]: value };
     setPalette(next); setCustomMode(true); applyPalette(next);
     window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
   }
@@ -221,28 +248,28 @@ export default function ThemeSwitcher() {
     setPalette(defaultPalette); loadPalette(defaultPalette);
   }
   function chooseEffect(next: EffectMode) {
-    setEffectMode(next);
+    remember(); setEffectMode(next);
     window.localStorage.setItem("ralpha-page-effect", next);
     window.dispatchEvent(new CustomEvent<EffectMode>("ralpha-effect-change", { detail: next }));
   }
   function updateEffectAppearance(nextColour: string, nextSize: number) {
-    setEffectColour(nextColour); setEffectSize(nextSize);
+    remember(); setEffectColour(nextColour); setEffectSize(nextSize);
     window.localStorage.setItem("ralpha-effect-colour", nextColour);
     window.localStorage.setItem("ralpha-effect-size", String(nextSize));
     window.dispatchEvent(new CustomEvent("ralpha-effect-settings-change", { detail: { colour: nextColour, size: nextSize } }));
   }
   function toggleDepth() {
-    const next = !depth; setDepth(next);
+    remember(); const next = !depth; setDepth(next);
     document.documentElement.dataset.depth = next ? "on" : "off";
     window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
   }
   function chooseGlass(next: GlassMode) {
-    setGlassMode(next);
+    remember(); setGlassMode(next);
     document.documentElement.dataset.glass = next;
     window.localStorage.setItem("ralpha-glass", next);
   }
   function chooseFont(next: FontId) {
-    setFont(next); document.documentElement.dataset.font = next;
+    remember(); setFont(next); document.documentElement.dataset.font = next;
     window.localStorage.setItem("ralpha-font", next);
   }
   const rgb = hexToRgb(palette[activeColour]);
@@ -259,7 +286,7 @@ export default function ThemeSwitcher() {
         <>
         <button className="theme-editor-backdrop" type="button" aria-label="Close appearance settings" onClick={() => setOpen(false)} />
         <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-modal="true" aria-label="Website appearance settings">
-          <div className="theme-picker-heading"><span>Appearance settings</span><small>Presets or build your own colour theme</small></div>
+          <div className="theme-picker-heading"><span>Appearance settings</span><small>Presets or build your own colour theme</small><div className="theme-history-actions"><button type="button" onClick={undo} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={redo} disabled={!future.length} aria-label="Redo style change"><Redo2 size={14}/> Redo</button></div></div>
           <section className="theme-picker-section" aria-labelledby="theme-picker-colours">
             <div className="theme-picker-section-title" id="theme-picker-colours">Preset themes</div>
             <div className="theme-picker-grid">
@@ -313,6 +340,7 @@ export default function ThemeSwitcher() {
             </div>
             <div className="theme-custom-preview-card" style={{ background: backgroundGradient.enabled ? `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` : palette.background, color: palette.text, borderColor: palette.accent }}><strong>Live theme preview</strong><span>Text and surface preview</span><button type="button" style={{ background: palette.accent, color: readableText(palette.accent) }}>Accent button</button></div>
             <div className="theme-save-row"><input aria-label="Custom theme name" value={themeName} onChange={(event) => setThemeName(event.target.value)} maxLength={28} /><button type="button" onClick={savePalette}><Save size={13} /> Save</button><button type="button" title="Reset custom colours" onClick={resetPalette}><RotateCcw size={13} /></button></div>
+            <div className="theme-transfer-row"><button type="button" onClick={exportTheme}><Download size={14}/> Export theme</button><label><Upload size={14}/> Import theme<input type="file" accept="application/json,.json" onChange={importTheme}/></label></div>{importMessage && <p className="theme-transfer-message" role="status">{importMessage}</p>}
             {savedPalettes.length > 0 && <div className="theme-saved-list"><small>Saved custom themes</small>{savedPalettes.map((item) => <button key={item.name} type="button" onClick={() => { setThemeName(item.name); loadPalette(item.palette); }}><span style={{ background: `linear-gradient(135deg, ${item.palette.background}, ${item.palette.accent})` }} />{item.name}</button>)}</div>}
           </section>
 
@@ -337,6 +365,19 @@ export default function ThemeSwitcher() {
             </div>
           </section>
 
+          <section className="theme-picker-section theme-element-section" aria-labelledby="theme-picker-elements">
+            <div className="theme-picker-section-title" id="theme-picker-elements"><Box size={14}/> Element-level design controls</div>
+            <p className="theme-effect-hint">Adjust the shared shape and depth of cards, buttons and headings.</p>
+            <label className="theme-range-control"><span>Card corner radius <b>{elementStyle.cardRadius}px</b></span><input type="range" min="0" max="36" value={elementStyle.cardRadius} onChange={(event) => updateElementStyle({ ...elementStyle, cardRadius: Number(event.target.value) })}/></label>
+            <label className="theme-range-control"><span>Button corner radius <b>{elementStyle.buttonRadius}px</b></span><input type="range" min="0" max="30" value={elementStyle.buttonRadius} onChange={(event) => updateElementStyle({ ...elementStyle, buttonRadius: Number(event.target.value) })}/></label>
+            <label className="theme-range-control"><span>Shadow depth <b>{elementStyle.shadow}%</b></span><input type="range" min="0" max="100" step="5" value={elementStyle.shadow} onChange={(event) => updateElementStyle({ ...elementStyle, shadow: Number(event.target.value) })}/></label>
+            <label className="theme-range-control"><span>Heading scale <b>{elementStyle.headingScale}%</b></span><input type="range" min="80" max="120" step="5" value={elementStyle.headingScale} onChange={(event) => updateElementStyle({ ...elementStyle, headingScale: Number(event.target.value) })}/></label>
+          </section>
+          <section className="theme-picker-section theme-accessibility-section" aria-labelledby="theme-picker-accessibility">
+            <div className="theme-picker-section-title" id="theme-picker-accessibility">Accessibility</div>
+            <label className="theme-contrast-toggle"><input type="checkbox" checked={highContrast} onChange={toggleContrast}/> High contrast mode</label>
+            <p className="theme-effect-hint">System reduced-motion preferences are already respected by the animation and particle effects.</p>
+          </section>
           <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">
             <label className="theme-picker-section-title" id="theme-picker-glass" htmlFor="ralpha-glass-select"><WandSparkles size={14} /> Glassmorphism</label>
             <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={(event) => chooseGlass(event.target.value as GlassMode)}>
