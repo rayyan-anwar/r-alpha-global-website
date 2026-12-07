@@ -4,20 +4,19 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 type MotionMode =
-  | "parallax" | "fade-slide" | "scrollytelling" | "horizontal" | "pinned"
+  | "off" | "parallax" | "fade-slide" | "scrollytelling" | "horizontal" | "pinned"
   | "stacked" | "zoom-reveal" | "marquee" | "card-lift" | "underline"
   | "magnetic" | "tilt" | "spotlight" | "image-reveal" | "ripple"
   | "split-text" | "typewriter" | "glitch" | "counter" | "preloader"
-  | "off" | "curtain" | "svg-draw" | "glass" | "neumorphism" | "clay" | "blobs"
+  | "curtain" | "svg-draw" | "glass" | "neumorphism" | "clay" | "blobs"
   | "aurora" | "accordion" | "lightbox" | "micro";
 
 const modes: MotionMode[] = [
-  "off",
-  "parallax", "fade-slide", "scrollytelling", "horizontal", "pinned", "stacked",
-  "zoom-reveal", "marquee", "card-lift", "underline", "magnetic", "tilt",
-  "spotlight", "image-reveal", "ripple", "split-text", "typewriter", "glitch",
-  "counter", "preloader", "curtain", "svg-draw", "glass", "neumorphism",
-  "clay", "blobs", "aurora", "accordion", "lightbox", "micro",
+  "off", "parallax", "fade-slide", "scrollytelling", "horizontal", "pinned",
+  "stacked", "zoom-reveal", "marquee", "card-lift", "underline", "magnetic",
+  "tilt", "spotlight", "image-reveal", "ripple", "split-text", "typewriter",
+  "glitch", "counter", "preloader", "curtain", "svg-draw", "glass",
+  "neumorphism", "clay", "blobs", "aurora", "accordion", "lightbox", "micro",
 ];
 
 const revealSelector = [
@@ -32,9 +31,8 @@ export default function ScrollMotion() {
   useEffect(() => {
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let mode: MotionMode = "fade-slide";
     const stored = window.localStorage.getItem("ralpha-motion-mode") as MotionMode | null;
-    if (stored && modes.includes(stored)) mode = stored;
+    let mode: MotionMode = stored && modes.includes(stored) ? stored : "fade-slide";
     root.dataset.motion = mode;
 
     const targets = Array.from(document.querySelectorAll<HTMLElement>(revealSelector));
@@ -50,9 +48,8 @@ export default function ScrollMotion() {
       : null;
 
     targets.forEach((target, index) => {
-      target.classList.remove("motion-visible");
       target.classList.add("motion-reveal");
-      target.style.setProperty("--motion-order", String(index % 5));
+      target.style.setProperty("--motion-order", String(index % 6));
       if (reduced || mode === "off" || !revealObserver || !["fade-slide", "scrollytelling", "zoom-reveal", "split-text"].includes(mode)) {
         target.classList.add("motion-visible");
       } else {
@@ -61,7 +58,7 @@ export default function ScrollMotion() {
     });
 
     const parallaxTargets = Array.from(document.querySelectorAll<HTMLElement>(
-      "#main-content [data-parallax], #main-content .hero-visual, #main-content .hero-grid"
+      "#main-content [data-parallax], #main-content .hero-visual, #main-content .hero-grid, #main-content .orbit"
     ));
     const tiltTargets = Array.from(document.querySelectorAll<HTMLElement>(
       "#main-content [data-motion-tilt], #main-content .venture, #main-content .software-grid article, #main-content .profile-focus-grid article"
@@ -72,32 +69,25 @@ export default function ScrollMotion() {
     const spotlightTargets = Array.from(document.querySelectorAll<HTMLElement>(
       "#main-content [data-spotlight], #main-content .venture, #main-content .software-grid article"
     ));
-
-    const setMode = (next: MotionMode) => {
-      if (!modes.includes(next)) return;
-      mode = next;
-      root.dataset.motion = next;
-      window.localStorage.setItem("ralpha-motion-mode", next);
-      targets.forEach((target) => {
-        target.classList.remove("motion-visible");
-        if (["fade-slide", "scrollytelling", "zoom-reveal", "split-text"].includes(next) && !reduced && revealObserver) {
-          revealObserver.observe(target);
-        } else {
-          target.classList.add("motion-visible");
-        }
-      });
-      onPointerLeave();
-      if (next === "counter") animateCounters();
-      if (next === "svg-draw") drawSvg();
-      updateScroll();
-    };
-
-    const onModeChange = (event: Event) => {
-      const next = (event as CustomEvent<MotionMode>).detail;
-      setMode(next);
-    };
+    const horizontalTracks = Array.from(document.querySelectorAll<HTMLElement>(
+      "#main-content [data-motion-horizontal], #main-content .motion-horizontal-track"
+    ));
+    const counterTargets = Array.from(document.querySelectorAll<HTMLElement>(
+      "#main-content [data-count], #main-content [data-counter]"
+    ));
 
     let frame = 0;
+    let curtainTimer = 0;
+    let activeLightbox: HTMLDivElement | null = null;
+    const savedCounterText = new WeakMap<HTMLElement, string>();
+
+    const onPointerLeave = () => {
+      [...magneticTargets, ...tiltTargets].forEach((element) => {
+        ["--magnetic-x", "--magnetic-y", "--tilt-x", "--tilt-y"].forEach((property) => element.style.removeProperty(property));
+      });
+      spotlightTargets.forEach((element) => element.classList.remove("motion-spotlight-active"));
+    };
+
     const updateScroll = () => {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
@@ -117,11 +107,11 @@ export default function ScrollMotion() {
           targets.forEach((element) => {
             const rect = element.getBoundingClientRect();
             const progress = Math.max(0, Math.min(1, 1 - Math.abs(rect.top + rect.height / 2 - viewport / 2) / viewport));
-            element.style.setProperty("--scroll-zoom", String(0.94 + progress * 0.06));
+            element.style.setProperty("--scroll-zoom", String(0.92 + progress * 0.08));
           });
         }
         if (mode === "horizontal" || mode === "pinned") {
-          document.querySelectorAll<HTMLElement>("[data-motion-horizontal], .motion-horizontal-track").forEach((track) => {
+          horizontalTracks.forEach((track) => {
             const host = track.parentElement;
             if (!host) return;
             const rect = host.getBoundingClientRect();
@@ -131,6 +121,75 @@ export default function ScrollMotion() {
         }
       });
     };
+
+    const animateCounters = () => {
+      if (mode !== "counter" || reduced) return;
+      counterTargets.forEach((element) => {
+        const raw = element.dataset.count ?? element.dataset.counter;
+        const value = Number(raw);
+        if (!Number.isFinite(value)) return;
+        savedCounterText.set(element, element.textContent ?? "");
+        const duration = 1150;
+        const start = performance.now();
+        const prefix = element.dataset.prefix ?? "";
+        const suffix = element.dataset.suffix ?? "";
+        const tick = (now: number) => {
+          if (mode !== "counter" || !element.isConnected) return;
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          element.textContent = `${prefix}${Math.round(value * eased).toLocaleString()}${suffix}`;
+          if (progress < 1) window.requestAnimationFrame(tick);
+        };
+        window.requestAnimationFrame(tick);
+      });
+    };
+
+    const drawSvg = () => {
+      if (mode !== "svg-draw" || reduced) return;
+      document.querySelectorAll<SVGGeometryElement>("#main-content svg path, #main-content svg line, #main-content svg circle, #main-content svg polyline").forEach((shape) => {
+        try {
+          const length = shape instanceof SVGPathElement
+            ? shape.getTotalLength()
+            : shape instanceof SVGCircleElement
+              ? 2 * Math.PI * shape.r.baseVal.value
+              : shape.getBoundingClientRect().width + shape.getBoundingClientRect().height;
+          shape.style.strokeDasharray = String(length);
+          shape.style.strokeDashoffset = String(length);
+          shape.classList.add("motion-svg-draw");
+        } catch { /* Ignore SVG geometry that cannot be measured. */ }
+      });
+    };
+
+    const runCurtain = () => {
+      if (mode !== "curtain" || reduced) return;
+      document.body.classList.remove("motion-page-transition");
+      void document.body.offsetWidth;
+      document.body.classList.add("motion-page-transition");
+      window.clearTimeout(curtainTimer);
+      curtainTimer = window.setTimeout(() => document.body.classList.remove("motion-page-transition"), 750);
+    };
+
+    const setMode = (next: MotionMode) => {
+      if (!modes.includes(next)) return;
+      mode = next;
+      root.dataset.motion = next;
+      window.localStorage.setItem("ralpha-motion-mode", next);
+      targets.forEach((target) => {
+        target.classList.remove("motion-visible");
+        if (["fade-slide", "scrollytelling", "zoom-reveal", "split-text"].includes(next) && !reduced && revealObserver) {
+          revealObserver.observe(target);
+        } else {
+          target.classList.add("motion-visible");
+        }
+      });
+      onPointerLeave();
+      if (next === "counter") animateCounters();
+      if (next === "svg-draw") drawSvg();
+      if (next === "curtain") runCurtain();
+      updateScroll();
+    };
+
+    const onModeChange = (event: Event) => setMode((event as CustomEvent<MotionMode>).detail);
 
     const pointerMove = (event: PointerEvent) => {
       if (reduced || event.pointerType === "touch") return;
@@ -169,100 +228,141 @@ export default function ScrollMotion() {
       }
     };
 
+    const onPointerOver = (event: PointerEvent) => {
+      if (reduced || mode !== "glitch") return;
+      const element = event.target instanceof Element ? event.target.closest<HTMLElement>("#main-content .hero h1, #main-content [data-glitch]") : null;
+      if (!element || element.dataset.scrambling === "true") return;
+      element.dataset.scrambling = "true";
+      const originalNodes = Array.from(element.childNodes).map((node) => node.cloneNode(true));
+      const original = element.textContent ?? "";
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*";
+      let iteration = 0;
+      const tick = () => {
+        if (!element.isConnected || mode !== "glitch") {
+          element.replaceChildren(...originalNodes);
+          delete element.dataset.scrambling;
+          return;
+        }
+        const reveal = Math.floor((iteration / 12) * original.length);
+        element.textContent = original.split("").map((char, index) => {
+          if (char === " " || index < reveal) return char;
+          return chars[Math.floor(Math.random() * chars.length)];
+        }).join("");
+        iteration += 1;
+        if (iteration <= 12) window.setTimeout(tick, 35);
+        else {
+          element.replaceChildren(...originalNodes);
+          delete element.dataset.scrambling;
+        }
+      };
+      tick();
+    };
+
+    const closeLightbox = () => {
+      if (!activeLightbox) return;
+      activeLightbox.remove();
+      activeLightbox = null;
+      document.body.style.removeProperty("overflow");
+    };
+
     const onClick = (event: MouseEvent) => {
-      if (reduced || mode !== "ripple") return;
-      const target = event.target instanceof Element ? event.target.closest<HTMLElement>("button, a, [role='button']") : null;
-      if (!target) return;
-      const rect = target.getBoundingClientRect();
-      target.style.setProperty("--ripple-x", `${event.clientX - rect.left}px`);
-      target.style.setProperty("--ripple-y", `${event.clientY - rect.top}px`);
-      target.classList.remove("motion-ripple-active");
-      void target.offsetWidth;
-      target.classList.add("motion-ripple-active");
-      window.setTimeout(() => target.classList.remove("motion-ripple-active"), 650);
+      if (reduced) return;
+      if (mode === "lightbox") {
+        const image = event.target instanceof Element ? event.target.closest<HTMLImageElement>("#main-content img") : null;
+        if (!image) return;
+        event.preventDefault();
+        closeLightbox();
+        const overlay = document.createElement("div");
+        overlay.className = "motion-lightbox-overlay";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute("aria-label", image.alt || "Image preview");
+        const enlarged = image.cloneNode(true) as HTMLImageElement;
+        enlarged.removeAttribute("width");
+        enlarged.removeAttribute("height");
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "motion-lightbox-close";
+        close.textContent = "Close";
+        close.setAttribute("aria-label", "Close image preview");
+        overlay.append(close, enlarged);
+        overlay.addEventListener("click", (click) => {
+          if (click.target === overlay || click.target === close) closeLightbox();
+        });
+        document.body.append(overlay);
+        document.body.style.overflow = "hidden";
+        activeLightbox = overlay;
+        close.focus();
+        return;
+      }
+      if (mode !== "ripple") return;
+      const button = event.target instanceof Element ? event.target.closest<HTMLElement>("#main-content button, #main-content a, #main-content [role='button']") : null;
+      if (!button) return;
+      const rect = button.getBoundingClientRect();
+      button.style.setProperty("--ripple-x", `${event.clientX - rect.left}px`);
+      button.style.setProperty("--ripple-y", `${event.clientY - rect.top}px`);
+      button.classList.remove("motion-ripple-active");
+      void button.offsetWidth;
+      button.classList.add("motion-ripple-active");
+      window.setTimeout(() => button.classList.remove("motion-ripple-active"), 650);
     };
 
-    const onPointerLeave = () => {
-      [...magneticTargets, ...tiltTargets].forEach((element) => {
-        element.style.removeProperty("--magnetic-x");
-        element.style.removeProperty("--magnetic-y");
-        element.style.removeProperty("--tilt-x");
-        element.style.removeProperty("--tilt-y");
-      });
-      spotlightTargets.forEach((element) => element.classList.remove("motion-spotlight-active"));
-    };
-
-    const animateCounters = () => {
-      if (mode !== "counter" || reduced) return;
-      document.querySelectorAll<HTMLElement>("[data-count], [data-counter]").forEach((element) => {
-        if (element.dataset.counterDone === "true") return;
-        const targetValue = Number(element.dataset.count ?? element.dataset.counter);
-        if (!Number.isFinite(targetValue)) return;
-        element.dataset.counterDone = "true";
-        const duration = 1100;
-        const start = performance.now();
-        const prefix = element.dataset.prefix ?? "";
-        const suffix = element.dataset.suffix ?? "";
-        const tick = (now: number) => {
-          const progress = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          element.textContent = `${prefix}${Math.round(targetValue * eased).toLocaleString()}${suffix}`;
-          if (progress < 1) window.requestAnimationFrame(tick);
-        };
-        window.requestAnimationFrame(tick);
-      });
-    };
-
-    const drawSvg = () => {
-      if (mode !== "svg-draw" || reduced) return;
-      document.querySelectorAll<SVGGeometryElement>("#main-content svg path, #main-content svg line, #main-content svg circle, #main-content svg polyline").forEach((shape) => {
-        try {
-          const length = shape instanceof SVGPathElement ? shape.getTotalLength() : shape instanceof SVGCircleElement ? 2 * Math.PI * shape.r.baseVal.value : shape.getBoundingClientRect().width + shape.getBoundingClientRect().height;
-          shape.style.strokeDasharray = String(length);
-          shape.style.strokeDashoffset = String(length);
-          shape.classList.add("motion-svg-draw");
-        } catch { /* Ignore non-measurable SVG shapes. */ }
-      });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeLightbox();
+      if (mode === "glitch" && (event.key === "Enter" || event.key === " ")) {
+        const active = document.activeElement;
+        if (active instanceof HTMLElement && active.matches("#main-content .hero h1, #main-content [data-glitch]")) onPointerOver(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
+      }
     };
 
     const activateModeFeatures = () => {
       onPointerLeave();
       if (mode === "counter") animateCounters();
       if (mode === "svg-draw") drawSvg();
+      if (mode === "curtain") runCurtain();
       updateScroll();
     };
 
     window.addEventListener("ralpha-motion-change", onModeChange);
     window.addEventListener("scroll", updateScroll, { passive: true });
     window.addEventListener("resize", updateScroll, { passive: true });
-    document.addEventListener("pointermove", pointerMove, { passive: true });
-    document.addEventListener("click", onClick);
     window.addEventListener("blur", onPointerLeave);
+    document.addEventListener("pointermove", pointerMove, { passive: true });
+    document.addEventListener("pointerover", onPointerOver);
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKeyDown);
     activateModeFeatures();
 
     return () => {
       revealObserver?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
+      window.clearTimeout(curtainTimer);
+      closeLightbox();
       window.removeEventListener("ralpha-motion-change", onModeChange);
       window.removeEventListener("scroll", updateScroll);
       window.removeEventListener("resize", updateScroll);
-      document.removeEventListener("pointermove", pointerMove);
-      document.removeEventListener("click", onClick);
       window.removeEventListener("blur", onPointerLeave);
+      document.removeEventListener("pointermove", pointerMove);
+      document.removeEventListener("pointerover", onPointerOver);
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.classList.remove("motion-page-transition");
       targets.forEach((target) => {
         target.classList.remove("motion-reveal", "motion-visible");
-        target.style.removeProperty("--motion-order");
-        target.style.removeProperty("--scroll-progress");
-        target.style.removeProperty("--parallax-y");
-        target.style.removeProperty("--scroll-zoom");
+        ["--motion-order", "--scroll-progress", "--parallax-y", "--scroll-zoom"].forEach((property) => target.style.removeProperty(property));
       });
       [...magneticTargets, ...tiltTargets].forEach((element) => {
         ["--magnetic-x", "--magnetic-y", "--tilt-x", "--tilt-y"].forEach((property) => element.style.removeProperty(property));
       });
+      horizontalTracks.forEach((track) => track.style.removeProperty("--horizontal-progress"));
       spotlightTargets.forEach((element) => {
         element.classList.remove("motion-spotlight-active");
         element.style.removeProperty("--spotlight-x");
         element.style.removeProperty("--spotlight-y");
+      });
+      counterTargets.forEach((element) => {
+        const original = savedCounterText.get(element);
+        if (original !== undefined) element.textContent = original;
       });
     };
   }, [pathname]);
