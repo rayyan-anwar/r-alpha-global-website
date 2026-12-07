@@ -80,7 +80,7 @@ export default function ScrollMotion() {
     let curtainTimer = 0;
     let activeLightbox: HTMLDivElement | null = null;
     let previousBodyOverflow = "";
-    const savedCounterText = new WeakMap<HTMLElement, string>();
+    const savedCounterText = new WeakMap<HTMLElement, string>();\n    const splitOriginalNodes = new WeakMap<HTMLElement, Node[]>();\n    const splitElements: HTMLElement[] = [];
 
     const onPointerLeave = () => {
       [...magneticTargets, ...tiltTargets].forEach((element) => {
@@ -146,7 +146,7 @@ export default function ScrollMotion() {
       });
     };
 
-    const drawSvg = () => {
+    const resetCounters = () => {\n      resetCounters();\n    };\n\n    const applySplitText = () => {\n      if (mode !== "split-text" || reduced) return;\n      document.querySelectorAll<HTMLElement>("#main-content h1, #main-content h2, #main-content [data-split-text]").forEach((element) => {\n        if (element.dataset.motionSplitReady === "true") return;\n        const originalNodes = Array.from(element.childNodes).map((node) => node.cloneNode(true));\n        const originalText = element.textContent ?? "";\n        splitOriginalNodes.set(element, originalNodes);\n        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);\n        const textNodes: Text[] = [];\n        while (walker.nextNode()) textNodes.push(walker.currentNode as Text);\n        textNodes.forEach((node) => {\n          const fragment = document.createDocumentFragment();\n          Array.from(node.textContent ?? "").forEach((character, index) => {\n            if (/\\s/.test(character)) fragment.append(document.createTextNode(character));\n            else {\n              const span = document.createElement("span");\n              span.className = "motion-split-char";\n              span.style.setProperty("--char-index", String(index));\n              span.textContent = character;\n              fragment.append(span);\n            }\n          });\n          node.replaceWith(fragment);\n        });\n        element.setAttribute("aria-label", originalText);\n        element.dataset.motionSplitReady = "true";\n        splitElements.push(element);\n      });\n    };\n\n    const restoreSplitText = () => {\n      splitElements.forEach((element) => {\n        const originalNodes = splitOriginalNodes.get(element);\n        if (originalNodes) element.replaceChildren(...originalNodes);\n        element.removeAttribute("aria-label");\n        delete element.dataset.motionSplitReady;\n      });\n      splitElements.length = 0;\n    };\n\n    const drawSvg = () => {
       if (mode !== "svg-draw" || reduced) return;
       document.querySelectorAll<SVGGeometryElement>("#main-content svg path, #main-content svg line, #main-content svg circle, #main-content svg polyline").forEach((shape) => {
         try {
@@ -233,7 +233,7 @@ export default function ScrollMotion() {
 
     const onPointerOver = (event: PointerEvent) => {
       if (reduced || mode !== "glitch") return;
-      const element = event.target instanceof Element ? event.target.closest<HTMLElement>("#main-content .hero h1, #main-content [data-glitch]") : null;
+      const element = event.target instanceof Element ? event.target.closest<HTMLElement>("#main-content h1, #main-content h2, #main-content [data-glitch]") : null;
       if (!element || element.dataset.scrambling === "true") return;
       element.dataset.scrambling = "true";
       const originalNodes = Array.from(element.childNodes).map((node) => node.cloneNode(true));
