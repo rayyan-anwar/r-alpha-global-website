@@ -297,6 +297,19 @@ export default function ThemeSwitcher() {
                 <label className="theme-gradient-angle">Angle <b>{backgroundGradient.angle}°</b><input type="range" min="0" max="360" step="5" value={backgroundGradient.angle} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, angle: Number(event.target.value) })} /></label>
               </div>
               <div className="theme-gradient-preview" style={{ background: `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` }}>Gradient preview</div>
+              <div className="theme-gradient-live-preview" data-effect={effectMode} data-glass={glassMode} style={{ background: `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})`, color: effectColour, fontSize: `${effectSize / 100}rem` }}>
+                <span className="gradient-preview-particle particle-one" aria-hidden="true" />
+                <span className="gradient-preview-particle particle-two" aria-hidden="true" />
+                <span className="gradient-preview-particle particle-three" aria-hidden="true" />
+                <span className="gradient-preview-particle particle-four" aria-hidden="true" />
+                <span className="gradient-preview-particle particle-five" aria-hidden="true" />
+                <span className="gradient-preview-ring" aria-hidden="true" />
+                <div className="gradient-preview-glass-card">
+                  <small>LIVE EFFECT PREVIEW</small>
+                  <strong>{effectModes.find((item) => item.value === effectMode)?.label} · {glassMode === "liquid" ? "Liquid Glass" : glassMode === "glass" ? "Crystal Glass" : glassMode === "frosted" ? "Frosted Glass" : "No Glass"}</strong>
+                  <span>Gradient, glass surface and effect colour</span>
+                </div>
+              </div>
             </div>
             <div className="theme-custom-preview-card" style={{ background: backgroundGradient.enabled ? `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` : palette.background, color: palette.text, borderColor: palette.accent }}><strong>Live theme preview</strong><span>Text and surface preview</span><button type="button" style={{ background: palette.accent, color: readableText(palette.accent) }}>Accent button</button></div>
             <div className="theme-save-row"><input aria-label="Custom theme name" value={themeName} onChange={(event) => setThemeName(event.target.value)} maxLength={28} /><button type="button" onClick={savePalette}><Save size={13} /> Save</button><button type="button" title="Reset custom colours" onClick={resetPalette}><RotateCcw size={13} /></button></div>
