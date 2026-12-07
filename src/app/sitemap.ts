@@ -3,7 +3,14 @@ import { ventureSlugs, ventureSections } from "@/lib/venture-content";
 
 const routes = ["", "about", "ecosystem", "technology", "innovation-labs", "research", "solutions", "business", "partnerships", "investors", "careers", "news", "media", "contact", "support", "faq", "privacy", "terms", "cookies", "security", "accessibility", "sitemap", "ventures/aivora", "ventures/fortis", "ventures/botforge", "ventures/fortisni", "ventures/cooksy", "ventures/vayro", "ventures/r-trade", "ventures/r-alpha-ayurveda"];
 
-const ventureRoutes = ventureSlugs.flatMap(slug => [\n  "ventures/" + slug,\n  ...ventureSections.map(section => "ventures/" + slug + "/" + section.slug),\n]);\n\nconst allRoutes = [...new Set([...routes, ...ventureRoutes])];\n\ntype PublishedEntry = {
+const ventureRoutes = ventureSlugs.flatMap(slug => [
+  "ventures/" + slug,
+  ...ventureSections.map(section => "ventures/" + slug + "/" + section.slug),
+]);
+
+const allRoutes = [...new Set([...routes, ...ventureRoutes])];
+
+type PublishedEntry = {
   slug: string;
   published_at?: string | null;
 };
