@@ -2718,3 +2718,46 @@ body { padding-bottom:76px; }
   opacity: 1 !important;
   pointer-events: auto !important;
 }
+
+
+/* R-Alpha interactive icon-to-alpha motion */
+:where(a,button,[role="button"],.card-icon,.software-symbol,.signal-symbol,.principles>div,.contact-details>div,.admin-card,.brandmark,.global-mark):has(> svg){
+  position:relative;
+  isolation:isolate;
+}
+:where(a,button,[role="button"],.card-icon,.software-symbol,.signal-symbol,.principles>div,.contact-details>div,.admin-card,.brandmark,.global-mark):has(> svg)::after{
+  content:"α";
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  color:var(--accent,#c8a96a);
+  font-family:Georgia,serif;
+  font-size:1.25em;
+  font-weight:700;
+  line-height:1;
+  opacity:0;
+  transform:translateY(9px) rotate(-35deg) scale(.35);
+  transition:opacity .22s ease,transform .42s cubic-bezier(.2,.8,.2,1);
+  pointer-events:none;
+}
+:where(a,button,[role="button"],.card-icon,.software-symbol,.signal-symbol,.principles>div,.contact-details>div,.admin-card,.brandmark,.global-mark):has(> svg) > svg{
+  transform-origin:center;
+  transition:opacity .2s ease,transform .42s cubic-bezier(.2,.8,.2,1);
+}
+:where(a,button,[role="button"],.card-icon,.software-symbol,.signal-symbol,.principles>div,.contact-details>div,.admin-card,.brandmark,.global-mark):has(> svg):is(:hover,:focus-visible,:active) > svg{
+  opacity:0;
+  transform:translateY(-8px) rotate(90deg) scale(.25);
+}
+:where(a,button,[role="button"],.card-icon,.software-symbol,.signal-symbol,.principles>div,.contact-details>div,.admin-card,.brandmark,.global-mark):has(> svg):is(:hover,:focus-visible,:active)::after{
+  opacity:1;
+  transform:translateY(0) rotate(0) scale(1);
+}
+@media(hover:none){
+  :where(a,button,[role="button"],.card-icon,.software-symbol,.signal-symbol,.principles>div,.contact-details>div,.admin-card,.brandmark,.global-mark):has(> svg):active > svg{opacity:0;transform:translateY(-8px) rotate(90deg) scale(.25)}
+  :where(a,button,[role="button"],.card-icon,.software-symbol,.signal-symbol,.principles>div,.contact-details>div,.admin-card,.brandmark,.global-mark):has(> svg):active::after{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  :where(a,button,[role="button"],.card-icon,.software-symbol,.signal-symbol,.principles>div,.contact-details>div,.admin-card,.brandmark,.global-mark):has(> svg)::after,
+  :where(a,button,[role="button"],.card-icon,.software-symbol,.signal-symbol,.principles>div,.contact-details>div,.admin-card,.brandmark,.global-mark):has(> svg) > svg{transition:none}
+}
