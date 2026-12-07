@@ -2518,3 +2518,22 @@ html, body {
 
 :root[data-editor-target="all"] .global-nav,:root[data-editor-target="all"] .nav,:root[data-editor-target="navigation"] .global-nav,:root[data-editor-target="navigation"] .nav{border-radius:var(--editor-card-radius,18px)}
 :root[data-editor-target="all"] .global-nav a,:root[data-editor-target="all"] .nav a,:root[data-editor-target="navigation"] .global-nav a,:root[data-editor-target="navigation"] .nav a{border-radius:var(--editor-button-radius,12px)}
+
+
+/* Feedback lives after the footer in normal flow so it never covers page content. */
+.feedback-float {
+  position:relative!important;
+  right:auto!important;
+  bottom:auto!important;
+  z-index:auto!important;
+  width:max-content;
+  margin:16px 7% 24px auto;
+}
+@media(max-width:760px) {
+  .feedback-float {
+    position:relative!important;
+    right:auto!important;
+    bottom:auto!important;
+    margin:14px 5% calc(20px + env(safe-area-inset-bottom)) auto;
+  }
+}
