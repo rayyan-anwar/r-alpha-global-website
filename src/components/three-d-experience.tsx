@@ -34,7 +34,7 @@ export default function ThreeDExperience() {
     } catch { /* Keep defaults when saved settings are invalid. */ }
     const onSettings = (event: Event) => {
       const next = (event as CustomEvent<GlobeSettings>).detail;
-      if (!next || !Object.hasOwn(palettes, next.style)) return;
+      if (!next || !Object.prototype.hasOwnProperty.call(palettes, next.style)) return;
       settings = { ...defaults, ...next };
     };
     window.addEventListener("ralpha-globe-settings-change", onSettings);
