@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "comets" | "dust" | "neon" | "off";
-type Particle = { x:number; y:number; vx:number; vy:number; life:number; size:number; hue:number; rotation:number; spin:number };
+type Particle = { x:number; y:number; vx:number; vy:number; life:number; size:number; rotation:number; spin:number };
 
 const modes: { value: EffectMode; label: string }[] = [
   { value:"sparkle", label:"Sparkles" },
@@ -62,12 +62,11 @@ export default function InteractionSprinkles() {
     const maxParticles=125;
     const resize=()=>{ width=window.innerWidth;height=window.innerHeight;const dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0); };
     const isInsidePage=(target:EventTarget|null)=>target instanceof Node && page.contains(target) && !(target instanceof Element && target.closest(".interaction-effect-picker"));
-    const customHue = (() => { const n = Number.parseInt(effectColour.slice(1), 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; const max = Math.max(r,g,b)/255, min = Math.min(r,g,b)/255, d = max-min; if (!d) return 0; const h = max===r/255 ? ((g-b)/255)/d%6 : max===g/255 ? (b-r)/255/d+2 : (r-g)/255/d+4; return Math.round((h*60+360)%360); })();
     const add=(x:number,y:number,count:number,power:number)=>{
       if(mode==="off"||reduced.matches)return;
       for(let i=0;i<count&&particles.length<maxParticles;i++){
         const angle=(Math.PI*2*i)/count+Math.random()*.45,speed=power*(.45+Math.random()*.8);
-        particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(mode==="bubbles"||mode==="fireflies"||mode==="snow"?.9:.35),life:mode==="bubbles"||mode==="fireflies"||mode==="snow"?1.35+Math.random()*.55:.75+Math.random()*.5,size:(2+Math.random()*3.2)*(effectSize/100),hue:customHue,rotation:Math.random()*Math.PI,spin:(Math.random()-.5)*.16});
+        particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(mode==="bubbles"||mode==="fireflies"||mode==="snow"?.9:.35),life:mode==="bubbles"||mode==="fireflies"||mode==="snow"?1.35+Math.random()*.55:.75+Math.random()*.5,size:(2+Math.random()*3.2)*(effectSize/100),rotation:Math.random()*Math.PI,spin:(Math.random()-.5)*.16});
       }
       if(particles.length && !frame) frame=window.requestAnimationFrame(render);
     };
@@ -81,7 +80,7 @@ export default function InteractionSprinkles() {
       for(let i=particles.length-1;i>=0;i--){
         const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=(mode==="bubbles"||mode==="fireflies"?-.012:mode==="snow"?.012:.035);p.vx*=.985;p.vy*=.99;p.rotation+=p.spin;p.life-=mode==="bubbles"||mode==="fireflies"?.012:.018;
         if(p.life<=0){particles.splice(i,1);continue;}
-        const a=Math.min(1,p.life*1.45);ctx.save();ctx.globalAlpha=a;ctx.fillStyle=`hsla(${p.hue},88%,${mode==="fireflies"?72:75}%,.95)`;ctx.strokeStyle=ctx.fillStyle;ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=mode==="fireflies"?18:mode==="sparkle"?11:6;
+        const a=Math.min(1,p.life*1.45);ctx.save();ctx.globalAlpha=a;ctx.fillStyle=effectColour;ctx.strokeStyle=ctx.fillStyle;ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=mode==="fireflies"?18:mode==="sparkle"?11:6;
         if(mode==="bubbles"){ctx.beginPath();ctx.lineWidth=1.3;ctx.arc(p.x,p.y,p.size*a*1.8,0,Math.PI*2);ctx.stroke();}
         else if(mode==="ripple"){ctx.beginPath();ctx.lineWidth=1.5;ctx.arc(p.x,p.y,p.size*(2.5+(1.5-p.life)*9),0,Math.PI*2);ctx.stroke();}
         else if(mode==="comets"){ctx.beginPath();ctx.lineWidth=Math.max(1,p.size*a);ctx.lineCap="round";ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*5,p.y-p.vy*5);ctx.stroke();}
