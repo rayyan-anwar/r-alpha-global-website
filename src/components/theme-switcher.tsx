@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Box, Check, Palette, Type, RotateCcw, Save } from "lucide-react";
+import { Box, Check, Palette, Type, RotateCcw, Save, Sparkles, WandSparkles } from "lucide-react";
 
 const themes = [
   { id: "midnight", label: "Midnight", colors: ["#080d18", "#c8a96a"] },
@@ -31,6 +31,20 @@ type ThemeId = (typeof themes)[number]["id"];
 type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono";
 type ColourKey = "background" | "surface" | "text" | "accent";
 type CustomPalette = Record<ColourKey, string>;
+type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "off";
+const effectModes: { value: EffectMode; label: string; detail: string }[] = [
+  { value: "sparkle", label: "Sparkles", detail: "Fine light particles on clicks and scroll" },
+  { value: "bubbles", label: "Glass bubbles", detail: "Soft floating translucent bubbles" },
+  { value: "confetti", label: "Confetti", detail: "Colourful celebratory bursts" },
+  { value: "stars", label: "Star burst", detail: "Bright geometric star flashes" },
+  { value: "hearts", label: "Hearts", detail: "Small heart-shaped particles" },
+  { value: "fireflies", label: "Fireflies", detail: "Warm floating points of light" },
+  { value: "petals", label: "Petals", detail: "Gentle drifting petals" },
+  { value: "snow", label: "Snowfall", detail: "Cool, slow falling particles" },
+  { value: "ripple", label: "Ripple rings", detail: "Expanding rings around interactions" },
+  { value: "orbs", label: "Glow orbs", detail: "Soft glowing light orbs" },
+  { value: "off", label: "Off", detail: "Disable interaction particles" },
+];
 const defaultPalette: CustomPalette = {
   background: "#080d18", surface: "#18263a", text: "#eef3fb", accent: "#c8a96a",
 };
@@ -72,6 +86,7 @@ export default function ThemeSwitcher() {
   const [activeColour, setActiveColour] = useState<ColourKey>("accent");
   const [themeName, setThemeName] = useState("My custom theme");
   const [savedPalettes, setSavedPalettes] = useState<{ name: string; palette: CustomPalette }[]>([]);
+  const [effectMode, setEffectMode] = useState<EffectMode>("sparkle");
 
   useEffect(() => {
     const saved = window.localStorage.getItem("ralpha-theme") as ThemeId | null;
@@ -82,6 +97,8 @@ export default function ThemeSwitcher() {
     const initialFont = fonts.some((item) => item.id === savedFont) ? savedFont! : "dm-sans";
     setFont(initialFont);
     document.documentElement.dataset.font = initialFont;
+    const savedEffect = window.localStorage.getItem("ralpha-page-effect") as EffectMode | null;
+    if (effectModes.some((item) => item.value === savedEffect)) setEffectMode(savedEffect!);
     const savedDepth = window.localStorage.getItem("ralpha-3d") === "on";
     setDepth(savedDepth);
     document.documentElement.dataset.depth = savedDepth ? "on" : "off";
@@ -159,6 +176,11 @@ export default function ThemeSwitcher() {
   function resetPalette() {
     setPalette(defaultPalette); loadPalette(defaultPalette);
   }
+  function chooseEffect(next: EffectMode) {
+    setEffectMode(next);
+    window.localStorage.setItem("ralpha-page-effect", next);
+    window.dispatchEvent(new CustomEvent<EffectMode>("ralpha-effect-change", { detail: next }));
+  }
   function toggleDepth() {
     const next = !depth; setDepth(next);
     document.documentElement.dataset.depth = next ? "on" : "off";
@@ -215,6 +237,23 @@ export default function ThemeSwitcher() {
             <div className="theme-custom-preview-card" style={{ background: palette.background, color: palette.text, borderColor: palette.accent }}><strong>Live theme preview</strong><span>Text and surface preview</span><button type="button" style={{ background: palette.accent, color: readableText(palette.accent) }}>Accent button</button></div>
             <div className="theme-save-row"><input aria-label="Custom theme name" value={themeName} onChange={(event) => setThemeName(event.target.value)} maxLength={28} /><button type="button" onClick={savePalette}><Save size={13} /> Save</button><button type="button" title="Reset custom colours" onClick={resetPalette}><RotateCcw size={13} /></button></div>
             {savedPalettes.length > 0 && <div className="theme-saved-list"><small>Saved custom themes</small>{savedPalettes.map((item) => <button key={item.name} type="button" onClick={() => { setThemeName(item.name); loadPalette(item.palette); }}><span style={{ background: `linear-gradient(135deg, ${item.palette.background}, ${item.palette.accent})` }} />{item.name}</button>)}</div>}
+          </section>
+
+          <section className="theme-picker-section theme-effects-section" aria-labelledby="theme-picker-effects">
+            <div className="theme-picker-section-title" id="theme-picker-effects"><Sparkles size={15} /> Interaction effects</div>
+            <div className="theme-effect-card">
+              <div className="theme-effect-icon"><WandSparkles size={20} /></div>
+              <div className="theme-effect-copy"><strong>Page motion</strong><small>{effectModes.find((item) => item.value === effectMode)?.detail}</small></div>
+              <span className="theme-effect-live">LIVE</span>
+            </div>
+            <label className="theme-effect-label" htmlFor="ralpha-effect-select">Choose an effect</label>
+            <div className="theme-select-wrap">
+              <select id="ralpha-effect-select" className="theme-picker-font-select theme-effect-select" value={effectMode} onChange={(event) => chooseEffect(event.target.value as EffectMode)}>
+                {effectModes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </select>
+              <span className="theme-select-chevron" aria-hidden="true">⌄</span>
+            </div>
+            <p className="theme-effect-hint">Effects respond to clicks and touch movement on the page. Reduced-motion settings are respected.</p>
           </section>
 
           <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
