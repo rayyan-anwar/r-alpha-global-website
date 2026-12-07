@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "off";
+type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "comets" | "dust" | "neon" | "off";
 type Particle = { x:number; y:number; vx:number; vy:number; life:number; size:number; hue:number; rotation:number; spin:number };
 
 const modes: { value: EffectMode; label: string }[] = [
@@ -17,6 +17,9 @@ const modes: { value: EffectMode; label: string }[] = [
   { value:"snow", label:"Snowfall" },
   { value:"ripple", label:"Ripple rings" },
   { value:"orbs", label:"Glow orbs" },
+  { value:"comets", label:"Comet trails" },
+  { value:"dust", label:"Ambient dust" },
+  { value:"neon", label:"Neon pulse" },
   { value:"off", label:"Off" },
 ];
 
@@ -47,7 +50,7 @@ export default function InteractionSprinkles() {
     const maxParticles=125;
     const resize=()=>{ width=window.innerWidth;height=window.innerHeight;const dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0); };
     const isInsidePage=(target:EventTarget|null)=>target instanceof Node && page.contains(target) && !(target instanceof Element && target.closest(".interaction-effect-picker"));
-    const palette:Record<EffectMode,number[]>={sparkle:[43,48,195],bubbles:[185,195,205],confetti:[12,42,195,285,330],stars:[42,48,205],hearts:[345,5,330],fireflies:[48,58,145],petals:[330,345,12,48],snow:[190,200,210],ripple:[185,205,220],orbs:[205,220,265,45],off:[]};
+    const palette:Record<EffectMode,number[]>={sparkle:[43,48,195],bubbles:[185,195,205],confetti:[12,42,195,285,330],stars:[42,48,205],hearts:[345,5,330],fireflies:[48,58,145],petals:[330,345,12,48],snow:[190,200,210],ripple:[185,205,220],orbs:[205,220,265,45],comets:[185,195,205,45],dust:[35,45,55,190],neon:[180,195,205,285],off:[]};
     const add=(x:number,y:number,count:number,power:number)=>{
       if(mode==="off"||reduced.matches)return;
       for(let i=0;i<count&&particles.length<maxParticles;i++){
@@ -69,6 +72,9 @@ export default function InteractionSprinkles() {
         const a=Math.min(1,p.life*1.45);ctx.save();ctx.globalAlpha=a;ctx.fillStyle=`hsla(${p.hue},88%,${mode==="fireflies"?72:75}%,.95)`;ctx.strokeStyle=ctx.fillStyle;ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=mode==="fireflies"?18:mode==="sparkle"?11:6;
         if(mode==="bubbles"){ctx.beginPath();ctx.lineWidth=1.3;ctx.arc(p.x,p.y,p.size*a*1.8,0,Math.PI*2);ctx.stroke();}
         else if(mode==="ripple"){ctx.beginPath();ctx.lineWidth=1.5;ctx.arc(p.x,p.y,p.size*(2.5+(1.5-p.life)*9),0,Math.PI*2);ctx.stroke();}
+        else if(mode==="comets"){ctx.beginPath();ctx.lineWidth=Math.max(1,p.size*a);ctx.lineCap="round";ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*5,p.y-p.vy*5);ctx.stroke();}
+        else if(mode==="neon"){ctx.beginPath();ctx.lineWidth=1.5;ctx.arc(p.x,p.y,p.size*a*2.4,0,Math.PI*2);ctx.stroke();}
+        else if(mode==="dust"){ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.8,p.size*a*.45),0,Math.PI*2);ctx.fill();}
         else if(mode==="confetti"||mode==="petals"){ctx.translate(p.x,p.y);ctx.rotate(p.rotation);ctx.beginPath();ctx.ellipse(0,0,mode==="petals"?p.size*.65:p.size,p.size*(mode==="petals"?1.7:.48),0,0,Math.PI*2);ctx.fill();}
         else if(mode==="hearts"){drawHeart(p.x,p.y,p.size*a);}
         else if(mode==="stars"||mode==="sparkle"){if(mode==="stars")drawStar(p.x,p.y,p.size*a);else{ctx.beginPath();ctx.arc(p.x,p.y,p.size*a,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(p.x-p.size*2,p.y);ctx.lineTo(p.x+p.size*2,p.y);ctx.moveTo(p.x,p.y-p.size*2);ctx.lineTo(p.x,p.y+p.size*2);ctx.lineWidth=.8;ctx.stroke();}}
