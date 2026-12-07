@@ -8,10 +8,10 @@ type MotionMode =
   | "stacked" | "zoom-reveal" | "marquee" | "card-lift" | "underline"
   | "magnetic" | "tilt" | "spotlight" | "image-reveal" | "ripple"
   | "split-text" | "typewriter" | "glitch" | "counter" | "preloader"
-  | "curtain" | "svg-draw" | "glass" | "neumorphism" | "clay" | "blobs"
+  | "off" | "curtain" | "svg-draw" | "glass" | "neumorphism" | "clay" | "blobs"
   | "aurora" | "accordion" | "lightbox" | "micro";
 
-const modes: MotionMode[] = [
+const modes: MotionMode[] = [\n  "off",
   "parallax", "fade-slide", "scrollytelling", "horizontal", "pinned", "stacked",
   "zoom-reveal", "marquee", "card-lift", "underline", "magnetic", "tilt",
   "spotlight", "image-reveal", "ripple", "split-text", "typewriter", "glitch",
@@ -52,7 +52,7 @@ export default function ScrollMotion() {
       target.classList.remove("motion-visible");
       target.classList.add("motion-reveal");
       target.style.setProperty("--motion-order", String(index % 5));
-      if (reduced || !revealObserver || !["fade-slide", "scrollytelling", "zoom-reveal", "split-text"].includes(mode)) {
+      if (reduced || mode === "off" || !revealObserver || !["fade-slide", "scrollytelling", "zoom-reveal", "split-text"].includes(mode)) {
         target.classList.add("motion-visible");
       } else {
         revealObserver.observe(target);
@@ -101,7 +101,7 @@ export default function ScrollMotion() {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        if (reduced) return;
+        if (reduced || mode === "off") return;
         const viewport = Math.max(1, window.innerHeight);
         if (mode === "parallax" || mode === "scrollytelling" || mode === "zoom-reveal") {
           parallaxTargets.forEach((element) => {
