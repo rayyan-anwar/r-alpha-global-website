@@ -6,6 +6,7 @@ import FeedbackButton from "@/components/feedback-button";
 import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
 import InteractionSprinkles from "@/components/interaction-sprinkles";
 import LiquidGlassMotion from "@/components/liquid-glass-motion";
+import ThemeSwitcher from "@/components/theme-switcher";
 import "./globals.css";
 
 function getMetadataBase(): URL | undefined {
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <feDisplacementMap in="SourceGraphic" in2="glassNoise" scale="7" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </svg>
+        <ThemeSwitcher />
         <ThreeDPageAtmosphere />
         <SiteNavigation />
         <ScrollMotion />
