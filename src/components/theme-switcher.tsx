@@ -167,7 +167,7 @@ export default function ThemeSwitcher() {
   const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
   const [history, setHistory] = useState<EditorSnapshot[]>([]);
   const [future, setFuture] = useState<EditorSnapshot[]>([]);
-  const [highContrast, setHighContrast] = useState(false);
+  const [highContrast, setHighContrast] = useState(true);
   const [importMessage, setImportMessage] = useState("");
 
   useEffect(() => {
@@ -196,7 +196,7 @@ export default function ThemeSwitcher() {
     if (Number.isFinite(savedEffectSize) && savedEffectSize >= 50 && savedEffectSize <= 250) setEffectSize(savedEffectSize);
     const savedElementStyle = window.localStorage.getItem("ralpha-element-style");
     if (savedElementStyle) { try { const parsed = JSON.parse(savedElementStyle) as ElementStyle; if ([parsed.cardRadius, parsed.buttonRadius, parsed.shadow, parsed.headingScale].every(Number.isFinite)) { const safe = { ...defaultElementStyle, ...parsed, target: ["all", "cards", "buttons", "headings", "navigation"].includes(parsed.target) ? parsed.target : "all" } as ElementStyle; setElementStyle(safe); applyElementStyle(safe); } } catch { /* Ignore invalid saved controls. */ } }
-    const contrast = window.localStorage.getItem("ralpha-high-contrast") === "on";
+    const contrast = window.localStorage.getItem("ralpha-high-contrast") !== "off";
     setHighContrast(contrast); document.documentElement.dataset.contrast = contrast ? "high" : "normal";
     const savedGlobe = window.localStorage.getItem("ralpha-globe-settings");
     if (savedGlobe) { try { const parsed = JSON.parse(savedGlobe) as Partial<GlobeSettings>; const safe = { ...defaultGlobeSettings, ...parsed, style: globeStyles.some((item) => item.value === parsed.style) ? parsed.style! : "orbital", speed: Number.isFinite(parsed.speed) ? Math.min(250, Math.max(25, parsed.speed!)) : 100, scale: Number.isFinite(parsed.scale) ? Math.min(140, Math.max(70, parsed.scale!)) : 100, orbit: Number.isFinite(parsed.orbit) ? Math.min(250, Math.max(0, parsed.orbit!)) : 100 }; setGlobe(safe); } catch { /* Ignore invalid globe settings. */ } }
