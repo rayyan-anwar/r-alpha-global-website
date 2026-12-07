@@ -1,7 +1,7 @@
 
 .device-health-page{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:64px 0 100px;color:var(--foreground,#f5f5f5);position:relative;z-index:1}
 .device-health-topline,.device-health-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-foreground,#9ca3af)}
-.device-health-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:28px 0 34px}
+.device-health-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:28px 0 34px}
 .device-health-eyebrow{display:flex;align-items:center;gap:8px}.device-health-heading h1{font-size:clamp(42px,7vw,76px);letter-spacing:-.055em;line-height:1.02;margin:14px 0}
 .device-health-intro{max-width:610px;color:var(--muted-foreground,#a1a1aa);line-height:1.7}
 .device-health-scan{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--border,rgba(255,255,255,.2));background:var(--card,rgba(255,255,255,.07));color:inherit;border-radius:999px;padding:13px 19px;font:inherit;cursor:pointer;white-space:nowrap}
