@@ -10,7 +10,7 @@ import ThemeSwitcher from "@/components/theme-switcher";
 import "./globals.css";
 
 function getMetadataBase(): URL | undefined {
-  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://r-alpha-global-website.vercel.app";
   if (!configuredUrl) return undefined;
 
   try {
