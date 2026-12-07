@@ -31,7 +31,7 @@ type ThemeId = (typeof themes)[number]["id"];
 type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono";
 type ColourKey = "background" | "surface" | "text" | "accent";
 type CustomPalette = Record<ColourKey, string>;
-type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "off";
+type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "comets" | "dust" | "neon" | "off";
 const effectModes: { value: EffectMode; label: string; detail: string }[] = [
   { value: "sparkle", label: "Sparkles", detail: "Fine light particles on clicks and scroll" },
   { value: "bubbles", label: "Glass bubbles", detail: "Soft floating translucent bubbles" },
@@ -43,6 +43,9 @@ const effectModes: { value: EffectMode; label: string; detail: string }[] = [
   { value: "snow", label: "Snowfall", detail: "Cool, slow falling particles" },
   { value: "ripple", label: "Ripple rings", detail: "Expanding rings around interactions" },
   { value: "orbs", label: "Glow orbs", detail: "Soft glowing light orbs" },
+  { value: "comets", label: "Comet trails", detail: "Fast light streaks that follow interactions" },
+  { value: "dust", label: "Ambient dust", detail: "Subtle floating micro-particles" },
+  { value: "neon", label: "Neon pulse", detail: "Bright outlined rings with a neon glow" },
   { value: "off", label: "Off", detail: "Disable interaction particles" },
 ];
 const defaultPalette: CustomPalette = {
