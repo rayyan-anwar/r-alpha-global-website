@@ -1,14 +1,34 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-const profiles: Record<string,{name:string;type:string;status:string;intro:string;focus:string[]}>={
-"aivora":{name:"AIVora",type:"AI Workspace & Ecosystem",status:"In Development",intro:"A unified AI workspace exploring access to multiple models, tools and workflows from one experience.",focus:["Multi-model workspace","Model discovery and comparison","Personal workflows","Privacy-conscious access"]},
-"fortis":{name:"FORTIS",type:"Programming Language & Developer Ecosystem",status:"Planning",intro:"An early concept for a programming language and developer ecosystem, with a focus on clear tooling and a thoughtful developer experience.",focus:["Language design","Developer tooling","Documentation","Community exploration"]},
-"cace":{name:"CACE",type:"CUDA AI Computing Engine",status:"In Development",intro:"A local-first CPU/GPU computing project initially targeting Windows 11, exploring device analysis, benchmarking and accelerated AI/ML workloads. Browser-based checks are available; native CUDA verification and local execution remain under development.",focus:["Browser-based device analysis","CPU benchmark tooling","Native CPU/GPU and driver inspection","CUDA validation and local AI/ML execution"]},
-"botforge":{name:"BotForge",type:"AI Bot Development Platform",status:"Planning",intro:"A platform concept for building, customizing and managing intelligent bots with approachable tools and flexible workflows.",focus:["Bot creation","Customization","Deployment workflows","Developer experience"]},
-"fortisni":{name:"Fortisni",type:"AI Companion",status:"Concept",intro:"An expressive companion concept designed to bring personality and responsive interaction to digital products.",focus:["Conversational interaction","Expressive responses","Companion experience","Future product integrations"]},
-"cooksy":{name:"COOKSY",type:"Food Technology",status:"Planning",intro:"A food-tech concept spanning cooking guidance, recipe discovery, food ideas and a local food marketplace.",focus:["Recipe discovery","Cooking assistance","Food exploration","Local seller marketplace"]},
-"vayro":{name:"VAYRO",type:"Footwear & Commerce",status:"In Development",intro:"A footwear commerce concept bringing products, independent sellers and customer discovery into one marketplace experience.",focus:["Footwear discovery","Own and partner products","Seller marketplace","India-first commerce"]},
-"r-trade":{name:"R-Trade",type:"B2B Marketplace",status:"Planning",intro:"A business marketplace concept designed to simplify discovery and connections between buyers, suppliers and businesses.",focus:["Business discovery","Supplier connections","Product listings","B2B workflows"]},
-"r-alpha-ayurveda":{name:"R-Alpha Ayurveda",type:"Wellness Products",status:"Planning",intro:"An early consumer wellness initiative exploring practical, thoughtfully developed everyday products.",focus:["Product exploration","Responsible formulation","Packaging","Consumer wellness"]}
-};
-export default async function VentureProfile({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const p=profiles[slug];if(!p)return <main className="profile-shell"><p>Profile not found.</p><Link href="/">Return to R-Alpha</Link></main>;return <main className="profile-shell"><Link href="/" className="profile-back"><ArrowLeft size={16}/> Back to R-Alpha</Link><div className="profile-kicker">R-ALPHA · ECOSYSTEM PROFILE</div><span className="profile-status">{p.status}</span><h1>{p.name}</h1><p className="profile-type">{p.type}</p><p className="profile-intro">{p.intro}</p><section className="profile-focus"><h2>Areas of exploration</h2><div className="profile-focus-grid">{p.focus.map((item,i)=><article key={item}><span>0{i+1}</span><h3>{item}</h3></article>)}</div></section><div className="profile-note">This venture is presented as part of the R-Alpha ecosystem. Its status reflects an early-stage initiative and may evolve.</div><Link href="/#ecosystem" className="profile-cta">Explore the ecosystem <ArrowUpRight size={16}/></Link></main>}
+import { ArrowLeft, ArrowUpRight, ArrowRight } from "lucide-react";
+import { ventureContent, ventureSections } from "@/lib/venture-content";
+
+export default async function VentureProfile({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const venture = ventureContent[slug];
+  if (!venture) return <main className="profile-shell"><p>Profile not found.</p><Link href="/">Return to R-Alpha</Link></main>;
+
+  return (
+    <main className="profile-shell">
+      <Link href="/ecosystem" className="profile-back"><ArrowLeft size={16} /> Back to ecosystem</Link>
+      <div className="profile-kicker">R-ALPHA · ECOSYSTEM PROFILE</div>
+      <span className="profile-status">{venture.status}</span>
+      <h1>{venture.name}</h1>
+      <p className="profile-type">{venture.type}</p>
+      <p className="profile-intro">{venture.summary}</p>
+      <section className="profile-focus">
+        <h2>Explore this initiative</h2>
+        <div className="profile-focus-grid venture-page-cards">
+          {ventureSections.map((item, index) => (
+            <article key={item.slug}>
+              <span>0{index + 1} · {item.label.toUpperCase()}</span>
+              <h3>{item.description}</h3>
+              <Link href={`/ventures/${slug}/${item.slug}`}>Open page <ArrowUpRight size={15} /></Link>
+            </article>
+          ))}
+        </div>
+      </section>
+      <div className="profile-note">This venture is part of the R-Alpha ecosystem. Its status reflects the current stage; planned capabilities may change as research and validation progress.</div>
+      <Link href={`/ventures/${slug}/overview`} className="profile-cta">Read the full profile <ArrowRight size={16} /></Link>
+    </main>
+  );
+}
