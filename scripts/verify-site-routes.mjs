@@ -46,7 +46,7 @@ if (!existsSync(ventureContentFile)) {
   // Venture records live in venture-content.ts, not in the dynamic route component.
   // Accept both identifier keys (aivora) and quoted hyphenated keys ("r-trade").
   const profiles = readFileSync(ventureContentFile, "utf8");
-  const slugs = [...profiles.matchAll(/^  "?([a-z0-9-]+)"?: \\{$/gm)].map((match) => match[1]);
+  const slugs = [...profiles.matchAll(/^  "?([a-z0-9-]+)"?: \{$/gm)].map((match) => match[1]);
   const expectedSlugs = ["aivora", "fortis", "cace", "botforge", "fortisni", "cooksy", "vayro", "r-trade", "r-alpha-ayurveda"];
   const actual = new Set(slugs);
   const absent = expectedSlugs.filter((slug) => !actual.has(slug));
