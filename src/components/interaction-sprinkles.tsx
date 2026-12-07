@@ -26,6 +26,17 @@ export default function InteractionSprinkles() {
   const pathname = usePathname();
 
   useEffect(() => {
+    const saved = window.localStorage.getItem("ralpha-page-effect") as EffectMode | null;
+    if (modes.some((item) => item.value === saved)) setMode(saved!);
+    const onEffectChange = (event: Event) => {
+      const next = (event as CustomEvent<EffectMode>).detail;
+      if (modes.some((item) => item.value === next)) setMode(next);
+    };
+    window.addEventListener("ralpha-effect-change", onEffectChange);
+    return () => window.removeEventListener("ralpha-effect-change", onEffectChange);
+  }, []);
+
+  useEffect(() => {
     const canvas=canvasRef.current;
     const page=document.getElementById("main-content");
     const ctx=canvas?.getContext("2d");
