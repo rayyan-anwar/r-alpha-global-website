@@ -2710,3 +2710,12 @@ body { padding-bottom:76px; }
   .motion-page-transition { animation:none!important; }
   .motion-lightbox-overlay img { transition:none!important; }
 }
+
+
+/* Keep the floating Style control visible on small screens; the legacy mobile nav rule hides .global-theme. */
+.theme-picker > .theme-picker-trigger {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
