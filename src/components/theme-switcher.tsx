@@ -90,6 +90,8 @@ export default function ThemeSwitcher() {
   const [themeName, setThemeName] = useState("My custom theme");
   const [savedPalettes, setSavedPalettes] = useState<{ name: string; palette: CustomPalette }[]>([]);
   const [effectMode, setEffectMode] = useState<EffectMode>("sparkle");
+  const [effectColour, setEffectColour] = useState("#c8a96a");
+  const [effectSize, setEffectSize] = useState(100);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("ralpha-theme") as ThemeId | null;
@@ -102,6 +104,10 @@ export default function ThemeSwitcher() {
     document.documentElement.dataset.font = initialFont;
     const savedEffect = window.localStorage.getItem("ralpha-page-effect") as EffectMode | null;
     if (effectModes.some((item) => item.value === savedEffect)) setEffectMode(savedEffect!);
+    const savedEffectColour = window.localStorage.getItem("ralpha-effect-colour");
+    if (savedEffectColour && /^#[0-9a-fA-F]{6}$/.test(savedEffectColour)) setEffectColour(savedEffectColour);
+    const savedEffectSize = Number(window.localStorage.getItem("ralpha-effect-size"));
+    if (Number.isFinite(savedEffectSize) && savedEffectSize >= 50 && savedEffectSize <= 250) setEffectSize(savedEffectSize);
     const savedDepth = window.localStorage.getItem("ralpha-3d") === "on";
     setDepth(savedDepth);
     document.documentElement.dataset.depth = savedDepth ? "on" : "off";
@@ -184,6 +190,12 @@ export default function ThemeSwitcher() {
     window.localStorage.setItem("ralpha-page-effect", next);
     window.dispatchEvent(new CustomEvent<EffectMode>("ralpha-effect-change", { detail: next }));
   }
+  function updateEffectAppearance(nextColour: string, nextSize: number) {
+    setEffectColour(nextColour); setEffectSize(nextSize);
+    window.localStorage.setItem("ralpha-effect-colour", nextColour);
+    window.localStorage.setItem("ralpha-effect-size", String(nextSize));
+    window.dispatchEvent(new CustomEvent("ralpha-effect-settings-change", { detail: { colour: nextColour, size: nextSize } }));
+  }
   function toggleDepth() {
     const next = !depth; setDepth(next);
     document.documentElement.dataset.depth = next ? "on" : "off";
@@ -257,6 +269,10 @@ export default function ThemeSwitcher() {
               <span className="theme-select-chevron" aria-hidden="true">⌄</span>
             </div>
             <p className="theme-effect-hint">Effects respond to clicks and touch movement on the page. Reduced-motion settings are respected.</p>
+            <div className="theme-effect-appearance">
+              <label className="theme-effect-colour-control" htmlFor="ralpha-effect-colour"><span>Effect colour</span><span className="theme-effect-colour-input"><input id="ralpha-effect-colour" type="color" value={effectColour} onChange={(event) => updateEffectAppearance(event.target.value, effectSize)} /><code>{effectColour.toUpperCase()}</code></span></label>
+              <label className="theme-effect-size-control" htmlFor="ralpha-effect-size"><span>Effect size <b>{effectSize}%</b></span><input id="ralpha-effect-size" type="range" min="50" max="250" step="10" value={effectSize} onChange={(event) => updateEffectAppearance(effectColour, Number(event.target.value))} /><small>50% small · 100% default · 250% large</small></label>
+            </div>
           </section>
 
           <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
