@@ -131,9 +131,9 @@ export default function DeviceHealthDashboard() {
 
   return (
     <main className="device-health-page">
-      <div className="device-health-topline">R-ALPHA · DEVICE UTILITIES</div>
+      <div className="device-health-topline">R-ALPHA · DEVICE UTILITIES <span className="device-health-free-badge">PREMIUM · FREE FOR EVERYONE</span></div>
       <div className="device-health-heading">
-        <div><p className="device-health-eyebrow"><Activity size={15}/> PERSONAL DEVICE CHECK</p><h1>Device health.</h1><p className="device-health-intro">A browser-based snapshot of your device and connection. Scans run automatically while this page is open.</p></div>
+        <div><p className="device-health-eyebrow"><Activity size={15}/> PERSONAL DEVICE CHECK</p><h1>Device health.</h1><p className="device-health-intro">A premium R-Alpha diagnostic experience, free for everyone. Check your browser-supported device signals and connection. No account, subscription or payment required. Scans run automatically while this page is open.</p></div>
         <button className="device-health-scan" onClick={() => void scan()} disabled={scanning}><RefreshCw size={16} className={scanning ? "device-health-spin" : ""}/>{scanning ? "Scanning…" : "Scan now"}</button>
       </div>
       {snapshot && <section className="device-health-overview">
