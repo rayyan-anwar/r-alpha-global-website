@@ -31,6 +31,7 @@ type ThemeId = (typeof themes)[number]["id"];
 type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono";
 type ColourKey = "background" | "surface" | "text" | "accent";
 type CustomPalette = Record<ColourKey, string>;
+type BackgroundGradient = { enabled: boolean; start: string; end: string; angle: number };
 type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "comets" | "dust" | "neon" | "off";
 const effectModes: { value: EffectMode; label: string; detail: string }[] = [
   { value: "sparkle", label: "Sparkles", detail: "Fine light particles on clicks and scroll" },
@@ -48,6 +49,7 @@ const effectModes: { value: EffectMode; label: string; detail: string }[] = [
   { value: "neon", label: "Neon pulse", detail: "Bright outlined rings with a neon glow" },
   { value: "off", label: "Off", detail: "Disable interaction particles" },
 ];
+const defaultGradient: BackgroundGradient = { enabled: false, start: "#080d18", end: "#263b59", angle: 135 };
 const defaultPalette: CustomPalette = {
   background: "#080d18", surface: "#18263a", text: "#eef3fb", accent: "#c8a96a",
 };
@@ -87,6 +89,7 @@ export default function ThemeSwitcher() {
   const [customMode, setCustomMode] = useState(false);
   const [palette, setPalette] = useState<CustomPalette>(defaultPalette);
   const [activeColour, setActiveColour] = useState<ColourKey>("accent");
+  const [backgroundGradient, setBackgroundGradient] = useState<BackgroundGradient>(defaultGradient);
   const [themeName, setThemeName] = useState("My custom theme");
   const [savedPalettes, setSavedPalettes] = useState<{ name: string; palette: CustomPalette }[]>([]);
   const [effectMode, setEffectMode] = useState<EffectMode>("sparkle");
@@ -119,6 +122,14 @@ export default function ThemeSwitcher() {
         setPalette(parsed);
         setCustomMode(true);
         applyPalette(parsed);
+        const storedGradient = window.localStorage.getItem("ralpha-background-gradient");
+        if (storedGradient) {
+          const gradient = JSON.parse(storedGradient) as BackgroundGradient;
+          if (gradient.enabled && /^#[0-9a-fA-F]{6}$/.test(gradient.start) && /^#[0-9a-fA-F]{6}$/.test(gradient.end) && gradient.angle >= 0 && gradient.angle <= 360) {
+            setBackgroundGradient(gradient);
+            applyBackgroundGradient(gradient);
+          }
+        }
       }
       if (stored) setSavedPalettes(JSON.parse(stored));
     } catch { /* Ignore invalid local theme data and keep the default palette. */ }
@@ -153,9 +164,21 @@ export default function ThemeSwitcher() {
     root.style.setProperty("--line", next.accent + "55");
     root.style.colorScheme = readableText(next.background) === "#ffffff" ? "dark" : "light";
   }
+  function applyBackgroundGradient(gradient: BackgroundGradient) {
+    const value = gradient.enabled ? `linear-gradient(${gradient.angle}deg, ${gradient.start}, ${gradient.end})` : palette.background;
+    document.documentElement.style.setProperty("--theme-bg", value);
+    document.documentElement.style.setProperty("--bg", value);
+  }
+  function updateBackgroundGradient(next: BackgroundGradient) {
+    setBackgroundGradient(next);
+    window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next));
+    applyBackgroundGradient(next);
+  }
   function chooseTheme(next: ThemeId) {
     setTheme(next); setCustomMode(false);
     document.documentElement.dataset.customTheme = "off";
+    setBackgroundGradient(defaultGradient);
+    window.localStorage.removeItem("ralpha-background-gradient");
     document.documentElement.dataset.theme = next;
     ["--theme-bg", "--theme-panel", "--theme-text", "--theme-muted", "--theme-line", "--theme-accent", "--theme-accent-contrast", "--bg", "--panel", "--text", "--muted", "--line"].forEach((key) => document.documentElement.style.removeProperty(key));
     window.localStorage.setItem("ralpha-theme", next);
@@ -249,7 +272,16 @@ export default function ThemeSwitcher() {
             <div className="theme-rgb-controls">
               {(["R", "G", "B"] as const).map((channel, index) => <label key={channel}><span>{channel}<b>{rgb[index]}</b></span><input aria-label={`${channel} value`} type="range" min="0" max="255" value={rgb[index]} onChange={(event) => changeRgb(index, Number(event.target.value))} /></label>)}
             </div>
-            <div className="theme-custom-preview-card" style={{ background: palette.background, color: palette.text, borderColor: palette.accent }}><strong>Live theme preview</strong><span>Text and surface preview</span><button type="button" style={{ background: palette.accent, color: readableText(palette.accent) }}>Accent button</button></div>
+            <div className="theme-gradient-editor">
+              <div className="theme-gradient-heading"><strong>Background gradient</strong><label><input type="checkbox" checked={backgroundGradient.enabled} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, enabled: event.target.checked })} /> Enable gradient</label></div>
+              <div className="theme-gradient-controls">
+                <label>Start <input type="color" value={backgroundGradient.start} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, start: event.target.value })} /></label>
+                <label>End <input type="color" value={backgroundGradient.end} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, end: event.target.value })} /></label>
+                <label className="theme-gradient-angle">Angle <b>{backgroundGradient.angle}°</b><input type="range" min="0" max="360" step="5" value={backgroundGradient.angle} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, angle: Number(event.target.value) })} /></label>
+              </div>
+              <div className="theme-gradient-preview" style={{ background: `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` }}>Gradient preview</div>
+            </div>
+            <div className="theme-custom-preview-card" style={{ background: backgroundGradient.enabled ? `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` : palette.background, color: palette.text, borderColor: palette.accent }}><strong>Live theme preview</strong><span>Text and surface preview</span><button type="button" style={{ background: palette.accent, color: readableText(palette.accent) }}>Accent button</button></div>
             <div className="theme-save-row"><input aria-label="Custom theme name" value={themeName} onChange={(event) => setThemeName(event.target.value)} maxLength={28} /><button type="button" onClick={savePalette}><Save size={13} /> Save</button><button type="button" title="Reset custom colours" onClick={resetPalette}><RotateCcw size={13} /></button></div>
             {savedPalettes.length > 0 && <div className="theme-saved-list"><small>Saved custom themes</small>{savedPalettes.map((item) => <button key={item.name} type="button" onClick={() => { setThemeName(item.name); loadPalette(item.palette); }}><span style={{ background: `linear-gradient(135deg, ${item.palette.background}, ${item.palette.accent})` }} />{item.name}</button>)}</div>}
           </section>
