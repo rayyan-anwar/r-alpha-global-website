@@ -2398,3 +2398,7 @@ html, body {
 }
 @keyframes theme-effect-float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(5deg); } }
 @keyframes theme-effect-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--theme-accent) 0%, transparent); } 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--theme-accent) 12%, transparent); } }
+
+
+/* Keep effect selector typography valid across browsers. */
+.theme-select-wrap .theme-effect-select { font-family: inherit; font-size: 13px; font-weight: 650; }
