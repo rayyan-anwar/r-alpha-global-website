@@ -309,7 +309,7 @@ export default function ThemeSwitcher() {
     setPalette(defaultPalette); loadPalette(defaultPalette);
   }
   function chooseMotion(next: MotionMode) {
-    setMotionMode(next);
+    remember(); setMotionMode(next);
     document.documentElement.dataset.motion = next;
     window.localStorage.setItem("ralpha-motion-mode", next);
     window.dispatchEvent(new CustomEvent<MotionMode>("ralpha-motion-change", { detail: next }));
