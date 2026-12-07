@@ -2415,3 +2415,27 @@ html, body {
 .theme-effect-size-control input { width:100%; margin:5px 0 0; accent-color:var(--theme-accent); cursor:pointer; }
 .theme-effect-size-control small { color:var(--theme-muted); font-size:9px; font-weight:450; }
 @media(max-width:560px) { .theme-effect-appearance { grid-template-columns:1fr; gap:14px; } }
+
+
+/* Venture editorial pages */
+.venture-page-cards article { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
+.venture-page-cards article h3 { min-height:3.2em; }
+.venture-page-cards article a { display:inline-flex; align-items:center; gap:8px; color:var(--accent, #78b9ff); text-decoration:none; font-weight:650; margin-top:auto; }
+.venture-section-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:32px 0 38px; }
+.venture-section-nav a { display:flex; flex-direction:column; gap:8px; min-height:112px; padding:18px; border:1px solid var(--glass-border,rgba(255,255,255,.15)); border-radius:18px; background:var(--glass-surface,rgba(255,255,255,.055)); backdrop-filter:blur(18px) saturate(145%); -webkit-backdrop-filter:blur(18px) saturate(145%); color:inherit; text-decoration:none; transition:transform .2s ease,border-color .2s ease,background .2s ease; }
+.venture-section-nav a:hover,.venture-section-nav a.active { transform:translateY(-2px); border-color:var(--accent,rgba(120,185,255,.65)); background:var(--glass-highlight,rgba(255,255,255,.1)); }
+.venture-section-nav a span,.venture-content-index { font-size:.68rem; letter-spacing:.12em; opacity:.7; }
+.venture-section-nav a strong { font-size:.95rem; }
+.venture-section-nav a small { font-size:.75rem; opacity:.68; line-height:1.45; }
+.venture-article-content { display:grid; gap:18px; }
+.venture-content-section { padding:clamp(22px,4vw,38px); }
+.venture-content-section h2 { margin:12px 0 14px; font-size:clamp(1.35rem,3vw,2rem); }
+.venture-content-section .profile-intro { max-width:78ch; font-size:1rem; line-height:1.85; }
+.venture-points { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 24px; margin:22px 0 0; padding-left:1.2rem; line-height:1.7; }
+.venture-page-pagination { display:flex; align-items:stretch; justify-content:space-between; gap:16px; margin:28px 0; }
+.venture-page-pagination a { display:flex; align-items:center; gap:12px; padding:16px 18px; border:1px solid var(--glass-border,rgba(255,255,255,.15)); border-radius:16px; color:inherit; text-decoration:none; background:var(--glass-surface,rgba(255,255,255,.05)); }
+.venture-page-pagination a:last-child { margin-left:auto; text-align:right; }
+.venture-page-pagination a span { display:grid; gap:5px; }
+.venture-page-pagination small { font-size:.65rem; letter-spacing:.12em; opacity:.65; }
+@media(max-width:680px){.venture-section-nav{grid-template-columns:1fr;gap:9px;margin:24px 0}.venture-section-nav a{min-height:0;padding:14px}.venture-points{grid-template-columns:1fr}.venture-page-pagination a{padding:13px;font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){.venture-section-nav a{transition:none}}
