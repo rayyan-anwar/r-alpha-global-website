@@ -36,7 +36,22 @@ type CustomPalette = Record<ColourKey, string>;
 type BackgroundGradient = { enabled: boolean; start: string; end: string; angle: number };
 type ElementStyle = { target: "all" | "cards" | "buttons" | "headings" | "navigation"; cardRadius: number; buttonRadius: number; shadow: number; headingScale: number };
 type PreviewMode = "desktop" | "tablet" | "mobile";
-type EditorSnapshot = { theme: ThemeId; customMode: boolean; palette: CustomPalette; gradient: BackgroundGradient; font: FontId; glass: GlassMode; effect: EffectMode; effectColour: string; effectSize: number; depth: boolean; elementStyle: ElementStyle };
+type GlobeStyle = "orbital" | "glass" | "hacker" | "neon" | "gravity" | "wireframe" | "solar" | "quantum" | "minimal" | "cyber";
+type GlobeSettings = { style: GlobeStyle; speed: number; scale: number; orbit: number; gravity: boolean; particles: boolean; pointer: boolean };
+const defaultGlobeSettings: GlobeSettings = { style: "orbital", speed: 100, scale: 100, orbit: 100, gravity: false, particles: true, pointer: true };
+const globeStyles: { value: GlobeStyle; label: string; detail: string }[] = [
+ { value: "orbital", label: "Orbital classic", detail: "Metallic core with orbit rings" },
+ { value: "glass", label: "Liquid glass", detail: "Transparent crystal globe with reflective light" },
+ { value: "hacker", label: "Hacker terminal", detail: "Matrix green wireframe and data nodes" },
+ { value: "neon", label: "Neon cyberpunk", detail: "Electric neon glow and bright orbital trails" },
+ { value: "gravity", label: "Gravity field", detail: "Gravity wells and drifting particles" },
+ { value: "wireframe", label: "Wireframe", detail: "Geometric mesh and technical outlines" },
+ { value: "solar", label: "Solar system", detail: "Warm star core and planetary rings" },
+ { value: "quantum", label: "Quantum energy", detail: "Violet energy core and orbiting nodes" },
+ { value: "minimal", label: "Minimal", detail: "Clean, slow-moving 3D sphere" },
+ { value: "cyber", label: "Cyber grid", detail: "Blue digital grid with luminous points" },
+];
+type EditorSnapshot = { theme: ThemeId; customMode: boolean; palette: CustomPalette; gradient: BackgroundGradient; font: FontId; glass: GlassMode; effect: EffectMode; effectColour: string; effectSize: number; depth: boolean; elementStyle: ElementStyle; globe: GlobeSettings };
 const defaultElementStyle: ElementStyle = { target: "all", cardRadius: 18, buttonRadius: 12, shadow: 55, headingScale: 100 };
 type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "comets" | "dust" | "neon" | "off";
 const effectModes: { value: EffectMode; label: string; detail: string }[] = [
@@ -101,6 +116,7 @@ export default function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>("midnight");
   const [open, setOpen] = useState(false);
   const [depth, setDepth] = useState(false);
+  const [globe, setGlobe] = useState<GlobeSettings>(defaultGlobeSettings);
   const [font, setFont] = useState<FontId>("dm-sans");
   const [glassMode, setGlassMode] = useState<GlassMode>("liquid");
   const [customMode, setCustomMode] = useState(false);
@@ -143,7 +159,7 @@ export default function ThemeSwitcher() {
     if (savedElementStyle) { try { const parsed = JSON.parse(savedElementStyle) as ElementStyle; if ([parsed.cardRadius, parsed.buttonRadius, parsed.shadow, parsed.headingScale].every(Number.isFinite)) { const safe = { ...defaultElementStyle, ...parsed, target: ["all", "cards", "buttons", "headings", "navigation"].includes(parsed.target) ? parsed.target : "all" } as ElementStyle; setElementStyle(safe); applyElementStyle(safe); } } catch { /* Ignore invalid saved controls. */ } }
     const contrast = window.localStorage.getItem("ralpha-high-contrast") === "on";
     setHighContrast(contrast); document.documentElement.dataset.contrast = contrast ? "high" : "normal";
-    const savedDepth = window.localStorage.getItem("ralpha-3d") === "on";
+    const savedGlobe = window.localStorage.getItem("ralpha-globe-settings");\n    if (savedGlobe) { try { const parsed = JSON.parse(savedGlobe) as Partial<GlobeSettings>; const safe = { ...defaultGlobeSettings, ...parsed, style: globeStyles.some((item) => item.value === parsed.style) ? parsed.style! : "orbital", speed: Number.isFinite(parsed.speed) ? Math.min(250, Math.max(25, parsed.speed!)) : 100, scale: Number.isFinite(parsed.scale) ? Math.min(140, Math.max(70, parsed.scale!)) : 100, orbit: Number.isFinite(parsed.orbit) ? Math.min(250, Math.max(0, parsed.orbit!)) : 100 }; setGlobe(safe); } catch { /* Ignore invalid globe settings. */ } }\n    const savedDepth = window.localStorage.getItem("ralpha-3d") === "on";
     setDepth(savedDepth);
     document.documentElement.dataset.depth = savedDepth ? "on" : "off";
     try {
@@ -179,20 +195,20 @@ export default function ThemeSwitcher() {
     };
   }, [open]);
 
-  function currentSnapshot(): EditorSnapshot { return { theme, customMode, palette, gradient: backgroundGradient, font, glass: glassMode, effect: effectMode, effectColour, effectSize, depth, elementStyle }; }
+  function currentSnapshot(): EditorSnapshot { return { theme, customMode, palette, gradient: backgroundGradient, font, glass: glassMode, effect: effectMode, effectColour, effectSize, depth, elementStyle, globe }; }
   function remember() { setHistory((items) => [...items.slice(-19), currentSnapshot()]); setFuture([]); }
   function applyElementStyle(next: ElementStyle) { const root = document.documentElement; root.dataset.editorTarget = next.target; root.style.setProperty("--editor-card-radius", `${next.cardRadius}px`); root.style.setProperty("--editor-button-radius", `${next.buttonRadius}px`); root.style.setProperty("--editor-shadow-strength", String(next.shadow / 100)); root.style.setProperty("--editor-heading-scale", String(next.headingScale / 100)); }
   function updateElementStyle(next: ElementStyle) { remember(); setElementStyle(next); applyElementStyle(next); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next)); }
   function applySnapshot(next: EditorSnapshot) {
-    setTheme(next.theme); setCustomMode(next.customMode); setPalette(next.palette); setBackgroundGradient(next.gradient); setFont(next.font); setGlassMode(next.glass); setEffectMode(next.effect); setEffectColour(next.effectColour); setEffectSize(next.effectSize); setDepth(next.depth); setElementStyle(next.elementStyle);
+    setTheme(next.theme); setCustomMode(next.customMode); setPalette(next.palette); setBackgroundGradient(next.gradient); setFont(next.font); setGlassMode(next.glass); setEffectMode(next.effect); setEffectColour(next.effectColour); setEffectSize(next.effectSize); setDepth(next.depth); setElementStyle(next.elementStyle); setGlobe(next.globe || defaultGlobeSettings);
     const root = document.documentElement; root.dataset.theme = next.theme; root.dataset.font = next.font; root.dataset.glass = next.glass; root.dataset.depth = next.depth ? "on" : "off"; if (next.customMode) { applyPalette(next.palette); applyBackgroundGradient(next.gradient, next.palette.background); } else { root.dataset.customTheme = "off"; ["--theme-bg", "--theme-panel", "--theme-text", "--theme-muted", "--theme-line", "--theme-accent", "--theme-accent-contrast", "--bg", "--panel", "--text", "--muted", "--line"].forEach((key) => root.style.removeProperty(key)); root.style.colorScheme = ""; } applyElementStyle(next.elementStyle);
-    window.localStorage.setItem("ralpha-theme", next.theme); window.localStorage.setItem("ralpha-font", next.font); window.localStorage.setItem("ralpha-glass", next.glass); window.localStorage.setItem("ralpha-3d", next.depth ? "on" : "off"); window.localStorage.setItem("ralpha-page-effect", next.effect); window.localStorage.setItem("ralpha-effect-colour", next.effectColour); window.localStorage.setItem("ralpha-effect-size", String(next.effectSize)); window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next.palette)); window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next.gradient)); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next.elementStyle));
+    window.localStorage.setItem("ralpha-theme", next.theme); window.localStorage.setItem("ralpha-font", next.font); window.localStorage.setItem("ralpha-glass", next.glass); window.localStorage.setItem("ralpha-3d", next.depth ? "on" : "off"); window.localStorage.setItem("ralpha-page-effect", next.effect); window.localStorage.setItem("ralpha-effect-colour", next.effectColour); window.localStorage.setItem("ralpha-effect-size", String(next.effectSize)); window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next.palette)); window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next.gradient)); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next.elementStyle)); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next.globe || defaultGlobeSettings)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next.globe || defaultGlobeSettings }));
     window.dispatchEvent(new CustomEvent("ralpha-effect-change", { detail: next.effect })); window.dispatchEvent(new CustomEvent("ralpha-effect-settings-change", { detail: { colour: next.effectColour, size: next.effectSize } }));
   }
   function undo() { if (!history.length) return; const previous = history[history.length - 1]; setFuture((items) => [currentSnapshot(), ...items]); setHistory((items) => items.slice(0, -1)); applySnapshot(previous); }
   function redo() { if (!future.length) return; const next = future[0]; setHistory((items) => [...items, currentSnapshot()]); setFuture((items) => items.slice(1)); applySnapshot(next); }
   function exportTheme() { const data = { format: "r-alpha-theme", version: 1, name: themeName, ...currentSnapshot() }; const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${(themeName || "r-alpha-theme").trim().replace(/[^a-z0-9-_]+/gi, "-").toLowerCase()}.json`; anchor.click(); URL.revokeObjectURL(url); }
-  async function importTheme(event: ChangeEvent<HTMLInputElement>) { const file = event.target.files?.[0]; if (!file) return; try { const data = JSON.parse(await file.text()); const p = data.palette as CustomPalette; if (!p || !["background", "surface", "text", "accent"].every((key) => typeof p[key as ColourKey] === "string" && /^#[0-9a-fA-F]{6}$/.test(p[key as ColourKey]))) throw new Error("Invalid palette"); const next: EditorSnapshot = { theme: themes.some((item) => item.id === data.theme) ? data.theme : "midnight", customMode: true, palette: p, gradient: data.gradient && typeof data.gradient.enabled === "boolean" && /^#[0-9a-fA-F]{6}$/.test(data.gradient.start) && /^#[0-9a-fA-F]{6}$/.test(data.gradient.end) && Number.isFinite(data.gradient.angle) ? data.gradient : defaultGradient, font: fonts.some((item) => item.id === data.font) ? data.font : "dm-sans", glass: ["off", "frosted", "glass", "liquid"].includes(data.glass) ? data.glass : "liquid", effect: effectModes.some((item) => item.value === data.effect) ? data.effect : "sparkle", effectColour: /^#[0-9a-fA-F]{6}$/.test(data.effectColour) ? data.effectColour : "#c8a96a", effectSize: Number.isFinite(data.effectSize) ? Math.min(250, Math.max(50, data.effectSize)) : 100, depth: Boolean(data.depth), elementStyle: data.elementStyle && [data.elementStyle.cardRadius, data.elementStyle.buttonRadius, data.elementStyle.shadow, data.elementStyle.headingScale].every(Number.isFinite) ? { ...defaultElementStyle, ...data.elementStyle, target: ["all", "cards", "buttons", "headings", "navigation"].includes(data.elementStyle.target) ? data.elementStyle.target : "all" } : defaultElementStyle }; remember(); applySnapshot(next); setThemeName(typeof data.name === "string" ? data.name.slice(0, 28) : "Imported theme"); setImportMessage("Theme imported successfully."); } catch { setImportMessage("Could not import this file. Choose a valid R-Alpha theme JSON."); } finally { event.target.value = ""; } }
+  async function importTheme(event: ChangeEvent<HTMLInputElement>) { const file = event.target.files?.[0]; if (!file) return; try { const data = JSON.parse(await file.text()); const p = data.palette as CustomPalette; if (!p || !["background", "surface", "text", "accent"].every((key) => typeof p[key as ColourKey] === "string" && /^#[0-9a-fA-F]{6}$/.test(p[key as ColourKey]))) throw new Error("Invalid palette"); const next: EditorSnapshot = { theme: themes.some((item) => item.id === data.theme) ? data.theme : "midnight", customMode: true, palette: p, gradient: data.gradient && typeof data.gradient.enabled === "boolean" && /^#[0-9a-fA-F]{6}$/.test(data.gradient.start) && /^#[0-9a-fA-F]{6}$/.test(data.gradient.end) && Number.isFinite(data.gradient.angle) ? data.gradient : defaultGradient, font: fonts.some((item) => item.id === data.font) ? data.font : "dm-sans", glass: ["off", "frosted", "glass", "liquid"].includes(data.glass) ? data.glass : "liquid", effect: effectModes.some((item) => item.value === data.effect) ? data.effect : "sparkle", effectColour: /^#[0-9a-fA-F]{6}$/.test(data.effectColour) ? data.effectColour : "#c8a96a", effectSize: Number.isFinite(data.effectSize) ? Math.min(250, Math.max(50, data.effectSize)) : 100, depth: Boolean(data.depth), elementStyle: data.elementStyle && [data.elementStyle.cardRadius, data.elementStyle.buttonRadius, data.elementStyle.shadow, data.elementStyle.headingScale].every(Number.isFinite) ? { ...defaultElementStyle, ...data.elementStyle, target: ["all", "cards", "buttons", "headings", "navigation"].includes(data.elementStyle.target) ? data.elementStyle.target : "all" } : defaultElementStyle, globe: data.globe && globeStyles.some((item) => item.value === data.globe.style) ? { ...defaultGlobeSettings, ...data.globe, speed: Number.isFinite(data.globe.speed) ? Math.min(250, Math.max(25, data.globe.speed)) : 100, scale: Number.isFinite(data.globe.scale) ? Math.min(140, Math.max(70, data.globe.scale)) : 100, orbit: Number.isFinite(data.globe.orbit) ? Math.min(250, Math.max(0, data.globe.orbit)) : 100 } : defaultGlobeSettings }; remember(); applySnapshot(next); setThemeName(typeof data.name === "string" ? data.name.slice(0, 28) : "Imported theme"); setImportMessage("Theme imported successfully."); } catch { setImportMessage("Could not import this file. Choose a valid R-Alpha theme JSON."); } finally { event.target.value = ""; } }
   function toggleContrast() { const next = !highContrast; remember(); setHighContrast(next); document.documentElement.dataset.contrast = next ? "high" : "normal"; window.localStorage.setItem("ralpha-high-contrast", next ? "on" : "off"); }
   function applyPalette(next: CustomPalette) {
     const root = document.documentElement;
@@ -267,7 +283,7 @@ export default function ThemeSwitcher() {
     document.documentElement.dataset.depth = next ? "on" : "off";
     window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
   }
-  function chooseGlass(next: GlassMode) {
+  function updateGlobe(next: GlobeSettings) { remember(); setGlobe(next); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next })); }\n  function chooseGlass(next: GlassMode) {
     remember(); setGlassMode(next);
     document.documentElement.dataset.glass = next;
     window.localStorage.setItem("ralpha-glass", next);
@@ -383,6 +399,21 @@ export default function ThemeSwitcher() {
             <div className="theme-picker-section-title" id="theme-picker-accessibility">Accessibility</div>
             <label className="theme-contrast-toggle"><input type="checkbox" checked={highContrast} onChange={toggleContrast}/> High contrast mode</label>
             <p className="theme-effect-hint">System reduced-motion preferences are already respected by the animation and particle effects.</p>
+          </section>
+          <section className="theme-picker-section theme-globe-section" aria-labelledby="theme-picker-globe">
+            <div className="theme-picker-section-title" id="theme-picker-globe"><Box size={15}/> 3D Globe Studio</div>
+            <p className="theme-effect-hint">Change the moving hero globe, lighting, motion and atmosphere. Changes apply live and are saved on this device.</p>
+            <label className="theme-range-control"><span>Globe style</span><select value={globe.style} onChange={(event) => updateGlobe({ ...globe, style: event.target.value as GlobeStyle })}>{globeStyles.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+            <p className="theme-effect-hint">{globeStyles.find((item) => item.value === globe.style)?.detail}</p>
+            <label className="theme-range-control"><span>Animation speed <b>{globe.speed}%</b></span><input type="range" min="25" max="250" step="5" value={globe.speed} onChange={(event) => updateGlobe({ ...globe, speed: Number(event.target.value) })}/></label>
+            <label className="theme-range-control"><span>Globe size <b>{globe.scale}%</b></span><input type="range" min="70" max="140" step="5" value={globe.scale} onChange={(event) => updateGlobe({ ...globe, scale: Number(event.target.value) })}/></label>
+            <label className="theme-range-control"><span>Orbit speed <b>{globe.orbit}%</b></span><input type="range" min="0" max="250" step="5" value={globe.orbit} onChange={(event) => updateGlobe({ ...globe, orbit: Number(event.target.value) })}/></label>
+            <div className="theme-globe-toggles">
+              <label><input type="checkbox" checked={globe.gravity} onChange={(event) => updateGlobe({ ...globe, gravity: event.target.checked })}/> Gravity motion</label>
+              <label><input type="checkbox" checked={globe.particles} onChange={(event) => updateGlobe({ ...globe, particles: event.target.checked })}/> Ambient particles</label>
+              <label><input type="checkbox" checked={globe.pointer} onChange={(event) => updateGlobe({ ...globe, pointer: event.target.checked })}/> Pointer interaction</label>
+            </div>
+            <button className="theme-globe-reset" type="button" onClick={() => updateGlobe(defaultGlobeSettings)}>Reset globe settings</button>
           </section>
           <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">
             <label className="theme-picker-section-title" id="theme-picker-glass" htmlFor="ralpha-glass-select"><WandSparkles size={14} /> Glassmorphism</label>
