@@ -2220,8 +2220,7 @@ html, body {
   min-height: 100px !important;
 }
 .theme-picker-panel.theme-editor-panel .theme-picker-done {
-  position: sticky;
-  bottom: 0;
+  position: relative;
   z-index: 5;
   width: 100%;
   margin: 18px 0 0;
@@ -2719,3 +2718,46 @@ body { padding-bottom:76px; }
   opacity: 1 !important;
   pointer-events: auto !important;
 }
+
+
+
+/* R-Alpha interactive icon-to-alpha motion */
+:where(.card-icon,.software-symbol,.signal-symbol,.menubtn,.global-menu,[aria-label]:not([aria-label=""]):has(> svg)){
+  position:relative;
+  isolation:isolate;
+}
+:where(.card-icon,.software-symbol,.signal-symbol,.menubtn,.global-menu,[aria-label]:not([aria-label=""]):has(> svg))::after{
+  content:"α";position:absolute;inset:0;display:grid;place-items:center;
+  color:var(--accent,#c8a96a);font:700 1.25em/1 Georgia,serif;
+  opacity:0;transform:translateY(8px) rotate(-35deg) scale(.35);
+  transition:opacity .22s ease,transform .42s cubic-bezier(.2,.8,.2,1);pointer-events:none;
+}
+:where(.card-icon,.software-symbol,.signal-symbol,.menubtn,.global-menu,[aria-label]:not([aria-label=""]):has(> svg)) > svg{
+  transform-origin:center;transition:opacity .2s ease,transform .42s cubic-bezier(.2,.8,.2,1);
+}
+:where(.card-icon,.software-symbol,.signal-symbol,.menubtn,.global-menu,[aria-label]:not([aria-label=""]):has(> svg)):is(:hover,:focus-visible,:active) > svg{
+  opacity:0;transform:translateY(-8px) rotate(90deg) scale(.25);
+}
+:where(.card-icon,.software-symbol,.signal-symbol,.menubtn,.global-menu,[aria-label]:not([aria-label=""]):has(> svg)):is(:hover,:focus-visible,:active)::after{
+  opacity:1;transform:translateY(0) rotate(0) scale(1);
+}
+@media(prefers-reduced-motion:reduce){
+  :where(.card-icon,.software-symbol,.signal-symbol,.menubtn,.global-menu,[aria-label]:not([aria-label=""]):has(> svg))::after,
+  :where(.card-icon,.software-symbol,.signal-symbol,.menubtn,.global-menu,[aria-label]:not([aria-label=""]):has(> svg)) > svg{transition:none}
+}
+
+
+/* Simplified interaction-effect controls with optional two-colour gradients. */
+.theme-effects-section .theme-effect-appearance{grid-template-columns:1fr;gap:12px;margin-top:14px;padding:12px;border-radius:12px}
+.theme-effects-section .theme-effect-colour-control{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.theme-effects-section .theme-effect-colour-input button{min-height:34px;padding:7px 13px;border:1px solid var(--theme-line);border-radius:9px;background:transparent;color:var(--theme-muted);font-size:11px;font-weight:650;cursor:pointer}
+.theme-effects-section .theme-effect-colour-input button.active{background:var(--theme-accent);border-color:var(--theme-accent);color:var(--theme-accent-contrast,#111)}
+.theme-effect-colour-pickers{display:flex;flex-wrap:wrap;gap:10px}
+.theme-effect-colour-pickers label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1 1 130px;padding:8px 10px;border:1px solid var(--theme-line);border-radius:10px;color:var(--theme-muted);font-size:11px}
+.theme-effect-colour-pickers input{width:42px;height:32px;padding:2px;border:1px solid var(--theme-line);border-radius:8px;background:transparent;cursor:pointer}
+.theme-effects-section .theme-effect-size-control{gap:6px}
+.theme-effects-section .theme-effect-size-control input{margin:0}
+.theme-picker-panel .theme-picker-section{padding:16px 0;border-bottom:1px solid var(--theme-line)}
+.theme-picker-panel .theme-picker-section-title{margin-bottom:10px}
+.theme-picker-panel .theme-effect-hint{line-height:1.5}
+@media(max-width:560px){.theme-effects-section .theme-effect-colour-control{align-items:flex-start;flex-direction:column}.theme-effect-colour-pickers label{flex-basis:100%}}

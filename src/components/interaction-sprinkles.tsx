@@ -27,6 +27,8 @@ export default function InteractionSprinkles() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [mode,setMode] = useState<EffectMode>("sparkle");
   const [effectColour,setEffectColour] = useState("#c8a96a");
+  const [effectGradient,setEffectGradient] = useState(false);
+  const [effectGradientEnd,setEffectGradientEnd] = useState("#7c9cff");
   const [effectSize,setEffectSize] = useState(100);
   const pathname = usePathname();
 
@@ -40,12 +42,18 @@ export default function InteractionSprinkles() {
     window.addEventListener("ralpha-effect-change", onEffectChange);
     const savedColour = window.localStorage.getItem("ralpha-effect-colour");
     if (savedColour && /^#[0-9a-fA-F]{6}$/.test(savedColour)) setEffectColour(savedColour);
+    const savedGradient = window.localStorage.getItem("ralpha-effect-gradient") === "on";
+    setEffectGradient(savedGradient);
+    const savedGradientEnd = window.localStorage.getItem("ralpha-effect-gradient-end");
+    if (savedGradientEnd && /^#[0-9a-fA-F]{6}$/.test(savedGradientEnd)) setEffectGradientEnd(savedGradientEnd);
     const savedSize = Number(window.localStorage.getItem("ralpha-effect-size"));
     if (Number.isFinite(savedSize) && savedSize >= 50 && savedSize <= 250) setEffectSize(savedSize);
     const onAppearanceChange = (event: Event) => {
-      const detail = (event as CustomEvent<{ colour: string; size: number }>).detail;
+      const detail = (event as CustomEvent<{ colour: string; gradient?: boolean; gradientEnd?: string; size: number }>).detail;
       if (detail && /^#[0-9a-fA-F]{6}$/.test(detail.colour)) setEffectColour(detail.colour);
-      if (detail && Number.isFinite(detail.size) && detail.size >= 50 && detail.size <= 250) setEffectSize(detail.size);
+      if (detail && typeof detail.gradient === "boolean") setEffectGradient(detail.gradient);
+      if (detail?.gradientEnd && /^#[0-9a-fA-F]{6}$/.test(detail.gradientEnd)) setEffectGradientEnd(detail.gradientEnd);
+      if (detail && Number.isFinite(detail.size) && detail.size >= 50 && detail.size <= 200) setEffectSize(detail.size);
     };
     window.addEventListener("ralpha-effect-settings-change", onAppearanceChange);
     return () => { window.removeEventListener("ralpha-effect-change", onEffectChange); window.removeEventListener("ralpha-effect-settings-change", onAppearanceChange); };
@@ -80,7 +88,9 @@ export default function InteractionSprinkles() {
       for(let i=particles.length-1;i>=0;i--){
         const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=(mode==="bubbles"||mode==="fireflies"?-.012:mode==="snow"?.012:.035);p.vx*=.985;p.vy*=.99;p.rotation+=p.spin;p.life-=mode==="bubbles"||mode==="fireflies"?.012:.018;
         if(p.life<=0){particles.splice(i,1);continue;}
-        const a=Math.min(1,p.life*1.45);ctx.save();ctx.globalAlpha=a;ctx.fillStyle=effectColour;ctx.strokeStyle=ctx.fillStyle;ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=mode==="fireflies"?18:mode==="sparkle"?11:6;
+        const a=Math.min(1,p.life*1.45);ctx.save();ctx.globalAlpha=a;const particlePaint = effectGradient ? ctx.createLinearGradient(p.x-p.size,p.y-p.size,p.x+p.size,p.y+p.size) : null;
+        if (particlePaint) { particlePaint.addColorStop(0,effectColour); particlePaint.addColorStop(1,effectGradientEnd); }
+        ctx.fillStyle=particlePaint || effectColour;ctx.strokeStyle=ctx.fillStyle;ctx.shadowColor=effectGradient ? effectGradientEnd : effectColour;ctx.shadowBlur=mode==="fireflies"?18:mode==="sparkle"?11:6;
         if(mode==="bubbles"){ctx.beginPath();ctx.lineWidth=1.3;ctx.arc(p.x,p.y,p.size*a*1.8,0,Math.PI*2);ctx.stroke();}
         else if(mode==="ripple"){ctx.beginPath();ctx.lineWidth=1.5;ctx.arc(p.x,p.y,p.size*(2.5+(1.5-p.life)*9),0,Math.PI*2);ctx.stroke();}
         else if(mode==="comets"){ctx.beginPath();ctx.lineWidth=Math.max(1,p.size*a);ctx.lineCap="round";ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*5,p.y-p.vy*5);ctx.stroke();}
@@ -97,7 +107,7 @@ export default function InteractionSprinkles() {
     resize();
     window.addEventListener("resize",resize,{passive:true});window.addEventListener("pointerdown",onDown,{passive:true});window.addEventListener("pointermove",onMove,{passive:true});window.addEventListener("wheel",onWheel,{passive:true});
     return()=>{window.cancelAnimationFrame(frame);window.removeEventListener("resize",resize);window.removeEventListener("pointerdown",onDown);window.removeEventListener("pointermove",onMove);window.removeEventListener("wheel",onWheel);particles.length=0;};
-  },[mode,pathname,effectColour,effectSize]);
+  },[mode,pathname,effectColour,effectGradient,effectGradientEnd,effectSize]);
 
-  return <><canvas ref={canvasRef} className="interaction-sprinkles" aria-hidden="true"/><label className="interaction-effect-picker"><span>Page effect</span><select value={mode} onChange={e=>setMode(e.target.value as EffectMode)} aria-label="Choose page interaction effect">{modes.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label></>;
+  return <canvas ref={canvasRef} className="interaction-sprinkles" aria-hidden="true"/>;
 }
