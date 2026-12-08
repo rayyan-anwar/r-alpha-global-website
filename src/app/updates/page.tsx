@@ -3,6 +3,19 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "08 December 2026",
+    dateTime: "2026-12-08",
+    label: "Venture profiles and interaction quality",
+    title: "COOKSY and CACE profiles expanded; interface and browser checks stabilized",
+    details: [
+      "Expanded the public COOKSY and CACE venture descriptions across the homepage, ecosystem directory and Software Hub, while keeping development status and capability boundaries explicit.",
+      "Improved the Style editor interaction, simplified effect controls, and retained gradient colour support for interaction effects.",
+      "Added scoped icon-to-alpha hover and touch animation, refined Device Health placement and its free-premium positioning, and corrected a device-health CSS compatibility warning.",
+      "The merged main-branch commit passed frontend lint, route verification, type checking, production build, backend tests and migration verification, plus Chromium desktop/mobile, Firefox desktop and WebKit desktop browser smoke and accessibility checks.",
+      "The matching Vercel production deployment reached READY."
+    ],
+  },
+  {
     date: "07 December 2026",
     dateTime: "2026-12-07",
     label: "Journal semantics and accessibility",
@@ -103,7 +116,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 07 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 08 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
