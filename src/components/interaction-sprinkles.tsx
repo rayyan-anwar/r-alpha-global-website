@@ -109,5 +109,5 @@ export default function InteractionSprinkles() {
     return()=>{window.cancelAnimationFrame(frame);window.removeEventListener("resize",resize);window.removeEventListener("pointerdown",onDown);window.removeEventListener("pointermove",onMove);window.removeEventListener("wheel",onWheel);particles.length=0;};
   },[mode,pathname,effectColour,effectGradient,effectGradientEnd,effectSize]);
 
-  return <><canvas ref={canvasRef} className="interaction-sprinkles" aria-hidden="true"/><label className="interaction-effect-picker"><span>Page effect</span><select value={mode} onChange={e=>setMode(e.target.value as EffectMode)} aria-label="Choose page interaction effect">{modes.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label></>;
+  return <canvas ref={canvasRef} className="interaction-sprinkles" aria-hidden="true"/>;
 }
