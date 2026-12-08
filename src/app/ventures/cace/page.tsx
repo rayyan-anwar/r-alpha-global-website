@@ -59,7 +59,7 @@ export default function CacePage() {
 
       <section className="profile-focus">
         <h2>Local dashboard intelligence</h2>
-        <p className="profile-intro">The optional Python dashboard uses local operating-system tools where available. Reports and benchmark history stay on the user's device unless the user chooses to share them.</p>
+        <p className="profile-intro">The optional Python dashboard uses local operating-system tools where available. Reports and benchmark history stay on the local device unless the user chooses to share them.</p>
         <div className="profile-focus-grid">
           {desktopFeatures.map((item, index) => { const Icon = item.icon; return <article key={item.title}><span>0{index + 1} · IN MAIN BRANCH</span><Icon size={20}/><h3>{item.title}</h3><p>{item.detail}</p></article>; })}
         </div>
