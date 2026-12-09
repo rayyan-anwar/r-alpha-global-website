@@ -370,6 +370,7 @@ export default function ThemeSwitcher() {
         <button className="theme-editor-backdrop" type="button" aria-label="Close appearance settings" onClick={() => setOpen(false)} />
         <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-modal="true" aria-label="Website appearance settings">
           <div className="theme-picker-heading"><span>Appearance settings</span><small>Presets or build your own colour theme</small><div className="theme-history-actions"><button type="button" onClick={undo} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={redo} disabled={!future.length} aria-label="Redo style change"><Redo2 size={14}/> Redo</button></div></div>
+          <div className="theme-picker-scroll-content">
           <section className="theme-picker-section" aria-labelledby="theme-picker-colours">
             <div className="theme-picker-section-title" id="theme-picker-colours">Preset themes</div>
             <div className="theme-picker-grid">
@@ -510,7 +511,8 @@ export default function ThemeSwitcher() {
               {fonts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </section>
-          <button className="theme-picker-done" type="button" onClick={() => setOpen(false)}>Done</button>
+          </div>
+          <footer className="theme-picker-footer"><button className="theme-picker-done" type="button" onClick={() => setOpen(false)}>Done</button></footer>
         </div>
         </>,
         document.body
