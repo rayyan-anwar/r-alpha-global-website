@@ -2966,3 +2966,96 @@ body { padding-bottom:76px; }
   .infinity-entry-wordmark { letter-spacing: .34em; padding-left: .34em; }
   .infinity-entry-prompt { max-width: 78vw; line-height: 1.6; }
 }
+
+
+/* Desktop-first cinematic infinity mark: explicit SVG sizing avoids the tiny
+   intrinsic 300x150 fallback that made the entrance look undersized. */
+.infinity-entry-core {
+  width: min(88vw, 980px) !important;
+  max-width: 980px;
+  aspect-ratio: 1.8 / 1 !important;
+  gap: clamp(18px, 2.2vh, 30px) !important;
+  padding: 36px !important;
+  background: radial-gradient(ellipse at 50% 48%, rgba(100,145,255,.15), rgba(255,255,255,.025) 42%, transparent 72%) !important;
+}
+.infinity-entry-symbol {
+  width: clamp(340px, 55vw, 720px) !important;
+  height: auto !important;
+  max-width: 76vw;
+  overflow: visible;
+  filter: drop-shadow(0 0 14px rgba(160,195,255,.85)) drop-shadow(0 0 42px rgba(95,125,255,.62)) drop-shadow(0 18px 38px rgba(20,30,90,.7));
+  transform: perspective(900px) rotateX(9deg);
+}
+.infinity-entry-symbol path { stroke-width: 7 !important; }
+.infinity-entry-core:hover .infinity-entry-symbol {
+  transform: perspective(900px) rotateX(0deg) scale(1.055) !important;
+}
+.infinity-entry-wordmark { font-size: clamp(16px, 1.5vw, 22px) !important; letter-spacing: .62em !important; }
+.infinity-entry-prompt { font-size: clamp(10px, .85vw, 13px) !important; letter-spacing: .28em !important; }
+.infinity-entry-caption { font-size: 10px !important; letter-spacing: .28em !important; }
+@media (max-width: 760px) {
+  .infinity-entry-core { width: 96vw !important; aspect-ratio: 1 / 1 !important; padding: 18px !important; gap: 14px !important; }
+  .infinity-entry-symbol { width: min(84vw, 440px) !important; max-width: 84vw; }
+  .infinity-entry-wordmark { letter-spacing: .38em !important; }
+  .infinity-entry-prompt { max-width: 78vw; line-height: 1.7; }
+}
+
+/* The two utility controls float with the viewport while the document scrolls.
+   They reveal on activity and fade away after inactivity, without blocking page taps. */
+.theme-picker {
+  position: fixed !important;
+  right: max(22px, env(safe-area-inset-right)) !important;
+  bottom: max(22px, env(safe-area-inset-bottom)) !important;
+  top: auto !important;
+  left: auto !important;
+  z-index: 12000 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  width: max-content !important;
+  max-width: calc(100vw - 28px) !important;
+  margin: 0 !important;
+  padding: 7px !important;
+  border: 1px solid color-mix(in srgb, var(--theme-line, rgba(255,255,255,.22)) 80%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-panel, #101827) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+  box-shadow: 0 12px 40px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.12);
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0,0,0) scale(1);
+  transition: opacity .35s ease, transform .35s ease, visibility .35s ease;
+}
+.theme-picker.is-idle:not(:hover):not(:focus-within) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0,14px,0) scale(.96);
+}
+.theme-picker.is-visible { opacity: 1; visibility: visible; pointer-events: auto; }
+.theme-picker > .global-depth-toggle,
+.theme-picker > .theme-picker-trigger {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--theme-line, rgba(255,255,255,.2));
+  border-radius: 999px;
+  color: var(--theme-text, #eef3fb);
+  background: color-mix(in srgb, var(--theme-panel, #101827) 78%, transparent);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.theme-picker > .global-depth-toggle.active { border-color: var(--theme-accent, #c8a96a); box-shadow: 0 0 22px color-mix(in srgb, var(--theme-accent, #c8a96a) 28%, transparent); }
+@media (max-width: 760px) {
+  .theme-picker { right: max(12px, env(safe-area-inset-right)) !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; gap: 6px !important; padding: 5px !important; }
+  .theme-picker > .global-depth-toggle, .theme-picker > .theme-picker-trigger { min-height: 42px; padding: 9px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-picker, .theme-picker.is-idle { transition: none !important; }
+}
