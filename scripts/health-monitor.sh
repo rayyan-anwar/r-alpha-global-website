@@ -46,5 +46,7 @@ else
   echo "One or more endpoints failed. The workflow will open or update a GitHub incident issue. No production code or database changes are made automatically." >> "$REPORT"
 fi
 
+cat "$REPORT"
+echo
 cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
 exit "$FAILED"
