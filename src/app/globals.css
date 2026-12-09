@@ -2826,3 +2826,26 @@ body { padding-bottom:76px; }
   bottom: 0 !important;
   z-index: 8 !important;
 }
+
+
+/* Ensure the RGB builder cannot cover preset theme buttons in the appearance panel. */
+.theme-picker-panel .theme-picker-grid,
+.theme-picker-panel .theme-picker-grid .theme-option {
+  position: relative !important;
+  z-index: 5 !important;
+}
+.theme-picker-panel .theme-customizer {
+  position: relative !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+.theme-picker-panel .theme-customizer :is(input, button, select, textarea, label, [role="button"], [tabindex]) {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 6;
+}
+.theme-picker-panel .theme-picker-done {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 8 !important;
+}
