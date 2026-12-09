@@ -2804,3 +2804,25 @@ body { padding-bottom:76px; }
 .theme-live-page-status small { flex-basis:100%; color:var(--theme-muted); font-size:11px; font-weight:450; letter-spacing:0; }
 .theme-live-dot { width:8px; height:8px; border-radius:50%; background:#39d98a; box-shadow:0 0 0 4px #39d98a22,0 0 12px #39d98a; }
 @media(max-width:700px) { .theme-picker { flex-direction:row!important; } .theme-picker-panel { max-height:min(76dvh,700px)!important; } }
+
+
+/* Fix theme editor stacking: section headings must never cover selectable theme tiles. */
+.theme-picker-panel .theme-picker-heading,
+.theme-picker-panel .theme-customizer-heading {
+  position: relative !important;
+  top: auto !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+.theme-picker-panel .theme-picker-grid,
+.theme-picker-panel .theme-option,
+.theme-picker-panel .theme-picker-section,
+.theme-picker-panel .theme-customizer {
+  position: relative;
+  z-index: 1;
+}
+.theme-picker-panel .theme-picker-done {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 8 !important;
+}
