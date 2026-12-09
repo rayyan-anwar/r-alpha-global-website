@@ -1,21 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function InfinityEntryExperience() {
   const [visible, setVisible] = useState(true);
   const [entering, setEntering] = useState(false);
 
-  useEffect(() => {
-    if (window.sessionStorage.getItem("ralpha-infinity-entry-seen") === "yes") {
-      setVisible(false);
-    }
-  }, []);
-
   function enter() {
     if (entering) return;
     setEntering(true);
-    window.sessionStorage.setItem("ralpha-infinity-entry-seen", "yes");
     window.setTimeout(() => setVisible(false), 1900);
   }
 
