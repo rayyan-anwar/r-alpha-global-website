@@ -2937,3 +2937,32 @@ body { padding-bottom:76px; }
   isolation: isolate !important;
   transform: none !important;
 }
+
+
+/* Use a geometric SVG infinity mark so the entrance logo stays centered and crisp across fonts/devices. */
+.infinity-entry-symbol {
+  width: clamp(190px, 52vw, 430px);
+  height: auto;
+  overflow: visible;
+  padding: 0;
+  font-size: 0;
+  letter-spacing: 0;
+  filter: drop-shadow(0 0 12px #a7c5ff) drop-shadow(0 0 32px #6c8fff) drop-shadow(0 0 70px #765cff);
+}
+.infinity-entry-symbol path {
+  fill: none;
+  stroke: #f7faff;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.infinity-entry.is-entering .infinity-entry-symbol {
+  transform: scale(2.4) rotate(24deg);
+  filter: brightness(2.2) blur(3px) drop-shadow(0 0 42px #a7c5ff);
+}
+@media (max-width: 480px) {
+  .infinity-entry-core { width: min(94vw, 440px); padding: 20px; }
+  .infinity-entry-symbol { width: clamp(190px, 68vw, 320px); }
+  .infinity-entry-wordmark { letter-spacing: .34em; padding-left: .34em; }
+  .infinity-entry-prompt { max-width: 78vw; line-height: 1.6; }
+}
