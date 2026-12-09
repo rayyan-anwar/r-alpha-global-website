@@ -21,17 +21,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Report dependency audit findings
+        run: npm ci --no-audit --no-fund
+      - name: Enforce dependency security audit
         run: |
           npm audit --json > npm-audit.json || true
-          node -e 'const a=require("./npm-audit.json"); const v=a.metadata?.vulnerabilities||{}; console.log(`npm audit: ${v.total||0} total (critical ${v.critical||0}, high ${v.high||0}, moderate ${v.moderate||0}, low ${v.low||0})`); for (const [name,item] of Object.entries(a.vulnerabilities||{})) console.log(`${item.severity}: ${name} ${item.range}; fixAvailable=${JSON.stringify(item.fixAvailable??false)}`)'
+          node -e 'const a=require("./npm-audit.json"); const v=a.metadata?.vulnerabilities||{}; console.log(`npm audit: ${v.total||0} total (critical ${v.critical||0}, high ${v.high||0}, moderate ${v.moderate||0}, low ${v.low||0})`); for (const [name,item] of Object.entries(a.vulnerabilities||{})) console.log(`${item.severity}: ${name} ${item.range}; fixAvailable=${JSON.stringify(item.fixAvailable??false)}`); if ((v.critical||0)+(v.high||0)>0) process.exit(1)'
       - name: Lint
         run: npm run lint
       - name: Verify internal routes and venture profiles
@@ -66,9 +66,9 @@ jobs:
         working-directory: backend
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -100,13 +100,13 @@ jobs:
             browser: chromium
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
       - name: Install application dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build production website
         run: npm run build
       - name: Install only the required browser
