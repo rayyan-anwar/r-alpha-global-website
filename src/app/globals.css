@@ -2767,7 +2767,7 @@ body { padding-bottom:76px; }
 .infinity-brandmark { font-family: Georgia,serif!important; font-size: 1.9em!important; line-height: .8!important; font-weight: 400!important; letter-spacing: -.1em!important; }
 .brandmark.infinity-brandmark { display:grid; place-items:center; min-width:48px; }
 .global-mark.infinity-brandmark { display:grid; place-items:center; font-size:34px!important; }
-:where(.card-icon,.software-symbol,.signal-symbol,.menubtn,.global-menu,[aria-label]:not([aria-label=""]):has(> svg))::after { content:"∞"!important; font-family:Georgia,serif!important; font-size:1.65em!important; letter-spacing:-.12em; }
+/* Keep the original icon-to-alpha hover animation; infinity is reserved for brand marks. */
 
 /* The entrance is a true fixed overlay: it never changes document flow. */
 .infinity-entry { position:fixed; inset:0; z-index:20000; display:grid; place-items:center; overflow:hidden; isolation:isolate; color:#f5f7ff; background:radial-gradient(ellipse at 50% 48%,#172a50 0%,#080e20 42%,#02040b 100%); opacity:1; transition:opacity .7s ease,visibility .7s ease; }
@@ -2806,43 +2806,24 @@ body { padding-bottom:76px; }
 @media(max-width:700px) { .theme-picker { flex-direction:row!important; } .theme-picker-panel { max-height:min(76dvh,700px)!important; } }
 
 
-/* Fix theme editor stacking: section headings must never cover selectable theme tiles. */
+/* Stable, non-overlapping layers inside the appearance editor. */
 .theme-picker-panel .theme-picker-heading,
 .theme-picker-panel .theme-customizer-heading {
   position: relative !important;
   top: auto !important;
-  z-index: 0 !important;
-  pointer-events: none !important;
+  z-index: 1 !important;
+  pointer-events: auto !important;
 }
-.theme-picker-panel .theme-picker-grid,
-.theme-picker-panel .theme-option,
-.theme-picker-panel .theme-picker-section,
-.theme-picker-panel .theme-customizer {
-  position: relative;
-  z-index: 1;
-}
-.theme-picker-panel .theme-picker-done {
-  position: sticky !important;
-  bottom: 0 !important;
-  z-index: 8 !important;
-}
-
-
-/* Ensure the RGB builder cannot cover preset theme buttons in the appearance panel. */
 .theme-picker-panel .theme-picker-grid,
 .theme-picker-panel .theme-picker-grid .theme-option {
   position: relative !important;
-  z-index: 5 !important;
+  z-index: 2 !important;
 }
+.theme-picker-panel .theme-picker-section,
 .theme-picker-panel .theme-customizer {
   position: relative !important;
-  z-index: 0 !important;
-  pointer-events: none !important;
-}
-.theme-picker-panel .theme-customizer :is(input, button, select, textarea, label, [role="button"], [tabindex]) {
+  z-index: 1 !important;
   pointer-events: auto !important;
-  position: relative;
-  z-index: 6;
 }
 .theme-picker-panel .theme-picker-done {
   position: sticky !important;
