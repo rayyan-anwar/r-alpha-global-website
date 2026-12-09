@@ -2919,3 +2919,21 @@ body { padding-bottom:76px; }
   pointer-events: auto !important;
   touch-action: manipulation;
 }
+
+
+/* WebKit hit-testing: backdrop-filter on each theme tile can create a
+   composited layer that intercepts pointer events inside the scrolling modal. */
+.theme-picker-panel.theme-editor-panel .theme-picker-grid .theme-option {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-grid .theme-option > * {
+  pointer-events: none;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-grid {
+  isolation: isolate !important;
+  transform: none !important;
+}
