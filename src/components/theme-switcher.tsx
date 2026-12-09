@@ -407,7 +407,7 @@ export default function ThemeSwitcher() {
                 <label className="theme-gradient-angle">Angle <b>{backgroundGradient.angle}°</b><input type="range" min="0" max="360" step="5" value={backgroundGradient.angle} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, angle: Number(event.target.value) })} /></label>
               </div>
               <div className="theme-gradient-preview" style={{ background: `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` }}>Gradient preview</div>
-              <div className="theme-preview-modes" aria-label="Live preview size">{(["desktop", "tablet", "mobile"] as const).map((mode) => <button key={mode} type="button" className={previewMode === mode ? "active" : ""} aria-pressed={previewMode === mode} onClick={() => setPreviewMode(mode)}>{mode[0].toUpperCase() + mode.slice(1)}</button>)}</div>
+              <div className="theme-live-page-status"><span className="theme-live-dot" /> LIVE PAGE PREVIEW <small>Changes are applied directly to the page behind this editor.</small></div>
               <div className="theme-gradient-live-preview" data-preview={previewMode} data-effect={effectMode} data-glass={glassMode} style={{ background: `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})`, color: effectColour, fontSize: `${effectSize / 100}rem` }}>
                 <span className="gradient-preview-particle particle-one" aria-hidden="true" />
                 <span className="gradient-preview-particle particle-two" aria-hidden="true" />
