@@ -2843,15 +2843,54 @@ body { padding-bottom:76px; }
 }
 
 
-/* WebKit-safe fixed action: the full-screen editor's Done control must stay reachable without nested sticky scrolling. */
-.theme-picker-panel.theme-editor-panel { padding-bottom: 96px !important; }
-.theme-picker-panel.theme-editor-panel .theme-picker-done {
-  position: fixed !important;
-  inset: auto 22px max(16px, env(safe-area-inset-bottom)) 22px !important;
-  width: auto !important;
-  z-index: 10001 !important;
+
+
+/* One scroll region with a dedicated, always-visible Done footer. */
+.theme-picker-panel.theme-editor-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  padding: 0 22px !important;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-heading {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  top: auto !important;
+  z-index: 2 !important;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-scroll-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 18px;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-footer {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 10 !important;
+  padding: 10px 0 max(12px, env(safe-area-inset-bottom)) !important;
+  background: var(--theme-panel, var(--panel, #111827));
+  border-top: 1px solid var(--theme-line);
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-footer .theme-picker-done {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  min-height: 48px !important;
   margin: 0 !important;
+  z-index: 11 !important;
 }
 @media (max-width: 760px) {
-  .theme-picker-panel.theme-editor-panel .theme-picker-done { left: 14px !important; right: 14px !important; }
+  .theme-picker-panel.theme-editor-panel { padding-left: 14px !important; padding-right: 14px !important; }
 }
