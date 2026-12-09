@@ -3,6 +3,19 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "09 December 2026",
+    dateTime: "2026-12-09",
+    label: "CACE public early release",
+    title: "CACE browser access and local dashboard package added to the venture profile",
+    details: [
+      "Published direct links to the CACE browser experience, source ZIP and GitHub repository from the public venture profile.",
+      "Documented the browser-visible analysis and CPU/WebGPU benchmark scope separately from the optional local Python dashboard, including CPU-first operation and CUDA limitations.",
+      "Added explicit notes about unsigned Windows packaging, local report handling and the remaining need for physical-device validation.",
+      "The main-branch commit passed frontend lint, route verification, type checking and production build, backend tests and migration verification, and Chromium desktop/mobile, Firefox desktop and WebKit desktop browser and accessibility checks.",
+      "The matching Vercel production deployment reached READY."
+    ],
+  },
+  {
     date: "08 December 2026",
     dateTime: "2026-12-08",
     label: "Venture profiles and interaction quality",
@@ -116,7 +129,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 08 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 09 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
