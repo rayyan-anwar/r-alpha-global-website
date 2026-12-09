@@ -149,6 +149,7 @@ function applyBackgroundGradient(gradient: BackgroundGradient, baseBackground: s
 export default function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>("midnight");
   const [open, setOpen] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(true);
   const [depth, setDepth] = useState(false);
   const [globe, setGlobe] = useState<GlobeSettings>(defaultGlobeSettings);
   const [font, setFont] = useState<FontId>("dm-sans");
@@ -231,6 +232,23 @@ export default function ThemeSwitcher() {
       if (stored) setSavedPalettes(JSON.parse(stored));
     } catch { /* Ignore invalid local theme data and keep the default palette. */ }
   }, []);
+
+  useEffect(() => {
+    if (open) { setControlsVisible(true); return; }
+    let hideTimer: number | undefined;
+    const reveal = () => {
+      setControlsVisible(true);
+      if (hideTimer !== undefined) window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => setControlsVisible(false), 2600);
+    };
+    reveal();
+    const events: (keyof WindowEventMap)[] = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart", "focus"];
+    events.forEach((eventName) => window.addEventListener(eventName, reveal, { passive: true }));
+    return () => {
+      if (hideTimer !== undefined) window.clearTimeout(hideTimer);
+      events.forEach((eventName) => window.removeEventListener(eventName, reveal));
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -358,7 +376,7 @@ export default function ThemeSwitcher() {
   const rgb = hexToRgb(palette[activeColour]);
 
   return (
-    <div className="theme-picker">
+    <div className={controlsVisible || open ? "theme-picker is-visible" : "theme-picker is-idle"} onMouseEnter={() => setControlsVisible(true)} onFocusCapture={() => setControlsVisible(true)}>
       <button className={depth ? "global-depth-toggle active" : "global-depth-toggle"} type="button" aria-label="Toggle 3D effects" aria-pressed={depth} onClick={toggleDepth}>
         <Box size={15} /> <span>3D</span>
       </button>
