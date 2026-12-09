@@ -2894,3 +2894,28 @@ body { padding-bottom:76px; }
 @media (max-width: 760px) {
   .theme-picker-panel.theme-editor-panel { padding-left: 14px !important; padding-right: 14px !important; }
 }
+
+
+/* WebKit-safe hit testing for the fixed Style editor footer. */
+.theme-picker-panel.theme-editor-panel {
+  isolation: isolate !important;
+  pointer-events: auto !important;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-scroll-content {
+  position: relative !important;
+  z-index: 1 !important;
+  scroll-behavior: auto !important;
+  pointer-events: auto !important;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-footer {
+  position: relative !important;
+  z-index: 20 !important;
+  isolation: isolate !important;
+  pointer-events: auto !important;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-footer .theme-picker-done {
+  position: relative !important;
+  z-index: 21 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
