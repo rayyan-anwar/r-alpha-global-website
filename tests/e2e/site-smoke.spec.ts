@@ -89,7 +89,8 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    await page.getByRole("button", { name: "Enter R-Alpha" }).click();
+    await expect(page.getByRole("button", { name: /R-ALPHA.*TAP THE INFINITY TO ENTER/i })).toBeVisible();
+    await page.locator(".infinity-entry-core").click();
     await expect(page.getByRole("dialog", { name: "Enter the R-Alpha universe" })).toBeHidden();
     const controls = page.locator(".theme-picker");
     const feedback = page.locator(".feedback-float");
