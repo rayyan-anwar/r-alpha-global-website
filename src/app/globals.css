@@ -3031,11 +3031,11 @@ body { padding-bottom:76px; }
 }
 .theme-picker.is-idle:not(:hover):not(:focus-within) {
   opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  /* Keep the small fixed hit area active so the first tap works while hidden. */
+  pointer-events: auto;
   transform: translate3d(0,14px,0) scale(.96);
 }
-.theme-picker.is-visible { opacity: 1; visibility: visible; pointer-events: auto; }
+.theme-picker.is-visible { opacity: 1; pointer-events: auto; }
 .theme-picker > .global-depth-toggle,
 .theme-picker > .theme-picker-trigger {
   display: inline-flex !important;
