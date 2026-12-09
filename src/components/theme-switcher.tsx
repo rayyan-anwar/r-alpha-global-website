@@ -282,7 +282,7 @@ export default function ThemeSwitcher() {
     applyBackgroundGradient(next, palette.background);
   }
   function chooseTheme(next: ThemeId) {
-    remember(); setTheme(next); setCustomMode(false);
+    remember(); setTheme(next); setCustomMode(false); setOpen(true);
     document.documentElement.dataset.customTheme = "off";
     setBackgroundGradient(defaultGradient);
     window.localStorage.removeItem("ralpha-background-gradient");
