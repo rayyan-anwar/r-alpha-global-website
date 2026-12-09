@@ -166,7 +166,7 @@ export default function ThemeSwitcher() {
   const [effectGradientEnd, setEffectGradientEnd] = useState("#7c9cff");
   const [effectSize, setEffectSize] = useState(100);
   const [elementStyle, setElementStyle] = useState<ElementStyle>(defaultElementStyle);
-  const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
+  const previewMode: PreviewMode = "desktop";
   const [history, setHistory] = useState<EditorSnapshot[]>([]);
   const [future, setFuture] = useState<EditorSnapshot[]>([]);
   const [highContrast, setHighContrast] = useState(true);
