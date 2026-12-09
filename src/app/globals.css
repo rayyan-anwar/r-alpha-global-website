@@ -2819,11 +2819,22 @@ body { padding-bottom:76px; }
   position: relative !important;
   z-index: 2 !important;
 }
-.theme-picker-panel .theme-picker-section,
-.theme-picker-panel .theme-customizer {
+/* Keep the preset section above the following customizer section in the
+   parent stacking context. Child z-index values cannot escape that context. */
+.theme-picker-panel > .theme-picker-section {
+  position: relative !important;
+  z-index: 3 !important;
+  pointer-events: auto !important;
+}
+.theme-picker-panel > .theme-customizer {
   position: relative !important;
   z-index: 1 !important;
   pointer-events: auto !important;
+}
+.theme-picker-panel .theme-customizer-heading {
+  position: relative !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
 }
 .theme-picker-panel .theme-picker-done {
   position: sticky !important;
