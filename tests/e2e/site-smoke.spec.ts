@@ -9,6 +9,20 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
   }
 });
 
+
+test("the infinity mark remains visible in the primary brand after the intro", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".infinity-entry-symbol")).toBeVisible();
+  await page.locator(".infinity-entry-core").click();
+  await expect(page.getByRole("dialog", { name: "Enter the R-Alpha universe" })).toBeHidden();
+  await expect(page.locator(".home-page .infinity-brand-symbol")).toBeVisible();
+  await expect(page.locator(".home-page .infinity-brand-symbol")).toHaveCount(1);
+
+  await page.goto("/technology");
+  await expect(page.locator(".global-nav .infinity-brand-symbol")).toBeVisible();
+  await expect(page.locator(".global-nav .infinity-brand-symbol")).toHaveCount(1);
+});
+
 test("mobile layout has no horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
