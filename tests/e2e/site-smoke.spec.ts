@@ -1,12 +1,11 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("homepage renders core navigation and venture links", async ({ page }) => {
+test("homepage links to its dedicated section pages", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /ecosystem/i }).first()).toBeVisible();
-  for (const slug of ["aivora", "fortis", "botforge", "fortisni", "cooksy", "vayro", "r-trade", "r-alpha-ayurveda"]) {
-    await expect(page.locator('a[href="/ventures/' + slug + '"]').first()).toBeAttached();
+  for (const path of ["/technology", "/innovation-labs", "/research", "/business", "/ecosystem", "/software", "/careers", "/contact", "/about"]) {
+    await expect(page.locator(`a[href="${path}"]`).first()).toBeAttached();
   }
 });
 
@@ -75,7 +74,10 @@ test("glassmorphism is visibly enabled on navigation and content cards", async (
   });
   expect(nav.blur).toContain("blur(");
   expect(nav.background).not.toBe("rgba(0, 0, 0, 0)");
-  const card = await page.locator(".venture").first().evaluate((element) => getComputedStyle(element).backdropFilter);
+  const card = await page.locator(".home-destination").first().evaluate((element) => {
+    const style = getComputedStyle(element);
+    return style.backdropFilter || style.getPropertyValue("-webkit-backdrop-filter");
+  });
   expect(card).toContain("blur(");
 
   await page.setViewportSize({ width: 390, height: 844 });
