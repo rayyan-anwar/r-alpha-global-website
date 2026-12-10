@@ -3086,3 +3086,10 @@ body { padding-bottom:76px; }
   .home-destination-grid { grid-template-columns: 1fr; }
   .home-destination { min-height: 190px; }
 }
+
+
+/* Homepage destination cards use the same visible glass treatment as the navigation. */
+.home-destination {
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+}
