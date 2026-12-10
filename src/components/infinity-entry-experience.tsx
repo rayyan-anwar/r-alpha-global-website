@@ -9,14 +9,12 @@ export default function InfinityEntryExperience() {
   function enter() {
     if (entering) return;
     setEntering(true);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => setVisible(false), reducedMotion ? 80 : 1900);
   }
 
   if (!visible) return null;
 
   return (
-    <div className={entering ? "infinity-entry is-entering" : "infinity-entry"} role="dialog" aria-modal="true" aria-label="Enter the R-Alpha universe">
+    <div className={entering ? "infinity-entry is-entering" : "infinity-entry"} role="dialog" aria-modal="true" aria-label="Enter the R-Alpha universe" onAnimationEnd={(event) => { if (event.animationName === "infinity-entry-collapse") setVisible(false); }}>
       <div className="infinity-entry-stars" aria-hidden="true" />
       <div className="infinity-entry-nebula" aria-hidden="true" />
       <button className="infinity-entry-core" type="button" onClick={enter} disabled={entering}>
