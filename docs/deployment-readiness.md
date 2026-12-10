@@ -1,6 +1,17 @@
 # Deployment readiness
 
-This repository is not production-deployed. Complete and verify every item before exposing it publicly.
+## Current deployment snapshot (10 December 2026)
+
+The public frontend is deployed on Vercel, the FastAPI API is deployed on Render, and the Neon production branch contains the application schema and Alembic migration record.
+
+- Frontend: https://r-alpha-global-website.vercel.app
+- API: https://r-alpha-api.onrender.com
+- Database: Neon project `r-alpha-website`, branch `production`
+- Vercel same-origin proxy: enabled and configured to target the Render API.
+- Render API environment-variable names for the production settings and secrets are present; values have not been exposed in this document.
+- No administrator user exists yet. First-admin bootstrap is a required release step.
+- SMTP notification credentials are not configured.
+- This is a live deployment, not a completed production security or operational sign-off.
 
 ## Local backend
 
@@ -21,34 +32,40 @@ This repository is not production-deployed. Complete and verify every item befor
 - Database-backed administrator sessions, expiry checks, revocation and audit events.
 - Exact-origin CORS configuration, baseline security response headers, request correlation IDs, server timing headers, private admin/auth API no-store headers, and database-backed readiness checks.
 
-## Authentication and CSRF verification still required
+## Required live verification
 
-The cookie-session and CSRF mechanisms are implemented in the application code, but deployment-level verification remains outstanding. Test login cookie attributes, CSRF token issuance/rotation, rejection of missing or invalid CSRF headers, exact Origin behavior, logout cookie deletion, session expiry/revocation, and the real frontend/API SameSite relationship in staging. Confirm all browser mutation routes are covered and that no sensitive token is exposed in response bodies or logs.
+The mechanisms below are implemented in source but must be verified against the actual Vercel/Render/Neon deployment:
 
-## Container configuration
+- API `/health` and database-backed `/ready` return expected status.
+- Configure Render's health-check path to `/ready`.
+- Confirm exact backend `ALLOWED_ORIGINS` value matches `https://r-alpha-global-website.vercel.app`.
+- Verify login cookie Secure, HttpOnly, SameSite and Path attributes.
+- Verify CSRF token issuance/rotation and rejection of missing or invalid CSRF headers.
+- Verify exact Origin behavior, logout cookie deletion, session expiry/revocation and MFA recovery.
+- Verify all browser mutation routes are covered and no sensitive token is exposed in response bodies or logs.
+- Verify contact submission through the same-origin Vercel proxy and inbox access after admin bootstrap.
 
-Docker Compose and the backend environment example document the required MFA encryption key. Losing this key makes existing encrypted TOTP seeds undecryptable, so store it in a managed secret store and include it in the protected recovery procedure.
+## Administrator bootstrap
 
-## Backup and recovery preparation
+No production administrator account currently exists. After verifying database readiness, run the existing `backend/scripts/bootstrap_admin.py` once using a unique email and password supplied through the Render protected shell/environment. Do not place credentials in GitHub Actions logs, source files, screenshots or chat. Sign in, enroll MFA immediately, store recovery codes securely, and verify session revocation.
 
-Local PostgreSQL custom-format backup and guarded restore scripts are available in `backend/scripts/`. Follow [the backup and recovery runbook](./backup-recovery.md). The backup script supports optional S3 upload when AWS CLI credentials and `AWS_S3_URI` are configured. This does not provision bucket security, retention, scheduling or alerting, and no off-site restore drill has been verified.
+## Contact and email notifications
 
-## Deployment smoke testing
+The contact endpoint commits an inquiry to PostgreSQL first. If SMTP is configured, it then sends a notification. SMTP credentials are currently absent, so inquiries may be stored but email notification is unavailable. Verify a controlled form submission and admin inbox visibility before claiming the end-to-end workflow is accepted.
 
-Use the [production smoke-test checklist](./production-smoke-test.md) in staging and again after deployment. Record the commit, environment, results and unresolved findings; a passing CI run alone is not deployment sign-off.
+## Container configuration and operations
 
-## Production gates
-
-- Set `APP_ENV=production`, unique JWT and valid Fernet MFA encryption secrets, and exact HTTPS frontend origins. Production startup rejects unsafe development settings.
-- Put the API behind a TLS-terminating reverse proxy; do not expose the database port. Configure trusted proxy handling before relying on client IP limits.
-- Verify `SESSION_COOKIE_SECURE=true` and the appropriate SameSite value against the real frontend/API site relationship.
-- Decide whether PostgreSQL throttling is sufficient for the deployment topology or replace it with a shared Redis limiter for multi-region/multi-database deployments.
-- Configure scheduled managed backups, private/versioned off-site storage, retention, alerting and isolated restore drills.
+- Put the API behind a TLS-terminating reverse proxy; do not expose the database port.
+- Configure trusted proxy handling only for known proxy hops.
+- Decide whether PostgreSQL throttling is sufficient for the deployment topology or replace it with a shared Redis limiter for multi-instance/multi-region deployments.
+- Configure scheduled managed backups, retention, private off-site storage, alerting and isolated restore drills.
 - Add security monitoring, alerting, log retention and incident response.
-- Complete dependency and container vulnerability scans, end-to-end tests, privacy/legal review and independent security review.
-- For Media Library production use, configure private object storage, malware scanning/quarantine, lifecycle cleanup, access logging and restore coverage; do not expose the development local-storage directory.
-- Do not create a public admin account with a shared or committed password.
+- Complete dependency and container vulnerability scans, privacy/legal review and independent security review.
 
-## Current limitations
+## Media library
 
-The Admin UI is an active development CMS, not a production-certified service. The Media Library upload flow is implemented for development with private local filesystem storage, role checks, a 10 MB limit, file-signature validation, metadata updates, protected delivery and soft deletion. This local adapter is not a production object-storage solution. Before production, add a private S3-compatible storage adapter, malware scanning/quarantine, lifecycle cleanup and storage monitoring. Production monitoring, tested off-site backup restoration, trusted-proxy configuration, staging verification of cookie/CSRF behavior and independent security review remain outstanding. Docker health checks and passing CI do not replace deployment verification.
+The current media adapter uses private local filesystem storage for development. Do not expose it as production object storage or enable public production uploads on ephemeral host storage. Before production use, add a private S3-compatible storage adapter, malware scanning/quarantine, lifecycle cleanup, access logging and storage monitoring.
+
+## Release rule
+
+A passing CI run and READY Vercel deployment prove that the tested commit built and deployed. They do not prove admin bootstrap, live API acceptance, backup recovery, security, privacy, accessibility or production readiness. Record the exact commit, environment, operator, test evidence, unresolved findings and rollback plan before sign-off.
