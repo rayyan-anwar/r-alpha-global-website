@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
@@ -14,6 +15,15 @@ from app.schemas.media import MediaMetadataUpdate
 router = APIRouter(prefix="/admin/media", tags=["admin media"])
 MEDIA_ROLES = ("super_admin", "website_admin", "media_admin")
 CHUNK_SIZE = 1024 * 1024
+
+
+def ensure_media_upload_storage_ready() -> None:
+    """Fail closed in production until durable private object storage is configured."""
+    if os.getenv("APP_ENV", "development").lower() == "production":
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Media uploads are disabled until private persistent object storage and malware scanning are configured.",
+        )
 
 
 def serialize(asset: MediaAsset) -> dict:
@@ -50,6 +60,7 @@ async def upload_media(
     user: User = Depends(require_roles(*MEDIA_ROLES)),
     db: Session = Depends(get_db),
 ) -> dict:
+    ensure_media_upload_storage_ready()
     filename = sanitize_filename(file.filename)
     if len(alt_text) > 500 or len(caption) > 1000:
         raise HTTPException(status_code=422, detail="Media metadata is too long")
