@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { ventureSlugs, ventureSections } from "@/lib/venture-content";
 
-const routes = ["", "about", "ecosystem", "technology", "innovation-labs", "research", "solutions", "business", "partnerships", "investors", "careers", "news", "media", "contact", "support", "faq", "privacy", "terms", "cookies", "security", "accessibility", "sitemap", "ventures/aivora", "ventures/fortis", "ventures/botforge", "ventures/fortisni", "ventures/cooksy", "ventures/vayro", "ventures/r-trade", "ventures/r-alpha-ayurveda"];
+const routes = ["", "updates", "about", "ecosystem", "technology", "innovation-labs", "research", "solutions", "business", "partnerships", "investors", "careers", "news", "media", "contact", "support", "faq", "privacy", "terms", "cookies", "security", "accessibility", "sitemap", "ventures/aivora", "ventures/fortis", "ventures/botforge", "ventures/fortisni", "ventures/cooksy", "ventures/vayro", "ventures/r-trade", "ventures/r-alpha-ayurveda"];
 
 const ventureRoutes = ventureSlugs.flatMap(slug => [
   "ventures/" + slug,
@@ -22,16 +22,18 @@ function isPublishedEntry(value: unknown): value is PublishedEntry {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!configuredSite) return [];
+  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL || "https://r-alpha-global-website.vercel.app";
 
   let base: string;
   try {
     const siteUrl = new URL(configuredSite);
-    if (siteUrl.protocol !== "https:" && siteUrl.protocol !== "http:") return [];
-    base = siteUrl.origin;
+    if (siteUrl.protocol !== "https:" && siteUrl.protocol !== "http:") {
+      base = "https://r-alpha-global-website.vercel.app";
+    } else {
+      base = siteUrl.origin;
+    }
   } catch {
-    return [];
+    base = "https://r-alpha-global-website.vercel.app";
   }
 
   // Static pages intentionally omit lastModified: generating the sitemap is
