@@ -22,7 +22,8 @@ test("the infinity mark remains visible in the primary brand after the intro", a
 
   await page.goto("/technology");
   await expect(page.locator(".infinity-entry-symbol")).toHaveText("♾️");
-  await expect(page.locator(".infinity-entry")).toBeHidden({ timeout: 6000 });
+  await page.getByRole("button", { name: "Enter the R-Alpha website" }).click();
+  await expect(page.locator(".infinity-entry")).toBeHidden({ timeout: 3000 });
   const sectionMark = page.locator(".global-nav .infinity-brand-glyph");
   await expect(sectionMark).toBeVisible();
   await expect(sectionMark).toHaveText("♾️");
