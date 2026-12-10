@@ -13,7 +13,8 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
 test("the infinity mark remains visible in the primary brand after the intro", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".infinity-entry-symbol")).toHaveText("♾️");
-  await expect(page.locator(".infinity-entry")).toBeHidden({ timeout: 6000 });
+  await page.getByRole("button", { name: "Enter the R-Alpha website" }).click();
+  await expect(page.locator(".infinity-entry")).toBeHidden({ timeout: 3000 });
   const homeMark = page.locator(".home-page .infinity-brand-glyph");
   await expect(homeMark).toBeVisible();
   await expect(homeMark).toHaveText("♾️");
@@ -44,6 +45,7 @@ test("primary pages pass automated accessibility scan", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of ["/", "/ecosystem", "/about", "/contact", "/accessibility"]) {
     await page.goto(path);
+    await page.getByRole("button", { name: "Enter the R-Alpha website" }).click();
     // Wait for visible scroll-reveal transitions on every route; not all pages use #main-content.
     await page.waitForFunction(() =>
       [...document.querySelectorAll(".motion-reveal.motion-visible")].every(
@@ -112,7 +114,8 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await page.setViewportSize(viewport);
     await page.goto("/");
     await expect(page.locator(".infinity-entry-symbol")).toHaveText("♾️");
-    await expect(page.locator(".infinity-entry")).toBeHidden({ timeout: 6000 });
+    await page.getByRole("button", { name: "Enter the R-Alpha website" }).click();
+    await expect(page.locator(".infinity-entry")).toBeHidden({ timeout: 3000 });
     const controls = page.locator(".theme-picker");
     const feedback = page.locator(".feedback-float");
     await expect(controls).toBeVisible();
