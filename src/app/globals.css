@@ -3059,3 +3059,30 @@ body { padding-bottom:76px; }
 @media (prefers-reduced-motion: reduce) {
   .theme-picker, .theme-picker.is-idle { transition: none !important; }
 }
+
+
+/* Focused homepage directory: navigation leads to independent route pages. */
+.home-page > .nav { position: relative; z-index: 20; }
+.home-page > .nav .brand { text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: .16em; }
+.home-page > .nav .brand small { display: block; margin-top: 5px; color: var(--muted); font-size: 8px; letter-spacing: .2em; }
+.home-page > .nav nav { display: flex; align-items: center; gap: clamp(10px,1.35vw,22px); }
+.home-page > .nav nav a { color: var(--muted); text-decoration: none; font-size: 11px; white-space: nowrap; }
+.home-page > .nav nav a:hover { color: var(--text); }
+.home-intro { padding-bottom: 70px; }
+.home-directory { padding-top: 90px; padding-bottom: 110px; }
+.home-destination-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin-top: 42px; }
+.home-destination { min-height: 230px; display: flex; flex-direction: column; align-items: flex-start; padding: 25px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb,var(--panel,#101827) 78%,transparent); color: var(--text); text-decoration: none; transition: transform .25s ease,border-color .25s ease,background .25s ease; }
+.home-destination:hover { transform: translateY(-5px); border-color: var(--accent,#c8a96a); background: color-mix(in srgb,var(--panel,#101827) 92%,transparent); }
+.home-destination-index { align-self: flex-end; margin-bottom: 20px; color: var(--muted); font-size: 10px; letter-spacing: .14em; }
+.home-destination > svg { color: var(--accent,#c8a96a); }
+.home-destination h3 { margin: 20px 0 8px; font-size: 20px; }
+.home-destination p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.home-destination-link { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 22px; font-size: 11px; font-weight: 700; }
+@media (max-width: 1050px) { .home-destination-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 760px) {
+  .home-page > .nav { align-items: flex-start; flex-wrap: wrap; }
+  .home-page > .nav nav { order: 3; width: 100%; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding: 12px 0; }
+  .home-page > .nav .nav-cta { margin-left: auto; }
+  .home-destination-grid { grid-template-columns: 1fr; }
+  .home-destination { min-height: 190px; }
+}
