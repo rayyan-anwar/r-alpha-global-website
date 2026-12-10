@@ -1,15 +1,18 @@
 import type { MetadataRoute } from "next";
 
-function getPublicSiteUrl(): string | undefined {
-  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!configuredSite) return undefined;
+const DEFAULT_PUBLIC_SITE_URL = "https://r-alpha-global-website.vercel.app";
+
+function getPublicSiteUrl(): string {
+  const configuredSite = process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_PUBLIC_SITE_URL;
 
   try {
     const siteUrl = new URL(configuredSite);
-    if (siteUrl.protocol !== "https:" && siteUrl.protocol !== "http:") return undefined;
+    if (siteUrl.protocol !== "https:" && siteUrl.protocol !== "http:") {
+      return DEFAULT_PUBLIC_SITE_URL;
+    }
     return siteUrl.origin;
   } catch {
-    return undefined;
+    return DEFAULT_PUBLIC_SITE_URL;
   }
 }
 
@@ -19,6 +22,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       { userAgent: "*", allow: "/", disallow: ["/admin", "/api"] },
     ],
-    ...(base ? { sitemap: base + "/sitemap.xml" } : {}),
+    sitemap: base + "/sitemap.xml",
   };
 }
