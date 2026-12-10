@@ -42,6 +42,8 @@ test("mobile layout has no horizontal overflow", async ({ page }) => {
 });
 
 test("primary pages pass automated accessibility scan", async ({ page }) => {
+  // WebKit is slower when Axe audits five fully rendered routes in one test.
+  test.setTimeout(90_000);
   // Audit the fully rendered reduced-motion state; off-screen reveal elements otherwise remain translucent.
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of ["/", "/ecosystem", "/about", "/contact", "/accessibility"]) {
