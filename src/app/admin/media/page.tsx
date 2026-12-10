@@ -36,7 +36,8 @@ export default function MediaAdmin() {
   const [altText, setAltText] = useState("");
   const [caption, setCaption] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
-  const canUpload = ["super_admin", "website_admin", "media_admin"].includes(user?.role ?? "");
+  const storageUploadsEnabled = process.env.NEXT_PUBLIC_MEDIA_UPLOADS_ENABLED === "true";
+  const canUpload = storageUploadsEnabled && ["super_admin", "website_admin", "media_admin"].includes(user?.role ?? "");
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -60,7 +61,7 @@ export default function MediaAdmin() {
   }, [items, query]);
 
   async function upload() {
-    if (!file) return;
+    if (!file || !canUpload) return;
     setBusy(true); setError(""); setNotice("");
     try {
       const form = new FormData();
@@ -108,12 +109,12 @@ export default function MediaAdmin() {
       <div className="profile-kicker">ADMIN · ASSET MANAGEMENT</div>
       <h1>Media library.</h1>
       <p className="profile-intro">Upload and manage approved brand images and documents. Files are private and require an authorized admin session to preview.</p>
-      <div className="admin-warning" role="status">Development storage only. Maximum 10 MB. Accepted formats: JPEG, PNG, WebP and PDF. SVG and HTML are not accepted.</div>
+      {!storageUploadsEnabled && <div className="admin-warning" role="status">Production uploads are disabled until private persistent object storage, malware scanning and retention controls are configured. Existing stored assets can still be reviewed.</div>}
       {error && <p role="alert" className="admin-warning">{error}</p>}
       {notice && <p role="status" className="profile-note">{notice}</p>}
       <section className="admin-card" aria-labelledby="upload-heading">
         <h2 id="upload-heading"><UploadCloud size={20}/> Upload an asset</h2>
-        {!canUpload ? <p>Your role can view assets but cannot upload, edit or delete them.</p> : <>
+        {!storageUploadsEnabled ? <p>Uploads are temporarily disabled while production storage safeguards are prepared.</p> : !canUpload ? <p>Your role can view assets but cannot upload, edit or delete them.</p> : <>
           <label htmlFor="media-file">Choose file</label>
           <input id="media-file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" onChange={(event: ChangeEvent<HTMLInputElement>) => setFile(event.target.files?.[0] ?? null)}/>
           <label htmlFor="media-alt">Alternative text</label>
