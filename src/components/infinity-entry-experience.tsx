@@ -7,8 +7,10 @@ export default function InfinityEntryExperience() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(true);
   const [entering, setEntering] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
 
   useEffect(() => {
+    setLastPathname(pathname);
     setVisible(true);
     setEntering(false);
 
@@ -21,7 +23,7 @@ export default function InfinityEntryExperience() {
     };
   }, [pathname]);
 
-  if (!visible) return null;
+  // Render the overlay immediately on a route change, before the effect runs.\n  if (!visible && pathname === lastPathname) return null;
 
   return (
     <div
