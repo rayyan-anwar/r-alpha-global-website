@@ -1,33 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export default function InfinityEntryExperience() {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(true);
   const [entering, setEntering] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
 
-  function enter() {
-    if (entering) return;
-    setEntering(true);
-    // WebKit can occasionally omit animationend for a visibility-changing overlay.
-    // Keep the intro from trapping visitors if that event is missed.
-    window.setTimeout(() => setVisible(false), 2100);
-  }
+  useEffect(() => {
+    setLastPathname(pathname);
+    setVisible(true);
+    setEntering(false);
 
-  if (!visible) return null;
+    // Begin the exit animation, then remove the overlay after it completes.
+    const start = window.setTimeout(() => setEntering(true), 40);
+    const finish = window.setTimeout(() => setVisible(false), 2200);
+
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(finish);
+    };
+  }, [pathname]);
+
+  // Re-render the overlay immediately on route changes, even before the effect runs.
+  if (!visible && pathname === lastPathname) return null;
 
   return (
-    <div className={entering ? "infinity-entry is-entering" : "infinity-entry"} role="dialog" aria-modal="true" aria-label="Enter the R-Alpha universe" onAnimationEnd={(event) => { if (event.animationName === "infinity-entry-collapse") setVisible(false); }}>
+    <div
+      className={entering ? "infinity-entry is-entering" : "infinity-entry"}
+      role="status"
+      aria-label="R-Alpha infinity introduction"
+    >
       <div className="infinity-entry-stars" aria-hidden="true" />
       <div className="infinity-entry-nebula" aria-hidden="true" />
-      <button className="infinity-entry-core" type="button" onClick={enter} disabled={entering}>
-        <svg className="infinity-entry-symbol" viewBox="0 0 320 160" role="img" aria-label="Infinity symbol" focusable="false">
-          <path d="M160 80 C125 25 95 25 65 80 C35 135 5 135 5 80 C5 25 35 25 65 80 C95 135 125 135 160 80 C195 25 225 25 255 80 C285 135 315 135 315 80 C315 25 285 25 255 80 C225 135 195 135 160 80" />
-        </svg>
+      <div className="infinity-entry-core">
+        <span className="infinity-entry-symbol" role="img" aria-label="Infinity">♾️</span>
         <span className="infinity-entry-wordmark">R-ALPHA</span>
-        <span className="infinity-entry-prompt">{entering ? "TRAVELLING THROUGH THE UNIVERSE" : "TAP THE INFINITY TO ENTER"}</span>
-      </button>
-      <span className="infinity-entry-caption">ENGINEERING TOMORROW · CREATING POSSIBILITIES</span>
+        <span className="infinity-entry-prompt">ENGINEERING TOMORROW · CREATING POSSIBILITIES</span>
+      </div>
+      <span className="infinity-entry-caption">INNOVATE · BUILD · GROW</span>
     </div>
   );
 }

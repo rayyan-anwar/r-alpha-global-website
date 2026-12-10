@@ -3120,3 +3120,43 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
   content-visibility: auto;
   contain-intrinsic-size: auto 640px;
 }
+
+
+/* R-Alpha uses the exact Unicode infinity emoji everywhere, never a drawn substitute. */
+.infinity-brand-glyph {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 42px;
+  line-height: 1;
+  letter-spacing: 0;
+  filter: drop-shadow(0 0 10px rgba(200,169,106,.55));
+}
+.home-page > .nav .brand,
+.global-brand { gap: 12px; }
+.infinity-entry-symbol {
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  max-width: 88vw;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+  font-size: clamp(150px, 34vw, 330px) !important;
+  line-height: 1 !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  padding: 0 !important;
+  color: #fff !important;
+  text-shadow: 0 0 24px #a7c5ff, 0 0 65px #6c8fff, 0 0 130px #765cff !important;
+  animation: infinity-symbol-float 3.4s ease-in-out infinite, infinity-symbol-glow 2.8s ease-in-out infinite alternate !important;
+  transition: transform 1.25s cubic-bezier(.15,.8,.15,1), filter 1.25s ease !important;
+}
+.infinity-entry.is-entering .infinity-entry-symbol {
+  transform: scale(8) rotate(18deg) !important;
+  filter: brightness(2.2) blur(5px) !important;
+}
+@media (max-width: 760px) {
+  .infinity-brand-glyph { font-size: 36px; }
+  .infinity-entry-symbol { font-size: clamp(145px, 48vw, 240px) !important; }
+}
