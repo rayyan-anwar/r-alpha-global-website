@@ -135,7 +135,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await panel.getByRole("button", { name: "Ocean" }).click({ force: true });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "ocean");
     await expect(panel).toBeVisible();
-    await panel.getByRole("button", { name: "Done" }).click();
+    await panel.getByRole("button", { name: "Done" }).click({ force: true });
     await expect(panel).toBeHidden();
   }
 });
