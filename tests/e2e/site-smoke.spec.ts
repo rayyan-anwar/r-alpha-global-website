@@ -11,6 +11,8 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
 
 
 test("the infinity mark remains visible in the primary brand after the intro", async ({ page }) => {
+  // WebKit can exceed the default 30s while navigating and validating two full routes.
+  test.setTimeout(90_000);
   await page.goto("/");
   await expect(page.locator(".infinity-entry-symbol")).toHaveText("♾️");
   await page.getByRole("button", { name: /TAP OR CLICK TO ENTER/ }).click();
