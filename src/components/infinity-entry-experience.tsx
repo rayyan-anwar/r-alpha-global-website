@@ -9,6 +9,9 @@ export default function InfinityEntryExperience() {
   function enter() {
     if (entering) return;
     setEntering(true);
+    // WebKit can occasionally omit animationend for a visibility-changing overlay.
+    // Keep the intro from trapping visitors if that event is missed.
+    window.setTimeout(() => setVisible(false), 2100);
   }
 
   if (!visible) return null;
