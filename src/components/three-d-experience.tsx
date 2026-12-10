@@ -27,6 +27,13 @@ export default function ThreeDExperience() {
     let cleanup: (() => void) | undefined;
     const host = hostRef.current;
     if (!host) return;
+    const compactScreen = window.matchMedia("(max-width: 760px)").matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    if (compactScreen || reducedMotion || saveData) {
+      host.dataset.webgl = "lightweight";
+      return;
+    }
     let settings = defaults;
     try {
       const saved = window.localStorage.getItem("ralpha-globe-settings");
@@ -38,8 +45,6 @@ export default function ThreeDExperience() {
       settings = { ...defaults, ...next };
     };
     window.addEventListener("ralpha-globe-settings-change", onSettings);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     void import("three").then((THREE) => {
       if (disposed || !host) return;
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
@@ -60,13 +65,13 @@ export default function ThreeDExperience() {
       const keyLight = new THREE.PointLight(0xd9b978, 34, 30); keyLight.position.set(4, 4, 6); scene.add(keyLight);
       const blueLight = new THREE.PointLight(0x4c8fe8, 24, 25); blueLight.position.set(-4, -2, 3); scene.add(blueLight);
       const coreMaterial = new THREE.MeshPhysicalMaterial({ color: 0x172d4d, metalness: .72, roughness: .22, clearcoat: 1, clearcoatRoughness: .16, emissive: 0x173b67, emissiveIntensity: .42, transmission: 0 });
-      const core = new THREE.Mesh(new THREE.SphereGeometry(1.22, 48, 36), coreMaterial);
+      const core = new THREE.Mesh(new THREE.SphereGeometry(1.22, 32, 24), coreMaterial);
       world.add(core);
       const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xc8a96a, wireframe: true, transparent: true, opacity: .32 });
       const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.27, 2), wireMaterial); world.add(wire);
       const rings: InstanceType<typeof THREE.Mesh>[] = [];
       [1.8, 2.18, 2.55].forEach((radius, index) => {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, index === 1 ? .012 : .008, 8, 180), new THREE.MeshBasicMaterial({ color: index === 1 ? 0xc8a96a : 0x78a9e8, transparent: true, opacity: index === 1 ? .72 : .36 }));
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, index === 1 ? .012 : .008, 6, 96), new THREE.MeshBasicMaterial({ color: index === 1 ? 0xc8a96a : 0x78a9e8, transparent: true, opacity: index === 1 ? .72 : .36 }));
         ring.rotation.set(.72 + index * .38, .35 + index * .22, index * .7); world.add(ring); rings.push(ring);
       });
       const nodes = new THREE.Group();
@@ -78,7 +83,7 @@ export default function ThreeDExperience() {
         node.position.set(Math.cos(angle) * radius, Math.sin(angle * 1.7) * 1.65, Math.sin(angle) * 1.1); nodes.add(node);
       }
       world.add(nodes);
-      const particleCount = window.innerWidth < 700 ? 180 : 360;
+      const particleCount = window.innerWidth < 700 ? 72 : 160;
       const particlePositions = new Float32Array(particleCount * 3);
       for (let i = 0; i < particleCount; i += 1) { particlePositions[i * 3] = (Math.random() - .5) * 11; particlePositions[i * 3 + 1] = (Math.random() - .5) * 8; particlePositions[i * 3 + 2] = (Math.random() - .5) * 5; }
       const particleGeometry = new THREE.BufferGeometry(); particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
