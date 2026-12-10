@@ -29,7 +29,7 @@ export default function InfinityEntryExperience() {
         type="button"
         className="infinity-entry-core"
         onClick={enterSite}
-        aria-label="Enter the R-Alpha website"
+        aria-label="♾️ R-ALPHA TAP OR CLICK TO ENTER"
         disabled={entering}
       >
         <span className="infinity-entry-symbol" role="img" aria-label="Infinity">♾️</span>
