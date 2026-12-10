@@ -14,16 +14,18 @@ export default function InfinityEntryExperience() {
     setVisible(true);
     setEntering(false);
 
-    // Every page visit begins with the same exact Unicode infinity glyph.
+    // Begin the exit animation, then remove the overlay after it completes.
     const start = window.setTimeout(() => setEntering(true), 40);
     const finish = window.setTimeout(() => setVisible(false), 2200);
+
     return () => {
       window.clearTimeout(start);
       window.clearTimeout(finish);
     };
   }, [pathname]);
 
-  // Render the overlay immediately on a route change, before the effect runs.\n  if (!visible && pathname === lastPathname) return null;
+  // Re-render the overlay immediately on route changes, even before the effect runs.
+  if (!visible && pathname === lastPathname) return null;
 
   return (
     <div
