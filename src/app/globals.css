@@ -3104,7 +3104,13 @@ body { padding-bottom:76px; }
 
 /* Performance defaults: use local system fonts and avoid expensive global effects. */
 html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
-@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+@media (max-width: 760px) {
+  .home-destination, .theme-picker, .global-nav, .contact-form {
+    -webkit-backdrop-filter: blur(10px) saturate(125%) !important;
+    backdrop-filter: blur(10px) saturate(125%) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
   .home-destination, .theme-picker, .global-nav, .contact-form {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
