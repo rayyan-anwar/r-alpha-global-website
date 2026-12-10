@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { SiteNavigation, SiteFooter } from "@/components/site-navigation";
 import ScrollMotion from "@/components/scroll-motion";
 import FeedbackButton from "@/components/feedback-button";
-import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
 import InteractionSprinkles from "@/components/interaction-sprinkles";
 import LiquidGlassMotion from "@/components/liquid-glass-motion";
 import ThemeSwitcher from "@/components/theme-switcher";
@@ -75,7 +74,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </svg>
         <InfinityEntryExperience />
         <ThemeSwitcher />
-        <ThreeDPageAtmosphere />
         <SiteNavigation />
         <ScrollMotion />
         <LiquidGlassMotion />
