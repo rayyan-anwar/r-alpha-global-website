@@ -3,6 +3,14 @@ from app.main import app
 
 client = TestClient(app)
 
+
+def test_root_endpoint_returns_liveness_for_provider_probes():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+    assert response.json()["readiness"] == "/ready"
+
+
 def test_health_endpoint_returns_ok():
     response = client.get("/health")
     assert response.status_code == 200
@@ -14,9 +22,11 @@ def test_mutating_request_rejects_untrusted_origin():
     assert response.status_code == 403
     assert response.json()["detail"] == "Untrusted request origin"
 
+
 def test_mutating_request_accepts_configured_origin():
     response = client.post("/health", headers={"Origin": "http://localhost:3000"})
     assert response.status_code == 405
+
 
 def test_non_browser_mutating_request_without_origin_reaches_route():
     response = client.post("/health")
@@ -28,7 +38,9 @@ def test_readiness_endpoint_checks_database():
     assert response.status_code == 200
     assert response.json()["status"] == "ready"
 
+
 from app.core.csrf import create_csrf_token
+
 
 def test_cookie_mutation_rejects_missing_csrf_token():
     response = client.post(
@@ -39,6 +51,7 @@ def test_cookie_mutation_rejects_missing_csrf_token():
     assert response.status_code == 403
     assert response.json()["detail"] == "CSRF validation failed"
 
+
 def test_cookie_mutation_accepts_valid_signed_csrf_token():
     token = create_csrf_token()
     response = client.post(
@@ -47,6 +60,7 @@ def test_cookie_mutation_accepts_valid_signed_csrf_token():
         cookies={"ralpha_admin_session": "session-placeholder", "ralpha_csrf": token},
     )
     assert response.status_code == 405
+
 
 def test_cookie_mutation_rejects_tampered_csrf_token():
     token = create_csrf_token()
@@ -57,6 +71,7 @@ def test_cookie_mutation_rejects_tampered_csrf_token():
     )
     assert response.status_code == 403
 
+
 def test_csrf_bootstrap_sets_http_only_cookie_and_returns_header_token():
     response = client.get("/api/auth/csrf")
     assert response.status_code == 200
@@ -66,6 +81,7 @@ def test_csrf_bootstrap_sets_http_only_cookie_and_returns_header_token():
     assert "ralpha_csrf=" in set_cookie
     assert "httponly" in set_cookie.lower()
     assert "path=/api" in set_cookie.lower()
+
 
 def test_csrf_bootstrap_reuses_valid_cookie():
     from app.core.csrf import create_csrf_token
@@ -94,7 +110,6 @@ def test_admin_api_responses_are_not_cacheable():
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     assert response.headers["pragma"] == "no-cache"
-
 
 
 def test_security_headers_are_present_on_public_health_response():
