@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import ThreeDExperience from "@/components/three-d-experience";
 import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users } from "lucide-react";
