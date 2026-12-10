@@ -18,7 +18,7 @@ export default function Home() {
   return (
     <main className="site home-page">
       <header className="nav">
-        <Link className="brand" href="/"><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
+        <Link className="brand" href="/"><svg className="infinity-brand-symbol" viewBox="0 0 320 160" aria-hidden="true" focusable="false"><path d="M160 80 C125 25 95 25 65 80 C35 135 5 135 5 80 C5 25 35 25 65 80 C95 135 125 135 160 80 C195 25 225 25 255 80 C285 135 315 135 315 80 C315 25 285 25 255 80 C225 135 195 135 160 80" /></svg><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
         <nav aria-label="Main navigation">
           {destinations.slice(0, 5).map((item) => <Link key={item.href} href={item.href}>{item.title === "Innovation Labs" ? "Innovation" : item.title}</Link>)}
           <Link href="/careers">Careers</Link>

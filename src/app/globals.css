@@ -3093,3 +3093,11 @@ body { padding-bottom:76px; }
   -webkit-backdrop-filter: blur(16px) saturate(145%);
   backdrop-filter: blur(16px) saturate(145%);
 }
+
+
+/* The infinity mark remains visible in the primary brand after the intro animation closes. */
+.infinity-brand-symbol { display:block; flex:0 0 auto; width:76px; height:38px; overflow:visible; color:#c8a96a; filter:drop-shadow(0 0 9px #c8a96a88); }
+.infinity-brand-symbol path { fill:none; stroke:currentColor; stroke-width:14; stroke-linecap:round; stroke-linejoin:round; }
+.home-page > .nav .brand { gap:14px; }
+.global-brand { gap:14px; }
+@media(max-width:760px) { .infinity-brand-symbol { width:64px; height:32px; } .home-page > .nav .brand,.global-brand { gap:10px; } }
