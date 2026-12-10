@@ -46,6 +46,13 @@ app.include_router(admin_content_router, prefix="/api")
 app.include_router(admin_media_router, prefix="/api")
 app.include_router(public_content_router, prefix="/api")
 
+
+@app.get("/", tags=["system"])
+def root() -> dict[str, str]:
+    """Simple liveness response for provider probes and service discovery."""
+    return {"status": "ok", "service": "r-alpha-website-api", "health": "/health", "readiness": "/ready"}
+
+
 @app.get("/ready", tags=["system"])
 def readiness(db: Session = Depends(get_db)) -> dict[str, str]:
     try:
@@ -53,6 +60,7 @@ def readiness(db: Session = Depends(get_db)) -> dict[str, str]:
     except Exception:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Database unavailable")
     return {"status": "ready", "service": "r-alpha-website-api"}
+
 
 @app.get("/health", tags=["system"])
 def health() -> dict[str, str]:
