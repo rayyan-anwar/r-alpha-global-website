@@ -3160,3 +3160,38 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
   .infinity-brand-glyph { font-size: 36px; }
   .infinity-entry-symbol { font-size: clamp(145px, 48vw, 240px) !important; }
 }
+
+
+/* Animate the actual Unicode infinity glyph, not its surrounding welcome screen. */
+.infinity-entry-symbol {
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform, filter;
+  animation: infinity-glyph-kinetic 6s cubic-bezier(.45,0,.55,1) infinite !important;
+}
+@keyframes infinity-glyph-kinetic {
+  0%, 100% {
+    transform: perspective(900px) rotateX(8deg) rotateY(0deg) scale(1);
+    filter: drop-shadow(0 0 14px rgba(160,195,255,.85)) drop-shadow(0 0 42px rgba(95,125,255,.62));
+  }
+  25% {
+    transform: perspective(900px) rotateX(0deg) rotateY(12deg) scale(1.08);
+    filter: drop-shadow(0 0 24px rgba(190,215,255,.95)) drop-shadow(0 0 64px rgba(115,135,255,.8));
+  }
+  50% {
+    transform: perspective(900px) rotateX(-4deg) rotateY(0deg) scale(1);
+    filter: drop-shadow(0 0 18px rgba(160,195,255,.9)) drop-shadow(0 0 54px rgba(125,95,255,.75));
+  }
+  75% {
+    transform: perspective(900px) rotateX(0deg) rotateY(-12deg) scale(1.08);
+    filter: drop-shadow(0 0 24px rgba(190,215,255,.95)) drop-shadow(0 0 64px rgba(115,135,255,.8));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .infinity-entry-symbol {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+}
