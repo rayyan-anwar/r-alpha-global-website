@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ThreeDExperience from "@/components/three-d-experience";
+import InfinityMark from "@/components/infinity-mark";
 import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users } from "lucide-react";
 
 const destinations = [
@@ -16,7 +17,7 @@ export default function Home() {
   return (
     <main className="site home-page">
       <header className="nav">
-        <Link className="brand" href="/"><span className="infinity-brand-glyph" aria-label="Infinity">♾️</span><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
+        <Link className="brand" href="/"><InfinityMark /><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
         <nav aria-label="Main navigation">
           {destinations.slice(0, 5).map((item) => <Link key={item.href} href={item.href}>{item.title === "Innovation Labs" ? "Innovation" : item.title}</Link>)}
           <Link href="/careers">Careers</Link>
