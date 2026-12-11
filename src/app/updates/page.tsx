@@ -3,6 +3,19 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "10 December 2026",
+    dateTime: "2026-12-10",
+    label: "Admin media safety and release verification",
+    title: "Production media uploads now fail closed until durable storage is configured",
+    details: [
+      "Disabled admin media uploads in production while private persistent object storage and malware scanning remain unconfigured; the endpoint returns HTTP 503 rather than writing uploads to ephemeral application storage.",
+      "Kept the development upload path available and added backend tests for both production fail-closed behaviour and development availability.",
+      "Added coverage for the root API liveness endpoint and verified the media-upload guard with the backend test and migration suite.",
+      "The current main-branch commit passed frontend lint, route verification, type checking and production build, backend tests and migration verification, plus Chromium desktop/mobile, Firefox desktop and WebKit desktop browser and accessibility checks.",
+      "The matching Vercel production deployment reached READY."
+    ],
+  },
+  {
     date: "09 December 2026",
     dateTime: "2026-12-09",
     label: "CACE public early release",
