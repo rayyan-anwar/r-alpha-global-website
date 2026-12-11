@@ -6,7 +6,6 @@ import FeedbackButton from "@/components/feedback-button";
 import InteractionSprinkles from "@/components/interaction-sprinkles";
 import LiquidGlassMotion from "@/components/liquid-glass-motion";
 import ThemeSwitcher from "@/components/theme-switcher";
-import InfinityEntryExperience from "@/components/infinity-entry-experience";
 import "./globals.css";
 
 function getMetadataBase(): URL | undefined {
@@ -72,7 +71,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <feDisplacementMap in="SourceGraphic" in2="glassNoise" scale="7" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </svg>
-        <InfinityEntryExperience />
         <ThemeSwitcher />
         <SiteNavigation />
         <ScrollMotion />
