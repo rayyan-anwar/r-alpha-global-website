@@ -10,22 +10,16 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
 });
 
 
-test("the infinity mark remains visible in the primary brand after the intro", async ({ page }) => {
-  // WebKit can exceed the default 30s while navigating and validating two full routes.
-  test.setTimeout(90_000);
+test("the animated Unicode infinity mark is part of the brand without an intro overlay", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".infinity-entry-symbol")).toHaveText("♾️");
-  await page.getByRole("button", { name: /TAP OR CLICK TO ENTER/ }).click();
-  await expect(page.locator(".infinity-entry")).toBeHidden({ timeout: 3000 });
+  await expect(page.locator(".infinity-entry")).toHaveCount(0);
   const homeMark = page.locator(".home-page .infinity-brand-glyph");
   await expect(homeMark).toBeVisible();
   await expect(homeMark).toHaveText("♾️");
   await expect(homeMark).toHaveCount(1);
 
   await page.goto("/technology");
-  await expect(page.locator(".infinity-entry-symbol")).toHaveText("♾️");
-  await page.getByRole("button", { name: /TAP OR CLICK TO ENTER/ }).click();
-  await expect(page.locator(".infinity-entry")).toBeHidden({ timeout: 3000 });
+  await expect(page.locator(".infinity-entry")).toHaveCount(0);
   const sectionMark = page.locator(".global-nav .infinity-brand-glyph");
   await expect(sectionMark).toBeVisible();
   await expect(sectionMark).toHaveText("♾️");
@@ -50,7 +44,6 @@ test("primary pages pass automated accessibility scan", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of ["/", "/ecosystem", "/about", "/contact", "/accessibility"]) {
     await page.goto(path);
-    await page.getByRole("button", { name: /TAP OR CLICK TO ENTER/ }).click();
     // Wait for visible scroll-reveal transitions on every route; not all pages use #main-content.
     await page.waitForFunction(() =>
       [...document.querySelectorAll(".motion-reveal.motion-visible")].every(
@@ -118,9 +111,6 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    await expect(page.locator(".infinity-entry-symbol")).toHaveText("♾️");
-    await page.getByRole("button", { name: /TAP OR CLICK TO ENTER/ }).click();
-    await expect(page.locator(".infinity-entry")).toBeHidden({ timeout: 3000 });
     const controls = page.locator(".theme-picker");
     const feedback = page.locator(".feedback-float");
     await expect(controls).toBeVisible();
