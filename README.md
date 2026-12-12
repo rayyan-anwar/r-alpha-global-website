@@ -11,9 +11,7 @@ The public Next.js frontend is deployed to Vercel. The FastAPI backend is deploy
 - Public website: https://r-alpha-global-website.vercel.app
 - API service: https://r-alpha-api.onrender.com
 - Database: Neon project `r-alpha-website`, production branch
-- Latest frontend production commit: `87c7a7b596d7971fc94c65f65d5d0938b7999af7`
-- Latest frontend deployment: READY
-- Latest website CI for the merged change: all six jobs passed.
+- Latest previously verified frontend production commit: `6e2aed391062949ed9b77a301b3f29b4345be1d9` (Vercel deployment READY; all six CI jobs passed).\n- Newer search and CMS-preview changes are awaiting their own CI and deployment verification.
 
 **Important:** A live frontend and deployed API do not mean the CMS is fully launch-approved. No administrator account exists in the production database yet. Admin bootstrap, end-to-end authentication/contact verification, operational backups, monitoring, accessibility review and independent security review remain open. Do not describe the website or CMS as fully production-ready until the release gates are completed.
 
