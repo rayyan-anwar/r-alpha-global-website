@@ -16,6 +16,10 @@ type PublishedSearchResult = Omit<SearchResult, "kind"> & { kind: "page" | "arti
 
 const pages: SearchResult[] = [
   { kind: "directory", title: "About R-Alpha", summary: "Our purpose, principles and the people behind the independent initiative.", href: "/about" },
+  { kind: "directory", title: "Intelligence Hub", summary: "A curated entry point for technology briefings, research and innovation.", href: "/intelligence" },
+  { kind: "directory", title: "Technology Radar", summary: "Explore technology domains R-Alpha follows and evaluates.", href: "/technology-radar" },
+  { kind: "directory", title: "Project Explorer", summary: "Browse ventures and their published development stages.", href: "/projects" },
+  { kind: "directory", title: "Opportunities", summary: "Explore careers, partnerships and collaboration pathways.", href: "/opportunities" },
   { kind: "directory", title: "Technology", summary: "Software engineering, artificial intelligence and digital platforms.", href: "/technology" },
   { kind: "directory", title: "Innovation Labs", summary: "Experiments, prototypes and emerging technology concepts.", href: "/innovation-labs" },
   { kind: "directory", title: "Research", summary: "Research interests and exploration across emerging technologies.", href: "/research" },
