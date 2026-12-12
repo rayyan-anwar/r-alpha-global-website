@@ -1,100 +1,77 @@
-# Final launch checklist
+# R-Alpha Website — Final Launch Checklist
 
-## Latest verified CI
+Last reconciled: 12 December 2026.
 
-- [x] Frontend lint, route/profile verification, TypeScript typecheck and production build
-- [x] Backend tests and database migration verification
-- [x] Chromium, Firefox and WebKit browser smoke tests
-- [x] Automated desktop/mobile viewport checks
-- [x] Automated accessibility smoke tests
+## Verified source and hosting
 
-Latest successful Website CI: [run 46110157275](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/46110157275), commit `29d039057d8a0ac06a9dc82cc2d88a664f9f4b60`. This verifies that commit in CI, not a live deployment.
+- [x] GitHub repository and main branch connected.
+- [x] Next.js frontend deployed to Vercel.
+- [x] FastAPI backend deployed to Render Free service `r-alpha-api`.
+- [x] Neon production branch provisioned and migrated through `0010_content_scheduling`.
+- [x] Vercel same-origin API proxy configured to target the Render API.
+- [x] Public corporate pages, venture profiles, exact Unicode infinity mark and appearance controls implemented.
+- [x] Admin CMS APIs and frontend modules implemented in source.
+- [x] Latest previously verified frontend commit `6e2aed391062949ed9b77a301b3f29b4345be1d9` passed all six CI jobs and reached Vercel READY.
+- [ ] Newer website search and CMS content-preview changes must pass CI and reach Vercel READY before they count as released.
 
-## Budget constraint
+## Owner budget
 
-Owner budget is **₹0**. Launch work must use free tiers, existing accounts/domain, open-source tools and free alternatives only. Do not provision, upgrade, or use resources that may incur charges without explicit owner approval. If a free tier is unavailable, sleeps, has a limitation, or is unsuitable, document the constraint and find another free option; do not incur spend.
+Budget is ₹0. Use existing accounts and free tiers only. Do not create paid services, upgrade plans, buy domains or enable billable integrations without explicit approval.
 
-## Deferred integrations
+## Owner-controlled production admin
 
-- Shopify: intentionally deferred until owner explicitly requests connection; not a release dependency.
-- Figma: master design file created; editable screen build remains pending due connected Starter plan MCP tool-call limit.
-- Vercel: access authorization is required before project inspection and deployment.
-- Carryo/Adalo/Zite are not used as parallel hosts for this existing Next.js app; avoid duplicating systems.
+- [ ] Bootstrap the first administrator through Render's protected shell using `backend/scripts/bootstrap_admin.py`.
+- [ ] Use an owner-controlled email and a unique strong password; never store credentials in Git, chat or frontend environment variables.
+- [ ] Enroll TOTP MFA immediately and store recovery codes offline.
+- [ ] Verify login/logout, CSRF, MFA recovery, expiry/revocation and each role's permissions through the Vercel proxy.
 
-## Public frontend launch
+There are currently zero user accounts in the production database. No default administrator credentials exist.
 
-- [ ] Confirm free hosting plan and Next.js compatibility
-- [ ] Import/connect GitHub repo and authorize deployment
-- [ ] Set `NEXT_PUBLIC_SITE_URL` to the exact HTTPS URL
-- [ ] Deploy and record URL, commit SHA and build log
-- [ ] Verify HTTPS, homepage, all public routes, navigation, theme, footer, privacy/terms and 404
-- [ ] Verify mobile and desktop on actual devices
-- [ ] Keep contact form visibly unconfigured until real API/email delivery is configured; do not imply enquiries are delivered
-- [ ] Keep admin/CMS and media-upload functions out of public production use until security gates are complete
+## API, database and contact
 
-## Backend and database (only if a viable free tier exists)
+- [ ] Verify public API `/health` and database-backed `/ready` from a browser/HTTP client.
+- [ ] Set Render health-check path to `/ready` (current service setting is blank).
+- [ ] Confirm exact `ALLOWED_ORIGINS`, JWT/MFA secrets, Secure/SameSite cookie behavior and trusted proxy configuration in the host dashboard without exposing secret values.
+- [ ] Submit a controlled contact form and verify the inquiry is persisted and visible in the admin inbox.
+- [ ] SMTP is not configured; email notification is unavailable. Do not claim that an email was sent.
 
-- [ ] Find free Python/FastAPI hosting and managed PostgreSQL options; confirm limits and sleeping behavior
-- [ ] Provision only after confirming the service is free and no billing commitment is required
-- [ ] Configure production secrets (JWT, MFA encryption, database credentials and allowed origins) using managed secrets
-- [ ] Configure `APP_ENV=production`, secure cookies, tested SameSite policy, exact CORS allow-list and trusted proxy
-- [ ] Apply Alembic migrations and verify `/health` and `/ready`
-- [ ] Configure frontend API URL and verify cookie/CORS relationship
-- [ ] Bootstrap first admin using a one-time secret outside Git/chat
-- [ ] Verify contact form creates records and authorized inbox can view/status-update them
-- [ ] Verify login/logout, MFA, recovery, expiry, revocation and CSRF
-- [ ] Test RBAC for sensitive routes
+## CMS and content
 
-## Contact delivery
+- [x] Page and section CRUD, ordering and visibility.
+- [x] Page publish/archive and revision restore.
+- [x] Editorial draft/edit/publish/archive/scheduling/revision workflow.
+- [x] Venture lifecycle manager, contact inbox, user/role manager and audit viewer.
+- [x] Private content preview in the page builder; this previews text/order, not exact public-template rendering.
+- [ ] Create and review actual CMS page/editorial records after the owner admin is provisioned. The production database currently has zero CMS pages and zero editorial entries; public Next.js pages are separate.
+- [ ] Verify all workflows in a real authenticated browser session.
 
-- [x] Contact form UI and API structure exist
-- [ ] Configure free-tier email delivery, if a provider offers a suitable free tier
-- [ ] If email integration cannot be configured, preserve a clear no-loss fallback (mailto/manual contact) and make delivery status explicit
-- [ ] Test enquiry end-to-end on the live website
-- [ ] Spam protection and rate limiting
+## Media, backups and operations
 
-## Production safety and operations
+- [x] Production media uploads fail closed while secure storage is unavailable.
+- [ ] Provision private persistent object storage, malware scanning/quarantine, retention and access logging before enabling uploads.
+- [ ] Configure automated database backups, off-site retention and alerting.
+- [ ] Complete an isolated restore drill and record evidence.
+- [ ] Configure uptime/error/security monitoring, log retention and incident response.
+- [ ] Review trusted-proxy handling and abuse controls for public contact submissions.
 
-- [ ] Dependency, secret, container and static security scans; review findings
-- [ ] Private persistent object storage for media; uploads disabled until scanning/quarantine and access controls exist
-- [ ] Automated database backups, retention, off-site copy and alerts (free-tier feasibility check)
-- [ ] Restore a backup to an isolated database and verify key records
-- [ ] Uptime/error/security monitoring, log retention and incident plan (free-tier feasibility check)
-- [ ] Independent security review
-- [ ] Privacy/legal/content review
+## Quality, accessibility and legal
 
-## Quality and accessibility
+- [x] Automated CI lint, typecheck, build, backend/migration and cross-browser/mobile/accessibility checks passed for the previously verified commit.
+- [ ] Run CI again for the latest search/CMS-preview commit.
+- [ ] Physical phone/tablet visual QA across common browsers.
+- [ ] Manual keyboard, screen-reader, focus and contrast review.
+- [ ] Lighthouse/Core Web Vitals and bundle/image review.
+- [ ] Privacy, cookie, terms and jurisdiction-specific legal review.
+- [ ] Independent security assessment.
 
-- [x] Automated accessibility smoke tests
-- [ ] Manual keyboard and screen-reader review
-- [ ] Verify focus states, contrast, alt text, headings and reduced-motion
-- [ ] Physical phone/tablet visual QA across common browsers
-- [ ] Lighthouse/Core Web Vitals and image/bundle review
-- [ ] Confirm public links, form errors, loading states and error pages
+## Deferred by design
 
-## Content and software launch
-
-- [ ] Confirm venture descriptions/statuses with owner
-- [ ] Verify news/editorial publishing, scheduling and rollback in staging
-- [ ] Add actual app launch URLs only after deployment and smoke tests
-- [ ] SEO titles/descriptions, canonical URL and indexing checks
-- [ ] Final public route/link QA
+- AI assistant until an approved knowledge source, privacy/abuse controls and provider credentials/budget exist.
+- Hindi translations until reviewed translation copy is ready.
+- Production media uploads until storage safeguards exist.
+- Additional 3D experiments until performance testing proves they are safe for mobile.
+- SMTP notifications and paid external services until explicitly configured and authorized.
 
 ## Release approval
 
-Launch only after critical gates are verified and evidence recorded. Record deployment SHA, operator, date, environment, test results, backup/restore evidence, unresolved issues and rollback plan. Never commit production secrets or shared/default admin credentials.
-
-## Verified live account state (2026-11-29)
-
-- [x] Vercel team authorization completed; project access verified.
-- [x] Vercel project exists: `r-alpha-global-website` (Next.js).
-- [x] Latest production deployment record is `READY` for commit `8823c9a3c340c1b3ca7969a5d36d902b71ce02ee`.
-- [x] Project's `r-alpha-global-website.vercel.app` domain is verified and attached.
-- [ ] Public visitor access is not verified: Vercel SSO protection is enabled for all deployments except custom domains. Do not weaken this protection blindly; attach and verify the owner's existing domain first.
-- [ ] Vercel project environment-variable list is empty; `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_API_BASE_URL` are not configured.
-- [ ] Render workspace inspection found no web services and no PostgreSQL instances. No backend or production database is currently provisioned.
-- [ ] Owner's existing custom domain name is still needed before it can be attached and DNS instructions can be prepared.
-- [ ] Contact submission cannot be considered delivered until a production API/database and an explicit delivery channel are configured and tested.
-- [ ] Admin sign-in/CMS cannot be considered operational until the backend/database are deployed, migrations run, first admin is securely bootstrapped and MFA is verified.
-
-These are account-state observations, not proof of successful public browsing, API delivery, database persistence, or end-to-end production QA. No paid resource was created or upgraded.
+Do not call the website/CMS fully production-ready until all owner/provider, live authentication, contact, backup/restore, monitoring, accessibility, legal and independent security gates above are evidenced. Record exact commit SHA, deployment ID, operator, date, test environment, results and rollback plan.
