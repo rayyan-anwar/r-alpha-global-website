@@ -10,6 +10,19 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
 });
 
 
+test("site search filters the public destination directory", async ({ page }) => {
+  await page.goto("/search");
+  const search = page.getByRole("searchbox", { name: "Search website pages" });
+  await expect(search).toBeVisible();
+  await search.fill("research");
+  await expect(page.getByRole("link", { name: /Research.*Explore|Research.*Open page/i }).first()).toBeVisible();
+  await expect(page.locator(".search-results .home-destination")).toHaveCount(1);
+  await search.fill("no-such-destination");
+  await expect(page.getByRole("status")).toContainText("No matching pages");
+  await search.clear();
+  await expect(page.locator(".search-results .home-destination")).toHaveCount(15);
+});
+
 test("the animated Unicode infinity mark is part of the brand without an intro overlay", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".infinity-entry")).toHaveCount(0);
