@@ -18,6 +18,7 @@ class ContentEntry(Base):
     title: Mapped[str] = mapped_column(String(240))
     summary: Mapped[str] = mapped_column(String(1000), default="")
     body: Mapped[str] = mapped_column(Text, default="")
+    source_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
     content_type: Mapped[str] = mapped_column(String(40), default="news", index=True)
     status: Mapped[str] = mapped_column(String(24), default="draft", index=True)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

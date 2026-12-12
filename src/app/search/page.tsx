@@ -16,6 +16,10 @@ type PublishedSearchResult = Omit<SearchResult, "kind"> & { kind: "page" | "arti
 
 const pages: SearchResult[] = [
   { kind: "directory", title: "About R-Alpha", summary: "Our purpose, principles and the people behind the independent initiative.", href: "/about" },
+  { kind: "directory", title: "Intelligence Hub", summary: "A curated entry point for technology briefings, research and innovation.", href: "/intelligence" },
+  { kind: "directory", title: "Technology Radar", summary: "Explore technology domains R-Alpha follows and evaluates.", href: "/technology-radar" },
+  { kind: "directory", title: "Project Explorer", summary: "Browse ventures and their published development stages.", href: "/projects" },
+  { kind: "directory", title: "Opportunities", summary: "Explore careers, partnerships and collaboration pathways.", href: "/opportunities" },
   { kind: "directory", title: "Technology", summary: "Software engineering, artificial intelligence and digital platforms.", href: "/technology" },
   { kind: "directory", title: "Innovation Labs", summary: "Experiments, prototypes and emerging technology concepts.", href: "/innovation-labs" },
   { kind: "directory", title: "Research", summary: "Research interests and exploration across emerging technologies.", href: "/research" },
@@ -85,9 +89,8 @@ export default function SearchPage() {
       <h1>Find your way.</h1>
       <p className="profile-intro">Search destinations, published pages and official R-Alpha updates.</p>
       <label className="admin-search search-page-input">
-        <Search size={19} aria-hidden="true" />
-        <span className="sr-only">Search the public R-Alpha website</span>
-        <input autoFocus type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Try technology, research, careers…" />
+        <Search size={19} aria-hidden="true" className="search-page-icon" />
+        <input autoFocus type="search" aria-label="Search website pages" value={query} onChange={event => setQuery(event.target.value)} placeholder="Try technology, research, careers…" />
         {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={17}/></button>}
       </label>
       <p className="search-result-count" aria-live="polite">
@@ -101,7 +104,7 @@ export default function SearchPage() {
           <h2>{item.title}</h2><p>{item.summary}</p><span className="home-destination-link">Open {item.kind === "article" ? "update" : "page"} <ArrowUpRight size={15}/></span>
         </Link>)}
       </div>
-      {!results.length && searchStatus !== "loading" && <div className="admin-warning" role="status">No matching published content or pages. Try a broader topic or <Link href="/contact">contact R-Alpha</Link>.</div>}
+      {!results.length && searchStatus !== "loading" && <div className="admin-warning" role="status">No matching pages. Try a broader topic or <Link href="/contact">contact R-Alpha</Link>.</div>}
     </main>
   );
 }

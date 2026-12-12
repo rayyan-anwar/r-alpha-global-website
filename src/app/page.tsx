@@ -9,8 +9,11 @@ const destinations = [
   { title: "Research", description: "Research interests and exploration across emerging technologies.", href: "/research", icon: FlaskConical, index: "03" },
   { title: "Business", description: "Venture building, partnerships and business opportunities.", href: "/business", icon: BriefcaseBusiness, index: "04" },
   { title: "Ecosystem", description: "Explore the independent ventures being developed by R-Alpha.", href: "/ecosystem", icon: Layers3, index: "05" },
-  { title: "Software Hub", description: "Discover software products and their current availability.", href: "/software", icon: Code2, index: "06" },
-  { title: "Careers", description: "Explore future contribution areas and career opportunities.", href: "/careers", icon: Users, index: "07" },
+  { title: "Intelligence Hub", description: "A curated entry point for technology briefings, research and innovation.", href: "/intelligence", icon: Cpu, index: "06" },
+  { title: "Technology Radar", description: "Explore the technology domains R-Alpha follows and evaluates.", href: "/technology-radar", icon: Layers3, index: "07" },
+  { title: "Project Explorer", description: "Browse ventures, their focus and published development stages.", href: "/projects", icon: Code2, index: "08" },
+  { title: "Software Hub", description: "Discover software products and their current availability.", href: "/software", icon: Code2, index: "09" },
+  { title: "Opportunities", description: "Explore careers, partnerships and collaboration pathways.", href: "/opportunities", icon: Users, index: "10" },
 ];
 
 export default function Home() {
@@ -20,7 +23,8 @@ export default function Home() {
         <Link className="brand" href="/"><InfinityMark /><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
         <nav aria-label="Main navigation">
           {destinations.slice(0, 5).map((item) => <Link key={item.href} href={item.href}>{item.title === "Innovation Labs" ? "Innovation" : item.title}</Link>)}
-          <Link href="/careers">Careers</Link>\n          <Link href="/search" aria-label="Search website"><Search size={15}/></Link>
+          <Link href="/careers">Careers</Link>
+          <Link href="/search" aria-label="Search website"><Search size={15}/></Link>
           <Link href="/contact">Contact</Link>
         </nav>
         <Link className="nav-cta" href="/contact">Connect <ArrowUpRight size={14} /></Link>

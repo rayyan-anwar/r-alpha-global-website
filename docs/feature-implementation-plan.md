@@ -73,3 +73,23 @@
 - [x] Browser test added for mobile control placement and feedback separation.
 - [ ] CI and production deployment verification for the latest search and CMS-preview changes.
 - [ ] Owner/provider setup and production acceptance gates listed above. The production database currently has no administrator account, no CMS page records and no editorial entries.
+
+
+## Additional discovery features — 12 December 2026
+
+- [x] Intelligence Hub at `/intelligence`, combining the editorial briefing feed with research, radar and project destinations.
+- [x] Technology Radar at `/technology-radar`, with explicit Explore / Evaluate / Build labels and a clear statement that it is an editorial watchlist, not live telemetry.
+- [x] Project Explorer at `/projects`, linking to the existing nine venture profiles and their published status labels.
+- [x] Opportunities directory at `/opportunities`, routing visitors to existing careers, partnerships and contact workflows without inventing vacancies.
+- [x] Add all new destinations to global navigation, footer and site search.
+- [x] Add responsive styles using the existing design system and dependencies.
+- [x] Remove the literal newline text adjacent to the homepage search icon.
+- [ ] Run CI and verify all new routes on the deployed preview and physical mobile devices.
+
+### Deferred by design
+
+- AI assistant: requires an approved knowledge corpus, privacy/abuse controls, provider credentials and a sustainable budget.
+- Live global technology map/data: requires licensed, reliable data sources and refresh/attribution rules. The current Technology Radar is explicitly editorial, not live.
+- Community accounts/discussions: requires moderation, reporting, privacy and abuse-handling workflows.
+- Multilingual publishing: Hindi content requires editorially reviewed translations; do not machine-publish unreviewed legal or technical copy.
+- Public digital library: publish only when there are verified documents and usage rights to distribute.
