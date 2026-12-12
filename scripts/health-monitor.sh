@@ -21,22 +21,31 @@ check_url() {
   local label="$1"
   local url="$2"
   local expected="$3"
+  local timeout="${4:-20}"
   local code
-  code="$(curl --silent --show-error --location --max-time 20 --output /dev/null --write-out '%{http_code}' "$url" 2>/dev/null || true)"
+  local error
+  error="$(mktemp)"
+  code="$(curl --silent --show-error --location --connect-timeout 10 --max-time "$timeout" --output /dev/null --write-out '%{http_code}' "$url" 2>"$error" || true)"
   if [[ "$code" == "$expected" ]]; then
     echo "| $label | $code | PASS |" >> "$REPORT"
   else
-    echo "| $label | ${code:-no response} | FAIL (expected $expected) |" >> "$REPORT"
+    local detail
+    detail="$(tr '\n|' '  ' < "$error" | cut -c1-180)"
+    echo "| $label | ${code:-no response} | FAIL (expected $expected)${detail:+: $detail} |" >> "$REPORT"
     FAILED=1
   fi
+  rm -f "$error"
 }
 
 check_url "Website homepage" "$SITE_URL/" "200"
 check_url "Ecosystem page" "$SITE_URL/ecosystem" "200"
 check_url "Contact page" "$SITE_URL/contact" "200"
 check_url "AIVora venture page" "$SITE_URL/ventures/aivora" "200"
+
+# Readiness is checked first: Render's free service may be asleep and need
+# time to cold-start before it can answer. Readiness also verifies the DB.
+check_url "API readiness + database" "$API_URL/ready" "200" 120
 check_url "API liveness" "$API_URL/health" "200"
-check_url "API readiness + database" "$API_URL/ready" "200"
 
 if [[ "$FAILED" -eq 0 ]]; then
   echo >> "$REPORT"
