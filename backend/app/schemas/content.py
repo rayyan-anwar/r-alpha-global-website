@@ -1,7 +1,7 @@
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, field_validator, model_validator
 
-ContentType = Literal["news", "announcement", "research_update", "press_release", "careers"]
+ContentType = Literal["news", "announcement", "research_update", "press_release", "careers", "technology_news"]
 
 
 class ContentCreate(BaseModel):
@@ -12,6 +12,7 @@ class ContentCreate(BaseModel):
     summary: str = Field(default="", max_length=1000)
     body: str = Field(default="", max_length=30000)
     content_type: ContentType = "news"
+    source_url: AnyHttpUrl | None = None
 
     @field_validator("title", "summary", "body")
     @classmethod
@@ -26,6 +27,7 @@ class ContentUpdate(BaseModel):
     summary: str | None = Field(default=None, max_length=1000)
     body: str | None = Field(default=None, max_length=30000)
     content_type: ContentType | None = None
+    source_url: AnyHttpUrl | None = None
 
     @model_validator(mode="after")
     def reject_explicit_nulls(self):
