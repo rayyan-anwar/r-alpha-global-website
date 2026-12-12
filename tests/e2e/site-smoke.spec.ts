@@ -121,6 +121,10 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     expect(controlsBox).not.toBeNull();
     expect(feedbackBox).not.toBeNull();
     expect(controlsBox!.y + controlsBox!.height <= feedbackBox!.y || feedbackBox!.y + feedbackBox!.height <= controlsBox!.y).toBeTruthy();
+    if (viewport.width <= 760) {
+      expect(controlsBox!.x).toBeLessThan(viewport.width / 2);
+      expect(controlsBox!.x + controlsBox!.width).toBeLessThanOrEqual(viewport.width + 1);
+    }
 
     await page.getByRole("button", { name: "Choose website style" }).click();
     const panel = page.getByRole("dialog", { name: "Website appearance settings" });
