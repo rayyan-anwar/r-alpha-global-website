@@ -23,7 +23,7 @@ class SchedulePayload(BaseModel):
 def snapshot(entry: ContentEntry) -> dict:
     return {
         "slug": entry.slug, "title": entry.title, "summary": entry.summary,
-        "body": entry.body, "content_type": entry.content_type,
+        "body": entry.body, "content_type": entry.content_type, "source_url": entry.source_url,
         "status": entry.status, "published_at": entry.published_at.isoformat() if entry.published_at else None,
         "scheduled_at": entry.scheduled_at.isoformat() if getattr(entry, "scheduled_at", None) else None,
     }
@@ -181,6 +181,7 @@ def restore_content_revision(
     entry.summary = data.get("summary", "")
     entry.body = data.get("body", "")
     entry.content_type = data.get("content_type", "news")
+    entry.source_url = data.get("source_url")
     entry.status = data.get("status", "draft")
     published_at = data.get("published_at")
     entry.published_at = datetime.fromisoformat(published_at) if published_at else None
