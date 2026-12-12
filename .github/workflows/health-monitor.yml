@@ -44,7 +44,7 @@ jobs:
               `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`,
               "",
               "The API readiness check allows time for a free Render service to cold-start. This monitor does not change production code, secrets, or database schemas automatically."
-            ].join("\\n");
+            ].join("\n");
             if (existing) {
               await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
               await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `Health check still failing. Latest run: ${context.runId}` });
