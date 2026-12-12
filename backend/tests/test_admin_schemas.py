@@ -125,3 +125,16 @@ def test_content_revision_routes_are_registered():
     paths = app.openapi()["paths"]
     assert "/api/admin/content/{entry_id}/revisions" in paths
     assert "/api/admin/content/{entry_id}/revisions/{revision_id}/restore" in paths
+
+
+def test_technical_news_requires_valid_http_source_urls():
+    payload = ContentCreate(
+        slug="chip-breakthrough", title="Chip breakthrough",
+        content_type="technology_news", source_url="https://example.com/report",
+    )
+    assert payload.content_type == "technology_news"
+    assert payload.source_url == "https://example.com/report"
+    with pytest.raises(ValidationError):
+        ContentCreate(slug="bad-source", title="Bad source", content_type="technology_news", source_url="javascript:alert(1)")
+    with pytest.raises(ValidationError):
+        ContentUpdate(source_url="not-a-url")
