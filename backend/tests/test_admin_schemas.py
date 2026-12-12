@@ -135,6 +135,8 @@ def test_technical_news_requires_valid_http_source_urls():
     assert payload.content_type == "technology_news"
     assert payload.source_url == "https://example.com/report"
     with pytest.raises(ValidationError):
+        ContentCreate(slug="missing-source", title="Missing source", content_type="technology_news")
+    with pytest.raises(ValidationError):
         ContentCreate(slug="bad-source", title="Bad source", content_type="technology_news", source_url="javascript:alert(1)")
     with pytest.raises(ValidationError):
         ContentUpdate(source_url="not-a-url")
