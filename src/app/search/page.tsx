@@ -85,8 +85,7 @@ export default function SearchPage() {
       <h1>Find your way.</h1>
       <p className="profile-intro">Search destinations, published pages and official R-Alpha updates.</p>
       <label className="admin-search search-page-input">
-        <Search size={19} aria-hidden="true" />
-        <span className="sr-only">Search the public R-Alpha website</span>
+        <Search size={19} aria-hidden="true" className="search-page-icon" />
         <input autoFocus type="search" aria-label="Search website pages" value={query} onChange={event => setQuery(event.target.value)} placeholder="Try technology, research, careers…" />
         {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={17}/></button>}
       </label>
