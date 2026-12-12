@@ -25,13 +25,13 @@
 
 - Maintain separate routes for About, Technology, Innovation Labs, Research, Business, Ecosystem, Software, Careers, Updates and Contact.
 - Add a clear company overview, principles, venture directory, verified project status, partnership pathway and careers information.
-- Add search and filters only when the published content volume makes them useful.
+- [x] Add a lightweight client-side search across the public destination directory. Search is not yet a full-text index of editorial body content.
 - Keep roadmap and progress statements evidence-based; planned work must never be presented as completed.
 
 ## Phase 3 — Private admin workspace
 
 - Complete the existing dashboard with current session identity, MFA status, sign-out and role-filtered module navigation.
-- Finish page and section editing, preview, draft/publish/archive, scheduling and revision restore.
+- [x] Page and section editing, ordering/visibility, draft/publish/archive and revision restore are implemented. A private content/order preview is available; it is not a pixel-identical public-template preview.
 - Finish venture lifecycle editing, editorial publishing, contact triage, user/role management and audit review.
 - Add dashboard metrics only from real API data. Do not fabricate analytics or placeholder totals.
 - Keep media uploads unavailable in production until storage, malware scanning, retention and access logging pass review.
@@ -71,5 +71,5 @@
 - [x] Role-aware admin workspace and session controls implemented.
 - [x] Mobile Style/3D control position moved to the left thumb-safe corner.
 - [x] Browser test added for mobile control placement and feedback separation.
-- [ ] CI and production deployment verification for these changes.
-- [ ] Owner/provider setup and production acceptance gates listed above.
+- [ ] CI and production deployment verification for the latest search and CMS-preview changes.
+- [ ] Owner/provider setup and production acceptance gates listed above. The production database currently has no administrator account, no CMS page records and no editorial entries.
