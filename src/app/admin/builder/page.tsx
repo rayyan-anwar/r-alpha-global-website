@@ -18,7 +18,8 @@ export default function BuilderAdmin() {
   const [heading, setHeading] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState("");\n  const [previewOpen, setPreviewOpen] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [previewOpen, setPreviewOpen] = useState(false);
   const canEdit = ["super_admin", "website_admin", "content_editor"].includes(user?.role ?? "");
 
   useEffect(() => {
