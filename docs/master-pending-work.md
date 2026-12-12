@@ -6,10 +6,10 @@ Last reconciled: 12 December 2026.
 
 - Repository: `rayyan-anwar/r-alpha-global-website`, branch `main`.
 - Public website: https://r-alpha-global-website.vercel.app
-- Vercel project: `r-alpha-global-website`; latest previously verified deployment for commit `6e2aed391062949ed9b77a301b3f29b4345be1d9` reached READY.
+- Vercel project: `r-alpha-global-website`; latest production deployment for commit `bb06bca949bbb3ffc324de3b8438a74d7d7293af` reached READY.
 - Render API: https://r-alpha-api.onrender.com, service `srv-dca42tjrjlhs738o9lv0`, Free plan, auto-deploy disabled, latest observed service deploy live.
 - Neon project: `r-alpha-website`, production branch `br-round-silence-bizw74f0`; migration head `0010_content_scheduling`.
-- Current source changes after the last READY frontend deployment add the website search directory, CMS content preview and role-aware admin workspace/mobile controls. They require their own CI and Vercel release verification.
+- Latest source commit `bb06bca949bbb3ffc324de3b8438a74d7d7293af` includes website search, private CMS content preview, role-aware admin workspace and mobile controls. It passed CI run `48949119442` and Vercel reached READY.
 
 ## Implemented in source
 
@@ -41,7 +41,7 @@ Do not create a default administrator or invent credentials. The first administr
 
 ## Latest CI and release verification
 
-The previously verified source commit `6e2aed391062949ed9b77a301b3f29b4345be1d9` passed all six Website CI jobs and its Vercel production deployment reached READY. Subsequent changes to search and the CMS preview are not covered by that run. Update this section only after the latest commit has a fully successful CI run and READY deployment.
+The latest source commit `bb06bca949bbb3ffc324de3b8438a74d7d7293af` passed all six Website CI jobs in run `48949119442` and its Vercel production deployment reached READY. The production alias points to this commit.
 
 ## Owner/provider actions still required
 
