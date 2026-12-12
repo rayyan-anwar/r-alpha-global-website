@@ -12,7 +12,7 @@ class ContentCreate(BaseModel):
     summary: str = Field(default="", max_length=1000)
     body: str = Field(default="", max_length=30000)
     content_type: ContentType = "news"
-    source_url: str | None = None
+    source_url: str | None = Field(default=None, max_length=2048)
 
     @field_validator("source_url")
     @classmethod
