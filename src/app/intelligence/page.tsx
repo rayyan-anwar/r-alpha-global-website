@@ -7,7 +7,7 @@ async function getBriefs(): Promise<Brief[]> {
   const base = process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!base) return [];
   try {
-    const response = await fetch(base.replace(/\\/$/, "") + "/api/content?content_type=technology_news&limit=4", { next: { revalidate: 300 } });
+    const response = await fetch(base.replace(/\/$/, "") + "/api/content?content_type=technology_news&limit=4", { next: { revalidate: 300 } });
     return response.ok ? await response.json() as Brief[] : [];
   } catch { return []; }
 }
