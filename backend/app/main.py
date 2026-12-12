@@ -19,6 +19,7 @@ from app.api.routes.admin_users import router as admin_users_router
 from app.api.routes.admin_content import router as admin_content_router
 from app.api.routes.admin_media import router as admin_media_router
 from app.api.routes.public_content import router as public_content_router
+from app.api.routes.public_search import router as public_search_router
 
 app = FastAPI(title="R-Alpha Website API", version="0.5.0")
 app.add_middleware(SecurityHeadersMiddleware)
@@ -45,6 +46,7 @@ app.include_router(admin_users_router, prefix="/api")
 app.include_router(admin_content_router, prefix="/api")
 app.include_router(admin_media_router, prefix="/api")
 app.include_router(public_content_router, prefix="/api")
+app.include_router(public_search_router, prefix="/api")
 
 
 @app.get("/", tags=["system"])
