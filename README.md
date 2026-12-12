@@ -33,7 +33,7 @@ The public Next.js frontend is deployed to Vercel. The FastAPI backend is deploy
 - Venture profiles for AIVora, FORTIS, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda
 - SEO metadata, sitemap and crawler directives
 - Published editorial news and article pages with dynamic sitemap entries
-- Full-screen exact Unicode infinity welcome screen with click/tap entry
+- Exact Unicode infinity brand mark with a subtle animation across the homepage, navigation and footer; no blocking entry overlay
 - Contact form and feedback routing to the API when the production proxy is reachable
 
 ## Frontend/API connection
@@ -69,7 +69,7 @@ There is currently no production administrator user. Do not attempt sign-in with
 
 The deployed Render service is `r-alpha-api`. Its required environment-variable names are present, including `APP_ENV`, `DATABASE_URL`, `JWT_SECRET_KEY`, `MFA_ENCRYPTION_KEY`, `ALLOWED_ORIGINS`, `SESSION_COOKIE_SECURE` and `SESSION_COOKIE_SAMESITE`. Secret values are intentionally not exposed in this repository or this status note.
 
-See [backend/README.md](backend/README.md), [deployment readiness](docs/deployment-readiness.md), [security audit](docs/production-security-audit.md), [CMS scope](docs/admin-cms-scope.md) and [website roadmap](docs/website-roadmap.md).
+See [backend/README.md](backend/README.md), [deployment readiness](docs/deployment-readiness.md), [security audit](docs/production-security-audit.md), [CMS scope](docs/admin-cms-scope.md), [website roadmap](docs/website-roadmap.md) and the [feature implementation plan](docs/feature-implementation-plan.md).
 
 ## Contact and notifications
 
