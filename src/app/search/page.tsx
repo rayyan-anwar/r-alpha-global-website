@@ -87,7 +87,7 @@ export default function SearchPage() {
       <label className="admin-search search-page-input">
         <Search size={19} aria-hidden="true" />
         <span className="sr-only">Search the public R-Alpha website</span>
-        <input autoFocus type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Try technology, research, careers…" />
+        <input autoFocus type="search" aria-label="Search website pages" value={query} onChange={event => setQuery(event.target.value)} placeholder="Try technology, research, careers…" />
         {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={17}/></button>}
       </label>
       <p className="search-result-count" aria-live="polite">
@@ -101,7 +101,7 @@ export default function SearchPage() {
           <h2>{item.title}</h2><p>{item.summary}</p><span className="home-destination-link">Open {item.kind === "article" ? "update" : "page"} <ArrowUpRight size={15}/></span>
         </Link>)}
       </div>
-      {!results.length && searchStatus !== "loading" && <div className="admin-warning" role="status">No matching published content or pages. Try a broader topic or <Link href="/contact">contact R-Alpha</Link>.</div>}
+      {!results.length && searchStatus !== "loading" && <div className="admin-warning" role="status">No matching pages. Try a broader topic or <Link href="/contact">contact R-Alpha</Link>.</div>}
     </main>
   );
 }
