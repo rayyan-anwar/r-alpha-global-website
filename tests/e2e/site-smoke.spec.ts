@@ -16,7 +16,7 @@ test("site search filters the public destination directory", async ({ page }) =>
   await expect(search).toBeVisible();
   await search.fill("research");
   await expect(page.getByRole("link", { name: /Research.*Explore|Research.*Open page/i }).first()).toBeVisible();
-  await expect(page.locator(".search-results .home-destination")).toHaveCount(1);
+  await expect(page.locator(".search-results .home-destination")).toHaveCount(2);
   await search.fill("no-such-destination");
   await expect(page.locator(".search-results + .admin-warning")).toContainText("No matching pages");
   await search.clear();
