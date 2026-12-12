@@ -18,7 +18,7 @@ export default function BuilderAdmin() {
   const [heading, setHeading] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState("");
+  const [busy, setBusy] = useState("");\n  const [previewOpen, setPreviewOpen] = useState(false);
   const canEdit = ["super_admin", "website_admin", "content_editor"].includes(user?.role ?? "");
 
   useEffect(() => {
@@ -111,6 +111,22 @@ export default function BuilderAdmin() {
     {!token ? <div className="admin-warning">Sign in to edit page sections. <Link href="/admin/login">Open admin sign in</Link></div> : !pageId ? <div className="admin-warning">Choose a page from <Link href="/admin/pages">Pages &amp; sections</Link>, then select “Edit sections”.</div> : <>
       <p className="profile-intro">Editing: {pageTitle || "Loading page…"}. Section changes create revision snapshots and audit events.</p>
       {error && <p className="form-notice" role="alert">{error}</p>}
+      <div className="admin-user-actions">
+        <button type="button" aria-expanded={previewOpen} aria-controls="draft-content-preview" onClick={() => setPreviewOpen(value => !value)}>
+          {previewOpen ? "Hide content preview" : "Preview page content"}
+        </button>
+      </div>
+      {previewOpen && <section id="draft-content-preview" className="admin-card" aria-label="Draft page content preview">
+        <span className="profile-kicker">PRIVATE DRAFT PREVIEW · CONTENT AND ORDER</span>
+        <h2>{pageTitle}</h2>
+        {sections.filter(section => section.is_visible).map(section => <article className="admin-user-row" key={section.id}>
+          <small>{section.section_type.replaceAll("_", " ").toUpperCase()}</small>
+          {section.heading && <h3>{section.heading}</h3>}
+          <p style={{ whiteSpace: "pre-wrap" }}>{section.body}</p>
+        </article>)}
+        {!sections.some(section => section.is_visible) && <p>No visible sections to preview.</p>}
+        <p className="profile-note">This is a private content preview. It does not reproduce the public page template or publish changes.</p>
+      </section>}
       {canEdit && <form className="contact-form" onSubmit={addSection}>
         <h2>Add a section</h2>
         <label>Section template <select value={sectionType} onChange={e => setSectionType(e.target.value)}>{sectionTypes.map(type => <option key={type} value={type}>{type.replaceAll("_", " ")}</option>)}</select></label>
