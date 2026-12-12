@@ -3174,3 +3174,19 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
     will-change: auto;
   }
 }
+
+
+/* Mobile utility controls stay in the thumb-safe left corner, clear of the feedback control. */
+@media (max-width: 760px) {
+  .theme-picker {
+    left: max(12px, env(safe-area-inset-left)) !important;
+    right: auto !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+  .theme-picker > .global-depth-toggle,
+  .theme-picker > .theme-picker-trigger {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
