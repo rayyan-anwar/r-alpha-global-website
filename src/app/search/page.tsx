@@ -12,8 +12,10 @@ type SearchResult = {
   published_at?: string | null;
 };
 
+type PublishedSearchResult = Omit<SearchResult, "kind"> & { kind: "page" | "article" };
+
 const pages: SearchResult[] = [
-  { kind: "directory", title: "About R-Alpha", description: "Our purpose, principles and the people behind the independent initiative.", summary: "Our purpose, principles and the people behind the independent initiative.", href: "/about" },
+  { kind: "directory", title: "About R-Alpha", summary: "Our purpose, principles and the people behind the independent initiative.", href: "/about" },
   { kind: "directory", title: "Technology", summary: "Software engineering, artificial intelligence and digital platforms.", href: "/technology" },
   { kind: "directory", title: "Innovation Labs", summary: "Experiments, prototypes and emerging technology concepts.", href: "/innovation-labs" },
   { kind: "directory", title: "Research", summary: "Research interests and exploration across emerging technologies.", href: "/research" },
@@ -52,10 +54,10 @@ export default function SearchPage() {
           headers: { Accept: "application/json" },
         });
         if (!response.ok) throw new Error("Search service unavailable");
-        const payload = await response.json() as { items?: Omit<SearchResult, "kind">[] & { kind: "page" | "article" }[] };
-        setPublishedResults((payload.items || []).map(item => ({ ...item, kind: item.kind })));
+        const payload = await response.json() as { items?: PublishedSearchResult[] };
+        setPublishedResults(payload.items || []);
         setSearchStatus("ready");
-      } catch (error) {
+      } catch {
         if (controller.signal.aborted) return;
         setPublishedResults([]);
         setSearchStatus("unavailable");
