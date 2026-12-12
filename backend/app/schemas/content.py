@@ -32,7 +32,12 @@ class ContentUpdate(BaseModel):
     summary: str | None = Field(default=None, max_length=1000)
     body: str | None = Field(default=None, max_length=30000)
     content_type: ContentType | None = None
-    source_url: AnyHttpUrl | None = None
+    source_url: str | None = None
+
+    @field_validator("source_url")
+    @classmethod
+    def validate_source_url(cls, value: str | None) -> str | None:
+        return str(TypeAdapter(AnyHttpUrl).validate_python(value)) if value else None
 
     @model_validator(mode="after")
     def reject_explicit_nulls(self):
