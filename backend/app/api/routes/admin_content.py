@@ -182,6 +182,7 @@ def restore_content_revision(
     entry.body = data.get("body", "")
     entry.content_type = data.get("content_type", "news")
     entry.source_url = data.get("source_url")
+    entry.source_url = data.get("source_url")
     entry.status = data.get("status", "draft")
     published_at = data.get("published_at")
     entry.published_at = datetime.fromisoformat(published_at) if published_at else None
