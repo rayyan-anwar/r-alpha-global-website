@@ -1,5 +1,5 @@
 from typing import Literal
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
 ContentType = Literal["news", "announcement", "research_update", "press_release", "careers", "technology_news"]
 
@@ -12,7 +12,12 @@ class ContentCreate(BaseModel):
     summary: str = Field(default="", max_length=1000)
     body: str = Field(default="", max_length=30000)
     content_type: ContentType = "news"
-    source_url: AnyHttpUrl | None = None
+    source_url: str | None = None
+
+    @field_validator("source_url")
+    @classmethod
+    def validate_source_url(cls, value: str | None) -> str | None:
+        return str(TypeAdapter(AnyHttpUrl).validate_python(value)) if value else None
 
     @field_validator("title", "summary", "body")
     @classmethod
