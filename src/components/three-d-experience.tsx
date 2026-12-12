@@ -83,6 +83,54 @@ export default function ThreeDExperience() {
         node.position.set(Math.cos(angle) * radius, Math.sin(angle * 1.7) * 1.65, Math.sin(angle) * 1.1); nodes.add(node);
       }
       world.add(nodes);
+
+      // A compact secondary solar system complements the existing Earth globe.
+      const solarSystem = new THREE.Group();
+      solarSystem.position.set(3.15, -1.45, -0.35);
+      solarSystem.scale.setScalar(0.58);
+      scene.add(solarSystem);
+      const sun = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 20, 16),
+        new THREE.MeshBasicMaterial({ color: 0xffc66d })
+      );
+      solarSystem.add(sun);
+      const solarGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.34, 16, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffa640, transparent: true, opacity: 0.12 })
+      );
+      solarSystem.add(solarGlow);
+      const solarOrbits: { mesh: InstanceType<typeof THREE.Mesh>; radius: number; speed: number; phase: number }[] = [];
+      const planets = [
+        { radius: 0.48, size: 0.045, color: 0xaeb5c0, speed: 1.55 },
+        { radius: 0.69, size: 0.065, color: 0xe5b77c, speed: 1.15 },
+        { radius: 0.94, size: 0.07, color: 0x4d9de0, speed: 0.9 },
+        { radius: 1.2, size: 0.058, color: 0xc96f55, speed: 0.72 },
+        { radius: 1.58, size: 0.13, color: 0xd7b58a, speed: 0.48 },
+        { radius: 1.92, size: 0.105, color: 0xe6d2a7, speed: 0.36 },
+        { radius: 2.22, size: 0.085, color: 0x8bd4dc, speed: 0.27 },
+        { radius: 2.48, size: 0.082, color: 0x6689d6, speed: 0.21 },
+      ];
+      planets.forEach((planet, index) => {
+        const orbit = new THREE.Mesh(
+          new THREE.TorusGeometry(planet.radius, 0.005, 4, 72),
+          new THREE.MeshBasicMaterial({ color: 0x9bbce6, transparent: true, opacity: 0.2 })
+        );
+        solarSystem.add(orbit);
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(planet.size, 12, 10),
+          new THREE.MeshStandardMaterial({ color: planet.color, roughness: 0.72, metalness: 0.08 })
+        );
+        solarSystem.add(mesh);
+        solarOrbits.push({ mesh, radius: planet.radius, speed: planet.speed, phase: (index / planets.length) * Math.PI * 2 });
+        if (index === 5) {
+          const saturnRing = new THREE.Mesh(
+            new THREE.TorusGeometry(planet.size * 1.55, 0.012, 4, 36),
+            new THREE.MeshBasicMaterial({ color: 0xd9c39e, transparent: true, opacity: 0.62 })
+          );
+          saturnRing.rotation.x = Math.PI / 2.7;
+          mesh.add(saturnRing);
+        }
+      });
       const particleCount = window.innerWidth < 700 ? 72 : 160;
       const particlePositions = new Float32Array(particleCount * 3);
       for (let i = 0; i < particleCount; i += 1) { particlePositions[i * 3] = (Math.random() - .5) * 11; particlePositions[i * 3 + 1] = (Math.random() - .5) * 8; particlePositions[i * 3 + 2] = (Math.random() - .5) * 5; }
@@ -119,6 +167,13 @@ export default function ThreeDExperience() {
           wire.rotation.copy(core.rotation);
           rings.forEach((ring, index) => { ring.rotation.z += (index % 2 ? -1 : 1) * .0009 * speed * settings.orbit / 100; });
           nodes.rotation.y = -t * .045;
+          solarOrbits.forEach(({ mesh, radius, speed: orbitSpeed, phase }) => {
+            const angle = phase + t * orbitSpeed * 0.12;
+            mesh.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius * 0.72, 0);
+            mesh.rotation.y = angle;
+          });
+          solarSystem.rotation.x = -0.18;
+          solarSystem.rotation.z = Math.sin(t * 0.08) * 0.025;
           particles.rotation.y = t * (settings.gravity ? .035 : .006);
           world.position.y = settings.gravity ? Math.sin(t * .75) * .16 : Math.sin(t * .22) * .025;
           if (settings.style === "gravity") world.rotation.z = Math.sin(t * .35) * .12;
