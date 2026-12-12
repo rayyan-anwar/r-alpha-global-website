@@ -25,7 +25,7 @@ export default function TechnologyRadarPage() {
     <section className="radar-grid" aria-label="Technology domains">
       {domains.map(({name,stage,note,icon:Icon},index)=><article key={name}><div className="radar-card-top"><span>DOMAIN 0{index+1}</span><b className={"radar-stage radar-"+stage.toLowerCase()}>{stage}</b></div><Icon size={25}/><h2>{name}</h2><p>{note}</p></article>)}
     </section>
-    <p className="radar-disclaimer">Stages describe R-Alpha's current editorial orientation and may change as feasibility, evidence and priorities evolve. They are not third-party ratings.</p>
+    <p className="radar-disclaimer">Stages describe R-Alpha&apos;s current editorial orientation and may change as feasibility, evidence and priorities evolve. They are not third-party ratings.</p>
     <Link className="profile-cta" href="/technology-news">Read source-linked technology briefings <ArrowUpRight size={15}/></Link>
   </main>;
 }
