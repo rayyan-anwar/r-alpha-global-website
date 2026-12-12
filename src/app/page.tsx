@@ -20,7 +20,8 @@ export default function Home() {
         <Link className="brand" href="/"><InfinityMark /><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
         <nav aria-label="Main navigation">
           {destinations.slice(0, 5).map((item) => <Link key={item.href} href={item.href}>{item.title === "Innovation Labs" ? "Innovation" : item.title}</Link>)}
-          <Link href="/careers">Careers</Link>\n          <Link href="/search" aria-label="Search website"><Search size={15}/></Link>
+          <Link href="/careers">Careers</Link>
+          <Link href="/search" aria-label="Search website"><Search size={15}/></Link>
           <Link href="/contact">Contact</Link>
         </nav>
         <Link className="nav-cta" href="/contact">Connect <ArrowUpRight size={14} /></Link>
