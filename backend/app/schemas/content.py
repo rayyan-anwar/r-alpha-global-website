@@ -19,6 +19,12 @@ class ContentCreate(BaseModel):
     def validate_source_url(cls, value: str | None) -> str | None:
         return str(TypeAdapter(AnyHttpUrl).validate_python(value)) if value else None
 
+    @model_validator(mode="after")
+    def require_source_for_technical_news(self):
+        if self.content_type == "technology_news" and not self.source_url:
+            raise ValueError("Technical news requires an original HTTP source URL")
+        return self
+
     @field_validator("title", "summary", "body")
     @classmethod
     def trim_text(cls, value: str) -> str:
@@ -38,6 +44,12 @@ class ContentUpdate(BaseModel):
     @classmethod
     def validate_source_url(cls, value: str | None) -> str | None:
         return str(TypeAdapter(AnyHttpUrl).validate_python(value)) if value else None
+
+    @model_validator(mode="after")
+    def require_source_for_technical_news(self):
+        if self.content_type == "technology_news" and not self.source_url:
+            raise ValueError("Technical news requires an original HTTP source URL")
+        return self
 
     @model_validator(mode="after")
     def reject_explicit_nulls(self):
