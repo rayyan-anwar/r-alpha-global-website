@@ -22,7 +22,7 @@ The website is **not yet fully production-approved**. The public frontend and th
 | Hover labels and click-to-open venture detail panel | Implemented | Browser-tested |
 | Keyboard-accessible venture directory | Implemented | Browser-tested; WebGL canvas is not the only navigation path |
 | Cursor visibility and natural scrolling | Implemented | Live; native pointer remains until the custom pointer initializes, natural scrolling is the default |
-| Appearance editor | Implemented | Twenty themes, font choices, custom RGB/gradient controls, glass treatments and high-contrast default |
+| Appearance editor | Implemented | Twenty-one themes, font choices, custom RGB/gradient controls, glass treatments and high-contrast default |
 | Motion and interaction effects | Implemented | User-selectable motion/effect presets; reduced-motion preferences are respected |
 | Style/3D controls | Implemented | Fixed controls with activity-based visibility and mobile placement checks |
 | Device Health | Implemented | Dedicated `/device-health` page; automatic refresh every 30 seconds |
