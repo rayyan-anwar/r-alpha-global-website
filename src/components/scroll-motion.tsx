@@ -32,7 +32,7 @@ export default function ScrollMotion() {
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const stored = window.localStorage.getItem("ralpha-motion-mode") as MotionMode | null;
-    let mode: MotionMode = stored && modes.includes(stored) ? stored : "fade-slide";
+    let mode: MotionMode = stored && modes.includes(stored) ? stored : "off";
     root.dataset.motion = mode;
 
     const targets = Array.from(document.querySelectorAll<HTMLElement>(revealSelector));

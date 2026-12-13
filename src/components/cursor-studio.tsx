@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 type CursorStyle = "system" | "infinity" | "dot" | "ring" | "glow" | "magnetic" | "crosshair" | "trail";
-
 const styles: CursorStyle[] = ["system", "infinity", "dot", "ring", "glow", "magnetic", "crosshair", "trail"];
 
 export default function CursorStudio() {
@@ -11,7 +10,7 @@ export default function CursorStudio() {
 
   useEffect(() => {
     const apply = (value: string) => {
-      const next = styles.includes(value as CursorStyle) ? value as CursorStyle : "system";
+      const next = styles.includes(value as CursorStyle) ? (value as CursorStyle) : "system";
       setStyle(next);
       document.documentElement.dataset.cursor = next;
     };
@@ -29,53 +28,49 @@ export default function CursorStudio() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!finePointer.matches || reducedMotion.matches) return;
 
-    // Hide the browser pointer only while a custom cursor is active.
-    // Cursor is inherited, so the rule covers links, buttons and form controls too.
-    const cursorStyle = document.createElement("style");
-    cursorStyle.dataset.ralphaCursor = "active";
-    cursorStyle.textContent = `
-      @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-        html[data-cursor]:not([data-cursor="system"]),
-        html[data-cursor]:not([data-cursor="system"]) * {
-          cursor: none !important;
-        }
-      }
-    `;
-    document.head.append(cursorStyle);
-
     const cursor = document.createElement("div");
     cursor.className = "ralpha-custom-cursor";
-    cursor.setAttribute("aria-hidden", "true");
     cursor.dataset.style = style;
+    cursor.setAttribute("aria-hidden", "true");
+    Object.assign(cursor.style, { position: "fixed", left: "0", top: "0", zIndex: "2147483647", pointerEvents: "none", visibility: "visible" });
     document.body.append(cursor);
+
+    const cursorStyle = document.createElement("style");
+    cursorStyle.dataset.ralphaCursor = "active";
+    cursorStyle.textContent = [
+      "@media (pointer: fine) and (prefers-reduced-motion: no-preference) {",
+      "html[data-cursor-active=true], html[data-cursor-active=true] * { cursor: none !important; }",
+      "}",
+    ].join("\n");
+    document.head.append(cursorStyle);
 
     let x = -100;
     let y = -100;
     let frame = 0;
-
     const move = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
       x = event.clientX;
       y = event.clientY;
+      document.documentElement.dataset.cursorActive = "true";
       if (frame) return;
-
       frame = window.requestAnimationFrame(() => {
-        cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+        cursor.style.transform = "translate3d(" + x + "px, " + y + "px, 0) translate(-50%, -50%)";
         frame = 0;
       });
     };
-
-    const hide = () => cursor.classList.add("is-hidden");
+    const hide = () => { cursor.classList.add("is-hidden"); delete document.documentElement.dataset.cursorActive; };
     const show = () => cursor.classList.remove("is-hidden");
-    window.addEventListener("pointermove", move, { passive: true });
-    document.addEventListener("pointerleave", hide);
-    document.addEventListener("pointerenter", show);
+
+    document.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("blur", hide);
+    window.addEventListener("focus", show);
 
     return () => {
-      window.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerleave", hide);
-      document.removeEventListener("pointerenter", show);
+      document.removeEventListener("pointermove", move);
+      window.removeEventListener("blur", hide);
+      window.removeEventListener("focus", show);
       if (frame) window.cancelAnimationFrame(frame);
+      delete document.documentElement.dataset.cursorActive;
       cursor.remove();
       cursorStyle.remove();
     };
