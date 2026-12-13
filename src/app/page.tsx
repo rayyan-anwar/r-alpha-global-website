@@ -1,7 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import ThreeDExperience from "@/components/three-d-experience";
 import InfinityMark from "@/components/infinity-mark";
-import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search } from "lucide-react";
+import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search, Menu, X } from "lucide-react";
 
 const destinations = [
   { title: "Technology", description: "Software, artificial intelligence, developer platforms and product engineering.", href: "/technology", icon: Cpu, index: "01" },
@@ -17,17 +20,25 @@ const destinations = [
 ];
 
 export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <main className="site home-page">
       <header className="nav">
         <Link className="brand" href="/"><InfinityMark /><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
-        <nav aria-label="Main navigation">
+        <nav className={menuOpen ? "home-main-nav expanded" : "home-main-nav"} aria-label="Main navigation">
           {destinations.slice(0, 5).map((item) => <Link key={item.href} href={item.href}>{item.title === "Innovation Labs" ? "Innovation" : item.title}</Link>)}
           <Link href="/careers">Careers</Link>
           <Link href="/search" aria-label="Search website"><Search size={15}/></Link>
           <Link href="/contact">Contact</Link>
         </nav>
-        <Link className="nav-cta" href="/contact">Connect <ArrowUpRight size={14} /></Link>
+        <div className="nav-actions">
+          <Link className="nav-cta" href="/contact">Connect <ArrowUpRight size={14} /></Link>
+          <button className="menubtn home-menu-button" type="button" aria-label={menuOpen ? "Close site menu" : "Open site menu"} aria-expanded={menuOpen} aria-controls="home-site-menu" onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
+        </div>
+        <nav id="home-site-menu" className={menuOpen ? "home-site-menu expanded" : "home-site-menu"} aria-label="All R-Alpha pages">
+          {destinations.map((item) => <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.title}</Link>)}
+          <Link href="/careers" onClick={() => setMenuOpen(false)}>Careers</Link><Link href="/updates" onClick={() => setMenuOpen(false)}>Verified Updates</Link><Link href="/technology-news" onClick={() => setMenuOpen(false)}>Technical Newsroom</Link><Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
+        </nav>
       </header>
 
       <section className="hero home-hero" id="top">
