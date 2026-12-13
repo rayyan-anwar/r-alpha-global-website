@@ -8,7 +8,7 @@
 - Public website: https://r-alpha-global-website.vercel.app
 - Latest production frontend commit: `dff04fa1cc434fdb96d97f734e319b8cc757a882`.
 - Vercel deployment: `dpl_EkmEneBp526uSArX7NjRDrRZm869`, state `READY`.
-- PR #42's full CI matrix passed before merge. The post-merge main workflow run `49082611794` passed all six jobs.
+- PR #42's full CI matrix passed before merge. The post-merge main workflow run `49083834597` passed all six jobs after the 21-theme release.
 - Render API: https://r-alpha-api.onrender.com, service `srv-dca42tjrjlhs738o9lv0`; latest observed live backend commit `973fbbd`; auto-deploy disabled; provider health-check path blank.
 - Neon project: `r-alpha-website`, production branch `br-round-silence-bizw74f0`.
 - Production database migration head: `0010_content_scheduling`.
