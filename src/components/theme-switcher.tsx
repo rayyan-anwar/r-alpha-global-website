@@ -161,7 +161,7 @@ export default function ThemeSwitcher() {
   const [themeName, setThemeName] = useState("My custom theme");
   const [savedPalettes, setSavedPalettes] = useState<{ name: string; palette: CustomPalette }[]>([]);
   const [effectMode, setEffectMode] = useState<EffectMode>("sparkle");
-  const [motionMode, setMotionMode] = useState<MotionMode>("fade-slide");
+  const [motionMode, setMotionMode] = useState<MotionMode>("off");
   const [effectColour, setEffectColour] = useState("#c8a96a");
   const [effectGradient, setEffectGradient] = useState(false);
   const [effectGradientEnd, setEffectGradientEnd] = useState("#7c9cff");
@@ -194,7 +194,7 @@ export default function ThemeSwitcher() {
     setGlassMode(initialGlass);
     document.documentElement.dataset.glass = initialGlass;
     const savedMotion = window.localStorage.getItem("ralpha-motion-mode") as MotionMode | null;
-    const initialMotion = motionModes.some((item) => item.value === savedMotion) ? savedMotion! : "fade-slide";
+    const initialMotion = motionModes.some((item) => item.value === savedMotion) ? savedMotion! : "off";
     setMotionMode(initialMotion);
     document.documentElement.dataset.motion = initialMotion;
     const savedEffect = window.localStorage.getItem("ralpha-page-effect") as EffectMode | null;
