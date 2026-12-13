@@ -1,12 +1,13 @@
 import Link from "next/link";
+import { getServerApiBaseUrl } from "@/lib/server-api";
 
 type NewsItem = { slug: string; title: string; summary: string; content_type: string; published_at: string | null };
 
 async function getNews(): Promise<NewsItem[]> {
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const base = getServerApiBaseUrl();
   if (!base) return [];
   try {
-    const response = await fetch(base.replace(/\/$/, "") + "/api/content?limit=50", { cache: "no-store" });
+    const response = await fetch(base + "/api/content?limit=50", { cache: "no-store" });
     if (!response.ok) return [];
     return await response.json() as NewsItem[];
   } catch {

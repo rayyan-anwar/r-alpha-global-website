@@ -1,14 +1,15 @@
 import Link from "next/link";
+import { getServerApiBaseUrl } from "@/lib/server-api";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 type Article = { slug: string; title: string; summary: string; body: string; content_type: string; source_url: string | null; published_at: string | null };
 
 async function getArticle(slug: string): Promise<Article | null> {
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const base = getServerApiBaseUrl();
   if (!base) return null;
   try {
-    const response = await fetch(base.replace(/\/$/, "") + "/api/content/" + encodeURIComponent(slug), { cache: "no-store" });
+    const response = await fetch(base + "/api/content/" + encodeURIComponent(slug), { cache: "no-store" });
     if (!response.ok) return null;
     return await response.json() as Article;
   } catch {
