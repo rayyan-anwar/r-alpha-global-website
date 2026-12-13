@@ -1,13 +1,14 @@
 import Link from "next/link";
+import { getServerApiBaseUrl } from "@/lib/server-api";
 import { ArrowUpRight, Cpu, FlaskConical, ShieldCheck, Orbit, Layers3 } from "lucide-react";
 
 type Brief = { slug: string; title: string; summary: string; published_at: string | null; source_url: string | null };
 
 async function getBriefs(): Promise<Brief[]> {
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const base = getServerApiBaseUrl();
   if (!base) return [];
   try {
-    const response = await fetch(base.replace(/\/$/, "") + "/api/content?content_type=technology_news&limit=4", { next: { revalidate: 300 } });
+    const response = await fetch(base + "/api/content?content_type=technology_news&limit=4", { next: { revalidate: 300 } });
     return response.ok ? await response.json() as Brief[] : [];
   } catch { return []; }
 }
