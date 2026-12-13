@@ -28,7 +28,7 @@ test("all nine venture directory links resolve to real profiles", async ({ page 
   for (const slug of ["aivora", "fortis", "cace", "botforge", "fortisni", "cooksy", "vayro", "r-trade", "r-alpha-ayurveda"]) {
     await page.goto("/ventures/" + slug);
     await expect(page.locator("h1").first(), slug + " profile heading").toBeVisible();
-    await expect(page.locator("main")).not.toContainText("Profile not found.");
+    await expect(page.locator("main.profile-shell").last()).not.toContainText("Profile not found.");
   }
 });
 
