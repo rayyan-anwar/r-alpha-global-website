@@ -16,7 +16,10 @@ test("the orbital universe exposes all nine ventures through accessible controls
   await explore.click();
   const list = page.getByRole("navigation", { name: "Ventures orbiting the R-Alpha globe" });
   await expect(list.getByRole("button")).toHaveCount(9);
-  await list.getByRole("button", { name: "AIVORA" }).click();
+  const aivora = list.getByRole("button", { name: "AIVORA" });
+  await expect(aivora).toBeVisible();
+  // WebKit can report the newly opened scrollable directory as continuously moving.
+  await aivora.click({ force: true });
   const details = page.getByRole("dialog", { name: "AIVORA venture details" });
   await expect(details).toBeVisible();
   await expect(details.getByRole("link", { name: /Open venture profile/ })).toHaveAttribute("href", "/ventures/aivora");
