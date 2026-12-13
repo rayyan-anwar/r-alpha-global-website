@@ -496,6 +496,13 @@ export default function ThemeSwitcher() {
             <label className="theme-range-control"><span>Shadow depth <b>{elementStyle.shadow}%</b></span><input type="range" min="0" max="100" step="5" value={elementStyle.shadow} onChange={(event) => updateElementStyle({ ...elementStyle, shadow: Number(event.target.value) })}/></label>
             <label className="theme-range-control"><span>Heading scale <b>{elementStyle.headingScale}%</b></span><input type="range" min="80" max="120" step="5" value={elementStyle.headingScale} onChange={(event) => updateElementStyle({ ...elementStyle, headingScale: Number(event.target.value) })}/></label>
           </section>
+          <section className="theme-picker-section" aria-labelledby="theme-picker-cursor">
+            <div className="theme-picker-section-title" id="theme-picker-cursor">Cursor Studio</div>
+            <p className="theme-effect-hint">Choose a lightweight pointer style. Custom cursors automatically switch off on touch devices and when reduced motion is enabled.</p>
+            <label className="theme-range-control"><span>Cursor design</span><select value={typeof window === "undefined" ? "system" : (window.localStorage.getItem("ralpha-cursor-style") || "system")} onChange={(event) => { const value = event.target.value; window.localStorage.setItem("ralpha-cursor-style", value); document.documentElement.dataset.cursor = value; window.dispatchEvent(new CustomEvent("ralpha-cursor-change", { detail: value })); }}>
+              <option value="system">System default</option><option value="infinity">Infinity</option><option value="dot">Dot</option><option value="ring">Ring</option><option value="glow">Glow</option><option value="magnetic">Magnetic halo</option><option value="crosshair">Crosshair</option><option value="trail">Soft trail</option>
+            </select></label>
+          </section>
           <section className="theme-picker-section theme-accessibility-section" aria-labelledby="theme-picker-accessibility">
             <div className="theme-picker-section-title" id="theme-picker-accessibility">Accessibility</div>
             <label className="theme-contrast-toggle"><input type="checkbox" checked={highContrast} onChange={toggleContrast}/> High contrast mode</label>
