@@ -352,3 +352,7 @@
   .global-links.expanded { display: flex !important; }
   .global-links.expanded a { width: 100%; }
 }
+
+@media (max-width: 760px) {
+  .home-page > .nav > .home-site-menu.expanded { display: grid !important; }
+}
