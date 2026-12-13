@@ -193,6 +193,9 @@ export default function ThreeDExperience() {
       const onPointerDown = (event: PointerEvent) => {
         if (event.target instanceof Element && event.target.closest(".orbital-universe-ui, .orbital-info-panel")) return;
         if (event.pointerType === "mouse" && event.button !== 0) return;
+        const bounds = host.getBoundingClientRect();
+        pointer.x = ((event.clientX - bounds.left) / bounds.width - .5) * 2;
+        pointer.y = ((event.clientY - bounds.top) / bounds.height - .5) * 2;
         dragging = true;
         dragged = false;
         dragPointerId = event.pointerId;
