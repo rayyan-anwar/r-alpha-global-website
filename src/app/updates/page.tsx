@@ -163,6 +163,7 @@ const roadmap = [
   { title: "Daily development journal", status: "Started", detail: "A public record of dated changes, decisions and verified progress.", icon: CalendarDays },
   { title: "Quality and accessibility", status: "In progress", detail: "Build checks, route checks, keyboard navigation, contrast and responsive browser testing.", icon: Smartphone },
   { title: "Admin CMS and publishing", status: "Built; setup pending", detail: "Admin modules are in source; first production administrator and real content records remain release gates.", icon: ShieldCheck },
+  { title: "Technical Newsroom", status: "Connected; content pending", detail: "The server-side API connection is live, but the production editorial database still has no published entries.", icon: Activity },
 ];
 
 export const metadata = {
@@ -196,7 +197,7 @@ export default function UpdatesPage() {
       <section className="updates-roadmap" aria-labelledby="roadmap-heading">
         <div className="updates-section-heading"><span className="section-tag">02 — WHAT&apos;S NEXT</span><h2 id="roadmap-heading">Development roadmap</h2></div>
         <div className="updates-roadmap-grid">
-          {roadmap.map((item) => { const Icon = item.icon; return <article key={item.title}><div className="roadmap-card-top"><Icon size={19}/><span>{item.status === "Planned" ? <CircleDashed size={14}/> : <CheckCircle2 size={14}/>} {item.status}</span></div><h3>{item.title}</h3><p>{item.detail}</p></article>; })}
+          {roadmap.map((item) => { const Icon = item.icon; return <article key={item.title}><div className="roadmap-card-top"><Icon size={19}/><span>{item.status === "Live" ? <CheckCircle2 size={14}/> : <CircleDashed size={14}/>} {item.status}</span></div><h3>{item.title}</h3><p>{item.detail}</p></article>; })}
         </div>
       </section>
 
