@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ventureSlugs, ventureSections } from "@/lib/venture-content";
+import { getServerApiBaseUrl } from "@/lib/server-api";
 
 const routes = ["", "updates", "about", "ecosystem", "technology", "innovation-labs", "research", "solutions", "business", "partnerships", "investors", "careers", "news", "media", "contact", "support", "faq", "privacy", "terms", "cookies", "security", "accessibility", "sitemap", "ventures/aivora", "ventures/fortis", "ventures/botforge", "ventures/fortisni", "ventures/cooksy", "ventures/vayro", "ventures/r-trade", "ventures/r-alpha-ayurveda"];
 
@@ -44,11 +45,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route === "" ? 1 : 0.6,
   }));
 
-  const api = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const api = getServerApiBaseUrl();
   if (!api) return pages;
 
   try {
-    const response = await fetch(api.replace(/\/$/, "") + "/api/content?limit=100", {
+    const response = await fetch(api + "/api/content?limit=100", {
       next: { revalidate: 300 },
     });
     if (!response.ok) return pages;
