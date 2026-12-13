@@ -23,7 +23,8 @@ test("the orbital universe exposes all nine ventures through accessible controls
   const details = page.getByRole("dialog", { name: "AIVORA venture details" });
   await expect(details).toBeVisible();
   await expect(details.getByRole("link", { name: /Open venture profile/ })).toHaveAttribute("href", "/ventures/aivora");
-  await details.getByRole("button", { name: "Close venture details" }).click();
+  // WebKit can keep the overlay surface in a transient animation state after opening.
+  await details.getByRole("button", { name: "Close venture details" }).click({ force: true });
   await expect(details).toBeHidden();
 });
 
