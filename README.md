@@ -11,8 +11,8 @@ Corporate website, venture ecosystem and private CMS foundation for R-Alpha Glob
 - Frontend hosting: Vercel
 - Backend hosting: Render
 - Database: Neon PostgreSQL
-- Latest production frontend commit: `9cadaf416c5f5a35b8a980b5e794e263b6308ef5`
-- Latest production Vercel deployment: `dpl_4mVw16RZGfyMv8AqXDPhaGdWBHi9` (`READY`)
+- Latest production frontend commit: `dff04fa1cc434fdb96d97f734e319b8cc757a882`
+- Latest production Vercel deployment: `dpl_EkmEneBp526uSArX7NjRDrRZm869` (`READY`)
 
 The public frontend is live. The backend/CMS is **not yet launch-approved**: Render auto-deploy is disabled, the live database is still at migration `0010_content_scheduling`, and no production administrator has been created. Source now contains migrations `0011_editorial_source_url` and `0012_seed_cace_venture`; these will apply only after an approved Render backend deployment.
 
@@ -24,7 +24,7 @@ See the [full feature and production audit](docs/feature-audit-2026-12-13.md) an
 - Responsive corporate pages for About, Technology, Innovation Labs, Research, Business, Ecosystem, Software, Careers, Updates, Contact and more.
 - Nine public venture profiles: AIVora, FORTIS, CACE, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda.
 - Interactive 3D globe with nine venture orbits, drag-to-rotate, wheel zoom, hover labels, venture detail panel and an accessible venture directory.
-- Twenty-one appearance themes, font choices, custom RGB/gradient controls, glass treatments, high-contrast default, cursor styles and optional motion/effects.
+- Twenty-one appearance themes, including the premium Nebula palette, font choices, custom RGB/gradient controls, glass treatments, high-contrast default, cursor styles and optional motion/effects.
 - Natural document scrolling is the default. Reduced-motion and data-saving preferences are respected.
 - Dedicated Device Health dashboard at `/device-health`, with automatic refresh every 30 seconds.
 - Lightweight site search, SEO metadata, sitemap and crawler directives.
