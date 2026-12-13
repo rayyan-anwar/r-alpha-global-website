@@ -114,6 +114,7 @@ export default function ThreeDExperience() {
       let dragRotationY = 0;
       let zoomOffset = 0;
       const raycaster = new THREE.Raycaster();
+      let baseCameraDistance = 10.2;
       venturePlanets.forEach((venture, index) => {
         const orbit = new THREE.Mesh(
           new THREE.TorusGeometry(venture.radius, 0.006, 5, 128),
@@ -124,7 +125,7 @@ export default function ThreeDExperience() {
 
         const pivot = new THREE.Group();
         pivot.rotation.copy(orbit.rotation);
-        pivot.rotateZ((index / ventures.length) * Math.PI * 2);
+        pivot.rotateZ((index / venturePlanets.length) * Math.PI * 2);
         ventureSystem.add(pivot);
         const material = new THREE.MeshStandardMaterial({
           color: venture.color,
@@ -190,6 +191,7 @@ export default function ThreeDExperience() {
         host.style.cursor = hit ? "pointer" : "grab";
       };
       const onPointerDown = (event: PointerEvent) => {
+        if (event.target instanceof Element && event.target.closest(".orbital-universe-ui, .orbital-info-panel")) return;
         if (event.pointerType === "mouse" && event.button !== 0) return;
         dragging = true;
         dragged = false;
@@ -237,8 +239,6 @@ export default function ThreeDExperience() {
       const particleGeometry = new THREE.BufferGeometry(); particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
       const particlesMaterial = new THREE.PointsMaterial({ color: 0x9bbce6, size: .018, transparent: true, opacity: .55, sizeAttenuation: true });
       const particles = new THREE.Points(particleGeometry, particlesMaterial); scene.add(particles);
-      const pointer = { x: 0, y: 0 };
-      let baseCameraDistance = 10.2;
       const resize = () => {
         const width = Math.max(1, host.clientWidth);
         const height = Math.max(1, host.clientHeight);
