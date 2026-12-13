@@ -90,6 +90,27 @@ export default function ThreeDExperience() {
       const coreMaterial = new THREE.MeshPhysicalMaterial({ color: 0x172d4d, metalness: .72, roughness: .22, clearcoat: 1, clearcoatRoughness: .16, emissive: 0x173b67, emissiveIntensity: .42, transmission: 0 });
       const core = new THREE.Mesh(new THREE.SphereGeometry(1.22, 32, 24), coreMaterial);
       world.add(core);
+
+      // A true 3D infinity filament embedded in the centre of the globe.
+      const infinityPoints: InstanceType<typeof THREE.Vector3>[] = [];
+      for (let index = 0; index <= 160; index += 1) {
+        const angle = (index / 160) * Math.PI * 2;
+        const denominator = 1 + Math.cos(angle) * Math.cos(angle);
+        infinityPoints.push(new THREE.Vector3(
+          (1.55 * Math.sin(angle)) / denominator,
+          (1.55 * Math.sin(angle) * Math.cos(angle)) / denominator,
+          0
+        ));
+      }
+      const infinityCurve = new THREE.CatmullRomCurve3(infinityPoints, true, "centripetal");
+      const infinityMaterial = new THREE.MeshStandardMaterial({
+        color: 0xe4c77f, emissive: 0xc8a96a, emissiveIntensity: 1.15,
+        metalness: .68, roughness: .2, transparent: true, opacity: .94
+      });
+      const infinityMark = new THREE.Mesh(new THREE.TubeGeometry(infinityCurve, 192, .027, 8, true), infinityMaterial);
+      infinityMark.scale.setScalar(.48);
+      infinityMark.rotation.set(.18, -.22, .12);
+      core.add(infinityMark);
       const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xc8a96a, wireframe: true, transparent: true, opacity: .32 });
       const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.27, 2), wireMaterial); world.add(wire);
       const rings: InstanceType<typeof THREE.Mesh>[] = [];
@@ -288,6 +309,10 @@ export default function ThreeDExperience() {
           world.rotation.y += (targetRotationY - world.rotation.y) * .018;
           world.rotation.x += (targetRotationX - world.rotation.x) * .018;
           core.rotation.y = t * .12; core.rotation.x = Math.sin(t * .22) * .12;
+          infinityMark.rotation.z = t * .34;
+          infinityMark.rotation.x = .18 + Math.sin(t * .42) * .12;
+          infinityMark.rotation.y = -.22 + Math.cos(t * .31) * .16;
+          infinityMaterial.emissiveIntensity = .9 + (Math.sin(t * 1.35) + 1) * .22;
           wire.rotation.copy(core.rotation);
           rings.forEach((ring, index) => { ring.rotation.z += (index % 2 ? -1 : 1) * .0009 * speed * settings.orbit / 100; });
           nodes.rotation.y = -t * .045;
