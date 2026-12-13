@@ -6,7 +6,7 @@
 
 ## Executive status
 
-The public website is deployed and the main front-end feature set is substantially implemented. The latest production deployment for commit `9cadaf416c5f5a35b8a980b5e794e263b6308ef5` reached Vercel `READY`. PR #42 passed its six-job CI matrix before merge. The post-merge main workflow is being checked separately.
+The public website is deployed and the main front-end feature set is substantially implemented. The latest production deployment for commit `9cadaf416c5f5a35b8a980b5e794e263b6308ef5` reached Vercel `READY`. PR #42 passed its six-job CI matrix before merge. The post-merge main workflow run `49082611794` passed all six jobs.
 
 The website is **not yet fully production-approved**. The public frontend and the backend/database are on different release states: Render auto-deploy is disabled, the production database is still at migration `0010_content_scheduling`, and the production CMS has no administrator or editorial records.
 
