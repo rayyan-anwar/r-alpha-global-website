@@ -5,6 +5,18 @@ const updates = [
   {
     date: "13 December 2026",
     dateTime: "2026-12-13",
+    label: "Appearance and accessibility",
+    title: "Appearance editor expands to 21 themes",
+    details: [
+      "Added the premium Nebula palette, taking the appearance editor beyond the requested 20-theme threshold.",
+      "Kept the existing custom RGB and gradient controls, font choices, glass treatments, high-contrast default and optional motion/effects.",
+      "Added Escape-key dismissal for the venture detail panel to improve keyboard accessibility.",
+      "The frontend build, backend checks and desktop/mobile browser matrix passed; the production Vercel deployment reached READY."
+    ],
+  },
+  {
+    date: "13 December 2026",
+    dateTime: "2026-12-13",
     label: "Immersive venture ecosystem",
     title: "Nine R-Alpha ventures now orbit the central 3D globe",
     details: [
