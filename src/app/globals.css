@@ -3270,5 +3270,6 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 
 @media(max-width:760px) {
   .home-hero .hero-copy { pointer-events: none; }
+  .hero-3d-scene { pointer-events: auto !important; }
   .home-hero .hero-copy a,.home-hero .hero-copy button { pointer-events: auto; }
 }
