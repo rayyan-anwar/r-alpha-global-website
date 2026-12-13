@@ -6,7 +6,7 @@
 
 ## Executive status
 
-The public website is deployed and the main front-end feature set is substantially implemented. The latest production deployment for commit `9cadaf416c5f5a35b8a980b5e794e263b6308ef5` reached Vercel `READY`. PR #42 passed its six-job CI matrix before merge. The post-merge main workflow run `49082611794` passed all six jobs.
+The public website is deployed and the main front-end feature set is substantially implemented. The latest production deployment for commit `dff04fa1cc434fdb96d97f734e319b8cc757a882` reached Vercel `READY`. PR #42 passed its six-job CI matrix before merge. The post-merge main workflow run `49083834597` passed all six jobs after the 21-theme release.
 
 The website is **not yet fully production-approved**. The public frontend and the backend/database are on different release states: Render auto-deploy is disabled, the production database is still at migration `0010_content_scheduling`, and the production CMS has no administrator or editorial records.
 
@@ -22,7 +22,7 @@ The website is **not yet fully production-approved**. The public frontend and th
 | Hover labels and click-to-open venture detail panel | Implemented | Browser-tested |
 | Keyboard-accessible venture directory | Implemented | Browser-tested; WebGL canvas is not the only navigation path |
 | Cursor visibility and natural scrolling | Implemented | Live; native pointer remains until the custom pointer initializes, natural scrolling is the default |
-| Appearance editor | Implemented | Twenty themes, font choices, custom RGB/gradient controls, glass treatments and high-contrast default |
+| Appearance editor | Implemented | Twenty-one themes including premium Nebula, font choices, custom RGB/gradient controls, glass treatments and high-contrast default |
 | Motion and interaction effects | Implemented | User-selectable motion/effect presets; reduced-motion preferences are respected |
 | Style/3D controls | Implemented | Fixed controls with activity-based visibility and mobile placement checks |
 | Device Health | Implemented | Dedicated `/device-health` page; automatic refresh every 30 seconds |
@@ -46,8 +46,8 @@ The website is **not yet fully production-approved**. The public frontend and th
 ### Vercel
 
 - Project: `r-alpha-global-website`
-- Latest production commit: `9cadaf416c5f5a35b8a980b5e794e263b6308ef5`
-- Deployment: `dpl_4mVw16RZGfyMv8AqXDPhaGdWBHi9`
+- Latest production commit: `dff04fa1cc434fdb96d97f734e319b8cc757a882`
+- Deployment: `dpl_EkmEneBp526uSArX7NjRDrRZm869`
 - State: `READY`
 - Vercel production environment has the same-origin API proxy enabled and a server-only `API_PROXY_TARGET`. It does not have `NEXT_PUBLIC_API_BASE_URL`; PR #43 fixed server-rendered pages to use the configured server target.
 

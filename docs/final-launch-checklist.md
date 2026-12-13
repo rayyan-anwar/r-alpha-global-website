@@ -6,7 +6,7 @@
 
 - [x] GitHub repository and main branch connected.
 - [x] Next.js frontend deployed to Vercel.
-- [x] Latest production frontend commit `9cadaf416c5f5a35b8a980b5e794e263b6308ef5` reached Vercel `READY`.
+- [x] Latest production frontend commit `dff04fa1cc434fdb96d97f734e319b8cc757a882` reached Vercel `READY`.
 - [x] Nine public venture profiles, including CACE, exist in frontend source.
 - [x] Nine-node orbital globe experience, drag/zoom, hover labels, detail panel and accessible venture directory implemented and deployed.
 - [x] Cursor visibility and natural-scroll correction deployed.
