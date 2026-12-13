@@ -5,8 +5,8 @@
 The public Next.js frontend is live on Vercel. The FastAPI API is live on Render and Neon PostgreSQL is provisioned, but the backend deployment and production schema are behind the current source.
 
 - Frontend: https://r-alpha-global-website.vercel.app
-- Latest production frontend commit: `72872f7f081a1eb67d45b9100a58a85ec3aa148a`
-- Vercel deployment: `dpl_DuDJAJ9HfPogSSTCBhEfoSSS2W7b` (`READY`)
+- Latest production frontend commit: `9cadaf416c5f5a35b8a980b5e794e263b6308ef5`
+- Vercel deployment: `dpl_4mVw16RZGfyMv8AqXDPhaGdWBHi9` (`READY`)
 - API: https://r-alpha-api.onrender.com
 - Render service: `srv-dca42tjrjlhs738o9lv0`; latest observed live backend commit `973fbbd`; auto-deploy disabled; health-check path blank.
 - Neon production branch: `br-round-silence-bizw74f0`; migration head `0010_content_scheduling`.
