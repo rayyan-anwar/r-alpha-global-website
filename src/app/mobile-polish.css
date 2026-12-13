@@ -150,3 +150,132 @@
 @media (prefers-reduced-motion: reduce) {
   .infinity-brand-glyph { filter: none; }
 }
+
+/* Inner-page header and Connect destination: mobile layout. */
+@media (max-width: 760px) {
+  .global-nav {
+    min-height: 66px;
+    height: auto;
+    padding: 9px 14px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .global-brand {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 1.4px;
+  }
+  .global-brand small {
+    font-size: 7px;
+    letter-spacing: 1.25px;
+  }
+  .global-brand .infinity-brand-glyph {
+    width: 39px;
+    height: 26px;
+  }
+  .global-actions {
+    flex: 0 0 auto;
+    gap: 7px;
+  }
+  .global-actions > a.global-cta:first-child {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  .global-actions > a.global-cta:last-of-type {
+    display: inline-flex;
+    min-height: 36px;
+    padding: 9px 10px;
+    gap: 4px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .global-menu {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+  .global-links {
+    top: 100%;
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 30;
+  }
+  .profile-shell.contact-page {
+    width: 100%;
+    max-width: 100%;
+    padding: 22px 18px 58px;
+    overflow-wrap: anywhere;
+  }
+  .contact-page .profile-back {
+    margin-bottom: 26px;
+  }
+  .contact-page .profile-kicker {
+    margin-top: 18px;
+    line-height: 1.7;
+    letter-spacing: 2px;
+  }
+  .contact-page h1 {
+    margin: 18px 0 12px;
+    font-size: clamp(43px, 12vw, 60px);
+    line-height: 1.04;
+    letter-spacing: -2.5px;
+  }
+  .contact-page .profile-intro {
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .contact-page .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 30px;
+  }
+  .contact-page .contact-details,
+  .contact-page .contact-form {
+    min-width: 0;
+    width: 100%;
+  }
+  .contact-page .contact-details h2 {
+    font-size: 22px;
+  }
+  .contact-page .contact-method {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .contact-page .contact-form {
+    padding: 18px 15px;
+    gap: 15px;
+  }
+  .contact-page .contact-form label,
+  .contact-page .contact-form input,
+  .contact-page .contact-form select,
+  .contact-page .contact-form textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .contact-page .contact-form button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 380px) {
+  .global-nav { padding-inline: 10px; gap: 5px; }
+  .global-brand { font-size: 10px; letter-spacing: 1px; }
+  .global-brand small { font-size: 6px; letter-spacing: 1px; }
+  .global-brand .infinity-brand-glyph { width: 34px; height: 23px; }
+  .global-actions { gap: 5px; }
+  .global-actions > a.global-cta:last-of-type { padding-inline: 8px; }
+  .profile-shell.contact-page { padding-inline: 15px; }
+}
