@@ -11,8 +11,8 @@ Corporate website, venture ecosystem and private CMS foundation for R-Alpha Glob
 - Frontend hosting: Vercel
 - Backend hosting: Render
 - Database: Neon PostgreSQL
-- Latest production frontend commit: `72872f7f081a1eb67d45b9100a58a85ec3aa148a`
-- Latest production Vercel deployment: `dpl_DuDJAJ9HfPogSSTCBhEfoSSS2W7b` (`READY`)
+- Latest production frontend commit: `9cadaf416c5f5a35b8a980b5e794e263b6308ef5`
+- Latest production Vercel deployment: `dpl_4mVw16RZGfyMv8AqXDPhaGdWBHi9` (`READY`)
 
 The public frontend is live. The backend/CMS is **not yet launch-approved**: Render auto-deploy is disabled, the live database is still at migration `0010_content_scheduling`, and no production administrator has been created. Source now contains migrations `0011_editorial_source_url` and `0012_seed_cace_venture`; these will apply only after an approved Render backend deployment.
 
