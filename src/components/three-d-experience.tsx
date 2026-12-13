@@ -69,7 +69,7 @@ export default function ThreeDExperience() {
       const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xc8a96a, wireframe: true, transparent: true, opacity: .32 });
       const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.27, 2), wireMaterial); world.add(wire);
       const rings: InstanceType<typeof THREE.Mesh>[] = [];
-      [1.8, 2.18, 2.55].forEach((radius, index) => {
+      [1.42, 1.53, 1.64].forEach((radius, index) => {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, index === 1 ? .012 : .008, 6, 96), new THREE.MeshBasicMaterial({ color: index === 1 ? 0xc8a96a : 0x78a9e8, transparent: true, opacity: index === 1 ? .72 : .36 }));
         ring.rotation.set(.72 + index * .38, .35 + index * .22, index * .7); world.add(ring); rings.push(ring);
       });
@@ -83,57 +83,83 @@ export default function ThreeDExperience() {
       }
       world.add(nodes);
 
-      // Fully dimensional solar system with lit spheres and inclined orbital planes.
-      const solarSystem = new THREE.Group();
-      solarSystem.position.set(3.15, -1.35, -0.55);
-      solarSystem.scale.setScalar(0.82);
-      scene.add(solarSystem);
-      const sun = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 24), new THREE.MeshBasicMaterial({ color: 0xffbd55 }));
-      solarSystem.add(sun);
-      const solarGlow = new THREE.Mesh(
-        new THREE.SphereGeometry(0.43, 24, 18),
-        new THREE.MeshBasicMaterial({ color: 0xff8c32, transparent: true, opacity: 0.16, side: THREE.BackSide })
-      );
-      solarSystem.add(solarGlow);
-      solarSystem.add(new THREE.PointLight(0xffc36b, 3.2, 8));
-      const solarOrbits: { mesh: InstanceType<typeof THREE.Mesh>; radius: number; speed: number; phase: number; tilt: number }[] = [];
-      const planets = [
-        { radius: 0.58, size: 0.052, color: 0x9da6b2, speed: 1.55, tilt: 0.08 },
-        { radius: 0.82, size: 0.073, color: 0xe4b77c, speed: 1.15, tilt: -0.11 },
-        { radius: 1.1, size: 0.082, color: 0x347ed0, speed: 0.9, tilt: 0.04 },
-        { radius: 1.4, size: 0.067, color: 0xc96f55, speed: 0.72, tilt: 0.16 },
-        { radius: 1.82, size: 0.15, color: 0xd7b58a, speed: 0.48, tilt: -0.08 },
-        { radius: 2.2, size: 0.12, color: 0xe6d2a7, speed: 0.36, tilt: 0.12 },
-        { radius: 2.55, size: 0.1, color: 0x8bd4dc, speed: 0.27, tilt: -0.14 },
-        { radius: 2.86, size: 0.098, color: 0x6689d6, speed: 0.21, tilt: 0.1 },
+      // R-Alpha venture universe: the globe is the centre, and real ventures orbit it like planets.
+      const ventureSystem = new THREE.Group();
+      world.add(ventureSystem);
+      const ventureOrbits: { pivot: InstanceType<typeof THREE.Group>; speed: number; mesh: InstanceType<typeof THREE.Mesh>; href: string }[] = [];
+      const ventureTargets: InstanceType<typeof THREE.Mesh>[] = [];
+      const ventures = [
+        { name: "AIVORA", radius: 1.78, size: 0.105, color: 0x73b9ff, speed: 0.34, tilt: 0.18, href: "/projects" },
+        { name: "CACE", radius: 2.08, size: 0.12, color: 0x75d6cf, speed: 0.27, tilt: -0.24, href: "/ventures/cace" },
+        { name: "COOKSY", radius: 2.42, size: 0.105, color: 0xffb879, speed: 0.22, tilt: 0.31, href: "/projects" },
+        { name: "CAMPUSPULSE", radius: 2.78, size: 0.12, color: 0x9e9aff, speed: 0.18, tilt: -0.16, href: "/projects" },
+        { name: "SENTRA", radius: 3.12, size: 0.11, color: 0x6ee0a5, speed: 0.15, tilt: 0.25, href: "/projects" },
+        { name: "R-ALPHA EDUCATION", radius: 3.48, size: 0.13, color: 0xe4c77f, speed: 0.125, tilt: -0.29, href: "/projects" },
+        { name: "RESEARCH", radius: 3.82, size: 0.105, color: 0xd4a6ff, speed: 0.105, tilt: 0.12, href: "/research" },
       ];
-      planets.forEach((planet, index) => {
+      ventures.forEach((venture, index) => {
         const orbit = new THREE.Mesh(
-          new THREE.TorusGeometry(planet.radius, 0.006, 5, 112),
-          new THREE.MeshBasicMaterial({ color: 0x9bbce6, transparent: true, opacity: 0.28 })
+          new THREE.TorusGeometry(venture.radius, 0.006, 5, 128),
+          new THREE.MeshBasicMaterial({ color: venture.color, transparent: true, opacity: 0.19 })
         );
-        orbit.rotation.set(Math.PI / 2 + planet.tilt, index * 0.035, index * 0.08);
-        solarSystem.add(orbit);
-        const material = new THREE.MeshStandardMaterial({ color: planet.color, roughness: 0.58, metalness: 0.04, emissive: planet.color, emissiveIntensity: 0.035 });
-        const mesh = new THREE.Mesh(new THREE.SphereGeometry(planet.size, 24, 18), material);
-        mesh.rotation.z = 0.24 + index * 0.07;
-        solarSystem.add(mesh);
-        solarOrbits.push({ mesh, radius: planet.radius, speed: planet.speed, phase: (index / planets.length) * Math.PI * 2, tilt: planet.tilt });
-        if (index === 2) {
-          mesh.add(new THREE.Mesh(
-            new THREE.SphereGeometry(planet.size * 1.16, 20, 16),
-            new THREE.MeshBasicMaterial({ color: 0x75c9ff, transparent: true, opacity: 0.16, side: THREE.BackSide })
-          ));
+        orbit.rotation.set(0.72 + venture.tilt, index * 0.19, index * 0.11);
+        ventureSystem.add(orbit);
+
+        const pivot = new THREE.Group();
+        pivot.rotation.copy(orbit.rotation);
+        pivot.rotateZ((index / ventures.length) * Math.PI * 2);
+        ventureSystem.add(pivot);
+        const material = new THREE.MeshStandardMaterial({
+          color: venture.color,
+          roughness: 0.34,
+          metalness: 0.2,
+          emissive: venture.color,
+          emissiveIntensity: 0.2,
+        });
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(venture.size, 24, 18), material);
+        mesh.position.set(venture.radius, 0, 0);
+        pivot.add(mesh);
+        ventureTargets.push(mesh);
+
+        // Small, readable nameplates make each moving point identifiable without a heavy HTML overlay.
+        const labelCanvas = document.createElement("canvas");
+        labelCanvas.width = 512;
+        labelCanvas.height = 128;
+        const context = labelCanvas.getContext("2d");
+        if (context) {
+          context.clearRect(0, 0, 512, 128);
+          context.fillStyle = "rgba(5, 12, 24, 0.78)";
+          context.strokeStyle = "#9bbce6";
+          context.lineWidth = 3;
+          context.beginPath();
+          context.roundRect(8, 12, 496, 104, 24);
+          context.fill();
+          context.stroke();
+          context.fillStyle = "#f3f7ff";
+          context.font = "600 42px system-ui, sans-serif";
+          context.textAlign = "center";
+          context.textBaseline = "middle";
+          context.fillText(venture.name, 256, 66, 460);
         }
-        if (index === 5) {
-          const saturnRing = new THREE.Mesh(
-            new THREE.TorusGeometry(planet.size * 1.8, 0.018, 5, 64),
-            new THREE.MeshStandardMaterial({ color: 0xd9c39e, roughness: 0.7, metalness: 0.12, side: THREE.DoubleSide })
-          );
-          saturnRing.rotation.x = Math.PI / 2.7;
-          mesh.add(saturnRing);
-        }
+        const labelTexture = new THREE.CanvasTexture(labelCanvas);
+        labelTexture.colorSpace = THREE.SRGBColorSpace;
+        const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture, transparent: true, depthWrite: false }));
+        label.scale.set(0.78, 0.2, 1);
+        label.position.set(0, venture.size + 0.16, 0);
+        mesh.add(label);
+
+        ventureOrbits.push({ pivot, speed: venture.speed, mesh, href: venture.href });
       });
+      const raycaster = new THREE.Raycaster();
+      const onVentureClick = () => {
+        raycaster.setFromCamera(new THREE.Vector2(pointer.x, -pointer.y), camera);
+        const hit = raycaster.intersectObjects(ventureTargets, false)[0];
+        if (!hit) return;
+        const target = ventureOrbits.find((item) => item.mesh === hit.object);
+        if (target) window.location.assign(target.href);
+      };
+      host.addEventListener("click", onVentureClick);
+      host.dataset.orbitalUniverse = "active";
       const particleCount = window.innerWidth < 700 ? 40 : 160;
       const particlePositions = new Float32Array(particleCount * 3);
       for (let i = 0; i < particleCount; i += 1) { particlePositions[i * 3] = (Math.random() - .5) * 11; particlePositions[i * 3 + 1] = (Math.random() - .5) * 8; particlePositions[i * 3 + 2] = (Math.random() - .5) * 5; }
@@ -150,8 +176,7 @@ export default function ThreeDExperience() {
         camera.aspect = width / height;
         camera.position.x = compact ? 0.15 : 0;
         camera.position.z = compact ? 11.5 : 9;
-        solarSystem.position.set(compact ? 1.55 : 3.15, compact ? -1.65 : -1.35, -0.55);
-        solarSystem.scale.setScalar(compact ? 0.7 : 0.82);
+        ventureSystem.scale.setScalar(compact ? 0.62 : 1);
         camera.updateProjectionMatrix();
         renderer.setSize(width, height, false);
       };
@@ -181,20 +206,11 @@ export default function ThreeDExperience() {
           wire.rotation.copy(core.rotation);
           rings.forEach((ring, index) => { ring.rotation.z += (index % 2 ? -1 : 1) * .0009 * speed * settings.orbit / 100; });
           nodes.rotation.y = -t * .045;
-          solarOrbits.forEach(({ mesh, radius, speed: orbitSpeed, phase, tilt }) => {
-            const angle = phase + t * orbitSpeed * 0.12;
-            mesh.position.set(
-              Math.cos(angle) * radius,
-              Math.sin(angle) * radius * Math.sin(tilt),
-              Math.sin(angle) * radius * Math.cos(tilt) * 0.72
-            );
-            mesh.rotation.y += 0.008 * speed;
-            mesh.rotation.x += 0.0015 * speed;
+          ventureOrbits.forEach(({ pivot, speed: orbitSpeed, mesh }) => {
+            pivot.rotateZ(orbitSpeed * speed * 0.012);
+            mesh.rotation.y += 0.009 * speed;
+            mesh.rotation.x += 0.002 * speed;
           });
-          sun.rotation.y = t * 0.08;
-          solarGlow.scale.setScalar(1 + Math.sin(t * 1.4) * 0.035);
-          solarSystem.rotation.x = -0.32;
-          solarSystem.rotation.z = Math.sin(t * 0.08) * 0.025;
           particles.rotation.y = t * (settings.gravity ? .035 : .006);
           world.position.y = settings.gravity ? Math.sin(t * .75) * .16 : Math.sin(t * .22) * .025;
           if (settings.style === "gravity") world.rotation.z = Math.sin(t * .35) * .12;
@@ -203,7 +219,7 @@ export default function ThreeDExperience() {
       };
       render();
       cleanup = () => {
-        window.cancelAnimationFrame(frame); observer.disconnect(); visibilityObserver.disconnect(); host.removeEventListener("pointermove", onPointerMove);
+        window.cancelAnimationFrame(frame); observer.disconnect(); visibilityObserver.disconnect(); host.removeEventListener("pointermove", onPointerMove); host.removeEventListener("click", onVentureClick);
         scene.traverse((object) => { if (object instanceof THREE.Mesh || object instanceof THREE.Points) { object.geometry.dispose(); const material = object.material; if (Array.isArray(material)) material.forEach((item) => item.dispose()); else material.dispose(); } });
         renderer.dispose(); renderer.domElement.remove();
       };
