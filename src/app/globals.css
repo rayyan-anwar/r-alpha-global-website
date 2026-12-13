@@ -3244,7 +3244,8 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 /* Lightweight controls for the interactive R-Alpha venture-orbit scene. */
 .hero-grid { pointer-events: none; }
 .hero-3d-scene { isolation: isolate; }
-.hero-3d-scene > canvas { position: absolute; inset: 0; z-index: 0; }
+.hero-3d-scene > canvas { position: absolute; inset: 0; z-index: 0; pointer-events: auto; }
+.orbital-universe-ui,.orbital-info-panel { pointer-events: auto; }
 .orbital-universe-ui { position: absolute; right: 14px; bottom: 16px; z-index: 3; display: grid; justify-items: end; gap: 8px; font-family: system-ui, sans-serif; }
 .orbital-explore-button,.orbital-venture-list button,.orbital-panel-close { border: 1px solid rgba(200,169,106,.55); background: rgba(7,15,29,.82); color: #f4f7fc; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer; }
 .orbital-explore-button { min-height: 38px; padding: 0 13px; border-radius: 999px; font-size: 10px; letter-spacing: .06em; }
