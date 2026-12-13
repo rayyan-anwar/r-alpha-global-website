@@ -69,7 +69,7 @@ export default function ThreeDExperience() {
       const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xc8a96a, wireframe: true, transparent: true, opacity: .32 });
       const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.27, 2), wireMaterial); world.add(wire);
       const rings: InstanceType<typeof THREE.Mesh>[] = [];
-      [1.8, 2.18, 2.55].forEach((radius, index) => {
+      [1.42, 1.53, 1.64].forEach((radius, index) => {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, index === 1 ? .012 : .008, 6, 96), new THREE.MeshBasicMaterial({ color: index === 1 ? 0xc8a96a : 0x78a9e8, transparent: true, opacity: index === 1 ? .72 : .36 }));
         ring.rotation.set(.72 + index * .38, .35 + index * .22, index * .7); world.add(ring); rings.push(ring);
       });
@@ -175,7 +175,7 @@ export default function ThreeDExperience() {
         camera.aspect = width / height;
         camera.position.x = compact ? 0.15 : 0;
         camera.position.z = compact ? 11.5 : 9;
-        ventureSystem.scale.setScalar(compact ? 0.88 : 1);
+        ventureSystem.scale.setScalar(compact ? 0.62 : 1);
         camera.updateProjectionMatrix();
         renderer.setSize(width, height, false);
       };
