@@ -36,6 +36,14 @@ export default function ThreeDExperience() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [selectedVenture, setSelectedVenture] = useState<VenturePlanet | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  useEffect(() => {
+    if (!selectedVenture) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedVenture(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [selectedVenture]);
 
   useEffect(() => {
     let disposed = false;

@@ -23,8 +23,8 @@ test("the orbital universe exposes all nine ventures through accessible controls
   const details = page.getByRole("dialog", { name: "AIVORA venture details" });
   await expect(details).toBeVisible();
   await expect(details.getByRole("link", { name: /Open venture profile/ })).toHaveAttribute("href", "/ventures/aivora");
-  // WebKit can keep the overlay surface in a transient animation state after opening.
-  await details.getByRole("button", { name: "Close venture details" }).click({ force: true });
+  await expect(details.getByRole("button", { name: "Close venture details" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(details).toBeHidden();
 });
 
@@ -169,7 +169,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await page.getByRole("button", { name: "Choose website style" }).click();
     const panel = page.getByRole("dialog", { name: "Website appearance settings" });
     await expect(panel).toBeVisible();
-    await expect(panel.locator(".theme-option")).toHaveCount(20);
+    await expect(panel.locator(".theme-option")).toHaveCount(21);
     await expect(panel.locator("#ralpha-font-select")).toBeVisible();
     const panelBox = await panel.evaluate((element) => { const rect = element.getBoundingClientRect(); return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }; });
     expect(panelBox).not.toBeNull();

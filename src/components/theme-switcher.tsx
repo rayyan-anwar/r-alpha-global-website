@@ -26,6 +26,7 @@ const themes = [
   { id: "sapphire", label: "Sapphire", colors: ["#09152e", "#6d9eff"], premium: true },
   { id: "jade", label: "Jade", colors: ["#09251f", "#69e0b1"], premium: true },
   { id: "copper", label: "Copper", colors: ["#24150f", "#e69a6b"], premium: true },
+  { id: "nebula", label: "Nebula", colors: ["#100d22", "#d8a7ff"], premium: true },
 ] as const;
 
 type ThemeId = (typeof themes)[number]["id"];
