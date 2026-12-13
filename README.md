@@ -24,7 +24,7 @@ See the [full feature and production audit](docs/feature-audit-2026-12-13.md) an
 - Responsive corporate pages for About, Technology, Innovation Labs, Research, Business, Ecosystem, Software, Careers, Updates, Contact and more.
 - Nine public venture profiles: AIVora, FORTIS, CACE, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda.
 - Interactive 3D globe with nine venture orbits, drag-to-rotate, wheel zoom, hover labels, venture detail panel and an accessible venture directory.
-- Twenty appearance themes, font choices, custom RGB/gradient controls, glass treatments, high-contrast default, cursor styles and optional motion/effects.
+- Twenty-one appearance themes, font choices, custom RGB/gradient controls, glass treatments, high-contrast default, cursor styles and optional motion/effects.
 - Natural document scrolling is the default. Reduced-motion and data-saving preferences are respected.
 - Dedicated Device Health dashboard at `/device-health`, with automatic refresh every 30 seconds.
 - Lightweight site search, SEO metadata, sitemap and crawler directives.
