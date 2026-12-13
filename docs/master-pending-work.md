@@ -21,7 +21,7 @@
 - [x] Central 3D globe with nine venture orbits, separate tilted orbital planes and continuous movement.
 - [x] Drag-to-rotate, wheel zoom, hover labels, click-to-open venture detail panel and accessible venture directory.
 - [x] Exact Unicode `♾️` brand mark across homepage, navigation and footer; blocking entry overlay removed.
-- [x] Twenty appearance themes, font choices, custom RGB/gradient controls, glass treatments and high-contrast default.
+- [x] Twenty-one appearance themes, font choices, custom RGB/gradient controls, glass treatments and high-contrast default.
 - [x] User-selectable cursor styles, motion presets and interaction effects; reduced-motion and data-saving preferences respected.
 - [x] Viewport-fixed Style/3D controls with activity-based auto-hide and mobile placement checks.
 - [x] Cursor visibility correction and natural scrolling as the default.
