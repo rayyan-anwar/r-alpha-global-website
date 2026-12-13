@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-type Article = { slug: string; title: string; summary: string; body: string; content_type: string; published_at: string | null };
+type Article = { slug: string; title: string; summary: string; body: string; content_type: string; source_url: string | null; published_at: string | null };
 
 async function getArticle(slug: string): Promise<Article | null> {
   const base = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -38,5 +38,6 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
     <p className="profile-intro">{article.summary}</p>
     {article.published_at && <p className="profile-note">Published {new Date(article.published_at).toLocaleDateString()}</p>}
     <article className="public-article-body">{article.body}</article>
+    {article.source_url && <p className="profile-note">Original source: <a href={article.source_url} target="_blank" rel="noopener noreferrer">Read the source publication ↗</a></p>}
   </main>;
 }

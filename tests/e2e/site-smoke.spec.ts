@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("homepage links to its dedicated section pages", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1").first()).toBeVisible();
-  for (const path of ["/technology", "/innovation-labs", "/research", "/business", "/ecosystem", "/software", "/careers", "/contact", "/about"]) {
+  for (const path of ["/technology", "/innovation-labs", "/research", "/business", "/ecosystem", "/software", "/careers", "/contact", "/about", "/intelligence", "/technology-radar", "/projects", "/opportunities"]) {
     await expect(page.locator(`a[href="${path}"]`).first()).toBeAttached();
   }
 });
@@ -16,11 +16,11 @@ test("site search filters the public destination directory", async ({ page }) =>
   await expect(search).toBeVisible();
   await search.fill("research");
   await expect(page.getByRole("link", { name: /Research.*Explore|Research.*Open page/i }).first()).toBeVisible();
-  await expect(page.locator(".search-results .home-destination")).toHaveCount(1);
+  await expect(page.locator(".search-results .home-destination")).toHaveCount(2);
   await search.fill("no-such-destination");
-  await expect(page.getByRole("status")).toContainText("No matching pages");
+  await expect(page.locator(".search-results + .admin-warning")).toContainText("No matching pages");
   await search.clear();
-  await expect(page.locator(".search-results .home-destination")).toHaveCount(15);
+  await expect(page.locator(".search-results .home-destination")).toHaveCount(19);
 });
 
 test("the animated Unicode infinity mark is part of the brand without an intro overlay", async ({ page }) => {

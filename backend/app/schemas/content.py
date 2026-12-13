@@ -1,7 +1,7 @@
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
-ContentType = Literal["news", "announcement", "research_update", "press_release", "careers"]
+ContentType = Literal["news", "announcement", "research_update", "press_release", "careers", "technology_news"]
 
 
 class ContentCreate(BaseModel):
@@ -12,6 +12,18 @@ class ContentCreate(BaseModel):
     summary: str = Field(default="", max_length=1000)
     body: str = Field(default="", max_length=30000)
     content_type: ContentType = "news"
+    source_url: str | None = Field(default=None, max_length=2048)
+
+    @field_validator("source_url")
+    @classmethod
+    def validate_source_url(cls, value: str | None) -> str | None:
+        return str(TypeAdapter(AnyHttpUrl).validate_python(value)) if value else None
+
+    @model_validator(mode="after")
+    def require_source_for_technical_news(self):
+        if self.content_type == "technology_news" and not self.source_url:
+            raise ValueError("Technical news requires an original HTTP source URL")
+        return self
 
     @field_validator("title", "summary", "body")
     @classmethod
@@ -26,6 +38,18 @@ class ContentUpdate(BaseModel):
     summary: str | None = Field(default=None, max_length=1000)
     body: str | None = Field(default=None, max_length=30000)
     content_type: ContentType | None = None
+    source_url: str | None = None
+
+    @field_validator("source_url")
+    @classmethod
+    def validate_source_url(cls, value: str | None) -> str | None:
+        return str(TypeAdapter(AnyHttpUrl).validate_python(value)) if value else None
+
+    @model_validator(mode="after")
+    def require_source_for_technical_news(self):
+        if self.content_type == "technology_news" and not self.source_url:
+            raise ValueError("Technical news requires an original HTTP source URL")
+        return self
 
     @model_validator(mode="after")
     def reject_explicit_nulls(self):

@@ -62,6 +62,16 @@ def public_search_client():
         published_at=datetime.now(timezone.utc),
     ))
     db.add(ContentEntry(
+        slug="verified-tech-brief",
+        title="Semiconductor research breakthrough",
+        summary="An independently reviewed technical news brief.",
+        body="Research details and implications.",
+        content_type="technology_news",
+        source_url="https://example.com/research",
+        status="published",
+        published_at=datetime.now(timezone.utc),
+    ))
+    db.add(ContentEntry(
         slug="draft-update",
         title="Machine learning draft update",
         summary="Not public.",
@@ -107,6 +117,14 @@ def test_search_does_not_expose_drafts_or_hidden_sections(public_search_client):
     assert hidden_section.json()["total"] == 0
     assert draft_page.json()["total"] == 0
     assert draft_entry.json()["total"] == 0
+
+
+def test_technology_news_feed_filters_to_published_technical_entries(public_search_client):
+    response = public_search_client.get("/api/content?content_type=technology_news")
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert [item["slug"] for item in payload] == ["verified-tech-brief"]
+    assert payload[0]["source_url"] == "https://example.com/research"
 
 
 def test_search_limits_query_and_result_count(public_search_client):

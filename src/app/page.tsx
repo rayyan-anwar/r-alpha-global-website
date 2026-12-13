@@ -9,8 +9,11 @@ const destinations = [
   { title: "Research", description: "Research interests and exploration across emerging technologies.", href: "/research", icon: FlaskConical, index: "03" },
   { title: "Business", description: "Venture building, partnerships and business opportunities.", href: "/business", icon: BriefcaseBusiness, index: "04" },
   { title: "Ecosystem", description: "Explore the independent ventures being developed by R-Alpha.", href: "/ecosystem", icon: Layers3, index: "05" },
-  { title: "Software Hub", description: "Discover software products and their current availability.", href: "/software", icon: Code2, index: "06" },
-  { title: "Careers", description: "Explore future contribution areas and career opportunities.", href: "/careers", icon: Users, index: "07" },
+  { title: "Intelligence Hub", description: "A curated entry point for technology briefings, research and innovation.", href: "/intelligence", icon: Cpu, index: "06" },
+  { title: "Technology Radar", description: "Explore the technology domains R-Alpha follows and evaluates.", href: "/technology-radar", icon: Layers3, index: "07" },
+  { title: "Project Explorer", description: "Browse ventures, their focus and published development stages.", href: "/projects", icon: Code2, index: "08" },
+  { title: "Software Hub", description: "Discover software products and their current availability.", href: "/software", icon: Code2, index: "09" },
+  { title: "Opportunities", description: "Explore careers, partnerships and collaboration pathways.", href: "/opportunities", icon: Users, index: "10" },
 ];
 
 export default function Home() {
