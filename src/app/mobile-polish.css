@@ -349,3 +349,22 @@
 @media (max-width: 760px) {
   .home-page > .nav > .home-site-menu.expanded { display: grid !important; }
 }
+
+/* Keep mobile utility controls fixed in the left thumb-safe corner. */
+@media (max-width: 760px) {
+  .theme-picker {
+    position: fixed !important;
+    inset: auto auto max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+    display: flex !important;
+    width: max-content !important;
+    max-width: calc(100vw - 24px) !important;
+    margin: 0 !important;
+    z-index: 12000 !important;
+  }
+  .theme-picker-panel {
+    position: fixed !important;
+    inset: auto auto calc(72px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+    width: min(360px, calc(100vw - 24px)) !important;
+    max-height: min(72dvh, 620px) !important;
+  }
+}
