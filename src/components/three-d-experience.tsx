@@ -212,7 +212,8 @@ export default function ThreeDExperience() {
         zoomOffset = Math.max(-2.5, Math.min(3.5, zoomOffset + event.deltaY * 0.003));
         camera.position.z = baseCameraDistance + zoomOffset;
       };
-      const onVentureClick = () => {
+      const onVentureClick = (event: MouseEvent) => {
+        if (event.target instanceof Element && event.target.closest(".orbital-universe-ui, .orbital-info-panel")) return;
         if (dragged) { dragged = false; return; }
         raycaster.setFromCamera(new THREE.Vector2(pointer.x, -pointer.y), camera);
         const hit = raycaster.intersectObjects(ventureTargets, false)[0];
