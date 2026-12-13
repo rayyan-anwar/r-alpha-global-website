@@ -6,8 +6,8 @@
 
 - Repository: `rayyan-anwar/r-alpha-global-website`, branch `main`.
 - Public website: https://r-alpha-global-website.vercel.app
-- Latest production frontend commit: `72872f7f081a1eb67d45b9100a58a85ec3aa148a`.
-- Vercel deployment: `dpl_DuDJAJ9HfPogSSTCBhEfoSSS2W7b`, state `READY`.
+- Latest production frontend commit: `9cadaf416c5f5a35b8a980b5e794e263b6308ef5`.
+- Vercel deployment: `dpl_4mVw16RZGfyMv8AqXDPhaGdWBHi9`, state `READY`.
 - PR #42's full CI matrix passed before merge. The post-merge main workflow is being checked separately.
 - Render API: https://r-alpha-api.onrender.com, service `srv-dca42tjrjlhs738o9lv0`; latest observed live backend commit `973fbbd`; auto-deploy disabled; provider health-check path blank.
 - Neon project: `r-alpha-website`, production branch `br-round-silence-bizw74f0`.
