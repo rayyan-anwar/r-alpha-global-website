@@ -2726,7 +2726,7 @@ body { padding-bottom:76px; }
   isolation:isolate;
 }
 :where(.card-icon,.software-symbol,.signal-symbol,.menubtn,.global-menu,[aria-label]:not([aria-label=""]):has(> svg))::after{
-  content:"α";position:absolute;inset:0;display:grid;place-items:center;
+  content:"♾️";position:absolute;inset:0;display:grid;place-items:center;
   color:var(--accent,#c8a96a);font:700 1.25em/1 Georgia,serif;
   opacity:0;transform:translateY(8px) rotate(-35deg) scale(.35);
   transition:opacity .22s ease,transform .42s cubic-bezier(.2,.8,.2,1);pointer-events:none;
@@ -3214,3 +3214,28 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 .radar-grid article h2{margin-top:16px}.radar-grid article>svg{margin-top:30px}.radar-disclaimer{max-width:850px;margin-top:28px;color:var(--muted);font-size:11px;line-height:1.8}
 .projects-grid article{min-height:230px}.projects-grid h2{margin-top:34px}.opportunities-grid article{min-height:245px}.opportunities-grid h2{margin-top:20px}
 @media(max-width:720px){.intelligence-destinations,.radar-grid,.projects-grid,.opportunities-grid,.intelligence-briefs{grid-template-columns:1fr}.intelligence-latest{margin-top:70px}.intelligence-destination,.radar-grid article,.projects-grid article,.opportunities-grid article{padding:22px}.radar-legend{display:grid;gap:10px}}
+
+
+/* Accessible, opt-in cursor treatments. Native cursors remain the default. */
+.ralpha-custom-cursor{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;width:28px;height:28px;border:1px solid var(--accent,#c8a96a);border-radius:50%;display:grid;place-items:center;will-change:transform;transition:opacity .18s ease,background .18s ease,box-shadow .18s ease}
+.ralpha-custom-cursor.is-hidden{opacity:0}
+.ralpha-custom-cursor[data-style="infinity"]{width:34px;height:34px;border:0;color:var(--accent,#c8a96a);font:24px/1 system-ui}
+.ralpha-custom-cursor[data-style="infinity"]::before{content:"♾️"}
+.ralpha-custom-cursor[data-style="dot"]{width:8px;height:8px;border:0;background:var(--accent,#c8a96a)}
+.ralpha-custom-cursor[data-style="ring"]{width:30px;height:30px;border:1.5px solid var(--accent,#c8a96a);background:transparent}
+.ralpha-custom-cursor[data-style="glow"]{width:18px;height:18px;border:0;background:var(--accent,#c8a96a);box-shadow:0 0 12px var(--accent,#c8a96a),0 0 28px var(--accent,#c8a96a)}
+.ralpha-custom-cursor[data-style="magnetic"]{width:42px;height:42px;border:1px solid var(--accent,#c8a96a);box-shadow:0 0 20px color-mix(in srgb,var(--accent,#c8a96a) 35%,transparent)}
+.ralpha-custom-cursor[data-style="crosshair"]{width:22px;height:22px;border:0;border-radius:0;background:linear-gradient(var(--accent,#c8a96a),var(--accent,#c8a96a)) center/1px 100% no-repeat,linear-gradient(var(--accent,#c8a96a),var(--accent,#c8a96a)) center/100% 1px no-repeat}
+.ralpha-custom-cursor[data-style="trail"]{width:13px;height:13px;border:0;background:var(--accent,#c8a96a);box-shadow:0 0 0 7px color-mix(in srgb,var(--accent,#c8a96a) 18%,transparent),0 0 20px var(--accent,#c8a96a)}
+@media (pointer:coarse),(prefers-reduced-motion:reduce){.ralpha-custom-cursor{display:none!important}}
+
+
+.global-quick-menu{position:relative}
+.global-quick-menu>summary{list-style:none;display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);color:var(--text);cursor:pointer}
+.global-quick-menu>summary::-webkit-details-marker{display:none}
+.global-quick-menu[open]>summary{border-color:var(--accent,#c8a96a);color:var(--accent,#c8a96a)}
+.global-quick-menu-panel{position:absolute;right:0;top:calc(100% + 12px);z-index:60;width:min(260px,calc(100vw - 32px));padding:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 48px #0005;display:grid;gap:3px}
+.global-quick-menu-panel strong{padding:8px 10px 12px;color:var(--text);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.global-quick-menu-panel a{padding:10px;color:var(--muted);font-size:12px;text-decoration:none;border-radius:4px}
+.global-quick-menu-panel a:hover,.global-quick-menu-panel a:focus-visible{background:color-mix(in srgb,var(--accent,#c8a96a) 12%,transparent);color:var(--text);outline-offset:2px}
+@media(max-width:760px){.global-quick-menu-panel{right:-50px}}

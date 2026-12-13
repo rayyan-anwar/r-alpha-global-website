@@ -6,6 +6,7 @@ import FeedbackButton from "@/components/feedback-button";
 import InteractionSprinkles from "@/components/interaction-sprinkles";
 import LiquidGlassMotion from "@/components/liquid-glass-motion";
 import ThemeSwitcher from "@/components/theme-switcher";
+import CursorStudio from "@/components/cursor-studio";
 import "./globals.css";
 
 function getMetadataBase(): URL | undefined {
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </filter>
         </svg>
         <ThemeSwitcher />
+        <CursorStudio />
         <SiteNavigation />
         <ScrollMotion />
         <LiquidGlassMotion />
