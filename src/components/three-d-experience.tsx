@@ -107,6 +107,7 @@ export default function ThreeDExperience() {
 
         const pivot = new THREE.Group();
         pivot.rotation.copy(orbit.rotation);
+        pivot.rotateZ((index / ventures.length) * Math.PI * 2);
         ventureSystem.add(pivot);
         const material = new THREE.MeshStandardMaterial({
           color: venture.color,
@@ -206,7 +207,7 @@ export default function ThreeDExperience() {
           rings.forEach((ring, index) => { ring.rotation.z += (index % 2 ? -1 : 1) * .0009 * speed * settings.orbit / 100; });
           nodes.rotation.y = -t * .045;
           ventureOrbits.forEach(({ pivot, speed: orbitSpeed, mesh }) => {
-            pivot.rotateZ(orbitSpeed * speed * 0.0022);
+            pivot.rotateZ(orbitSpeed * speed * 0.012);
             mesh.rotation.y += 0.009 * speed;
             mesh.rotation.x += 0.002 * speed;
           });
