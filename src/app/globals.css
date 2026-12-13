@@ -3266,3 +3266,8 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
   .orbital-info-panel { top: 8px; right: 30%; width: min(230px,calc(100% - 16px)); padding: 14px; }
 }
 @media(prefers-reduced-motion:reduce) { .orbital-explore-button,.orbital-venture-list button { transition: none !important; } }
+
+@media(max-width:760px) {
+  .home-hero .hero-copy { pointer-events: none; }
+  .home-hero .hero-copy a,.home-hero .hero-copy button { pointer-events: auto; }
+}
