@@ -172,8 +172,14 @@ export default function ThemeSwitcher() {
   const [future, setFuture] = useState<EditorSnapshot[]>([]);
   const [highContrast, setHighContrast] = useState(true);
   const [importMessage, setImportMessage] = useState("");
+  const [cursorStyle, setCursorStyle] = useState("system");
 
   useEffect(() => {
+    const savedCursor = window.localStorage.getItem("ralpha-cursor-style");
+    const allowedCursors = ["system", "infinity", "dot", "ring", "glow", "magnetic", "crosshair", "trail"];
+    const initialCursor = savedCursor && allowedCursors.includes(savedCursor) ? savedCursor : "system";
+    setCursorStyle(initialCursor);
+    document.documentElement.dataset.cursor = initialCursor;
     applyElementStyle(defaultElementStyle);
     const saved = window.localStorage.getItem("ralpha-theme") as ThemeId | null;
     const initial = themes.some((item) => item.id === saved) ? saved! : "midnight";
@@ -499,7 +505,7 @@ export default function ThemeSwitcher() {
           <section className="theme-picker-section" aria-labelledby="theme-picker-cursor">
             <div className="theme-picker-section-title" id="theme-picker-cursor">Cursor Studio</div>
             <p className="theme-effect-hint">Choose a lightweight pointer style. Custom cursors automatically switch off on touch devices and when reduced motion is enabled.</p>
-            <label className="theme-range-control"><span>Cursor design</span><select value={typeof window === "undefined" ? "system" : (window.localStorage.getItem("ralpha-cursor-style") || "system")} onChange={(event) => { const value = event.target.value; window.localStorage.setItem("ralpha-cursor-style", value); document.documentElement.dataset.cursor = value; window.dispatchEvent(new CustomEvent("ralpha-cursor-change", { detail: value })); }}>
+            <label className="theme-range-control"><span>Cursor design</span><select value={cursorStyle} onChange={(event) => { const value = event.target.value; setCursorStyle(value); window.localStorage.setItem("ralpha-cursor-style", value); document.documentElement.dataset.cursor = value; window.dispatchEvent(new CustomEvent("ralpha-cursor-change", { detail: value })); }}>
               <option value="system">System default</option><option value="infinity">Infinity</option><option value="dot">Dot</option><option value="ring">Ring</option><option value="glow">Glow</option><option value="magnetic">Magnetic halo</option><option value="crosshair">Crosshair</option><option value="trail">Soft trail</option>
             </select></label>
           </section>
