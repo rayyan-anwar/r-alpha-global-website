@@ -6,8 +6,8 @@
 
 - Repository: `rayyan-anwar/r-alpha-global-website`, branch `main`.
 - Public website: https://r-alpha-global-website.vercel.app
-- Latest production frontend commit: `9cadaf416c5f5a35b8a980b5e794e263b6308ef5`.
-- Vercel deployment: `dpl_4mVw16RZGfyMv8AqXDPhaGdWBHi9`, state `READY`.
+- Latest production frontend commit: `dff04fa1cc434fdb96d97f734e319b8cc757a882`.
+- Vercel deployment: `dpl_EkmEneBp526uSArX7NjRDrRZm869`, state `READY`.
 - PR #42's full CI matrix passed before merge. The post-merge main workflow run `49082611794` passed all six jobs.
 - Render API: https://r-alpha-api.onrender.com, service `srv-dca42tjrjlhs738o9lv0`; latest observed live backend commit `973fbbd`; auto-deploy disabled; provider health-check path blank.
 - Neon project: `r-alpha-website`, production branch `br-round-silence-bizw74f0`.
@@ -21,7 +21,7 @@
 - [x] Central 3D globe with nine venture orbits, separate tilted orbital planes and continuous movement.
 - [x] Drag-to-rotate, wheel zoom, hover labels, click-to-open venture detail panel and accessible venture directory.
 - [x] Exact Unicode `♾️` brand mark across homepage, navigation and footer; blocking entry overlay removed.
-- [x] Twenty-one appearance themes, font choices, custom RGB/gradient controls, glass treatments and high-contrast default.
+- [x] Twenty-one appearance themes, including the premium Nebula palette, font choices, custom RGB/gradient controls, glass treatments and high-contrast default.
 - [x] User-selectable cursor styles, motion presets and interaction effects; reduced-motion and data-saving preferences respected.
 - [x] Viewport-fixed Style/3D controls with activity-based auto-hide and mobile placement checks.
 - [x] Cursor visibility correction and natural scrolling as the default.
