@@ -3,6 +3,31 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "13 December 2026",
+    dateTime: "2026-12-13",
+    label: "Immersive venture ecosystem",
+    title: "Nine R-Alpha ventures now orbit the central 3D globe",
+    details: [
+      "Aligned the orbital scene with the nine public venture profiles: AIVora, FORTIS, CACE, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda.",
+      "Added separate tilted orbits, drag-to-rotate, wheel zoom, hover labels and a click-to-open venture detail panel with a direct profile link.",
+      "Added a keyboard-accessible venture directory so the WebGL scene is not the only way to explore the ecosystem.",
+      "The PR passed frontend, backend, desktop, mobile and cross-browser CI checks; the matching Vercel production deployment reached READY.",
+      "Physical-device visual QA remains a separate release gate."
+    ],
+  },
+  {
+    date: "13 December 2026",
+    dateTime: "2026-12-13",
+    label: "Navigation, cursor and newsroom reliability",
+    title: "Cursor, scrolling and server-rendered editorial connections corrected",
+    details: [
+      "Kept the native pointer visible until the custom cursor has initialized, and made natural document scrolling the default.",
+      "Connected News, Technology News, Intelligence Hub and sitemap server-side requests to the configured server-only API target.",
+      "Corrected the homepage destination numbering and added browser regression checks for the orbital venture directory.",
+      "The production deployment is READY. The newsroom integration is connected, but the production database still has zero published editorial entries."
+    ],
+  },
+  {
     date: "11 December 2026",
     dateTime: "2026-12-11",
     label: "Brand consistency and navigation",
@@ -134,10 +159,11 @@ const updates = [
 ];
 
 const roadmap = [
-  { title: "Public website and venture profiles", status: "In progress", detail: "Corporate pages, venture profiles, responsive navigation and product discovery.", icon: Layers3 },
+  { title: "Public website and venture profiles", status: "Live", detail: "Corporate pages, nine venture profiles, responsive navigation and orbital discovery.", icon: Layers3 },
   { title: "Daily development journal", status: "Started", detail: "A public record of dated changes, decisions and verified progress.", icon: CalendarDays },
   { title: "Quality and accessibility", status: "In progress", detail: "Build checks, route checks, keyboard navigation, contrast and responsive browser testing.", icon: Smartphone },
-  { title: "Admin CMS and publishing", status: "Planned", detail: "Secure content editing, drafts, review, publishing and scheduled releases.", icon: ShieldCheck },
+  { title: "Admin CMS and publishing", status: "Built; setup pending", detail: "Admin modules are in source; first production administrator and real content records remain release gates.", icon: ShieldCheck },
+  { title: "Technical Newsroom", status: "Connected; content pending", detail: "The server-side API connection is live, but the production editorial database still has no published entries.", icon: Activity },
 ];
 
 export const metadata = {
@@ -154,7 +180,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 11 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 13 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
@@ -171,7 +197,7 @@ export default function UpdatesPage() {
       <section className="updates-roadmap" aria-labelledby="roadmap-heading">
         <div className="updates-section-heading"><span className="section-tag">02 — WHAT&apos;S NEXT</span><h2 id="roadmap-heading">Development roadmap</h2></div>
         <div className="updates-roadmap-grid">
-          {roadmap.map((item) => { const Icon = item.icon; return <article key={item.title}><div className="roadmap-card-top"><Icon size={19}/><span>{item.status === "Planned" ? <CircleDashed size={14}/> : <CheckCircle2 size={14}/>} {item.status}</span></div><h3>{item.title}</h3><p>{item.detail}</p></article>; })}
+          {roadmap.map((item) => { const Icon = item.icon; return <article key={item.title}><div className="roadmap-card-top"><Icon size={19}/><span>{item.status === "Live" ? <CheckCircle2 size={14}/> : <CircleDashed size={14}/>} {item.status}</span></div><h3>{item.title}</h3><p>{item.detail}</p></article>; })}
         </div>
       </section>
 

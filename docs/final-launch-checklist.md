@@ -1,22 +1,34 @@
 # R-Alpha Website — Final Launch Checklist
 
-Last reconciled: 12 December 2026.
+**Last reconciled:** 13 December 2026.
 
-## Verified source and hosting
+## Verified source and frontend hosting
 
 - [x] GitHub repository and main branch connected.
 - [x] Next.js frontend deployed to Vercel.
-- [x] FastAPI backend deployed to Render Free service `r-alpha-api`.
-- [x] Neon production branch provisioned and migrated through `0010_content_scheduling`.
-- [x] Vercel same-origin API proxy configured to target the Render API.
-- [x] Public corporate pages, venture profiles, exact Unicode infinity mark and appearance controls implemented.
+- [x] Latest production frontend commit `9cadaf416c5f5a35b8a980b5e794e263b6308ef5` reached Vercel `READY`.
+- [x] Nine public venture profiles, including CACE, exist in frontend source.
+- [x] Nine-node orbital globe experience, drag/zoom, hover labels, detail panel and accessible venture directory implemented and deployed.
+- [x] Cursor visibility and natural-scroll correction deployed.
+- [x] Server-rendered News, Technology News, Intelligence Hub and sitemap now use server-only `API_PROXY_TARGET`.
 - [x] Admin CMS APIs and frontend modules implemented in source.
-- [x] Latest previously verified frontend commit `6e2aed391062949ed9b77a301b3f29b4345be1d9` passed all six CI jobs and reached Vercel READY.
-- [ ] Newer website search and CMS content-preview changes must pass CI and reach Vercel READY before they count as released.
+- [x] PR #42's six CI jobs passed before merge. The post-merge main workflow is being checked separately.
 
 ## Owner budget
 
 Budget is ₹0. Use existing accounts and free tiers only. Do not create paid services, upgrade plans, buy domains or enable billable integrations without explicit approval.
+
+## Backend and database deployment
+
+- [x] FastAPI backend deployed on Render.
+- [x] Neon production branch provisioned.
+- [ ] Deliberately deploy the current backend source. Render auto-deploy is disabled.
+- [ ] Apply Alembic migrations 0011 and 0012 through the backend startup command.
+- [ ] Verify production migration head is `0012_seed_cace_venture`, `content_entries.source_url` exists and the CACE venture row is present.
+- [ ] Verify public API `/health` and database-backed `/ready`.
+- [ ] Set Render health-check path to `/ready` after confirming live readiness.
+
+The live database currently reports migration head `0010_content_scheduling`, eight venture rows, zero user accounts, zero CMS pages, zero editorial entries, one contact inquiry and zero media assets.
 
 ## Owner-controlled production admin
 
@@ -29,10 +41,10 @@ There are currently zero user accounts in the production database. No default ad
 
 ## API, database and contact
 
-- [ ] Verify public API `/health` and database-backed `/ready` from a browser/HTTP client.
-- [ ] Set Render health-check path to `/ready` (current service setting is blank).
 - [ ] Confirm exact `ALLOWED_ORIGINS`, JWT/MFA secrets, Secure/SameSite cookie behavior and trusted proxy configuration in the host dashboard without exposing secret values.
+- [ ] Verify the same-origin Vercel API proxy for public and authenticated routes.
 - [ ] Submit a controlled contact form and verify the inquiry is persisted and visible in the admin inbox.
+- [ ] Review public contact abuse/rate-limit protection.
 - [ ] SMTP is not configured; email notification is unavailable. Do not claim that an email was sent.
 
 ## CMS and content
@@ -41,9 +53,11 @@ There are currently zero user accounts in the production database. No default ad
 - [x] Page publish/archive and revision restore.
 - [x] Editorial draft/edit/publish/archive/scheduling/revision workflow.
 - [x] Venture lifecycle manager, contact inbox, user/role manager and audit viewer.
-- [x] Private content preview in the page builder; this previews text/order, not exact public-template rendering.
-- [ ] Create and review actual CMS page/editorial records after the owner admin is provisioned. The production database currently has zero CMS pages and zero editorial entries; public Next.js pages are separate.
+- [x] Private content preview in the page builder; this previews content/order, not exact public-template rendering.
+- [ ] Create and review actual CMS page/editorial records after the owner admin is provisioned. The production database currently has zero CMS pages and zero editorial entries.
 - [ ] Verify all workflows in a real authenticated browser session.
+- [ ] Connect public venture directory cards to admin-managed venture data; current public cards remain frontend-authored.
+- [ ] Add a complete user invitation/provisioning workflow if multiple administrators/editors must be created through the UI.
 
 ## Media, backups and operations
 
@@ -52,12 +66,12 @@ There are currently zero user accounts in the production database. No default ad
 - [ ] Configure automated database backups, off-site retention and alerting.
 - [ ] Complete an isolated restore drill and record evidence.
 - [ ] Configure uptime/error/security monitoring, log retention and incident response.
-- [ ] Review trusted-proxy handling and abuse controls for public contact submissions.
+- [ ] Close health-monitor issue #20 only after successful live monitoring evidence.
 
 ## Quality, accessibility and legal
 
-- [x] Automated CI lint, typecheck, build, backend/migration and cross-browser/mobile/accessibility checks passed for the previously verified commit.
-- [ ] Run CI again for the latest search/CMS-preview commit.
+- [x] Automated CI lint, typecheck, build, backend/migration and desktop/mobile browser checks passed for PR #42 before merge.
+- [x] Automated accessibility scans and mobile overflow checks are included in CI.
 - [ ] Physical phone/tablet visual QA across common browsers.
 - [ ] Manual keyboard, screen-reader, focus and contrast review.
 - [ ] Lighthouse/Core Web Vitals and bundle/image review.
@@ -69,9 +83,9 @@ There are currently zero user accounts in the production database. No default ad
 - AI assistant until an approved knowledge source, privacy/abuse controls and provider credentials/budget exist.
 - Hindi translations until reviewed translation copy is ready.
 - Production media uploads until storage safeguards exist.
-- Additional 3D experiments until performance testing proves they are safe for mobile.
+- Live technology telemetry until reliable/licensed data sources exist.
 - SMTP notifications and paid external services until explicitly configured and authorized.
 
 ## Release approval
 
-Do not call the website/CMS fully production-ready until all owner/provider, live authentication, contact, backup/restore, monitoring, accessibility, legal and independent security gates above are evidenced. Record exact commit SHA, deployment ID, operator, date, test environment, results and rollback plan.
+The public frontend is live. Do not call the CMS or full platform fully production-ready until backend migrations, owner admin bootstrap, live authentication, contact, backup/restore, monitoring, accessibility, legal and independent security gates above are evidenced. Record exact commit SHA, deployment ID, operator, date, test environment, results and rollback plan.
