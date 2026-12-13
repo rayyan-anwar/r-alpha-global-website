@@ -6,7 +6,7 @@
 
 ## Executive status
 
-The public website is deployed and the main front-end feature set is substantially implemented. The latest production deployment for commit `72872f7f081a1eb67d45b9100a58a85ec3aa148a` reached Vercel `READY`. PR #42 passed its six-job CI matrix before merge. The post-merge main workflow is being checked separately.
+The public website is deployed and the main front-end feature set is substantially implemented. The latest production deployment for commit `9cadaf416c5f5a35b8a980b5e794e263b6308ef5` reached Vercel `READY`. PR #42 passed its six-job CI matrix before merge. The post-merge main workflow is being checked separately.
 
 The website is **not yet fully production-approved**. The public frontend and the backend/database are on different release states: Render auto-deploy is disabled, the production database is still at migration `0010_content_scheduling`, and the production CMS has no administrator or editorial records.
 
@@ -46,8 +46,8 @@ The website is **not yet fully production-approved**. The public frontend and th
 ### Vercel
 
 - Project: `r-alpha-global-website`
-- Latest production commit: `72872f7f081a1eb67d45b9100a58a85ec3aa148a`
-- Deployment: `dpl_DuDJAJ9HfPogSSTCBhEfoSSS2W7b`
+- Latest production commit: `9cadaf416c5f5a35b8a980b5e794e263b6308ef5`
+- Deployment: `dpl_4mVw16RZGfyMv8AqXDPhaGdWBHi9`
 - State: `READY`
 - Vercel production environment has the same-origin API proxy enabled and a server-only `API_PROXY_TARGET`. It does not have `NEXT_PUBLIC_API_BASE_URL`; PR #43 fixed server-rendered pages to use the configured server target.
 
