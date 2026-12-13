@@ -3239,3 +3239,37 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 .global-quick-menu-panel a{padding:10px;color:var(--muted);font-size:12px;text-decoration:none;border-radius:4px}
 .global-quick-menu-panel a:hover,.global-quick-menu-panel a:focus-visible{background:color-mix(in srgb,var(--accent,#c8a96a) 12%,transparent);color:var(--text);outline-offset:2px}
 @media(max-width:760px){.global-quick-menu-panel{right:-50px}}
+
+
+/* Lightweight controls for the interactive R-Alpha venture-orbit scene. */
+.hero-grid { pointer-events: none; }
+.hero-3d-scene { isolation: isolate; }
+.hero-3d-scene > canvas { position: absolute; inset: 0; z-index: 0; pointer-events: auto; }
+.orbital-universe-ui,.orbital-info-panel { pointer-events: auto; }
+.orbital-universe-ui { position: absolute; right: 14px; bottom: 16px; z-index: 3; display: grid; justify-items: end; gap: 8px; font-family: system-ui, sans-serif; }
+.orbital-explore-button,.orbital-venture-list button,.orbital-panel-close { border: 1px solid rgba(200,169,106,.55); background: rgba(7,15,29,.82); color: #f4f7fc; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer; }
+.orbital-explore-button { min-height: 38px; padding: 0 13px; border-radius: 999px; font-size: 10px; letter-spacing: .06em; }
+.orbital-explore-button:hover,.orbital-venture-list button:hover { border-color: #c8a96a; background: rgba(17,34,58,.94); }
+.orbital-venture-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; width: min(280px,calc(100vw - 32px)); max-height: 190px; overflow: auto; padding: 8px; border: 1px solid rgba(200,169,106,.35); border-radius: 12px; background: rgba(5,12,24,.88); backdrop-filter: blur(16px); }
+.orbital-venture-list button { min-width: 0; min-height: 34px; padding: 6px 8px; border-radius: 7px; font-size: 9px; text-align: left; }
+.orbital-info-panel { position: absolute; top: 16px; right: 14px; z-index: 4; width: min(270px,calc(100% - 28px)); padding: 18px; border: 1px solid rgba(200,169,106,.5); border-radius: 15px; background: rgba(5,12,24,.88); color: #f4f7fc; box-shadow: 0 18px 48px rgba(0,0,0,.32); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.orbital-info-panel > span { display: block; margin: 0 28px 12px 0; color: #c8a96a; font-size: 8px; letter-spacing: .14em; }
+.orbital-info-panel h2 { margin: 0 24px 8px 0; font-size: 18px; font-weight: 600; letter-spacing: -.03em; }
+.orbital-info-panel p { margin: 0 0 10px; color: #d0d8e5; font-size: 11px; line-height: 1.65; }
+.orbital-info-panel small { display: block; color: #aebbd0; font-size: 9px; }
+.orbital-info-panel a { display: inline-flex; margin-top: 14px; color: #e4c77f; font-size: 10px; font-weight: 600; text-decoration: none; }
+.orbital-info-panel a:hover { text-decoration: underline; }
+.orbital-panel-close { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; font-size: 18px; line-height: 1; }
+.orbital-explore-button:focus-visible,.orbital-venture-list button:focus-visible,.orbital-info-panel a:focus-visible,.orbital-panel-close:focus-visible { outline: 2px solid #f1d28f; outline-offset: 3px; }
+@media(max-width:760px) {
+  .orbital-universe-ui { right: 30%; bottom: 8px; }
+  .orbital-venture-list { width: min(230px,calc(100vw - 28px)); max-height: 150px; }
+  .orbital-info-panel { top: 8px; right: 30%; width: min(230px,calc(100% - 16px)); padding: 14px; }
+}
+@media(prefers-reduced-motion:reduce) { .orbital-explore-button,.orbital-venture-list button { transition: none !important; } }
+
+@media(max-width:760px) {
+  .home-hero .hero-copy { pointer-events: none; }
+  .hero-3d-scene { pointer-events: auto !important; }
+  .home-hero .hero-copy a,.home-hero .hero-copy button { pointer-events: auto; }
+}

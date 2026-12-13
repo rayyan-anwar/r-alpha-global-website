@@ -1,10 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 type GlobeStyle = "orbital" | "glass" | "hacker" | "neon" | "gravity" | "wireframe" | "solar" | "quantum" | "minimal" | "cyber";
 type GlobeSettings = { style: GlobeStyle; speed: number; scale: number; orbit: number; gravity: boolean; particles: boolean; pointer: boolean };
 const defaults: GlobeSettings = { style: "orbital", speed: 100, scale: 100, orbit: 100, gravity: false, particles: true, pointer: true };
+type VenturePlanet = { name: string; slug: string; summary: string; status: string; radius: number; size: number; color: number; speed: number; tilt: number };
+const venturePlanets: VenturePlanet[] = [
+  { name: "AIVORA", slug: "aivora", summary: "Universal AI workspace and multi-model ecosystem.", status: "In Development", radius: 1.72, size: 0.105, color: 0x73b9ff, speed: 0.34, tilt: 0.18 },
+  { name: "FORTIS", slug: "fortis", summary: "Programming language and developer ecosystem.", status: "In Development", radius: 2.02, size: 0.11, color: 0x8bd6cf, speed: 0.29, tilt: -0.24 },
+  { name: "CACE", slug: "cace", summary: "Local-first compute analysis and workload readiness.", status: "In Development", radius: 2.32, size: 0.12, color: 0x75d6cf, speed: 0.25, tilt: 0.31 },
+  { name: "BOTFORGE", slug: "botforge", summary: "AI bot development platform.", status: "Planning", radius: 2.62, size: 0.105, color: 0xffb879, speed: 0.21, tilt: -0.16 },
+  { name: "FORTISNI", slug: "fortisni", summary: "AI companion and interactive character.", status: "Concept", radius: 2.92, size: 0.105, color: 0x9e9aff, speed: 0.18, tilt: 0.25 },
+  { name: "COOKSY", slug: "cooksy", summary: "Food, cooking, planning and discovery ecosystem.", status: "In Development", radius: 3.22, size: 0.11, color: 0xff9f78, speed: 0.15, tilt: -0.29 },
+  { name: "VAYRO", slug: "vayro", summary: "Footwear and commerce marketplace.", status: "In Development", radius: 3.52, size: 0.105, color: 0x6ee0a5, speed: 0.13, tilt: 0.12 },
+  { name: "R-TRADE", slug: "r-trade", summary: "Business-to-business marketplace.", status: "Planning", radius: 3.82, size: 0.11, color: 0xd4a6ff, speed: 0.115, tilt: -0.2 },
+  { name: "R-ALPHA AYURVEDA", slug: "r-alpha-ayurveda", summary: "Consumer wellness products initiative.", status: "Planning", radius: 4.12, size: 0.12, color: 0xe4c77f, speed: 0.1, tilt: 0.22 },
+];
+
 const palettes: Record<GlobeStyle, { core: number; wire: number; ring: number; glow: number; metalness: number; roughness: number; emissive: number }> = {
   orbital: { core: 0x172d4d, wire: 0xc8a96a, ring: 0x78a9e8, glow: 0x173b67, metalness: .72, roughness: .22, emissive: .42 },
   glass: { core: 0x8ecfff, wire: 0xe8f7ff, ring: 0x9ee8ff, glow: 0x2c8bb8, metalness: .12, roughness: .06, emissive: .2 },
@@ -20,6 +34,8 @@ const palettes: Record<GlobeStyle, { core: number; wire: number; ring: number; g
 
 export default function ThreeDExperience() {
   const hostRef = useRef<HTMLDivElement>(null);
+  const [selectedVenture, setSelectedVenture] = useState<VenturePlanet | null>(null);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
 
   useEffect(() => {
     let disposed = false;
@@ -51,7 +67,7 @@ export default function ThreeDExperience() {
       catch { host.dataset.webgl = "unavailable"; return; }
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
-      camera.position.set(0, 0, 9);
+      camera.position.set(0, 0, 10.2);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1 : 1.5));
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -86,18 +102,20 @@ export default function ThreeDExperience() {
       // R-Alpha venture universe: the globe is the centre, and real ventures orbit it like planets.
       const ventureSystem = new THREE.Group();
       world.add(ventureSystem);
-      const ventureOrbits: { pivot: InstanceType<typeof THREE.Group>; speed: number; mesh: InstanceType<typeof THREE.Mesh>; href: string }[] = [];
+      const ventureOrbits: { pivot: InstanceType<typeof THREE.Group>; speed: number; mesh: InstanceType<typeof THREE.Mesh>; slug: string; label: InstanceType<typeof THREE.Sprite> }[] = [];
       const ventureTargets: InstanceType<typeof THREE.Mesh>[] = [];
-      const ventures = [
-        { name: "AIVORA", radius: 1.78, size: 0.105, color: 0x73b9ff, speed: 0.34, tilt: 0.18, href: "/projects" },
-        { name: "CACE", radius: 2.08, size: 0.12, color: 0x75d6cf, speed: 0.27, tilt: -0.24, href: "/ventures/cace" },
-        { name: "COOKSY", radius: 2.42, size: 0.105, color: 0xffb879, speed: 0.22, tilt: 0.31, href: "/projects" },
-        { name: "CAMPUSPULSE", radius: 2.78, size: 0.12, color: 0x9e9aff, speed: 0.18, tilt: -0.16, href: "/projects" },
-        { name: "SENTRA", radius: 3.12, size: 0.11, color: 0x6ee0a5, speed: 0.15, tilt: 0.25, href: "/projects" },
-        { name: "R-ALPHA EDUCATION", radius: 3.48, size: 0.13, color: 0xe4c77f, speed: 0.125, tilt: -0.29, href: "/projects" },
-        { name: "RESEARCH", radius: 3.82, size: 0.105, color: 0xd4a6ff, speed: 0.105, tilt: 0.12, href: "/research" },
-      ];
-      ventures.forEach((venture, index) => {
+      const pointer = { x: 0, y: 0 };
+      let dragging = false;
+      let dragged = false;
+      let dragPointerId: number | null = null;
+      let previousX = 0;
+      let previousY = 0;
+      let dragRotationX = 0;
+      let dragRotationY = 0;
+      let zoomOffset = 0;
+      const raycaster = new THREE.Raycaster();
+      let baseCameraDistance = 10.2;
+      venturePlanets.forEach((venture, index) => {
         const orbit = new THREE.Mesh(
           new THREE.TorusGeometry(venture.radius, 0.006, 5, 128),
           new THREE.MeshBasicMaterial({ color: venture.color, transparent: true, opacity: 0.19 })
@@ -107,7 +125,7 @@ export default function ThreeDExperience() {
 
         const pivot = new THREE.Group();
         pivot.rotation.copy(orbit.rotation);
-        pivot.rotateZ((index / ventures.length) * Math.PI * 2);
+        pivot.rotateZ((index / venturePlanets.length) * Math.PI * 2);
         ventureSystem.add(pivot);
         const material = new THREE.MeshStandardMaterial({
           color: venture.color,
@@ -145,19 +163,77 @@ export default function ThreeDExperience() {
         labelTexture.colorSpace = THREE.SRGBColorSpace;
         const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture, transparent: true, depthWrite: false }));
         label.scale.set(0.78, 0.2, 1);
+        label.visible = false;
         label.position.set(0, venture.size + 0.16, 0);
         mesh.add(label);
 
-        ventureOrbits.push({ pivot, speed: venture.speed, mesh, href: venture.href });
+        ventureOrbits.push({ pivot, speed: venture.speed, mesh, slug: venture.slug, label });
       });
-      const raycaster = new THREE.Raycaster();
-      const onVentureClick = () => {
+      const onPointerMove = (event: PointerEvent) => {
+        const bounds = host.getBoundingClientRect();
+        pointer.x = ((event.clientX - bounds.left) / bounds.width - .5) * 2;
+        pointer.y = ((event.clientY - bounds.top) / bounds.height - .5) * 2;
+        if (dragging && event.pointerId === dragPointerId) {
+          const deltaX = event.clientX - previousX;
+          const deltaY = event.clientY - previousY;
+          if (Math.abs(deltaX) + Math.abs(deltaY) > 2) dragged = true;
+          dragRotationY += deltaX * 0.006;
+          dragRotationX = Math.max(-0.48, Math.min(0.48, dragRotationX + deltaY * 0.004));
+          previousX = event.clientX;
+          previousY = event.clientY;
+          ventureOrbits.forEach(({ label }) => { label.visible = false; });
+          host.style.cursor = "grabbing";
+          return;
+        }
+        raycaster.setFromCamera(new THREE.Vector2(pointer.x, -pointer.y), camera);
+        const hit = raycaster.intersectObjects(ventureTargets, false)[0];
+        ventureOrbits.forEach(({ mesh, label }) => { label.visible = Boolean(hit && hit.object === mesh); });
+        host.style.cursor = hit ? "pointer" : "grab";
+      };
+      const onPointerDown = (event: PointerEvent) => {
+        if (event.target instanceof Element && event.target.closest(".orbital-universe-ui, .orbital-info-panel")) return;
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        const bounds = host.getBoundingClientRect();
+        pointer.x = ((event.clientX - bounds.left) / bounds.width - .5) * 2;
+        pointer.y = ((event.clientY - bounds.top) / bounds.height - .5) * 2;
+        dragging = true;
+        dragged = false;
+        dragPointerId = event.pointerId;
+        previousX = event.clientX;
+        previousY = event.clientY;
+        host.setPointerCapture(event.pointerId);
+      };
+      const onPointerUp = (event: PointerEvent) => {
+        if (event.pointerId !== dragPointerId) return;
+        dragging = false;
+        dragPointerId = null;
+        host.style.cursor = "grab";
+        if (host.hasPointerCapture(event.pointerId)) host.releasePointerCapture(event.pointerId);
+      };
+      const onPointerLeave = () => {
+        if (!dragging) ventureOrbits.forEach(({ label }) => { label.visible = false; });
+      };
+      const onWheel = (event: WheelEvent) => {
+        zoomOffset = Math.max(-2.5, Math.min(3.5, zoomOffset + event.deltaY * 0.003));
+        camera.position.z = baseCameraDistance + zoomOffset;
+      };
+      const onVentureClick = (event: MouseEvent) => {
+        if (event.target instanceof Element && event.target.closest(".orbital-universe-ui, .orbital-info-panel")) return;
+        if (dragged) { dragged = false; return; }
         raycaster.setFromCamera(new THREE.Vector2(pointer.x, -pointer.y), camera);
         const hit = raycaster.intersectObjects(ventureTargets, false)[0];
         if (!hit) return;
-        const target = ventureOrbits.find((item) => item.mesh === hit.object);
-        if (target) window.location.assign(target.href);
+        const target = venturePlanets.find((venture) => venture.slug === ventureOrbits.find((item) => item.mesh === hit.object)?.slug);
+        if (target) setSelectedVenture(target);
       };
+      host.style.touchAction = "pan-y";
+      host.style.cursor = "grab";
+      host.addEventListener("pointermove", onPointerMove, { passive: true });
+      host.addEventListener("pointerdown", onPointerDown);
+      host.addEventListener("pointerup", onPointerUp);
+      host.addEventListener("pointercancel", onPointerUp);
+      host.addEventListener("pointerleave", onPointerLeave);
+      host.addEventListener("wheel", onWheel, { passive: true });
       host.addEventListener("click", onVentureClick);
       host.dataset.orbitalUniverse = "active";
       const particleCount = window.innerWidth < 700 ? 40 : 160;
@@ -166,17 +242,15 @@ export default function ThreeDExperience() {
       const particleGeometry = new THREE.BufferGeometry(); particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
       const particlesMaterial = new THREE.PointsMaterial({ color: 0x9bbce6, size: .018, transparent: true, opacity: .55, sizeAttenuation: true });
       const particles = new THREE.Points(particleGeometry, particlesMaterial); scene.add(particles);
-      const pointer = { x: 0, y: 0 };
-      const onPointerMove = (event: PointerEvent) => { if (!settings.pointer) return; const bounds = host.getBoundingClientRect(); pointer.x = ((event.clientX - bounds.left) / bounds.width - .5) * 2; pointer.y = ((event.clientY - bounds.top) / bounds.height - .5) * 2; };
-      host.addEventListener("pointermove", onPointerMove, { passive: true });
       const resize = () => {
         const width = Math.max(1, host.clientWidth);
         const height = Math.max(1, host.clientHeight);
         const compact = width < 760;
         camera.aspect = width / height;
         camera.position.x = compact ? 0.15 : 0;
-        camera.position.z = compact ? 11.5 : 9;
-        ventureSystem.scale.setScalar(compact ? 0.62 : 1);
+        baseCameraDistance = compact ? 12.5 : 10.2;
+        camera.position.z = baseCameraDistance + zoomOffset;
+        ventureSystem.scale.setScalar(compact ? 0.55 : 0.82);
         camera.updateProjectionMatrix();
         renderer.setSize(width, height, false);
       };
@@ -201,7 +275,10 @@ export default function ThreeDExperience() {
         keyLight.color.setHex(palette.wire); blueLight.color.setHex(palette.ring);
         if (!reducedMotion) {
           const t = elapsed * speed;
-          if (settings.pointer) { world.rotation.y += (pointer.x * .12 - world.rotation.y) * .018; world.rotation.x += (-pointer.y * .08 - world.rotation.x) * .018; }
+          const targetRotationY = dragRotationY + (settings.pointer ? pointer.x * .12 : 0);
+          const targetRotationX = dragRotationX + (settings.pointer ? -pointer.y * .08 : 0);
+          world.rotation.y += (targetRotationY - world.rotation.y) * .018;
+          world.rotation.x += (targetRotationX - world.rotation.x) * .018;
           core.rotation.y = t * .12; core.rotation.x = Math.sin(t * .22) * .12;
           wire.rotation.copy(core.rotation);
           rings.forEach((ring, index) => { ring.rotation.z += (index % 2 ? -1 : 1) * .0009 * speed * settings.orbit / 100; });
@@ -219,7 +296,8 @@ export default function ThreeDExperience() {
       };
       render();
       cleanup = () => {
-        window.cancelAnimationFrame(frame); observer.disconnect(); visibilityObserver.disconnect(); host.removeEventListener("pointermove", onPointerMove); host.removeEventListener("click", onVentureClick);
+        window.cancelAnimationFrame(frame); observer.disconnect(); visibilityObserver.disconnect();
+        host.removeEventListener("pointermove", onPointerMove); host.removeEventListener("pointerdown", onPointerDown); host.removeEventListener("pointerup", onPointerUp); host.removeEventListener("pointercancel", onPointerUp); host.removeEventListener("pointerleave", onPointerLeave); host.removeEventListener("wheel", onWheel); host.removeEventListener("click", onVentureClick);
         scene.traverse((object) => { if (object instanceof THREE.Mesh || object instanceof THREE.Points) { object.geometry.dispose(); const material = object.material; if (Array.isArray(material)) material.forEach((item) => item.dispose()); else material.dispose(); } });
         renderer.dispose(); renderer.domElement.remove();
       };
@@ -227,5 +305,30 @@ export default function ThreeDExperience() {
     return () => { disposed = true; cleanup?.(); window.removeEventListener("ralpha-globe-settings-change", onSettings); };
   }, []);
 
-  return <div ref={hostRef} className="hero-3d-scene" aria-hidden="true" data-webgl="loading" />;
+  return (
+    <div ref={hostRef} className="hero-3d-scene" data-webgl="loading">
+      <div className="orbital-universe-ui">
+        <button type="button" className="orbital-explore-button" aria-expanded={directoryOpen} onClick={() => setDirectoryOpen((open) => !open)}>
+          {directoryOpen ? "Close venture list" : "Explore ventures"}
+        </button>
+        {directoryOpen && (
+          <nav className="orbital-venture-list" aria-label="Ventures orbiting the R-Alpha globe">
+            {venturePlanets.map((venture) => (
+              <button type="button" key={venture.slug} onClick={() => setSelectedVenture(venture)}>{venture.name}</button>
+            ))}
+          </nav>
+        )}
+      </div>
+      {selectedVenture && (
+        <section className="orbital-info-panel" role="dialog" aria-label={selectedVenture.name + " venture details"}>
+          <button type="button" className="orbital-panel-close" aria-label="Close venture details" onClick={() => setSelectedVenture(null)}>×</button>
+          <span>R-ALPHA · ORBITAL VENTURE</span>
+          <h2>{selectedVenture.name}</h2>
+          <p>{selectedVenture.summary}</p>
+          <small>{selectedVenture.status}</small>
+          <Link href={"/ventures/" + selectedVenture.slug}>Open venture profile ↗</Link>
+        </section>
+      )}
+    </div>
+  );
 }

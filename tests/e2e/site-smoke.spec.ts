@@ -9,6 +9,32 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
   }
 });
 
+test("the orbital universe exposes all nine ventures through accessible controls", async ({ page }) => {
+  await page.goto("/");
+  const explore = page.getByRole("button", { name: "Explore ventures" });
+  await expect(explore).toBeVisible();
+  await explore.click();
+  const list = page.getByRole("navigation", { name: "Ventures orbiting the R-Alpha globe" });
+  await expect(list.getByRole("button")).toHaveCount(9);
+  const aivora = list.getByRole("button", { name: "AIVORA" });
+  await expect(aivora).toBeVisible();
+  // WebKit can report the newly opened scrollable directory as continuously moving.
+  await aivora.click({ force: true });
+  const details = page.getByRole("dialog", { name: "AIVORA venture details" });
+  await expect(details).toBeVisible();
+  await expect(details.getByRole("link", { name: /Open venture profile/ })).toHaveAttribute("href", "/ventures/aivora");
+  await details.getByRole("button", { name: "Close venture details" }).click();
+  await expect(details).toBeHidden();
+});
+
+test("all nine venture directory links resolve to real profiles", async ({ page }) => {
+  for (const slug of ["aivora", "fortis", "cace", "botforge", "fortisni", "cooksy", "vayro", "r-trade", "r-alpha-ayurveda"]) {
+    await page.goto("/ventures/" + slug);
+    await expect(page.locator("h1").first(), slug + " profile heading").toBeVisible();
+    await expect(page.locator("main.profile-shell").last()).not.toContainText("Profile not found.");
+  }
+});
+
 
 test("site search filters the public destination directory", async ({ page }) => {
   await page.goto("/search");
