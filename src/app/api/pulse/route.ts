@@ -10,6 +10,9 @@ const FEEDS = [
   { name: "arXiv", url: "https://export.arxiv.org/rss/cs.AI", category: "Science & Research" },
   { name: "ScienceDaily", url: "https://www.sciencedaily.com/rss/computers_math/artificial_intelligence.xml", category: "Artificial Intelligence" },
   { name: "Nature", url: "https://www.nature.com/subjects/artificial-intelligence.rss", category: "Science & Research" },
+  { name: "TechCrunch", url: "https://techcrunch.com/feed/", category: "Technology" },
+  { name: "The Verge", url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", category: "Artificial Intelligence" },
+  { name: "BleepingComputer", url: "https://www.bleepingcomputer.com/feed/", category: "Cybersecurity" },
 ];
 
 type Story = { id: string; title: string; summary: string; url: string; source: string; category: string; publishedAt: string | null };
