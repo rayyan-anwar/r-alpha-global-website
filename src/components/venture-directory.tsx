@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search, X } from "lucide-react";
-import { ventures, type VentureStatus } from "@/lib/ventures";
+import { ventures } from "@/lib/ventures";
 
 const filters = ["All", "In Development", "Planning", "Concept", "Paused"] as const;
 
