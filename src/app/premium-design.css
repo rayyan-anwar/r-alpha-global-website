@@ -134,3 +134,156 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* Final homepage polish: isolate the two navigation systems and prevent the
+   global .nav nav rules from exposing the mobile drawer on desktop. */
+.home-page > .nav {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.home-page > .nav .home-main-nav {
+  display: flex;
+  position: static;
+  width: auto;
+  padding: 0;
+  overflow: visible;
+  flex-wrap: nowrap;
+  align-items: center;
+  background: transparent;
+  border: 0;
+}
+.home-page > .nav .home-site-menu {
+  display: none;
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 10px);
+  right: clamp(18px, 5.8vw, 88px);
+  left: auto;
+  width: min(360px, calc(100vw - 36px));
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  padding: 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  border: 1px solid rgba(220,232,250,.16);
+  border-radius: 18px;
+  background: rgba(8,13,23,.97);
+  box-shadow: 0 24px 70px rgba(0,0,0,.42);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+.home-page > .nav .home-site-menu.expanded { display: flex; }
+.home-page > .nav .home-site-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: #d6deea;
+  font-size: 12px;
+  white-space: normal;
+}
+.home-page > .nav .home-site-menu a:hover {
+  color: #fff;
+  background: rgba(255,255,255,.07);
+}
+.home-page > .nav .home-menu-button {
+  display: none;
+  flex: 0 0 44px;
+  padding: 0;
+  color: #f4f6fb;
+  cursor: pointer;
+}
+.home-page > .nav .nav-actions { display:flex; align-items:center; gap:12px; }
+.home-page > .nav .home-main-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  color: #c0cad9;
+}
+.home-page > .nav .home-main-nav a:hover { color:#fff; }
+
+/* Clear editorial section hierarchy and cards that read as deliberate objects,
+   not generic dashboard tiles. */
+.home-intro, .home-directory { max-width: 1600px; margin-inline:auto; }
+.home-intro .section-tag, .home-directory .section-tag {
+  display:flex; align-items:center; gap:14px;
+}
+.home-intro .section-tag::after, .home-directory .section-tag::after {
+  content:""; display:block; width:52px; height:1px;
+  background:linear-gradient(90deg,var(--ra-gold),transparent);
+}
+.home-destination-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.home-destination {
+  min-height:286px;
+  padding:30px;
+  border-radius:20px;
+  border-color:rgba(220,232,250,.14);
+  background:
+    radial-gradient(circle at 100% 0%,rgba(215,184,117,.09),transparent 38%),
+    linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018));
+  color:var(--text,#eef3fb);
+}
+.home-destination-index {
+  top:26px; right:28px;
+  color:rgba(215,184,117,.78);
+  font-size:12px; font-weight:650; letter-spacing:.16em;
+}
+.home-destination > svg { margin:8px 0 34px; color:var(--accent,var(--ra-gold)); }
+.home-destination h3 { font-size:22px; letter-spacing:-.045em; }
+.home-destination p { color:var(--muted,#aab5c7); font-size:13px; line-height:1.8; }
+.home-destination-link { color:var(--accent,var(--ra-gold)); font-size:11px; letter-spacing:.02em; }
+.home-destination:hover {
+  transform:translateY(-6px);
+  border-color:color-mix(in srgb,var(--accent,var(--ra-gold)) 52%,transparent);
+  box-shadow:0 22px 55px rgba(0,0,0,.18);
+}
+.home-contact-card { background:linear-gradient(145deg,rgba(215,184,117,.11),rgba(255,255,255,.018)); }
+
+/* Theme-aware contrast: retain the premium treatment without forcing white
+   card text when the visitor deliberately selects the light theme. */
+.site.light .home-destination {
+  color:var(--text,#111c2d);
+  border-color:rgba(16,24,40,.13);
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(245,247,251,.92));
+}
+.site.light .home-destination p { color:var(--muted,#657287); }
+.site.light .home-destination-index { color:#8a6b35; }
+.site.light .home-page > .nav .home-site-menu {
+  background:rgba(250,251,253,.98);
+  border-color:rgba(16,24,40,.14);
+}
+.site.light .home-page > .nav .home-site-menu a { color:#263449; }
+.site.light .home-page > .nav .home-site-menu a:hover { color:#111c2d; background:rgba(16,24,40,.06); }
+
+@media (max-width:1050px) {
+  .home-page > .nav { gap:12px; }
+  .home-page > .nav .home-main-nav { gap:12px; }
+  .home-page > .nav .home-main-nav a { font-size:10px; }
+  .home-destination-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:760px) {
+  .home-page > .nav {
+    height:70px; min-height:70px; padding:0 18px;
+    flex-wrap:nowrap; align-items:center;
+  }
+  .home-page > .nav .home-main-nav { display:none; }
+  .home-page > .nav .home-menu-button { display:inline-flex; align-items:center; justify-content:center; }
+  .home-page > .nav .nav-cta { display:none; }
+  .home-page > .nav .home-site-menu {
+    top:calc(100% + 8px); right:12px; left:12px;
+    width:auto; max-height:calc(100svh - 100px);
+  }
+  .home-destination-grid { grid-template-columns:1fr; gap:12px; }
+  .home-destination { min-height:230px; padding:24px; }
+  .home-destination > svg { margin-bottom:24px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .home-destination,.home-destination::before { transition:none!important; }
+}
