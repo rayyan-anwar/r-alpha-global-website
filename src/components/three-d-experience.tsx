@@ -331,7 +331,7 @@ export default function ThreeDExperience() {
       const coma = new THREE.Sprite(new THREE.SpriteMaterial({ map: comaTexture, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
       coma.scale.set(.72, .72, 1);
       comet.add(coma);
-      const makeCometTailMaterial = (colour: THREE.Vector3, intensity: number) => new THREE.ShaderMaterial({
+      const makeCometTailMaterial = (colour: InstanceType<typeof THREE.Vector3>, intensity: number) => new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
@@ -692,6 +692,7 @@ export default function ThreeDExperience() {
         host.removeEventListener("pointermove", onPointerMove); host.removeEventListener("pointerdown", onPointerDown); host.removeEventListener("pointerup", onPointerUp); host.removeEventListener("pointercancel", onPointerUp); host.removeEventListener("pointerleave", onPointerLeave); host.removeEventListener("wheel", onWheel); host.removeEventListener("click", onVentureClick);
         scene.traverse((object) => { if (object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.Line) { object.geometry.dispose(); const material = object.material; if (Array.isArray(material)) material.forEach((item) => item.dispose()); else material.dispose(); } });
         nebulaTextures.forEach((texture) => texture.dispose());
+        comaTexture.dispose();
         renderer.dispose(); renderer.domElement.remove();
       };
     }).catch(() => { if (host) host.dataset.webgl = "unavailable"; });
