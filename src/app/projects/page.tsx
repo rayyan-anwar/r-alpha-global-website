@@ -7,18 +7,6 @@ export const metadata = {
   description: "Explore R-Alpha ventures, their focus and their published development stages.",
 };
 
-const projects = [
-  ["AIVora","Universal AI workspace and multi-model ecosystem","In Development","aivora"],
-  ["FORTIS","Programming language and developer ecosystem","Planning","fortis"],
-  ["CACE","Local-first compute analysis and workload readiness","In Development","cace"],
-  ["BotForge","AI bot development platform","Planning","botforge"],
-  ["Fortisni","AI companion and interactive character","Concept","fortisni"],
-  ["COOKSY","Food, cooking, planning and discovery ecosystem","In Development","cooksy"],
-  ["VAYRO","Footwear and commerce marketplace","In Development","vayro"],
-  ["R-Trade","Business-to-business marketplace","Planning","r-trade"],
-  ["R-Alpha Ayurveda","Consumer wellness products","Planning","r-alpha-ayurveda"],
-] as const;
-
 export default function ProjectsPage() {
   return <main className="profile-shell projects-page">
     <Link href="/ventures" className="profile-back">← All ventures</Link>
