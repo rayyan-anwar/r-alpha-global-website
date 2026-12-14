@@ -5,7 +5,7 @@ import { ventures as fallbackVentures, type Venture, type VentureStatus } from "
 import { getServerApiBaseUrl } from "@/lib/server-api";
 
 export const metadata: Metadata = {
-  title: "Explore Ventures | R-Alpha",
+  title: "Explore Ventures",
   description: "Explore R-Alpha ventures, their focus areas and their current published development stages.",
 };
 
