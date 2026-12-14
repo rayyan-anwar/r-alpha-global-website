@@ -1682,11 +1682,11 @@ html, body {
 /* Searchable venture directory */
 .venture-directory-tools { display:grid; gap:14px; margin:34px 0 12px; }
 .venture-directory-search { display:flex; align-items:center; gap:11px; min-height:52px; padding:0 15px; border:1px solid var(--theme-line); border-radius:14px; color:var(--theme-muted); background:color-mix(in srgb,var(--theme-panel) 68%,transparent); }
-.venture-directory-search input { flex:1; min-width:0; border:0; outline:0; color:var(--theme-text); background:transparent; font:500 14px/1.4 inherit; }
+.venture-directory-search input { flex:1; min-width:0; border:0; outline:0; color:var(--theme-text); background:transparent; font-family:inherit; font-size:14px; font-weight:500; line-height:1.4; }
 .venture-directory-search input::placeholder { color:var(--theme-muted); opacity:.85; }
 .venture-directory-search button { display:grid; place-items:center; width:34px; height:34px; border:0; border-radius:9px; color:var(--theme-text); background:transparent; cursor:pointer; }
 .venture-directory-filters { display:flex; flex-wrap:wrap; gap:8px; }
-.venture-directory-filters button { display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:7px 12px; border:1px solid var(--theme-line); border-radius:999px; color:var(--theme-muted); background:color-mix(in srgb,var(--theme-panel) 48%,transparent); font:600 11px/1.2 inherit; cursor:pointer; }
+.venture-directory-filters button { display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:7px 12px; border:1px solid var(--theme-line); border-radius:999px; color:var(--theme-muted); background:color-mix(in srgb,var(--theme-panel) 48%,transparent); font-family:inherit; font-size:11px; font-weight:600; line-height:1.2; cursor:pointer; }
 .venture-directory-filters button.active { border-color:var(--theme-accent); color:var(--theme-accent); background:color-mix(in srgb,var(--theme-accent) 12%,transparent); }
 .venture-directory-filters button span { display:grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:999px; color:var(--theme-text); background:color-mix(in srgb,var(--theme-text) 10%,transparent); font-size:10px; }
 .venture-directory-count { margin:0 0 16px; color:var(--theme-muted); font-size:12px; }
