@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getServerApiBaseUrl } from "@/lib/server-api";
 
 export const revalidate = 900;
 
@@ -66,6 +67,37 @@ export async function GET() {
     return parseFeed(await response.text(), feed);
   }));
   const stories = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
+
+  // Published Pulse stories created and approved in the existing admin content studio.
+  const apiBase = getServerApiBaseUrl();
+  if (apiBase) {
+    try {
+      const response = await fetch(`${apiBase}/api/content?content_type=pulse_story&limit=30`, {
+        next: { revalidate: 900 },
+        signal: AbortSignal.timeout(5000),
+      });
+      if (response.ok) {
+        const editorial = await response.json() as Array<{
+          slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null;
+        }>;
+        for (const entry of editorial) {
+          const sourceUrl = entry.source_url || `https://r-alpha-global-website.vercel.app/news/${encodeURIComponent(entry.slug)}`;
+          stories.push({
+            id: `editorial:${entry.slug}`,
+            title: entry.title,
+            summary: (entry.summary || "").slice(0, 360),
+            url: sourceUrl,
+            source: "R-Alpha Editorial",
+            category: "Technology",
+            publishedAt: entry.published_at || null,
+          });
+        }
+      }
+    } catch {
+      // Publisher RSS remains available when the optional editorial API is offline.
+    }
+  }
+
   const unique = [...new Map(stories.map(story => [story.url, story])).values()]
     .sort((a, b) => (b.publishedAt ? Date.parse(b.publishedAt) : 0) - (a.publishedAt ? Date.parse(a.publishedAt) : 0))
     .slice(0, 80);
