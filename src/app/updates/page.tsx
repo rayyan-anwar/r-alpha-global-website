@@ -3,6 +3,19 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "14 December 2026",
+    dateTime: "2026-12-14",
+    label: "Navigation test reliability and CMS release baseline",
+    title: "Responsive menu regression checks stabilized; production database and API deployment verified",
+    details: [
+      "Updated the homepage and inner-page navigation tests to use stable button selectors instead of accessible names that intentionally change from Open to Close when a menu expands. Production navigation behavior was not changed.",
+      "Frontend lint, route verification, type checking and production build passed; backend tests and migration verification, Chromium desktop/mobile and Firefox desktop browser checks also passed. The WebKit desktop job was still installing its browser when this entry was recorded, so the full CI matrix is not marked green.",
+      "Manually deployed the Render API from main. Render reported the deployment LIVE; application logs confirmed startup and successful HTTP 200 responses for the published-content API requests.",
+      "A read-only production database check confirmed migration head 0012_seed_cace_venture, nine venture rows including CACE, and the editorial source_url column. The database still has zero administrator accounts, zero CMS pages and zero editorial entries.",
+      "The matching Vercel production deployment reached READY. Production CMS activation, persistent media storage and the remaining owner-controlled release gates are still pending."
+    ],
+  },
+  {
     date: "13 December 2026",
     dateTime: "2026-12-13",
     label: "Appearance and accessibility",
@@ -192,7 +205,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 13 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 14 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
