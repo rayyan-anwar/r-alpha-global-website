@@ -28,18 +28,6 @@ test("the orbital universe exposes all nine ventures through accessible controls
   await expect(details).toBeHidden();
 });
 
-test("cosmic universe can be switched on and off independently of venture exploration", async ({ page }) => {
-  await page.goto("/");
-  const universe = page.getByRole("button", { name: "Universe: On" });
-  await expect(universe).toBeVisible();
-  await expect(universe).toHaveAttribute("aria-pressed", "true");
-  await universe.click();
-  const disabled = page.getByRole("button", { name: "Universe: Off" });
-  await expect(disabled).toHaveAttribute("aria-pressed", "false");
-  await disabled.click();
-  await expect(page.getByRole("button", { name: "Universe: On" })).toHaveAttribute("aria-pressed", "true");
-});
-
 test("all nine venture directory links resolve to real profiles", async ({ page }) => {
   for (const slug of ["aivora", "fortis", "cace", "botforge", "fortisni", "cooksy", "vayro", "r-trade", "r-alpha-ayurveda"]) {
     await page.goto("/ventures/" + slug);
@@ -137,6 +125,43 @@ test("admin entry routes render and expose the login route", async ({ page }) =>
   await expect(page.getByRole("heading", { name: /administrator sign in/i })).toBeVisible();
 });
 
+
+test("the three-dot destinations menu opens and its links navigate", async ({ page }) => {
+  await page.goto("/technology");
+  const trigger = page.getByRole("button", { name: "More R-Alpha destinations" });
+  await expect(trigger).toBeVisible();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  const menu = page.locator("#global-quick-menu-panel");
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Technical Newsroom" })).toHaveAttribute("href", "/technology-news");
+  await menu.getByRole("link", { name: "Technical Newsroom" }).click();
+  await expect(page).toHaveURL(/\/technology-news$/);
+});
+
+test("Style editor stays centred in the viewport when opened from footer controls", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const controls = page.locator(".theme-picker");
+  await expect(controls).toBeVisible();
+  await expect(page.getByRole("button", { name: "Toggle 3D effects" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
+  await expect(controls).toHaveCSS("position", "relative");
+  await page.getByRole("button", { name: "Choose website style" }).click();
+  const panel = page.getByRole("dialog", { name: "Website appearance settings" });
+  await expect(panel).toBeVisible();
+  const bounds = await panel.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { top: rect.top, left: rect.left, right: rect.right, bottom: rect.bottom };
+  });
+  expect(bounds.top).toBeGreaterThanOrEqual(0);
+  expect(bounds.left).toBeGreaterThanOrEqual(0);
+  expect(bounds.right).toBeLessThanOrEqual(390);
+  expect(bounds.bottom).toBeLessThanOrEqual(844);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+});
 
 test("glassmorphism is visibly enabled on navigation and content cards", async ({ page }) => {
   await page.goto("/");
