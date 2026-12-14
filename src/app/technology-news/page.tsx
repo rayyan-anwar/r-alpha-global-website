@@ -15,7 +15,7 @@ async function getBriefs(): Promise<Brief[]> {
 }
 
 export const metadata = {
-  title: "Tech Briefing | R-Alpha",
+  title: "Tech Briefing",
   description: "Carefully edited technology, science, AI, cybersecurity and innovation news, with links to original reporting.",
 };
 
