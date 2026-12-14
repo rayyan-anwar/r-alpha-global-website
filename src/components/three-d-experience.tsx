@@ -36,6 +36,12 @@ export default function ThreeDExperience() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [selectedVenture, setSelectedVenture] = useState<VenturePlanet | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [universeEnabled, setUniverseEnabled] = useState(true);
+  const toggleUniverse = () => {
+    const next = !universeEnabled;
+    setUniverseEnabled(next);
+    window.dispatchEvent(new CustomEvent("ralpha-universe-mode-change", { detail: next }));
+  };
   useEffect(() => {
     if (!selectedVenture) return;
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -74,6 +80,328 @@ export default function ThreeDExperience() {
       try { renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" }); }
       catch { host.dataset.webgl = "unavailable"; return; }
       const scene = new THREE.Scene();
+      const universeLayer = new THREE.Group();
+      universeLayer.name = "R-Alpha cosmic environment";
+      scene.add(universeLayer);
+      let cosmicVisible = true;
+      const onUniverseMode = (event: Event) => {
+        cosmicVisible = Boolean((event as CustomEvent<boolean>).detail);
+        universeLayer.visible = cosmicVisible;
+      };
+      window.addEventListener("ralpha-universe-mode-change", onUniverseMode);
+
+      // Distant star field: one low-cost point cloud rather than hundreds of DOM objects.
+      const starCount = window.innerWidth < 700 ? 220 : 460;
+      const starPositions = new Float32Array(starCount * 3);
+      const starSizes = new Float32Array(starCount);
+      for (let index = 0; index < starCount; index += 1) {
+        starPositions[index * 3] = (Math.random() - .5) * 28;
+        starPositions[index * 3 + 1] = (Math.random() - .5) * 18;
+        starPositions[index * 3 + 2] = -7 - Math.random() * 13;
+        starSizes[index] = .35 + Math.random() * .9;
+      }
+      const starGeometry = new THREE.BufferGeometry();
+      starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+      starGeometry.setAttribute("aSize", new THREE.BufferAttribute(starSizes, 1));
+      const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xc8d9f4, size: .035, transparent: true, opacity: .72, sizeAttenuation: true }));
+      universeLayer.add(stars);
+
+      // A layered spiral galaxy: dense core, four dust-rich arms and a faint outer halo.
+      const galaxyPositions: number[] = [];
+      const galaxyColours: number[] = [];
+      const galaxyCount = window.innerWidth < 700 ? 720 : 1680;
+      const armColours = [new THREE.Color(0x9bbaff), new THREE.Color(0xd4b8ff), new THREE.Color(0xffd5ad)];
+      for (let index = 0; index < galaxyCount; index += 1) {
+        const radius = Math.pow(Math.random(), 0.72) * 2.05;
+        const arm = index % 4;
+        const angle = arm * Math.PI / 2 + radius * 2.55 + (Math.random() - .5) * (0.12 + radius * .2);
+        const spread = .045 + radius * .055;
+        galaxyPositions.push(
+          3.25 + Math.cos(angle) * radius + (Math.random() - .5) * spread,
+          2.05 + Math.sin(angle) * radius * .48 + (Math.random() - .5) * spread,
+          -6.8 + (Math.random() - .5) * (.18 + radius * .12)
+        );
+        const colour = armColours[index % armColours.length];
+        const brightness = .48 + Math.random() * .52;
+        galaxyColours.push(colour.r * brightness, colour.g * brightness, colour.b * brightness);
+      }
+      const galaxyGeometry = new THREE.BufferGeometry();
+      galaxyGeometry.setAttribute("position", new THREE.Float32BufferAttribute(galaxyPositions, 3));
+      galaxyGeometry.setAttribute("color", new THREE.Float32BufferAttribute(galaxyColours, 3));
+      const galaxy = new THREE.Points(galaxyGeometry, new THREE.PointsMaterial({ vertexColors: true, size: .027, transparent: true, opacity: .86, sizeAttenuation: true, depthWrite: false }));
+      universeLayer.add(galaxy);
+
+      // Soft additive nebula layers create a volumetric impression without expensive post-processing.
+      const nebulae: InstanceType<typeof THREE.Group>[] = [];
+      const nebulaTextures: InstanceType<typeof THREE.CanvasTexture>[] = [];
+      const nebulaPresets = [
+        { x: -3.7, y: -2.05, z: -7.2, colour: "#3978d8", size: 4.8 },
+        { x: 2.7, y: -2.65, z: -8.1, colour: "#9b55d8", size: 5.1 },
+        { x: 4.2, y: 2.35, z: -10.2, colour: "#d18a65", size: 3.6 },
+      ];
+      nebulaPresets.forEach((preset, index) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 256;
+        const context = canvas.getContext("2d");
+        if (!context) return;
+        const gradient = context.createRadialGradient(128, 128, 8, 128, 128, 126);
+        gradient.addColorStop(0, preset.colour + "75");
+        gradient.addColorStop(.34, preset.colour + "45");
+        gradient.addColorStop(.7, preset.colour + "16");
+        gradient.addColorStop(1, preset.colour + "00");
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, 256, 256);
+        for (let wisp = 0; wisp < 7; wisp += 1) {
+          context.save();
+          context.translate(128 + (Math.random() - .5) * 42, 128 + (Math.random() - .5) * 42);
+          context.rotate(Math.random() * Math.PI);
+          context.scale(.45 + Math.random() * .9, .16 + Math.random() * .2);
+          const wispGradient = context.createRadialGradient(0, 0, 2, 0, 0, 86);
+          wispGradient.addColorStop(0, preset.colour + "35");
+          wispGradient.addColorStop(1, preset.colour + "00");
+          context.fillStyle = wispGradient;
+          context.beginPath();
+          context.arc(0, 0, 86, 0, Math.PI * 2);
+          context.fill();
+          context.restore();
+        }
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        nebulaTextures.push(texture);
+        const cloud = new THREE.Group();
+        cloud.position.set(preset.x, preset.y, preset.z);
+        for (let layer = 0; layer < 3; layer += 1) {
+          const material = new THREE.MeshBasicMaterial({
+            map: texture, transparent: true, opacity: .26 - layer * .055,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+            color: index === 2 ? 0xffd0ae : 0xffffff,
+          });
+          const sheet = new THREE.Mesh(new THREE.PlaneGeometry(preset.size * (1 + layer * .22), preset.size * (.72 + layer * .2)), material);
+          sheet.position.z = -layer * .12;
+          sheet.rotation.z = (layer - 1) * .24;
+          cloud.add(sheet);
+        }
+        universeLayer.add(cloud);
+        nebulae.push(cloud);
+      });
+
+      // Black hole: a dark event horizon surrounded by a hot, turbulent accretion flow.
+      const blackHole = new THREE.Group();
+      blackHole.position.set(-3.55, 2.15, -5.4);
+      blackHole.scale.setScalar(.82);
+      const eventHorizon = new THREE.Mesh(
+        new THREE.SphereGeometry(.49, 48, 36),
+        new THREE.MeshBasicMaterial({ color: 0x000105 })
+      );
+      blackHole.add(eventHorizon);
+      const diskUniforms = { uTime: { value: 0 } };
+      const diskMaterial = new THREE.ShaderMaterial({
+        uniforms: diskUniforms,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          varying vec2 vUv;
+          void main() {
+            vec2 p = vUv - 0.5;
+            float radius = length(p) * 2.0;
+            float angle = atan(p.y, p.x);
+            float inner = smoothstep(0.42, 0.58, radius);
+            float outer = 1.0 - smoothstep(0.88, 1.0, radius);
+            float spiral = sin(angle * 7.0 - radius * 20.0 + uTime * 2.2);
+            float turbulence = sin(angle * 19.0 + radius * 31.0 - uTime * 3.4) * 0.5 + 0.5;
+            float bands = 0.58 + 0.22 * spiral + 0.2 * turbulence;
+            float heat = 1.0 - smoothstep(0.48, 1.0, radius);
+            vec3 cool = vec3(0.35, 0.48, 0.95);
+            vec3 gold = vec3(1.0, 0.48, 0.16);
+            vec3 whiteHot = vec3(1.0, 0.88, 0.62);
+            vec3 colour = mix(cool, gold, heat);
+            colour = mix(colour, whiteHot, smoothstep(0.48, 0.62, bands * heat));
+            float doppler = 0.68 + 0.32 * cos(angle - 0.35);
+            float alpha = inner * outer * bands * doppler * 0.96;
+            gl_FragColor = vec4(colour * (1.15 + heat * 0.7), alpha);
+          }
+        `
+      });
+      const accretionDisk = new THREE.Mesh(new THREE.RingGeometry(.52, 1.02, 160, 8), diskMaterial);
+      accretionDisk.rotation.x = 1.22;
+      blackHole.add(accretionDisk);
+      const innerDisk = new THREE.Mesh(
+        new THREE.TorusGeometry(.56, .035, 8, 128),
+        new THREE.MeshBasicMaterial({ color: 0xffe7b1, transparent: true, opacity: .82, blending: THREE.AdditiveBlending })
+      );
+      innerDisk.rotation.x = 1.22;
+      blackHole.add(innerDisk);
+      const photonGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(.57, 40, 32),
+        new THREE.MeshBasicMaterial({ color: 0xffc078, transparent: true, opacity: .1, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      blackHole.add(photonGlow);
+      const photonRing = new THREE.Mesh(
+        new THREE.TorusGeometry(.535, .018, 8, 128),
+        new THREE.MeshBasicMaterial({ color: 0xffe8c4, transparent: true, opacity: .9, blending: THREE.AdditiveBlending })
+      );
+      photonRing.rotation.x = 1.22;
+      blackHole.add(photonRing);
+      const lensingArc = new THREE.Mesh(
+        new THREE.TorusGeometry(.61, .012, 6, 128, Math.PI * 1.28),
+        new THREE.MeshBasicMaterial({ color: 0xb8caff, transparent: true, opacity: .48, blending: THREE.AdditiveBlending })
+      );
+      lensingArc.rotation.set(1.12, .28, -.2);
+      blackHole.add(lensingArc);
+      const farDisk = new THREE.Mesh(
+        new THREE.TorusGeometry(.94, .025, 6, 128),
+        new THREE.MeshBasicMaterial({ color: 0x8e76d8, transparent: true, opacity: .25, blending: THREE.AdditiveBlending })
+      );
+      farDisk.rotation.x = 1.22;
+      blackHole.add(farDisk);
+      universeLayer.add(blackHole);
+
+      // Distant planetary bodies create scale and stronger foreground/background depth.
+      const distantPlanets: InstanceType<typeof THREE.Group>[] = [];
+      [
+        { x: 4.65, y: 1.15, z: -4.7, radius: .34, colour: 0x7e9fbd },
+        { x: -4.55, y: -1.45, z: -7.1, radius: .27, colour: 0xb88b79 },
+        { x: 1.15, y: 3.25, z: -10.4, radius: .43, colour: 0x6f82c4 },
+      ].forEach((planetSpec, index) => {
+        const planetGroup = new THREE.Group();
+        planetGroup.position.set(planetSpec.x, planetSpec.y, planetSpec.z);
+        const planet = new THREE.Mesh(
+          new THREE.SphereGeometry(planetSpec.radius, 24, 18),
+          new THREE.MeshStandardMaterial({ color: planetSpec.colour, roughness: .86, metalness: .04, emissive: planetSpec.colour, emissiveIntensity: .08 })
+        );
+        planetGroup.add(planet);
+        if (index === 2) {
+          const planetaryRing = new THREE.Mesh(
+            new THREE.TorusGeometry(planetSpec.radius * 1.48, .012, 5, 64),
+            new THREE.MeshBasicMaterial({ color: 0xb8a5e5, transparent: true, opacity: .52 })
+          );
+          planetaryRing.rotation.x = 1.2;
+          planetGroup.add(planetaryRing);
+        }
+        universeLayer.add(planetGroup);
+        distantPlanets.push(planetGroup);
+      });
+
+      // One point cloud keeps the asteroid belt inexpensive to render.
+      const asteroidCount = window.innerWidth < 700 ? 90 : 240;
+      const asteroidPositions: number[] = [];
+      for (let index = 0; index < asteroidCount; index += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 1.25 + Math.random() * .72;
+        asteroidPositions.push(-4.1 + Math.cos(angle) * radius, 2.15 + Math.sin(angle) * radius * .42, -6.3 + (Math.random() - .5) * .45);
+      }
+      const asteroidGeometry = new THREE.BufferGeometry();
+      asteroidGeometry.setAttribute("position", new THREE.Float32BufferAttribute(asteroidPositions, 3));
+      const asteroids = new THREE.Points(asteroidGeometry, new THREE.PointsMaterial({ color: 0xc4b8a7, size: .018, transparent: true, opacity: .66, sizeAttenuation: true }));
+      universeLayer.add(asteroids);
+
+      // A visible comet with an icy nucleus, glowing coma, curved dust tail and blue ion tail.
+      const comet = new THREE.Group();
+      comet.position.set(5.8, -1.6, -4.1);
+      const cometNucleus = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(.105, 2),
+        new THREE.MeshStandardMaterial({ color: 0xc7d8e8, roughness: .38, metalness: .12, emissive: 0x38516d, emissiveIntensity: .38 })
+      );
+      comet.add(cometNucleus);
+      const comaCanvas = document.createElement("canvas");
+      comaCanvas.width = 128;
+      comaCanvas.height = 128;
+      const comaContext = comaCanvas.getContext("2d");
+      if (comaContext) {
+        const comaGradient = comaContext.createRadialGradient(64, 64, 2, 64, 64, 62);
+        comaGradient.addColorStop(0, "rgba(225,245,255,0.9)");
+        comaGradient.addColorStop(.18, "rgba(135,190,255,0.42)");
+        comaGradient.addColorStop(.55, "rgba(75,145,255,0.12)");
+        comaGradient.addColorStop(1, "rgba(75,145,255,0)");
+        comaContext.fillStyle = comaGradient;
+        comaContext.fillRect(0, 0, 128, 128);
+      }
+      const comaTexture = new THREE.CanvasTexture(comaCanvas);
+      const coma = new THREE.Sprite(new THREE.SpriteMaterial({ map: comaTexture, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      coma.scale.set(.72, .72, 1);
+      comet.add(coma);
+      const makeCometTailMaterial = (colour: InstanceType<typeof THREE.Vector3>, intensity: number) => new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uColour: { value: colour }, uIntensity: { value: intensity } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uColour;
+          uniform float uIntensity;
+          varying vec2 vUv;
+          void main() {
+            float along = 1.0 - smoothstep(0.0, 1.0, vUv.x);
+            float widthFade = 1.0 - abs(vUv.y - 0.5) * 2.0;
+            float taper = pow(max(widthFade, 0.0), 1.8) * pow(max(along, 0.0), 1.35);
+            float wisps = 0.72 + 0.28 * sin(vUv.x * 65.0 - uTime * 2.0 + vUv.y * 11.0);
+            float alpha = taper * wisps * uIntensity;
+            gl_FragColor = vec4(uColour * (0.8 + wisps * 0.5), alpha);
+          }
+        `
+      });
+      const ionTailMaterial = makeCometTailMaterial(new THREE.Vector3(.32, .64, 1.0), .56);
+      const ionTail = new THREE.Mesh(new THREE.PlaneGeometry(3.5, .34, 1, 1), ionTailMaterial);
+      ionTail.position.set(1.72, .04, -.025);
+      ionTail.rotation.z = -.035;
+      comet.add(ionTail);
+      const dustTailMaterial = makeCometTailMaterial(new THREE.Vector3(1.0, .61, .31), .72);
+      const dustTail = new THREE.Mesh(new THREE.PlaneGeometry(2.8, .48, 1, 1), dustTailMaterial);
+      dustTail.position.set(1.38, -.08, -.04);
+      dustTail.rotation.z = .075;
+      comet.add(dustTail);
+      const cometParticleCount = window.innerWidth < 700 ? 28 : 72;
+      const cometParticlePositions = new Float32Array(cometParticleCount * 3);
+      for (let index = 0; index < cometParticleCount; index += 1) {
+        const progress = Math.random();
+        cometParticlePositions[index * 3] = .15 + progress * 2.5;
+        cometParticlePositions[index * 3 + 1] = (Math.random() - .5) * (.08 + progress * .28);
+        cometParticlePositions[index * 3 + 2] = (Math.random() - .5) * .08;
+      }
+      const cometParticleGeometry = new THREE.BufferGeometry();
+      cometParticleGeometry.setAttribute("position", new THREE.BufferAttribute(cometParticlePositions, 3));
+      const cometParticles = new THREE.Points(
+        cometParticleGeometry,
+        new THREE.PointsMaterial({ color: 0xb9dfff, size: .018, transparent: true, opacity: .58, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true })
+      );
+      comet.add(cometParticles);
+      universeLayer.add(comet);
+
+      // Smaller meteors remain distant background accents, not substitutes for the comet.
+      const meteors: InstanceType<typeof THREE.Group>[] = [];
+      for (let index = 0; index < 2; index += 1) {
+        const meteor = new THREE.Group();
+        const head = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
+        const tail = new THREE.Mesh(
+          new THREE.PlaneGeometry(.42, .025),
+          new THREE.MeshBasicMaterial({ color: 0xffa45c, transparent: true, opacity: .56, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+        );
+        tail.position.x = .22;
+        meteor.add(head, tail);
+        meteor.position.z = -7.2 - index * 1.4;
+        universeLayer.add(meteor);
+        meteors.push(meteor);
+      }
+
       const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
       camera.position.set(0, 0, 10.2);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1 : 1.5));
@@ -84,12 +412,102 @@ export default function ThreeDExperience() {
       host.appendChild(renderer.domElement);
       const world = new THREE.Group();
       scene.add(world);
-      scene.add(new THREE.AmbientLight(0x9dbce8, 1.7));
-      const keyLight = new THREE.PointLight(0xd9b978, 34, 30); keyLight.position.set(4, 4, 6); scene.add(keyLight);
-      const blueLight = new THREE.PointLight(0x4c8fe8, 24, 25); blueLight.position.set(-4, -2, 3); scene.add(blueLight);
-      const coreMaterial = new THREE.MeshPhysicalMaterial({ color: 0x172d4d, metalness: .72, roughness: .22, clearcoat: 1, clearcoatRoughness: .16, emissive: 0x173b67, emissiveIntensity: .42, transmission: 0 });
+      scene.add(new THREE.AmbientLight(0x9dbce8, .82));
+      const keyLight = new THREE.PointLight(0xd9b978, 26, 30); keyLight.position.set(4, 4, 6); scene.add(keyLight);
+      const blueLight = new THREE.PointLight(0x4c8fe8, 12, 25); blueLight.position.set(-4, -2, 3); scene.add(blueLight);
+      // Procedural planetary surface: muted ocean, land relief and thin cloud bands.
+      // The hand-built texture avoids stock-looking neon spheres and external asset dependencies.
+      const surfaceCanvas = document.createElement("canvas");
+      surfaceCanvas.width = 768;
+      surfaceCanvas.height = 384;
+      const surfaceContext = surfaceCanvas.getContext("2d");
+      if (surfaceContext) {
+        const ocean = surfaceContext.createLinearGradient(0, 0, 768, 384);
+        ocean.addColorStop(0, "#071526");
+        ocean.addColorStop(.48, "#17354b");
+        ocean.addColorStop(1, "#081a2b");
+        surfaceContext.fillStyle = ocean;
+        surfaceContext.fillRect(0, 0, 768, 384);
+        surfaceContext.globalAlpha = .32;
+        for (let band = 0; band < 22; band += 1) {
+          surfaceContext.beginPath();
+          const y = band * 19 + Math.sin(band * 1.7) * 8;
+          surfaceContext.moveTo(0, y);
+          surfaceContext.bezierCurveTo(180, y - 18, 420, y + 24, 768, y - 10);
+          surfaceContext.strokeStyle = band % 3 === 0 ? "#4c7b8c" : "#254f68";
+          surfaceContext.lineWidth = 2 + (band % 4);
+          surfaceContext.stroke();
+        }
+        surfaceContext.globalAlpha = .88;
+        const landShapes = [
+          [[90,70],[135,42],[190,50],[220,86],[202,126],[170,145],[145,190],[112,165],[96,126]],
+          [[245,205],[280,185],[315,205],[330,248],[304,300],[275,285],[255,248]],
+          [[390,62],[438,45],[480,66],[500,102],[470,132],[440,122],[412,96]],
+          [[510,188],[560,166],[620,182],[650,220],[625,260],[575,275],[535,244]],
+          [[680,75],[720,60],[750,88],[735,125],[700,132]]
+        ];
+        landShapes.forEach((shape, index) => {
+          surfaceContext.beginPath();
+          shape.forEach(([x,y], point) => point === 0 ? surfaceContext.moveTo(x,y) : surfaceContext.lineTo(x,y));
+          surfaceContext.closePath();
+          surfaceContext.fillStyle = index % 2 ? "#6d786c" : "#8a8069";
+          surfaceContext.fill();
+          surfaceContext.strokeStyle = "rgba(190,190,157,.32)";
+          surfaceContext.lineWidth = 3;
+          surfaceContext.stroke();
+          surfaceContext.globalAlpha = .18;
+          for (let ridge = 0; ridge < 18; ridge += 1) {
+            const x = 90 + Math.random() * 600;
+            const y = 35 + Math.random() * 300;
+            surfaceContext.fillStyle = "#d6c49b";
+            surfaceContext.beginPath();
+            surfaceContext.arc(x, y, 1 + Math.random() * 3, 0, Math.PI * 2);
+            surfaceContext.fill();
+          }
+          surfaceContext.globalAlpha = .88;
+        });
+        surfaceContext.globalAlpha = 1;
+      }
+      const surfaceTexture = new THREE.CanvasTexture(surfaceCanvas);
+      surfaceTexture.colorSpace = THREE.SRGBColorSpace;
+      surfaceTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      const cloudCanvas = document.createElement("canvas");
+      cloudCanvas.width = 512;
+      cloudCanvas.height = 256;
+      const cloudContext = cloudCanvas.getContext("2d");
+      if (cloudContext) {
+        for (let band = 0; band < 95; band += 1) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 256;
+          cloudContext.beginPath();
+          cloudContext.ellipse(x, y, 8 + Math.random() * 30, 1.5 + Math.random() * 5, Math.random() * .5, 0, Math.PI * 2);
+          cloudContext.fillStyle = `rgba(205,222,231,${.025 + Math.random() * .07})`;
+          cloudContext.fill();
+        }
+      }
+      const cloudTexture = new THREE.CanvasTexture(cloudCanvas);
+      cloudTexture.colorSpace = THREE.SRGBColorSpace;
+      const coreMaterial = new THREE.MeshPhysicalMaterial({
+        map: surfaceTexture, color: 0xd5e0e8, metalness: .18, roughness: .78,
+        clearcoat: .24, clearcoatRoughness: .58, emissive: 0x071421, emissiveIntensity: .12,
+        transmission: 0
+      });
       const core = new THREE.Mesh(new THREE.SphereGeometry(1.22, 32, 24), coreMaterial);
       world.add(core);
+      const cloudShell = new THREE.Mesh(
+        new THREE.SphereGeometry(1.235, 48, 32),
+        new THREE.MeshStandardMaterial({ map: cloudTexture, transparent: true, opacity: .32, roughness: 1, metalness: 0, depthWrite: false, side: THREE.DoubleSide })
+      );
+      core.add(cloudShell);
+      const atmosphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.29, 48, 32),
+        new THREE.ShaderMaterial({
+          transparent: true, side: THREE.BackSide, depthWrite: false,
+          vertexShader: `varying vec3 vNormal; void main(){ vNormal=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+          fragmentShader: `varying vec3 vNormal; void main(){ float rim=pow(1.0-max(dot(normalize(vNormal),vec3(0.0,0.0,1.0)),0.0),3.0); gl_FragColor=vec4(0.18,0.42,0.62,rim*.34); }`
+        })
+      );
+      world.add(atmosphere);
 
       // A true 3D infinity filament embedded in the centre of the globe.
       const infinityPoints: InstanceType<typeof THREE.Vector3>[] = [];
@@ -103,13 +521,21 @@ export default function ThreeDExperience() {
         ));
       }
       const infinityCurve = new THREE.CatmullRomCurve3(infinityPoints, true, "centripetal");
+      const infinityGlow = new THREE.Mesh(
+        new THREE.TubeGeometry(infinityCurve, 224, .07, 10, true),
+        new THREE.MeshBasicMaterial({ color: 0x70bfff, transparent: true, opacity: .2, depthWrite: false })
+      );
+      infinityGlow.scale.setScalar(.53);
+      infinityGlow.rotation.set(.18, -.22, .12);
+      core.add(infinityGlow);
       const infinityMaterial = new THREE.MeshStandardMaterial({
-        color: 0xe4c77f, emissive: 0xc8a96a, emissiveIntensity: 1.15,
-        metalness: .68, roughness: .2, transparent: true, opacity: .94
+        color: 0xffe4a2, emissive: 0xe0a94f, emissiveIntensity: 1.45,
+        metalness: .58, roughness: .18, transparent: true, opacity: 1
       });
-      const infinityMark = new THREE.Mesh(new THREE.TubeGeometry(infinityCurve, 192, .027, 8, true), infinityMaterial);
-      infinityMark.scale.setScalar(.48);
+      const infinityMark = new THREE.Mesh(new THREE.TubeGeometry(infinityCurve, 224, .032, 10, true), infinityMaterial);
+      infinityMark.scale.setScalar(.53);
       infinityMark.rotation.set(.18, -.22, .12);
+      infinityMark.position.z = .035;
       core.add(infinityMark);
       const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xc8a96a, wireframe: true, transparent: true, opacity: .32 });
       const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.27, 2), wireMaterial); world.add(wire);
@@ -163,7 +589,7 @@ export default function ThreeDExperience() {
           emissive: venture.color,
           emissiveIntensity: 0.2,
         });
-        const mesh = new THREE.Mesh(new THREE.SphereGeometry(venture.size, 24, 18), material);
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(venture.size, 40, 32), material);
         mesh.position.set(venture.radius, 0, 0);
         pivot.add(mesh);
         ventureTargets.push(mesh);
@@ -280,6 +706,7 @@ export default function ThreeDExperience() {
         baseCameraDistance = compact ? 12.5 : 10.2;
         camera.position.z = baseCameraDistance + zoomOffset;
         ventureSystem.scale.setScalar(compact ? 0.55 : 0.82);
+        universeLayer.scale.setScalar(compact ? 0.48 : 1);
         camera.updateProjectionMatrix();
         renderer.setSize(width, height, false);
       };
@@ -293,8 +720,8 @@ export default function ThreeDExperience() {
         const elapsed = clock.getElapsedTime();
         const palette = palettes[settings.style] || palettes.orbital;
         const speed = settings.speed / 100;
-        coreMaterial.color.setHex(palette.core); coreMaterial.emissive.setHex(palette.glow); coreMaterial.metalness = palette.metalness; coreMaterial.roughness = palette.roughness; coreMaterial.emissiveIntensity = palette.emissive;
-        coreMaterial.transmission = settings.style === "glass" ? .72 : 0; coreMaterial.thickness = settings.style === "glass" ? 1.2 : 0;
+        coreMaterial.color.setHex(settings.style === "orbital" ? 0xd5e0e8 : palette.core); coreMaterial.emissive.setHex(palette.glow); coreMaterial.metalness = settings.style === "orbital" ? .18 : palette.metalness; coreMaterial.roughness = settings.style === "orbital" ? .78 : palette.roughness; coreMaterial.emissiveIntensity = settings.style === "orbital" ? .12 : palette.emissive;
+        coreMaterial.transmission = settings.style === "glass" ? .48 : 0; coreMaterial.thickness = settings.style === "glass" ? .8 : 0;
         wireMaterial.color.setHex(palette.wire); wireMaterial.opacity = settings.style === "minimal" ? .08 : settings.style === "hacker" || settings.style === "wireframe" ? .72 : .32;
         wire.visible = settings.style !== "minimal";
         rings.forEach((ring, index) => { const material = ring.material as InstanceType<typeof THREE.MeshBasicMaterial>; material.color.setHex(palette.ring); material.opacity = settings.orbit === 0 ? 0 : (index === 1 ? .72 : .36) * settings.orbit / 100; ring.visible = settings.orbit > 0; });
@@ -304,11 +731,34 @@ export default function ThreeDExperience() {
         keyLight.color.setHex(palette.wire); blueLight.color.setHex(palette.ring);
         if (!reducedMotion) {
           const t = elapsed * speed;
+          diskUniforms.uTime.value = t;
+          accretionDisk.rotation.z = t * .035;
+          innerDisk.rotation.z = -t * .12;
+          photonRing.rotation.y = Math.sin(t * .16) * .06;
+          lensingArc.rotation.z = Math.sin(t * .12) * .12;
+          farDisk.rotation.z = -t * .045;
+          ionTailMaterial.uniforms.uTime.value = t;
+          dustTailMaterial.uniforms.uTime.value = t * .72;
+          comet.position.x = 5.8 - ((elapsed * .34) % 11.6);
+          comet.position.y = -1.6 + Math.sin(t * .22) * .48;
+          comet.rotation.z = Math.sin(t * .2) * .035;
+          cometNucleus.rotation.set(t * .18, t * .24, t * .11);
+          cometParticles.rotation.z = Math.sin(t * .3) * .035;
+          galaxy.rotation.z = t * .012;
+          nebulae.forEach((cloud, index) => { cloud.rotation.z = Math.sin(t * .035 + index) * .025; });
+          distantPlanets.forEach((planet, index) => { planet.rotation.y = t * (.025 + index * .009); });
+          meteors.forEach((meteor, index) => {
+            meteor.position.x = 5.2 - ((elapsed * .62 + index * 4.7) % 10.4);
+            meteor.position.y = 3.1 - ((elapsed * .31 + index * 2.2) % 6.2);
+            meteor.rotation.z = -.12;
+          });
           const targetRotationY = dragRotationY + (settings.pointer ? pointer.x * .12 : 0);
           const targetRotationX = dragRotationX + (settings.pointer ? -pointer.y * .08 : 0);
           world.rotation.y += (targetRotationY - world.rotation.y) * .018;
           world.rotation.x += (targetRotationX - world.rotation.x) * .018;
-          core.rotation.y = t * .12; core.rotation.x = Math.sin(t * .22) * .12;
+          core.rotation.y = t * .045; core.rotation.x = Math.sin(t * .12) * .035;
+          cloudShell.rotation.y = -t * .058; cloudShell.rotation.x = Math.sin(t * .08) * .018;
+          atmosphere.rotation.y = -t * .012;
           infinityMark.rotation.z = t * .34;
           infinityMark.rotation.x = .18 + Math.sin(t * .42) * .12;
           infinityMark.rotation.y = -.22 + Math.cos(t * .31) * .16;
@@ -330,8 +780,11 @@ export default function ThreeDExperience() {
       render();
       cleanup = () => {
         window.cancelAnimationFrame(frame); observer.disconnect(); visibilityObserver.disconnect();
+        window.removeEventListener("ralpha-universe-mode-change", onUniverseMode);
         host.removeEventListener("pointermove", onPointerMove); host.removeEventListener("pointerdown", onPointerDown); host.removeEventListener("pointerup", onPointerUp); host.removeEventListener("pointercancel", onPointerUp); host.removeEventListener("pointerleave", onPointerLeave); host.removeEventListener("wheel", onWheel); host.removeEventListener("click", onVentureClick);
-        scene.traverse((object) => { if (object instanceof THREE.Mesh || object instanceof THREE.Points) { object.geometry.dispose(); const material = object.material; if (Array.isArray(material)) material.forEach((item) => item.dispose()); else material.dispose(); } });
+        scene.traverse((object) => { if (object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.Line) { object.geometry.dispose(); const material = object.material; if (Array.isArray(material)) material.forEach((item) => item.dispose()); else material.dispose(); } });
+        nebulaTextures.forEach((texture) => texture.dispose());
+        comaTexture.dispose();
         renderer.dispose(); renderer.domElement.remove();
       };
     }).catch(() => { if (host) host.dataset.webgl = "unavailable"; });
@@ -341,9 +794,14 @@ export default function ThreeDExperience() {
   return (
     <div ref={hostRef} className="hero-3d-scene" data-webgl="loading">
       <div className="orbital-universe-ui">
-        <button type="button" className="orbital-explore-button" aria-expanded={directoryOpen} onClick={() => setDirectoryOpen((open) => !open)}>
-          {directoryOpen ? "Close venture list" : "Explore ventures"}
-        </button>
+        <div className="orbital-universe-actions">
+          <button type="button" className="orbital-universe-toggle" aria-pressed={universeEnabled} onClick={toggleUniverse}>
+            Universe: {universeEnabled ? "On" : "Off"}
+          </button>
+          <button type="button" className="orbital-explore-button" aria-expanded={directoryOpen} onClick={() => setDirectoryOpen((open) => !open)}>
+            {directoryOpen ? "Close venture list" : "Explore ventures"}
+          </button>
+        </div>
         {directoryOpen && (
           <nav className="orbital-venture-list" aria-label="Ventures orbiting the R-Alpha globe">
             {venturePlanets.map((venture) => (
