@@ -8,6 +8,7 @@ import LiquidGlassMotion from "@/components/liquid-glass-motion";
 import CursorStudio from "@/components/cursor-studio";
 import "./globals.css";
 import "./mobile-polish.css";
+import "./premium-design.css";
 
 function getMetadataBase(): URL | undefined {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://r-alpha-global-website.vercel.app";
