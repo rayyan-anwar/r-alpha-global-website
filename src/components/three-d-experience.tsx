@@ -36,6 +36,12 @@ export default function ThreeDExperience() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [selectedVenture, setSelectedVenture] = useState<VenturePlanet | null>(null);
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [universeEnabled, setUniverseEnabled] = useState(true);
+  const toggleUniverse = () => {
+    const next = !universeEnabled;
+    setUniverseEnabled(next);
+    window.dispatchEvent(new CustomEvent("ralpha-universe-mode-change", { detail: next }));
+  };
   useEffect(() => {
     if (!selectedVenture) return;
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -74,6 +80,87 @@ export default function ThreeDExperience() {
       try { renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" }); }
       catch { host.dataset.webgl = "unavailable"; return; }
       const scene = new THREE.Scene();
+      const universeLayer = new THREE.Group();
+      universeLayer.name = "R-Alpha cosmic environment";
+      scene.add(universeLayer);
+      let cosmicVisible = true;
+      const onUniverseMode = (event: Event) => {
+        cosmicVisible = Boolean((event as CustomEvent<boolean>).detail);
+        universeLayer.visible = cosmicVisible;
+      };
+      window.addEventListener("ralpha-universe-mode-change", onUniverseMode);
+
+      // Distant star field: one low-cost point cloud rather than hundreds of DOM objects.
+      const starCount = window.innerWidth < 700 ? 220 : 460;
+      const starPositions = new Float32Array(starCount * 3);
+      const starSizes = new Float32Array(starCount);
+      for (let index = 0; index < starCount; index += 1) {
+        starPositions[index * 3] = (Math.random() - .5) * 28;
+        starPositions[index * 3 + 1] = (Math.random() - .5) * 18;
+        starPositions[index * 3 + 2] = -7 - Math.random() * 13;
+        starSizes[index] = .35 + Math.random() * .9;
+      }
+      const starGeometry = new THREE.BufferGeometry();
+      starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+      starGeometry.setAttribute("aSize", new THREE.BufferAttribute(starSizes, 1));
+      const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xc8d9f4, size: .035, transparent: true, opacity: .72, sizeAttenuation: true }));
+      universeLayer.add(stars);
+
+      // A spiral galaxy and two soft nebula clouds provide depth behind the central globe.
+      const galaxyPositions: number[] = [];
+      for (let index = 0; index < 520; index += 1) {
+        const arm = index % 4;
+        const radius = .12 + Math.random() * 1.45;
+        const angle = arm * Math.PI / 2 + radius * 2.1 + (Math.random() - .5) * .42;
+        galaxyPositions.push(3.35 + Math.cos(angle) * radius, 2.25 + Math.sin(angle) * radius * .62, -6.8 + (Math.random() - .5) * .28);
+      }
+      const galaxyGeometry = new THREE.BufferGeometry();
+      galaxyGeometry.setAttribute("position", new THREE.Float32BufferAttribute(galaxyPositions, 3));
+      const galaxy = new THREE.Points(galaxyGeometry, new THREE.PointsMaterial({ color: 0xb9a3ff, size: .035, transparent: true, opacity: .7, sizeAttenuation: true }));
+      universeLayer.add(galaxy);
+      const nebulae: InstanceType<typeof THREE.Points>[] = [];
+      [[-3.5, -2.2, -7.5, 1.25, 0x4b78c8], [2.6, -2.7, -8.5, 1.45, 0x8a4fc4]].forEach(([cx, cy, cz, spread, colour]) => {
+        const positions: number[] = [];
+        for (let index = 0; index < 150; index += 1) {
+          positions.push(cx + (Math.random() - .5) * spread * 2, cy + (Math.random() - .5) * spread, cz + (Math.random() - .5) * .7);
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        const cloud = new THREE.Points(geometry, new THREE.PointsMaterial({ color: colour, size: .075, transparent: true, opacity: .2, sizeAttenuation: true, depthWrite: false }));
+        universeLayer.add(cloud);
+        nebulae.push(cloud);
+      });
+
+      // Black hole: dark event horizon, luminous accretion disk and subtle gravitational rings.
+      const blackHole = new THREE.Group();
+      blackHole.position.set(-3.55, 2.15, -5.4);
+      blackHole.scale.setScalar(.82);
+      const eventHorizon = new THREE.Mesh(new THREE.SphereGeometry(.48, 24, 20), new THREE.MeshBasicMaterial({ color: 0x010208 }));
+      blackHole.add(eventHorizon);
+      const diskMaterial = new THREE.MeshBasicMaterial({ color: 0xffa45c, transparent: true, opacity: .82, side: THREE.DoubleSide });
+      const accretionDisk = new THREE.Mesh(new THREE.TorusGeometry(.72, .13, 8, 64), diskMaterial);
+      accretionDisk.rotation.x = 1.22;
+      blackHole.add(accretionDisk);
+      const innerDisk = new THREE.Mesh(new THREE.TorusGeometry(.55, .045, 6, 64), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .72, side: THREE.DoubleSide }));
+      innerDisk.rotation.x = 1.22;
+      blackHole.add(innerDisk);
+      const lensingRing = new THREE.Mesh(new THREE.TorusGeometry(.57, .018, 5, 64), new THREE.MeshBasicMaterial({ color: 0xb8a7ff, transparent: true, opacity: .55 }));
+      blackHole.add(lensingRing);
+      universeLayer.add(blackHole);
+
+      // Three small meteor streaks move through the far background.
+      const meteors: InstanceType<typeof THREE.Group>[] = [];
+      for (let index = 0; index < 3; index += 1) {
+        const meteor = new THREE.Group();
+        const head = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
+        const tailGeometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(-.55, .22, 0)]);
+        const tail = new THREE.Line(tailGeometry, new THREE.LineBasicMaterial({ color: 0xffa45c, transparent: true, opacity: .68 }));
+        meteor.add(head, tail);
+        meteor.position.z = -4.5 - index * 1.2;
+        universeLayer.add(meteor);
+        meteors.push(meteor);
+      }
+
       const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
       camera.position.set(0, 0, 10.2);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1 : 1.5));
@@ -304,6 +391,15 @@ export default function ThreeDExperience() {
         keyLight.color.setHex(palette.wire); blueLight.color.setHex(palette.ring);
         if (!reducedMotion) {
           const t = elapsed * speed;
+          accretionDisk.rotation.z = t * .18;
+          innerDisk.rotation.z = -t * .24;
+          lensingRing.rotation.y = Math.sin(t * .16) * .12;
+          galaxy.rotation.z = t * .012;
+          nebulae.forEach((cloud, index) => { cloud.rotation.z = Math.sin(t * .035 + index) * .025; });
+          meteors.forEach((meteor, index) => {
+            meteor.position.x = 5.2 - ((elapsed * .48 + index * 3.4) % 10.4);
+            meteor.position.y = 3.1 - ((elapsed * .25 + index * 1.7) % 6.2);
+          });
           const targetRotationY = dragRotationY + (settings.pointer ? pointer.x * .12 : 0);
           const targetRotationX = dragRotationX + (settings.pointer ? -pointer.y * .08 : 0);
           world.rotation.y += (targetRotationY - world.rotation.y) * .018;
@@ -330,6 +426,7 @@ export default function ThreeDExperience() {
       render();
       cleanup = () => {
         window.cancelAnimationFrame(frame); observer.disconnect(); visibilityObserver.disconnect();
+        window.removeEventListener("ralpha-universe-mode-change", onUniverseMode);
         host.removeEventListener("pointermove", onPointerMove); host.removeEventListener("pointerdown", onPointerDown); host.removeEventListener("pointerup", onPointerUp); host.removeEventListener("pointercancel", onPointerUp); host.removeEventListener("pointerleave", onPointerLeave); host.removeEventListener("wheel", onWheel); host.removeEventListener("click", onVentureClick);
         scene.traverse((object) => { if (object instanceof THREE.Mesh || object instanceof THREE.Points) { object.geometry.dispose(); const material = object.material; if (Array.isArray(material)) material.forEach((item) => item.dispose()); else material.dispose(); } });
         renderer.dispose(); renderer.domElement.remove();
@@ -341,9 +438,14 @@ export default function ThreeDExperience() {
   return (
     <div ref={hostRef} className="hero-3d-scene" data-webgl="loading">
       <div className="orbital-universe-ui">
-        <button type="button" className="orbital-explore-button" aria-expanded={directoryOpen} onClick={() => setDirectoryOpen((open) => !open)}>
-          {directoryOpen ? "Close venture list" : "Explore ventures"}
-        </button>
+        <div className="orbital-universe-actions">
+          <button type="button" className="orbital-universe-toggle" aria-pressed={universeEnabled} onClick={toggleUniverse}>
+            Universe: {universeEnabled ? "On" : "Off"}
+          </button>
+          <button type="button" className="orbital-explore-button" aria-expanded={directoryOpen} onClick={() => setDirectoryOpen((open) => !open)}>
+            {directoryOpen ? "Close venture list" : "Explore ventures"}
+          </button>
+        </div>
         {directoryOpen && (
           <nav className="orbital-venture-list" aria-label="Ventures orbiting the R-Alpha globe">
             {venturePlanets.map((venture) => (
