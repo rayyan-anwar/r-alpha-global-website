@@ -33,12 +33,11 @@ export default function VenturesAdmin() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(editingId || "create"); setError(""); setNotice("");
-    const payload = { ...draft, ...(draft.website_url.trim() ? { website_url: draft.website_url.trim() } : {}) };
-    delete (payload as Partial<Draft>).website_url;
-    if (draft.website_url.trim()) (payload as Draft).website_url = draft.website_url.trim();
+    const payload: Record<string, string> = { slug: draft.slug, name: draft.name, summary: draft.summary, category: draft.category, stage: draft.stage };
+    if (draft.website_url.trim()) payload.website_url = draft.website_url.trim();
     try {
       if (editingId) {
-        const { slug: _slug, ...editable } = payload;
+        const editable = { name: payload.name, summary: payload.summary, category: payload.category, stage: payload.stage, ...(payload.website_url ? { website_url: payload.website_url } : {}) };
         await request("/api/admin/ventures/" + editingId, { method: "PATCH", body: JSON.stringify(editable) });
         setNotice("Venture details updated.");
       } else {
