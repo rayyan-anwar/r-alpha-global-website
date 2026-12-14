@@ -186,27 +186,83 @@ export default function ThreeDExperience() {
         nebulae.push(cloud);
       });
 
-      // Black hole: dark event horizon, luminous accretion disk and subtle gravitational rings.
+      // Black hole: a dark event horizon surrounded by a hot, turbulent accretion flow.
       const blackHole = new THREE.Group();
       blackHole.position.set(-3.55, 2.15, -5.4);
       blackHole.scale.setScalar(.82);
-      const eventHorizon = new THREE.Mesh(new THREE.SphereGeometry(.48, 24, 20), new THREE.MeshBasicMaterial({ color: 0x010208 }));
+      const eventHorizon = new THREE.Mesh(
+        new THREE.SphereGeometry(.49, 48, 36),
+        new THREE.MeshBasicMaterial({ color: 0x000105 })
+      );
       blackHole.add(eventHorizon);
-      const diskMaterial = new THREE.MeshBasicMaterial({ color: 0xffa45c, transparent: true, opacity: .82, side: THREE.DoubleSide });
-      const accretionDisk = new THREE.Mesh(new THREE.TorusGeometry(.72, .13, 8, 64), diskMaterial);
+      const diskUniforms = { uTime: { value: 0 } };
+      const diskMaterial = new THREE.ShaderMaterial({
+        uniforms: diskUniforms,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          varying vec2 vUv;
+          void main() {
+            vec2 p = vUv - 0.5;
+            float radius = length(p) * 2.0;
+            float angle = atan(p.y, p.x);
+            float inner = smoothstep(0.42, 0.58, radius);
+            float outer = 1.0 - smoothstep(0.88, 1.0, radius);
+            float spiral = sin(angle * 7.0 - radius * 20.0 + uTime * 2.2);
+            float turbulence = sin(angle * 19.0 + radius * 31.0 - uTime * 3.4) * 0.5 + 0.5;
+            float bands = 0.58 + 0.22 * spiral + 0.2 * turbulence;
+            float heat = 1.0 - smoothstep(0.48, 1.0, radius);
+            vec3 cool = vec3(0.35, 0.48, 0.95);
+            vec3 gold = vec3(1.0, 0.48, 0.16);
+            vec3 whiteHot = vec3(1.0, 0.88, 0.62);
+            vec3 colour = mix(cool, gold, heat);
+            colour = mix(colour, whiteHot, smoothstep(0.48, 0.62, bands * heat));
+            float doppler = 0.68 + 0.32 * cos(angle - 0.35);
+            float alpha = inner * outer * bands * doppler * 0.96;
+            gl_FragColor = vec4(colour * (1.15 + heat * 0.7), alpha);
+          }
+        `
+      });
+      const accretionDisk = new THREE.Mesh(new THREE.RingGeometry(.52, 1.02, 160, 8), diskMaterial);
       accretionDisk.rotation.x = 1.22;
       blackHole.add(accretionDisk);
-      const innerDisk = new THREE.Mesh(new THREE.TorusGeometry(.55, .045, 6, 64), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .72, side: THREE.DoubleSide }));
+      const innerDisk = new THREE.Mesh(
+        new THREE.TorusGeometry(.56, .035, 8, 128),
+        new THREE.MeshBasicMaterial({ color: 0xffe7b1, transparent: true, opacity: .82, blending: THREE.AdditiveBlending })
+      );
       innerDisk.rotation.x = 1.22;
       blackHole.add(innerDisk);
-      const lensingRing = new THREE.Mesh(new THREE.TorusGeometry(.57, .018, 5, 64), new THREE.MeshBasicMaterial({ color: 0xb8a7ff, transparent: true, opacity: .55 }));
-      blackHole.add(lensingRing);
-      const photonGlow = new THREE.Mesh(new THREE.SphereGeometry(.61, 24, 18), new THREE.MeshBasicMaterial({ color: 0xffa15c, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false }));
+      const photonGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(.57, 40, 32),
+        new THREE.MeshBasicMaterial({ color: 0xffc078, transparent: true, opacity: .1, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
       blackHole.add(photonGlow);
-      const outerPhotonRing = new THREE.Mesh(new THREE.TorusGeometry(.64, .012, 5, 96), new THREE.MeshBasicMaterial({ color: 0xffd39a, transparent: true, opacity: .72 }));
-      outerPhotonRing.rotation.x = 1.22;
-      blackHole.add(outerPhotonRing);
-      const farDisk = new THREE.Mesh(new THREE.TorusGeometry(.9, .055, 6, 96), new THREE.MeshBasicMaterial({ color: 0x8e76d8, transparent: true, opacity: .3, side: THREE.DoubleSide }));
+      const photonRing = new THREE.Mesh(
+        new THREE.TorusGeometry(.535, .018, 8, 128),
+        new THREE.MeshBasicMaterial({ color: 0xffe8c4, transparent: true, opacity: .9, blending: THREE.AdditiveBlending })
+      );
+      photonRing.rotation.x = 1.22;
+      blackHole.add(photonRing);
+      const lensingArc = new THREE.Mesh(
+        new THREE.TorusGeometry(.61, .012, 6, 128, Math.PI * 1.28),
+        new THREE.MeshBasicMaterial({ color: 0xb8caff, transparent: true, opacity: .48, blending: THREE.AdditiveBlending })
+      );
+      lensingArc.rotation.set(1.12, .28, -.2);
+      blackHole.add(lensingArc);
+      const farDisk = new THREE.Mesh(
+        new THREE.TorusGeometry(.94, .025, 6, 128),
+        new THREE.MeshBasicMaterial({ color: 0x8e76d8, transparent: true, opacity: .25, blending: THREE.AdditiveBlending })
+      );
       farDisk.rotation.x = 1.22;
       blackHole.add(farDisk);
       universeLayer.add(blackHole);
@@ -250,15 +306,98 @@ export default function ThreeDExperience() {
       const asteroids = new THREE.Points(asteroidGeometry, new THREE.PointsMaterial({ color: 0xc4b8a7, size: .018, transparent: true, opacity: .66, sizeAttenuation: true }));
       universeLayer.add(asteroids);
 
-      // Three small meteor streaks move through the far background.
+      // A visible comet with an icy nucleus, glowing coma, curved dust tail and blue ion tail.
+      const comet = new THREE.Group();
+      comet.position.set(5.8, -1.6, -4.1);
+      const cometNucleus = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(.105, 2),
+        new THREE.MeshStandardMaterial({ color: 0xc7d8e8, roughness: .38, metalness: .12, emissive: 0x38516d, emissiveIntensity: .38 })
+      );
+      comet.add(cometNucleus);
+      const comaCanvas = document.createElement("canvas");
+      comaCanvas.width = 128;
+      comaCanvas.height = 128;
+      const comaContext = comaCanvas.getContext("2d");
+      if (comaContext) {
+        const comaGradient = comaContext.createRadialGradient(64, 64, 2, 64, 64, 62);
+        comaGradient.addColorStop(0, "rgba(225,245,255,0.9)");
+        comaGradient.addColorStop(.18, "rgba(135,190,255,0.42)");
+        comaGradient.addColorStop(.55, "rgba(75,145,255,0.12)");
+        comaGradient.addColorStop(1, "rgba(75,145,255,0)");
+        comaContext.fillStyle = comaGradient;
+        comaContext.fillRect(0, 0, 128, 128);
+      }
+      const comaTexture = new THREE.CanvasTexture(comaCanvas);
+      const coma = new THREE.Sprite(new THREE.SpriteMaterial({ map: comaTexture, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      coma.scale.set(.72, .72, 1);
+      comet.add(coma);
+      const makeCometTailMaterial = (colour: THREE.Vector3, intensity: number) => new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uColour: { value: colour }, uIntensity: { value: intensity } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uColour;
+          uniform float uIntensity;
+          varying vec2 vUv;
+          void main() {
+            float along = 1.0 - smoothstep(0.0, 1.0, vUv.x);
+            float widthFade = 1.0 - abs(vUv.y - 0.5) * 2.0;
+            float taper = pow(max(widthFade, 0.0), 1.8) * pow(max(along, 0.0), 1.35);
+            float wisps = 0.72 + 0.28 * sin(vUv.x * 65.0 - uTime * 2.0 + vUv.y * 11.0);
+            float alpha = taper * wisps * uIntensity;
+            gl_FragColor = vec4(uColour * (0.8 + wisps * 0.5), alpha);
+          }
+        `
+      });
+      const ionTailMaterial = makeCometTailMaterial(new THREE.Vector3(.32, .64, 1.0), .56);
+      const ionTail = new THREE.Mesh(new THREE.PlaneGeometry(3.5, .34, 1, 1), ionTailMaterial);
+      ionTail.position.set(1.72, .04, -.025);
+      ionTail.rotation.z = -.035;
+      comet.add(ionTail);
+      const dustTailMaterial = makeCometTailMaterial(new THREE.Vector3(1.0, .61, .31), .72);
+      const dustTail = new THREE.Mesh(new THREE.PlaneGeometry(2.8, .48, 1, 1), dustTailMaterial);
+      dustTail.position.set(1.38, -.08, -.04);
+      dustTail.rotation.z = .075;
+      comet.add(dustTail);
+      const cometParticleCount = window.innerWidth < 700 ? 28 : 72;
+      const cometParticlePositions = new Float32Array(cometParticleCount * 3);
+      for (let index = 0; index < cometParticleCount; index += 1) {
+        const progress = Math.random();
+        cometParticlePositions[index * 3] = .15 + progress * 2.5;
+        cometParticlePositions[index * 3 + 1] = (Math.random() - .5) * (.08 + progress * .28);
+        cometParticlePositions[index * 3 + 2] = (Math.random() - .5) * .08;
+      }
+      const cometParticleGeometry = new THREE.BufferGeometry();
+      cometParticleGeometry.setAttribute("position", new THREE.BufferAttribute(cometParticlePositions, 3));
+      const cometParticles = new THREE.Points(
+        cometParticleGeometry,
+        new THREE.PointsMaterial({ color: 0xb9dfff, size: .018, transparent: true, opacity: .58, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true })
+      );
+      comet.add(cometParticles);
+      universeLayer.add(comet);
+
+      // Smaller meteors remain distant background accents, not substitutes for the comet.
       const meteors: InstanceType<typeof THREE.Group>[] = [];
-      for (let index = 0; index < 3; index += 1) {
+      for (let index = 0; index < 2; index += 1) {
         const meteor = new THREE.Group();
-        const head = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
-        const tailGeometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(-.55, .22, 0)]);
-        const tail = new THREE.Line(tailGeometry, new THREE.LineBasicMaterial({ color: 0xffa45c, transparent: true, opacity: .68 }));
+        const head = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
+        const tail = new THREE.Mesh(
+          new THREE.PlaneGeometry(.42, .025),
+          new THREE.MeshBasicMaterial({ color: 0xffa45c, transparent: true, opacity: .56, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+        );
+        tail.position.x = .22;
         meteor.add(head, tail);
-        meteor.position.z = -4.5 - index * 1.2;
+        meteor.position.z = -7.2 - index * 1.4;
         universeLayer.add(meteor);
         meteors.push(meteor);
       }
@@ -502,15 +641,26 @@ export default function ThreeDExperience() {
         keyLight.color.setHex(palette.wire); blueLight.color.setHex(palette.ring);
         if (!reducedMotion) {
           const t = elapsed * speed;
-          accretionDisk.rotation.z = t * .18;
-          innerDisk.rotation.z = -t * .24;
-          lensingRing.rotation.y = Math.sin(t * .16) * .12;
+          diskUniforms.uTime.value = t;
+          accretionDisk.rotation.z = t * .035;
+          innerDisk.rotation.z = -t * .12;
+          photonRing.rotation.y = Math.sin(t * .16) * .06;
+          lensingArc.rotation.z = Math.sin(t * .12) * .12;
+          farDisk.rotation.z = -t * .045;
+          ionTailMaterial.uniforms.uTime.value = t;
+          dustTailMaterial.uniforms.uTime.value = t * .72;
+          comet.position.x = 5.8 - ((elapsed * .34) % 11.6);
+          comet.position.y = -1.6 + Math.sin(t * .22) * .48;
+          comet.rotation.z = Math.sin(t * .2) * .035;
+          cometNucleus.rotation.set(t * .18, t * .24, t * .11);
+          cometParticles.rotation.z = Math.sin(t * .3) * .035;
           galaxy.rotation.z = t * .012;
           nebulae.forEach((cloud, index) => { cloud.rotation.z = Math.sin(t * .035 + index) * .025; });
           distantPlanets.forEach((planet, index) => { planet.rotation.y = t * (.025 + index * .009); });
           meteors.forEach((meteor, index) => {
-            meteor.position.x = 5.2 - ((elapsed * .48 + index * 3.4) % 10.4);
-            meteor.position.y = 3.1 - ((elapsed * .25 + index * 1.7) % 6.2);
+            meteor.position.x = 5.2 - ((elapsed * .62 + index * 4.7) % 10.4);
+            meteor.position.y = 3.1 - ((elapsed * .31 + index * 2.2) % 6.2);
+            meteor.rotation.z = -.12;
           });
           const targetRotationY = dragRotationY + (settings.pointer ? pointer.x * .12 : 0);
           const targetRotationX = dragRotationX + (settings.pointer ? -pointer.y * .08 : 0);
