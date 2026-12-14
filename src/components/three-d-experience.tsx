@@ -412,12 +412,102 @@ export default function ThreeDExperience() {
       host.appendChild(renderer.domElement);
       const world = new THREE.Group();
       scene.add(world);
-      scene.add(new THREE.AmbientLight(0x9dbce8, 1.7));
-      const keyLight = new THREE.PointLight(0xd9b978, 34, 30); keyLight.position.set(4, 4, 6); scene.add(keyLight);
-      const blueLight = new THREE.PointLight(0x4c8fe8, 24, 25); blueLight.position.set(-4, -2, 3); scene.add(blueLight);
-      const coreMaterial = new THREE.MeshPhysicalMaterial({ color: 0x172d4d, metalness: .72, roughness: .22, clearcoat: 1, clearcoatRoughness: .16, emissive: 0x173b67, emissiveIntensity: .42, transmission: 0 });
+      scene.add(new THREE.AmbientLight(0x9dbce8, .82));
+      const keyLight = new THREE.PointLight(0xd9b978, 26, 30); keyLight.position.set(4, 4, 6); scene.add(keyLight);
+      const blueLight = new THREE.PointLight(0x4c8fe8, 12, 25); blueLight.position.set(-4, -2, 3); scene.add(blueLight);
+      // Procedural planetary surface: muted ocean, land relief and thin cloud bands.
+      // The hand-built texture avoids stock-looking neon spheres and external asset dependencies.
+      const surfaceCanvas = document.createElement("canvas");
+      surfaceCanvas.width = 768;
+      surfaceCanvas.height = 384;
+      const surfaceContext = surfaceCanvas.getContext("2d");
+      if (surfaceContext) {
+        const ocean = surfaceContext.createLinearGradient(0, 0, 768, 384);
+        ocean.addColorStop(0, "#071526");
+        ocean.addColorStop(.48, "#17354b");
+        ocean.addColorStop(1, "#081a2b");
+        surfaceContext.fillStyle = ocean;
+        surfaceContext.fillRect(0, 0, 768, 384);
+        surfaceContext.globalAlpha = .32;
+        for (let band = 0; band < 22; band += 1) {
+          surfaceContext.beginPath();
+          const y = band * 19 + Math.sin(band * 1.7) * 8;
+          surfaceContext.moveTo(0, y);
+          surfaceContext.bezierCurveTo(180, y - 18, 420, y + 24, 768, y - 10);
+          surfaceContext.strokeStyle = band % 3 === 0 ? "#4c7b8c" : "#254f68";
+          surfaceContext.lineWidth = 2 + (band % 4);
+          surfaceContext.stroke();
+        }
+        surfaceContext.globalAlpha = .88;
+        const landShapes = [
+          [[90,70],[135,42],[190,50],[220,86],[202,126],[170,145],[145,190],[112,165],[96,126]],
+          [[245,205],[280,185],[315,205],[330,248],[304,300],[275,285],[255,248]],
+          [[390,62],[438,45],[480,66],[500,102],[470,132],[440,122],[412,96]],
+          [[510,188],[560,166],[620,182],[650,220],[625,260],[575,275],[535,244]],
+          [[680,75],[720,60],[750,88],[735,125],[700,132]]
+        ];
+        landShapes.forEach((shape, index) => {
+          surfaceContext.beginPath();
+          shape.forEach(([x,y], point) => point === 0 ? surfaceContext.moveTo(x,y) : surfaceContext.lineTo(x,y));
+          surfaceContext.closePath();
+          surfaceContext.fillStyle = index % 2 ? "#6d786c" : "#8a8069";
+          surfaceContext.fill();
+          surfaceContext.strokeStyle = "rgba(190,190,157,.32)";
+          surfaceContext.lineWidth = 3;
+          surfaceContext.stroke();
+          surfaceContext.globalAlpha = .18;
+          for (let ridge = 0; ridge < 18; ridge += 1) {
+            const x = 90 + Math.random() * 600;
+            const y = 35 + Math.random() * 300;
+            surfaceContext.fillStyle = "#d6c49b";
+            surfaceContext.beginPath();
+            surfaceContext.arc(x, y, 1 + Math.random() * 3, 0, Math.PI * 2);
+            surfaceContext.fill();
+          }
+          surfaceContext.globalAlpha = .88;
+        });
+        surfaceContext.globalAlpha = 1;
+      }
+      const surfaceTexture = new THREE.CanvasTexture(surfaceCanvas);
+      surfaceTexture.colorSpace = THREE.SRGBColorSpace;
+      surfaceTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      const cloudCanvas = document.createElement("canvas");
+      cloudCanvas.width = 512;
+      cloudCanvas.height = 256;
+      const cloudContext = cloudCanvas.getContext("2d");
+      if (cloudContext) {
+        for (let band = 0; band < 95; band += 1) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 256;
+          cloudContext.beginPath();
+          cloudContext.ellipse(x, y, 8 + Math.random() * 30, 1.5 + Math.random() * 5, Math.random() * .5, 0, Math.PI * 2);
+          cloudContext.fillStyle = `rgba(205,222,231,${.025 + Math.random() * .07})`;
+          cloudContext.fill();
+        }
+      }
+      const cloudTexture = new THREE.CanvasTexture(cloudCanvas);
+      cloudTexture.colorSpace = THREE.SRGBColorSpace;
+      const coreMaterial = new THREE.MeshPhysicalMaterial({
+        map: surfaceTexture, color: 0xd5e0e8, metalness: .18, roughness: .78,
+        clearcoat: .24, clearcoatRoughness: .58, emissive: 0x071421, emissiveIntensity: .12,
+        transmission: 0
+      });
       const core = new THREE.Mesh(new THREE.SphereGeometry(1.22, 32, 24), coreMaterial);
       world.add(core);
+      const cloudShell = new THREE.Mesh(
+        new THREE.SphereGeometry(1.235, 48, 32),
+        new THREE.MeshStandardMaterial({ map: cloudTexture, transparent: true, opacity: .32, roughness: 1, metalness: 0, depthWrite: false, side: THREE.DoubleSide })
+      );
+      core.add(cloudShell);
+      const atmosphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.29, 48, 32),
+        new THREE.ShaderMaterial({
+          transparent: true, side: THREE.BackSide, depthWrite: false,
+          vertexShader: `varying vec3 vNormal; void main(){ vNormal=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+          fragmentShader: `varying vec3 vNormal; void main(){ float rim=pow(1.0-max(dot(normalize(vNormal),vec3(0.0,0.0,1.0)),0.0),3.0); gl_FragColor=vec4(0.18,0.42,0.62,rim*.34); }`
+        })
+      );
+      world.add(atmosphere);
 
       // A true 3D infinity filament embedded in the centre of the globe.
       const infinityPoints: InstanceType<typeof THREE.Vector3>[] = [];
@@ -499,7 +589,7 @@ export default function ThreeDExperience() {
           emissive: venture.color,
           emissiveIntensity: 0.2,
         });
-        const mesh = new THREE.Mesh(new THREE.SphereGeometry(venture.size, 24, 18), material);
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(venture.size, 40, 32), material);
         mesh.position.set(venture.radius, 0, 0);
         pivot.add(mesh);
         ventureTargets.push(mesh);
@@ -630,8 +720,8 @@ export default function ThreeDExperience() {
         const elapsed = clock.getElapsedTime();
         const palette = palettes[settings.style] || palettes.orbital;
         const speed = settings.speed / 100;
-        coreMaterial.color.setHex(palette.core); coreMaterial.emissive.setHex(palette.glow); coreMaterial.metalness = palette.metalness; coreMaterial.roughness = palette.roughness; coreMaterial.emissiveIntensity = palette.emissive;
-        coreMaterial.transmission = settings.style === "glass" ? .72 : 0; coreMaterial.thickness = settings.style === "glass" ? 1.2 : 0;
+        coreMaterial.color.setHex(settings.style === "orbital" ? 0xd5e0e8 : palette.core); coreMaterial.emissive.setHex(palette.glow); coreMaterial.metalness = settings.style === "orbital" ? .18 : palette.metalness; coreMaterial.roughness = settings.style === "orbital" ? .78 : palette.roughness; coreMaterial.emissiveIntensity = settings.style === "orbital" ? .12 : palette.emissive;
+        coreMaterial.transmission = settings.style === "glass" ? .48 : 0; coreMaterial.thickness = settings.style === "glass" ? .8 : 0;
         wireMaterial.color.setHex(palette.wire); wireMaterial.opacity = settings.style === "minimal" ? .08 : settings.style === "hacker" || settings.style === "wireframe" ? .72 : .32;
         wire.visible = settings.style !== "minimal";
         rings.forEach((ring, index) => { const material = ring.material as InstanceType<typeof THREE.MeshBasicMaterial>; material.color.setHex(palette.ring); material.opacity = settings.orbit === 0 ? 0 : (index === 1 ? .72 : .36) * settings.orbit / 100; ring.visible = settings.orbit > 0; });
@@ -666,7 +756,7 @@ export default function ThreeDExperience() {
           const targetRotationX = dragRotationX + (settings.pointer ? -pointer.y * .08 : 0);
           world.rotation.y += (targetRotationY - world.rotation.y) * .018;
           world.rotation.x += (targetRotationX - world.rotation.x) * .018;
-          core.rotation.y = t * .12; core.rotation.x = Math.sin(t * .22) * .12;
+          core.rotation.y = t * .045; core.rotation.x = Math.sin(t * .12) * .035;\n          cloudShell.rotation.y = -t * .058; cloudShell.rotation.x = Math.sin(t * .08) * .018;\n          atmosphere.rotation.y = -t * .012;
           infinityMark.rotation.z = t * .34;
           infinityMark.rotation.x = .18 + Math.sin(t * .42) * .12;
           infinityMark.rotation.y = -.22 + Math.cos(t * .31) * .16;
