@@ -106,27 +106,82 @@ export default function ThreeDExperience() {
       const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xc8d9f4, size: .035, transparent: true, opacity: .72, sizeAttenuation: true }));
       universeLayer.add(stars);
 
-      // A spiral galaxy and two soft nebula clouds provide depth behind the central globe.
+      // A layered spiral galaxy: dense core, four dust-rich arms and a faint outer halo.
       const galaxyPositions: number[] = [];
-      for (let index = 0; index < 520; index += 1) {
+      const galaxyColours: number[] = [];
+      const galaxyCount = window.innerWidth < 700 ? 720 : 1680;
+      const armColours = [new THREE.Color(0x9bbaff), new THREE.Color(0xd4b8ff), new THREE.Color(0xffd5ad)];
+      for (let index = 0; index < galaxyCount; index += 1) {
+        const radius = Math.pow(Math.random(), 0.72) * 2.05;
         const arm = index % 4;
-        const radius = .12 + Math.random() * 1.45;
-        const angle = arm * Math.PI / 2 + radius * 2.1 + (Math.random() - .5) * .42;
-        galaxyPositions.push(3.35 + Math.cos(angle) * radius, 2.25 + Math.sin(angle) * radius * .62, -6.8 + (Math.random() - .5) * .28);
+        const angle = arm * Math.PI / 2 + radius * 2.55 + (Math.random() - .5) * (0.12 + radius * .2);
+        const spread = .045 + radius * .055;
+        galaxyPositions.push(
+          3.25 + Math.cos(angle) * radius + (Math.random() - .5) * spread,
+          2.05 + Math.sin(angle) * radius * .48 + (Math.random() - .5) * spread,
+          -6.8 + (Math.random() - .5) * (.18 + radius * .12)
+        );
+        const colour = armColours[index % armColours.length];
+        const brightness = .48 + Math.random() * .52;
+        galaxyColours.push(colour.r * brightness, colour.g * brightness, colour.b * brightness);
       }
       const galaxyGeometry = new THREE.BufferGeometry();
       galaxyGeometry.setAttribute("position", new THREE.Float32BufferAttribute(galaxyPositions, 3));
-      const galaxy = new THREE.Points(galaxyGeometry, new THREE.PointsMaterial({ color: 0xb9a3ff, size: .035, transparent: true, opacity: .7, sizeAttenuation: true }));
+      galaxyGeometry.setAttribute("color", new THREE.Float32BufferAttribute(galaxyColours, 3));
+      const galaxy = new THREE.Points(galaxyGeometry, new THREE.PointsMaterial({ vertexColors: true, size: .027, transparent: true, opacity: .86, sizeAttenuation: true, depthWrite: false }));
       universeLayer.add(galaxy);
-      const nebulae: InstanceType<typeof THREE.Points>[] = [];
-      [[-3.5, -2.2, -7.5, 1.25, 0x4b78c8], [2.6, -2.7, -8.5, 1.45, 0x8a4fc4]].forEach(([cx, cy, cz, spread, colour]) => {
-        const positions: number[] = [];
-        for (let index = 0; index < 150; index += 1) {
-          positions.push(cx + (Math.random() - .5) * spread * 2, cy + (Math.random() - .5) * spread, cz + (Math.random() - .5) * .7);
+
+      // Soft additive nebula layers create a volumetric impression without expensive post-processing.
+      const nebulae: InstanceType<typeof THREE.Group>[] = [];
+      const nebulaTextures: InstanceType<typeof THREE.CanvasTexture>[] = [];
+      const nebulaPresets = [
+        { x: -3.7, y: -2.05, z: -7.2, colour: "#3978d8", size: 4.8 },
+        { x: 2.7, y: -2.65, z: -8.1, colour: "#9b55d8", size: 5.1 },
+        { x: 4.2, y: 2.35, z: -10.2, colour: "#d18a65", size: 3.6 },
+      ];
+      nebulaPresets.forEach((preset, index) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 256;
+        const context = canvas.getContext("2d");
+        if (!context) return;
+        const gradient = context.createRadialGradient(128, 128, 8, 128, 128, 126);
+        gradient.addColorStop(0, preset.colour + "75");
+        gradient.addColorStop(.34, preset.colour + "45");
+        gradient.addColorStop(.7, preset.colour + "16");
+        gradient.addColorStop(1, preset.colour + "00");
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, 256, 256);
+        for (let wisp = 0; wisp < 7; wisp += 1) {
+          context.save();
+          context.translate(128 + (Math.random() - .5) * 42, 128 + (Math.random() - .5) * 42);
+          context.rotate(Math.random() * Math.PI);
+          context.scale(.45 + Math.random() * .9, .16 + Math.random() * .2);
+          const wispGradient = context.createRadialGradient(0, 0, 2, 0, 0, 86);
+          wispGradient.addColorStop(0, preset.colour + "35");
+          wispGradient.addColorStop(1, preset.colour + "00");
+          context.fillStyle = wispGradient;
+          context.beginPath();
+          context.arc(0, 0, 86, 0, Math.PI * 2);
+          context.fill();
+          context.restore();
         }
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-        const cloud = new THREE.Points(geometry, new THREE.PointsMaterial({ color: colour, size: .075, transparent: true, opacity: .2, sizeAttenuation: true, depthWrite: false }));
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        nebulaTextures.push(texture);
+        const cloud = new THREE.Group();
+        cloud.position.set(preset.x, preset.y, preset.z);
+        for (let layer = 0; layer < 3; layer += 1) {
+          const material = new THREE.MeshBasicMaterial({
+            map: texture, transparent: true, opacity: .26 - layer * .055,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+            color: index === 2 ? 0xffd0ae : 0xffffff,
+          });
+          const sheet = new THREE.Mesh(new THREE.PlaneGeometry(preset.size * (1 + layer * .22), preset.size * (.72 + layer * .2)), material);
+          sheet.position.z = -layer * .12;
+          sheet.rotation.z = (layer - 1) * .24;
+          cloud.add(sheet);
+        }
         universeLayer.add(cloud);
         nebulae.push(cloud);
       });
@@ -146,7 +201,54 @@ export default function ThreeDExperience() {
       blackHole.add(innerDisk);
       const lensingRing = new THREE.Mesh(new THREE.TorusGeometry(.57, .018, 5, 64), new THREE.MeshBasicMaterial({ color: 0xb8a7ff, transparent: true, opacity: .55 }));
       blackHole.add(lensingRing);
+      const photonGlow = new THREE.Mesh(new THREE.SphereGeometry(.61, 24, 18), new THREE.MeshBasicMaterial({ color: 0xffa15c, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false }));
+      blackHole.add(photonGlow);
+      const outerPhotonRing = new THREE.Mesh(new THREE.TorusGeometry(.64, .012, 5, 96), new THREE.MeshBasicMaterial({ color: 0xffd39a, transparent: true, opacity: .72 }));
+      outerPhotonRing.rotation.x = 1.22;
+      blackHole.add(outerPhotonRing);
+      const farDisk = new THREE.Mesh(new THREE.TorusGeometry(.9, .055, 6, 96), new THREE.MeshBasicMaterial({ color: 0x8e76d8, transparent: true, opacity: .3, side: THREE.DoubleSide }));
+      farDisk.rotation.x = 1.22;
+      blackHole.add(farDisk);
       universeLayer.add(blackHole);
+
+      // Distant planetary bodies create scale and stronger foreground/background depth.
+      const distantPlanets: InstanceType<typeof THREE.Group>[] = [];
+      [
+        { x: 4.65, y: 1.15, z: -4.7, radius: .34, colour: 0x7e9fbd },
+        { x: -4.55, y: -1.45, z: -7.1, radius: .27, colour: 0xb88b79 },
+        { x: 1.15, y: 3.25, z: -10.4, radius: .43, colour: 0x6f82c4 },
+      ].forEach((planetSpec, index) => {
+        const planetGroup = new THREE.Group();
+        planetGroup.position.set(planetSpec.x, planetSpec.y, planetSpec.z);
+        const planet = new THREE.Mesh(
+          new THREE.SphereGeometry(planetSpec.radius, 24, 18),
+          new THREE.MeshStandardMaterial({ color: planetSpec.colour, roughness: .86, metalness: .04, emissive: planetSpec.colour, emissiveIntensity: .08 })
+        );
+        planetGroup.add(planet);
+        if (index === 2) {
+          const planetaryRing = new THREE.Mesh(
+            new THREE.TorusGeometry(planetSpec.radius * 1.48, .012, 5, 64),
+            new THREE.MeshBasicMaterial({ color: 0xb8a5e5, transparent: true, opacity: .52 })
+          );
+          planetaryRing.rotation.x = 1.2;
+          planetGroup.add(planetaryRing);
+        }
+        universeLayer.add(planetGroup);
+        distantPlanets.push(planetGroup);
+      });
+
+      // One point cloud keeps the asteroid belt inexpensive to render.
+      const asteroidCount = window.innerWidth < 700 ? 90 : 240;
+      const asteroidPositions: number[] = [];
+      for (let index = 0; index < asteroidCount; index += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 1.25 + Math.random() * .72;
+        asteroidPositions.push(-4.1 + Math.cos(angle) * radius, 2.15 + Math.sin(angle) * radius * .42, -6.3 + (Math.random() - .5) * .45);
+      }
+      const asteroidGeometry = new THREE.BufferGeometry();
+      asteroidGeometry.setAttribute("position", new THREE.Float32BufferAttribute(asteroidPositions, 3));
+      const asteroids = new THREE.Points(asteroidGeometry, new THREE.PointsMaterial({ color: 0xc4b8a7, size: .018, transparent: true, opacity: .66, sizeAttenuation: true }));
+      universeLayer.add(asteroids);
 
       // Three small meteor streaks move through the far background.
       const meteors: InstanceType<typeof THREE.Group>[] = [];
@@ -190,13 +292,21 @@ export default function ThreeDExperience() {
         ));
       }
       const infinityCurve = new THREE.CatmullRomCurve3(infinityPoints, true, "centripetal");
+      const infinityGlow = new THREE.Mesh(
+        new THREE.TubeGeometry(infinityCurve, 224, .07, 10, true),
+        new THREE.MeshBasicMaterial({ color: 0x70bfff, transparent: true, opacity: .2, depthWrite: false })
+      );
+      infinityGlow.scale.setScalar(.53);
+      infinityGlow.rotation.set(.18, -.22, .12);
+      core.add(infinityGlow);
       const infinityMaterial = new THREE.MeshStandardMaterial({
-        color: 0xe4c77f, emissive: 0xc8a96a, emissiveIntensity: 1.15,
-        metalness: .68, roughness: .2, transparent: true, opacity: .94
+        color: 0xffe4a2, emissive: 0xe0a94f, emissiveIntensity: 1.45,
+        metalness: .58, roughness: .18, transparent: true, opacity: 1
       });
-      const infinityMark = new THREE.Mesh(new THREE.TubeGeometry(infinityCurve, 192, .027, 8, true), infinityMaterial);
-      infinityMark.scale.setScalar(.48);
+      const infinityMark = new THREE.Mesh(new THREE.TubeGeometry(infinityCurve, 224, .032, 10, true), infinityMaterial);
+      infinityMark.scale.setScalar(.53);
       infinityMark.rotation.set(.18, -.22, .12);
+      infinityMark.position.z = .035;
       core.add(infinityMark);
       const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xc8a96a, wireframe: true, transparent: true, opacity: .32 });
       const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(1.27, 2), wireMaterial); world.add(wire);
@@ -396,6 +506,7 @@ export default function ThreeDExperience() {
           lensingRing.rotation.y = Math.sin(t * .16) * .12;
           galaxy.rotation.z = t * .012;
           nebulae.forEach((cloud, index) => { cloud.rotation.z = Math.sin(t * .035 + index) * .025; });
+          distantPlanets.forEach((planet, index) => { planet.rotation.y = t * (.025 + index * .009); });
           meteors.forEach((meteor, index) => {
             meteor.position.x = 5.2 - ((elapsed * .48 + index * 3.4) % 10.4);
             meteor.position.y = 3.1 - ((elapsed * .25 + index * 1.7) % 6.2);
@@ -429,6 +540,7 @@ export default function ThreeDExperience() {
         window.removeEventListener("ralpha-universe-mode-change", onUniverseMode);
         host.removeEventListener("pointermove", onPointerMove); host.removeEventListener("pointerdown", onPointerDown); host.removeEventListener("pointerup", onPointerUp); host.removeEventListener("pointercancel", onPointerUp); host.removeEventListener("pointerleave", onPointerLeave); host.removeEventListener("wheel", onWheel); host.removeEventListener("click", onVentureClick);
         scene.traverse((object) => { if (object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.Line) { object.geometry.dispose(); const material = object.material; if (Array.isArray(material)) material.forEach((item) => item.dispose()); else material.dispose(); } });
+        nebulaTextures.forEach((texture) => texture.dispose());
         renderer.dispose(); renderer.domElement.remove();
       };
     }).catch(() => { if (host) host.dataset.webgl = "unavailable"; });
