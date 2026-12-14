@@ -428,7 +428,7 @@ export default function ThreeDExperience() {
         window.cancelAnimationFrame(frame); observer.disconnect(); visibilityObserver.disconnect();
         window.removeEventListener("ralpha-universe-mode-change", onUniverseMode);
         host.removeEventListener("pointermove", onPointerMove); host.removeEventListener("pointerdown", onPointerDown); host.removeEventListener("pointerup", onPointerUp); host.removeEventListener("pointercancel", onPointerUp); host.removeEventListener("pointerleave", onPointerLeave); host.removeEventListener("wheel", onWheel); host.removeEventListener("click", onVentureClick);
-        scene.traverse((object) => { if (object instanceof THREE.Mesh || object instanceof THREE.Points) { object.geometry.dispose(); const material = object.material; if (Array.isArray(material)) material.forEach((item) => item.dispose()); else material.dispose(); } });
+        scene.traverse((object) => { if (object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.Line) { object.geometry.dispose(); const material = object.material; if (Array.isArray(material)) material.forEach((item) => item.dispose()); else material.dispose(); } });
         renderer.dispose(); renderer.domElement.remove();
       };
     }).catch(() => { if (host) host.dataset.webgl = "unavailable"; });
