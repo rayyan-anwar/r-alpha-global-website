@@ -3375,40 +3375,76 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 }
 
 
-/* Compact controls for the optional interactive cosmic background. */
-.orbital-universe-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 7px;
+/* Stable appearance controls and viewport-centred Style editor.
+   The controls remain in the footer flow; the editor itself is a true modal. */
+.theme-picker {
+  position: relative !important;
+  inset: auto !important;
+  margin: 18px 0 0 auto !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  pointer-events: auto !important;
 }
-.orbital-universe-toggle {
-  min-height: 38px;
-  padding: 0 12px;
-  border: 1px solid rgba(139, 166, 207, .48);
+.theme-picker.is-idle:not(:hover):not(:focus-within) {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+.theme-picker-panel.theme-editor-panel {
+  position: fixed !important;
+  top: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 50% !important;
+  width: min(430px, calc(100vw - 24px)) !important;
+  max-height: min(82dvh, 760px) !important;
+  overflow: hidden auto !important;
+  transform: translate(-50%, -50%) !important;
+  overscroll-behavior: contain;
+}
+.theme-picker-scroll-content {
+  max-height: calc(min(82dvh, 760px) - 105px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.global-quick-menu-trigger {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  color: #e7edf8;
-  background: rgba(5, 12, 24, .78);
-  font: inherit;
-  font-size: 10px;
-  letter-spacing: .045em;
+  color: var(--text);
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
   cursor: pointer;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
-.orbital-universe-toggle[aria-pressed="true"] {
-  border-color: rgba(200, 169, 106, .72);
-  color: #f2d89d;
+.global-quick-menu-trigger:hover,
+.global-quick-menu-trigger[aria-expanded="true"] {
+  border-color: var(--accent, #c8a96a);
+  color: var(--accent, #c8a96a);
 }
-.orbital-universe-toggle:focus-visible,
-.orbital-explore-button:focus-visible,
-.orbital-venture-list button:focus-visible {
-  outline: 2px solid #e4c77f;
-  outline-offset: 3px;
-}
-@media (max-width: 720px) {
-  .orbital-universe-ui { right: 10px; bottom: 10px; }
-  .orbital-universe-actions { gap: 5px; }
-  .orbital-universe-toggle,
-  .orbital-explore-button { min-height: 36px; padding-inline: 10px; font-size: 9px; }
+@media (max-width: 760px) {
+  .theme-picker {
+    position: relative !important;
+    inset: auto !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    margin: 14px 0 0 auto !important;
+    padding: 0 !important;
+    z-index: 30 !important;
+  }
+  .theme-picker-panel.theme-editor-panel {
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: calc(100vw - 24px) !important;
+    max-height: 82dvh !important;
+    transform: translate(-50%, -50%) !important;
+  }
+  .theme-picker-scroll-content {
+    max-height: calc(82dvh - 105px);
+  }
 }
