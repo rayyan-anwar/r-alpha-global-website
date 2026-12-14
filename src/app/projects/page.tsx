@@ -8,7 +8,7 @@ export const metadata = {
 
 const projects = [
   ["AIVora","Universal AI workspace and multi-model ecosystem","In Development","aivora"],
-  ["FORTIS","Programming language and developer ecosystem","In Development","fortis"],
+  ["FORTIS","Programming language and developer ecosystem","Planning","fortis"],
   ["CACE","Local-first compute analysis and workload readiness","In Development","cace"],
   ["BotForge","AI bot development platform","Planning","botforge"],
   ["Fortisni","AI companion and interactive character","Concept","fortisni"],
@@ -20,7 +20,7 @@ const projects = [
 
 export default function ProjectsPage() {
   return <main className="profile-shell projects-page">
-    <Link href="/" className="profile-back">← Back to R-Alpha</Link>
+    <Link href="/ventures" className="profile-back">← All ventures</Link>
     <div className="profile-kicker">R-ALPHA · PROJECT EXPLORER</div>
     <h1>Ideas in motion.</h1>
     <p className="profile-intro">Explore the independent ventures in the R-Alpha ecosystem. Each initiative has a separate focus and development path. Status labels describe the current published stage, not a delivery promise.</p>
