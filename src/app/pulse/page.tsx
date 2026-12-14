@@ -66,7 +66,7 @@ export default function PulsePage() {
         {story.summary && <p>{story.summary}</p>}
         <div className="pulse-story-footer"><span className="pulse-source"><span className="pulse-source-mark">{story.source.slice(0,1)}</span>{story.source}</span><a href={story.url} target="_blank" rel="noopener noreferrer">Read at source <ArrowUpRight size={14}/></a></div>
       </article>)}</div>
-      <div className="pulse-integrity"><ShieldCheck size={18}/><p><strong>Source-first publishing.</strong> Headlines and short excerpts are fetched from publisher RSS feeds and remain attributed to their original sources. R-Alpha does not claim ownership of publisher reporting. Availability and refresh timing depend on each publisher's feed.</p></div>
+      <div className="pulse-integrity"><ShieldCheck size={18}/><p><strong>Source-first publishing.</strong> Headlines and short excerpts are fetched from publisher RSS feeds and remain attributed to their original sources. R-Alpha does not claim ownership of publisher reporting. Availability and refresh timing depend on each publisher&apos;s feed.</p></div>
       <div className="pulse-footer-meta"><span>R-ALPHA PULSE · BUILT FOR THE CURIOUS</span><span>{data ? "LAST INDEX REFRESH " + formatDate(data.updatedAt) : "AUTOMATED FEED INDEX"}</span></div>
     </section>
   </main>;
