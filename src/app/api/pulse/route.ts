@@ -66,7 +66,12 @@ export async function GET() {
     if (!response.ok) throw new Error("Feed unavailable");
     return parseFeed(await response.text(), feed);
   }));
-  const stories = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
+  // Keep one prolific publisher (for example, arXiv) from crowding out the whole feed.
+  const stories = results.flatMap(result => result.status === "fulfilled"
+    ? [...result.value]
+        .sort((a, b) => (b.publishedAt ? Date.parse(b.publishedAt) : 0) - (a.publishedAt ? Date.parse(a.publishedAt) : 0))
+        .slice(0, 12)
+    : []);
 
   // Published Pulse stories created and approved in the existing admin content studio.
   const apiBase = getServerApiBaseUrl();
