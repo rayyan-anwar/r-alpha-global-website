@@ -1,15 +1,46 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ArrowRight } from "lucide-react";
 import { ventureContent, ventureSections } from "@/lib/venture-content";
+import { getServerApiBaseUrl } from "@/lib/server-api";
+
+type PublicVenture = { slug: string; name: string; summary: string; category: string; stage: string; website_url?: string | null };
+
+async function getPublicVenture(slug: string): Promise<PublicVenture | null> {
+  const api = getServerApiBaseUrl();
+  if (!api) return null;
+  try {
+    const response = await fetch(api + "/api/ventures", { next: { revalidate: 300 }, signal: AbortSignal.timeout(4000) });
+    if (!response.ok) return null;
+    const records = await response.json() as PublicVenture[];
+    return records.find(item => item.slug === slug) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 export default async function VentureProfile({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const venture = ventureContent[slug];
-  if (!venture) return <main className="profile-shell"><p>Profile not found.</p><Link href="/">Return to R-Alpha</Link></main>;
+
+  if (!venture) {
+    const record = await getPublicVenture(slug);
+    if (!record) notFound();
+    return <main className="profile-shell">
+      <Link href="/ventures" className="profile-back"><ArrowLeft size={16}/> All ventures</Link>
+      <div className="profile-kicker">R-ALPHA · ECOSYSTEM PROFILE</div>
+      <span className="profile-status">{record.stage.replaceAll("_", " ")}</span>
+      <h1>{record.name}</h1>
+      <p className="profile-type">{record.category}</p>
+      <p className="profile-intro">{record.summary || "An initiative in the R-Alpha ecosystem."}</p>
+      <div className="profile-note">This venture record is managed through the R-Alpha admin workspace. Additional overview, capabilities and roadmap content will appear when published.</div>
+      {record.website_url && <a className="profile-cta" href={record.website_url} target="_blank" rel="noopener noreferrer">Official website <ArrowUpRight size={16}/></a>}
+    </main>;
+  }
 
   return (
     <main className="profile-shell">
-      <Link href="/ecosystem" className="profile-back"><ArrowLeft size={16} /> Back to ecosystem</Link>
+      <Link href="/ventures" className="profile-back"><ArrowLeft size={16} /> Back to ventures</Link>
       <div className="profile-kicker">R-ALPHA · ECOSYSTEM PROFILE</div>
       <span className="profile-status">{venture.status}</span>
       <h1>{venture.name}</h1>
