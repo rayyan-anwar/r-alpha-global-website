@@ -28,6 +28,18 @@ test("the orbital universe exposes all nine ventures through accessible controls
   await expect(details).toBeHidden();
 });
 
+test("cosmic universe can be switched on and off independently of venture exploration", async ({ page }) => {
+  await page.goto("/");
+  const universe = page.getByRole("button", { name: "Universe: On" });
+  await expect(universe).toBeVisible();
+  await expect(universe).toHaveAttribute("aria-pressed", "true");
+  await universe.click();
+  const disabled = page.getByRole("button", { name: "Universe: Off" });
+  await expect(disabled).toHaveAttribute("aria-pressed", "false");
+  await disabled.click();
+  await expect(page.getByRole("button", { name: "Universe: On" })).toHaveAttribute("aria-pressed", "true");
+});
+
 test("all nine venture directory links resolve to real profiles", async ({ page }) => {
   for (const slug of ["aivora", "fortis", "cace", "botforge", "fortisni", "cooksy", "vayro", "r-trade", "r-alpha-ayurveda"]) {
     await page.goto("/ventures/" + slug);
