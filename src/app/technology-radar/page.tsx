@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, BrainCircuit, Cpu, ShieldCheck, Satellite, Code2, Factory } from "lucide-react";
 
 export const metadata = {
-  title: "Technology Radar | R-Alpha",
+  title: "Technology Radar",
   description: "An editorial overview of technology domains R-Alpha follows and explores.",
 };
 

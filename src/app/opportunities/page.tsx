@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, BriefcaseBusiness, Handshake, MessageSquareText } from "lucide-react";
 
 export const metadata = {
-  title: "Opportunities | R-Alpha",
+  title: "Opportunities",
   description: "Ways to explore careers, partnerships and collaboration with R-Alpha.",
 };
 

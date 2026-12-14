@@ -3,5 +3,21 @@
   "framework": "nextjs",
   "installCommand": "npm install",
   "buildCommand": "npm run build",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "functions": {
+    "src/app/api/cron/pulse/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "pulse-refresh": {
+      "schedule": "*/15 * * * *",
+      "timezone": "UTC",
+      "function": "api/cron/pulse"
+    }
+  }
 }
