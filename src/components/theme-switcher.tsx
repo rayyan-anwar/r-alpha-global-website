@@ -240,22 +240,10 @@ export default function ThemeSwitcher() {
     } catch { /* Ignore invalid local theme data and keep the default palette. */ }
   }, []);
 
+  // Keep the appearance controls discoverable; the footer is their permanent home.
   useEffect(() => {
-    if (open) { setControlsVisible(true); return; }
-    let hideTimer: number | undefined;
-    const reveal = () => {
-      setControlsVisible(true);
-      if (hideTimer !== undefined) window.clearTimeout(hideTimer);
-      hideTimer = window.setTimeout(() => setControlsVisible(false), 2600);
-    };
-    reveal();
-    const events: (keyof WindowEventMap)[] = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart", "focus"];
-    events.forEach((eventName) => window.addEventListener(eventName, reveal, { passive: true }));
-    return () => {
-      if (hideTimer !== undefined) window.clearTimeout(hideTimer);
-      events.forEach((eventName) => window.removeEventListener(eventName, reveal));
-    };
-  }, [open]);
+    setControlsVisible(true);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
