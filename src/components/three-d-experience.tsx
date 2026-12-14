@@ -756,7 +756,9 @@ export default function ThreeDExperience() {
           const targetRotationX = dragRotationX + (settings.pointer ? -pointer.y * .08 : 0);
           world.rotation.y += (targetRotationY - world.rotation.y) * .018;
           world.rotation.x += (targetRotationX - world.rotation.x) * .018;
-          core.rotation.y = t * .045; core.rotation.x = Math.sin(t * .12) * .035;\n          cloudShell.rotation.y = -t * .058; cloudShell.rotation.x = Math.sin(t * .08) * .018;\n          atmosphere.rotation.y = -t * .012;
+          core.rotation.y = t * .045; core.rotation.x = Math.sin(t * .12) * .035;
+          cloudShell.rotation.y = -t * .058; cloudShell.rotation.x = Math.sin(t * .08) * .018;
+          atmosphere.rotation.y = -t * .012;
           infinityMark.rotation.z = t * .34;
           infinityMark.rotation.x = .18 + Math.sin(t * .42) * .12;
           infinityMark.rotation.y = -.22 + Math.cos(t * .31) * .16;
