@@ -1,4 +1,4 @@
-export type VentureStatus = "In Development" | "Planning" | "Concept" | "Live" | "Paused";
+export type VentureStatus = "In Development" | "Planning" | "Concept" | "Internal Testing" | "Beta" | "Live" | "Paused" | "Archived";
 
 export type Venture = {
   name: string;
