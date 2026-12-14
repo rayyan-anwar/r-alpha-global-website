@@ -81,7 +81,7 @@ export async function GET() {
           slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null;
         }>;
         for (const entry of editorial) {
-          const sourceUrl = entry.source_url || `https://r-alpha-global-website.vercel.app/news/${encodeURIComponent(entry.slug)}`;
+          const sourceUrl = entry.source_url || `/news/${encodeURIComponent(entry.slug)}`;
           stories.push({
             id: `editorial:${entry.slug}`,
             title: entry.title,
