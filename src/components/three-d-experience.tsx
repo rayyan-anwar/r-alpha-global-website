@@ -477,6 +477,7 @@ export default function ThreeDExperience() {
         baseCameraDistance = compact ? 12.5 : 10.2;
         camera.position.z = baseCameraDistance + zoomOffset;
         ventureSystem.scale.setScalar(compact ? 0.55 : 0.82);
+        universeLayer.scale.setScalar(compact ? 0.48 : 1);
         camera.updateProjectionMatrix();
         renderer.setSize(width, height, false);
       };
