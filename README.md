@@ -11,10 +11,10 @@ Corporate website, venture ecosystem and private CMS foundation for R-Alpha Glob
 - Frontend hosting: Vercel
 - Backend hosting: Render
 - Database: Neon PostgreSQL
-- Latest production frontend commit: `dff04fa1cc434fdb96d97f734e319b8cc757a882`
-- Latest production Vercel deployment: `dpl_EkmEneBp526uSArX7NjRDrRZm869` (`READY`)
+- Latest production frontend commit: `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`
+- Latest production Vercel deployment: `dpl_7FDbvTm6hG98kkQJHHbvdcoQ2L2N` (`READY`)
 
-The public frontend is live. The backend/CMS is **not yet launch-approved**: Render auto-deploy is disabled, the live database is still at migration `0010_content_scheduling`, and no production administrator has been created. Source now contains migrations `0011_editorial_source_url` and `0012_seed_cace_venture`; these will apply only after an approved Render backend deployment.
+The public frontend is live. The backend/CMS is **not yet launch-approved**: the Render backend was manually deployed from `main` on 14 December, the live database is at migration `0012_seed_cace_venture`, and the CACE venture seed is present. No production administrator has been created, and no CMS page or editorial records exist yet.
 
 See the [full feature and production audit](docs/feature-audit-2026-12-13.md) and [master pending work](docs/master-pending-work.md) before making release claims.
 
@@ -63,7 +63,7 @@ Do not expose `API_PROXY_TARGET` through a `NEXT_PUBLIC_*` variable. Server-rend
 - Page revision snapshots and restore workflow.
 - Docker Compose for local development.
 
-The live Neon database has seven role definitions, eight venture rows, zero user accounts, zero CMS pages, zero editorial entries, one contact inquiry and zero media assets. CACE's idempotent seed migration is in source but has not yet been applied to production. Render auto-deploy is disabled; the latest observed live API deployment is behind the current source. Set Render's health-check path to `/ready` after verifying the endpoint.
+A read-only production database query on 14 December confirmed migration head `0012_seed_cace_venture`, seven role definitions, nine venture rows (including CACE), zero user accounts, zero CMS pages, zero editorial entries, one contact inquiry and zero media assets. The `content_entries.source_url` column is present. Render auto-deploy remains disabled; the provider health-check path is blank and should be set to `/ready` after live readiness verification.
 
 ## Contact, notifications and media
 
