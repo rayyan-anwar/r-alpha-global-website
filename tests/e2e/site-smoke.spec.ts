@@ -137,7 +137,7 @@ test("the three-bar home menu opens and navigates on mobile", async ({ page }) =
   const menu = page.locator("#home-site-menu");
   await expect(menu).toBeVisible();
   await menu.getByRole("link", { name: "Technical Newsroom" }).click();
-  await expect(page).toHaveURL(/\\/technology-news$/);
+  await expect(page).toHaveURL(/\/technology-news$/);
 });
 
 test("the inner-page three-bar menu opens and closes after navigation", async ({ page }) => {
@@ -149,7 +149,7 @@ test("the inner-page three-bar menu opens and closes after navigation", async ({
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#global-navigation")).toBeVisible();
   await page.locator("#global-navigation").getByRole("link", { name: "Ecosystem" }).click();
-  await expect(page).toHaveURL(/\\/ecosystem$/);
+  await expect(page).toHaveURL(/\/ecosystem$/);
   await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
 });
 
