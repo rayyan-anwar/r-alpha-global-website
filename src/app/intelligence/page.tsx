@@ -14,7 +14,7 @@ async function getBriefs(): Promise<Brief[]> {
 }
 
 export const metadata = {
-  title: "Intelligence Hub | R-Alpha",
+  title: "Intelligence Hub",
   description: "A curated entry point for technology briefings, research themes, innovation and R-Alpha projects.",
 };
 
