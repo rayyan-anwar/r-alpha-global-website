@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Atom, Bot, Cpu, FlaskConical, Globe2, RefreshCw, Search, ShieldCheck, Sparkles } from "lucide-react";
 
@@ -21,7 +21,7 @@ export default function PulsePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  async function loadFeed() {
+  const loadFeed = useCallback(async () => {
     setLoading(true); setError(false);
     try {
       const response = await fetch("/api/pulse", { cache: "no-store" });
@@ -29,9 +29,13 @@ export default function PulsePage() {
       setData(await response.json() as FeedResponse);
     } catch { setError(true); }
     finally { setLoading(false); }
-  }
+  }, []);
 
-  useEffect(() => { void loadFeed(); }, []);
+  useEffect(() => {
+    void loadFeed();
+    const interval = window.setInterval(() => void loadFeed(), 15 * 60 * 1000);
+    return () => window.clearInterval(interval);
+  }, [loadFeed]);
 
   const stories = useMemo(() => (data?.stories ?? []).filter(story => {
     const matchesCategory = category === "All" || story.category === category;
