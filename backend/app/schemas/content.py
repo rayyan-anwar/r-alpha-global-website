@@ -1,7 +1,7 @@
 from typing import Literal
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
-ContentType = Literal["news", "announcement", "research_update", "press_release", "careers", "technology_news"]
+ContentType = Literal["news", "pulse_story", "announcement", "research_update", "press_release", "careers", "technology_news"]
 
 
 class ContentCreate(BaseModel):
