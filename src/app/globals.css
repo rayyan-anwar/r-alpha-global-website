@@ -1677,3 +1677,34 @@ html, body {
     max-height: calc(min(78dvh, 680px) - 112px) !important;
   }
 }
+
+
+/* Searchable venture directory */
+.venture-directory-tools { display:grid; gap:14px; margin:34px 0 12px; }
+.venture-directory-search { display:flex; align-items:center; gap:11px; min-height:52px; padding:0 15px; border:1px solid var(--theme-line); border-radius:14px; color:var(--theme-muted); background:color-mix(in srgb,var(--theme-panel) 68%,transparent); }
+.venture-directory-search input { flex:1; min-width:0; border:0; outline:0; color:var(--theme-text); background:transparent; font:500 14px/1.4 inherit; }
+.venture-directory-search input::placeholder { color:var(--theme-muted); opacity:.85; }
+.venture-directory-search button { display:grid; place-items:center; width:34px; height:34px; border:0; border-radius:9px; color:var(--theme-text); background:transparent; cursor:pointer; }
+.venture-directory-filters { display:flex; flex-wrap:wrap; gap:8px; }
+.venture-directory-filters button { display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:7px 12px; border:1px solid var(--theme-line); border-radius:999px; color:var(--theme-muted); background:color-mix(in srgb,var(--theme-panel) 48%,transparent); font:600 11px/1.2 inherit; cursor:pointer; }
+.venture-directory-filters button.active { border-color:var(--theme-accent); color:var(--theme-accent); background:color-mix(in srgb,var(--theme-accent) 12%,transparent); }
+.venture-directory-filters button span { display:grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:999px; color:var(--theme-text); background:color-mix(in srgb,var(--theme-text) 10%,transparent); font-size:10px; }
+.venture-directory-count { margin:0 0 16px; color:var(--theme-muted); font-size:12px; }
+.venture-directory-grid article { display:flex; flex-direction:column; min-height:250px; }
+.venture-directory-card-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:18px; }
+.venture-directory-card-top > span { color:var(--theme-muted); font-size:9px; font-weight:800; letter-spacing:.1em; }
+.venture-directory-card-top b { padding:5px 8px; border:1px solid var(--theme-line); border-radius:999px; color:var(--theme-accent); font-size:9px; font-weight:700; }
+.venture-directory-grid article h3 { margin:0 0 9px; font-size:clamp(20px,2.2vw,26px); }
+.venture-directory-grid article p { margin:0 0 10px; color:var(--theme-text); font-size:13px; line-height:1.6; }
+.venture-directory-grid article > small { display:block; margin:0 0 18px; color:var(--theme-muted); font-size:11px; line-height:1.6; }
+.venture-directory-grid article > a { display:inline-flex; align-items:center; gap:7px; width:max-content; margin-top:auto; color:var(--theme-accent); font-size:12px; font-weight:750; text-decoration:none; }
+.venture-directory-empty { margin:18px 0; padding:28px; border:1px solid var(--theme-line); border-radius:16px; text-align:center; background:color-mix(in srgb,var(--theme-panel) 55%,transparent); }
+.venture-directory-empty h2 { margin:0 0 8px; font-size:20px; }
+.venture-directory-empty p { color:var(--theme-muted); font-size:13px; }
+.venture-directory-empty button { min-height:40px; padding:8px 14px; border:1px solid var(--theme-accent); border-radius:999px; color:var(--theme-accent); background:transparent; cursor:pointer; }
+@media (max-width:600px) {
+  .venture-directory-tools { margin-top:24px; }
+  .venture-directory-filters { flex-wrap:nowrap; overflow-x:auto; padding:2px 0 8px; scrollbar-width:thin; }
+  .venture-directory-filters button { flex:0 0 auto; }
+  .venture-directory-grid article { min-height:0; }
+}
