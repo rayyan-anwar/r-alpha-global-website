@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import ThreeDExperience from "@/components/three-d-experience";
 import InfinityMark from "@/components/infinity-mark";
-import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search, Menu, X } from "lucide-react";
+import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search, Menu, X, Newspaper } from "lucide-react";
 
 const destinations = [
   { title: "Technology", description: "Software, artificial intelligence, developer platforms and product engineering.", href: "/technology", icon: Cpu, index: "01" },
@@ -17,6 +17,8 @@ const destinations = [
   { title: "Project Explorer", description: "Browse ventures, their focus and published development stages.", href: "/projects", icon: Code2, index: "08" },
   { title: "Software Hub", description: "Discover software products and their current availability.", href: "/software", icon: Code2, index: "09" },
   { title: "Opportunities", description: "Explore careers, partnerships and collaboration pathways.", href: "/opportunities", icon: Users, index: "10" },
+  { title: "R-Alpha Pulse", description: "A continuously refreshed newsroom for technology, AI, science and space.", href: "/pulse", icon: Newspaper, index: "11" },
+  { title: "R-Alpha Pulse", description: "A continuously refreshed stream of technology, AI, science and space news.", href: "/pulse", icon: Newspaper, index: "11" },
 ];
 
 export default function Home() {
@@ -37,7 +39,7 @@ export default function Home() {
         </div>
         <nav id="home-site-menu" className={menuOpen ? "home-site-menu expanded" : "home-site-menu"} aria-label="All R-Alpha pages">
           {destinations.map((item) => <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.title}</Link>)}
-          <Link href="/careers" onClick={() => setMenuOpen(false)}>Careers</Link><Link href="/updates" onClick={() => setMenuOpen(false)}>Verified Updates</Link><Link href="/technology-news" onClick={() => setMenuOpen(false)}>Technical Newsroom</Link><Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
+          <Link href="/careers" onClick={() => setMenuOpen(false)}>Careers</Link><Link href="/updates" onClick={() => setMenuOpen(false)}>Verified Updates</Link><Link href="/pulse" onClick={() => setMenuOpen(false)}>R-Alpha Pulse · Live News</Link><Link href="/technology-news" onClick={() => setMenuOpen(false)}>Technical Newsroom</Link><Link href="/pulse" onClick={() => setMenuOpen(false)}>R-Alpha Pulse · 24×7 News</Link><Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
         </nav>
       </header>
 

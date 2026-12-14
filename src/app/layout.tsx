@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { SiteNavigation, SiteFooter } from "@/components/site-navigation";
 import ScrollMotion from "@/components/scroll-motion";
 import FeedbackButton from "@/components/feedback-button";
+import ThemeSwitcher from "@/components/theme-switcher";
 import InteractionSprinkles from "@/components/interaction-sprinkles";
 import LiquidGlassMotion from "@/components/liquid-glass-motion";
 import CursorStudio from "@/components/cursor-studio";
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <LiquidGlassMotion />
         <div id="main-content" tabIndex={-1}>{children}<InteractionSprinkles /></div>
         <SiteFooter />
+        <ThemeSwitcher />
         <FeedbackButton />
       </body>
     </html>
