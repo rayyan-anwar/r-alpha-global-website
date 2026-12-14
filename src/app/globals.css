@@ -3373,3 +3373,42 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
   .footer-appearance .theme-picker > .global-depth-toggle,
   .footer-appearance .theme-picker > .theme-picker-trigger { min-width: 84px; min-height: 44px; }
 }
+
+
+/* Compact controls for the optional interactive cosmic background. */
+.orbital-universe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.orbital-universe-toggle {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(139, 166, 207, .48);
+  border-radius: 999px;
+  color: #e7edf8;
+  background: rgba(5, 12, 24, .78);
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: .045em;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.orbital-universe-toggle[aria-pressed="true"] {
+  border-color: rgba(200, 169, 106, .72);
+  color: #f2d89d;
+}
+.orbital-universe-toggle:focus-visible,
+.orbital-explore-button:focus-visible,
+.orbital-venture-list button:focus-visible {
+  outline: 2px solid #e4c77f;
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .orbital-universe-ui { right: 10px; bottom: 10px; }
+  .orbital-universe-actions { gap: 5px; }
+  .orbital-universe-toggle,
+  .orbital-explore-button { min-height: 36px; padding-inline: 10px; font-size: 9px; }
+}
