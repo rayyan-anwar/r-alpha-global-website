@@ -3629,3 +3629,35 @@ html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .theme-picker-panel.theme-editor-panel { animation: none !important; }
 }
+
+
+/* R-Alpha Pulse: living infinity mark */
+.pulse-orbit-core{
+  transform-origin:50% 50%;
+  animation:pulse-infinity-breathe 5.8s ease-in-out infinite;
+  will-change:transform,filter;
+  text-shadow:0 0 14px rgba(200,169,106,.42),0 0 34px rgba(116,169,255,.22);
+}
+.pulse-orbit-core::after{
+  content:"";
+  position:absolute;
+  inset:-13px;
+  border:1px solid rgba(200,169,106,.24);
+  border-radius:50%;
+  opacity:0;
+  transform:scale(.78);
+  animation:pulse-infinity-ripple 5.8s ease-out infinite;
+  pointer-events:none;
+}
+@keyframes pulse-infinity-breathe{
+  0%,100%{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 5px rgba(200,169,106,.12))}
+  50%{transform:scale(1.09) rotate(3deg);filter:drop-shadow(0 0 16px rgba(200,169,106,.34))}
+}
+@keyframes pulse-infinity-ripple{
+  0%,12%{opacity:0;transform:scale(.78)}
+  38%{opacity:.7}
+  78%,100%{opacity:0;transform:scale(1.42)}
+}
+@media(prefers-reduced-motion:reduce){
+  .pulse-orbit-core,.pulse-orbit-core::after{animation:none!important}
+}
