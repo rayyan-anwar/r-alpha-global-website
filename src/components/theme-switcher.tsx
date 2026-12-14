@@ -242,8 +242,18 @@ export default function ThemeSwitcher() {
   useEffect(() => {
     if (!open) return;
     function onKeyDown(event: KeyboardEvent) { if (event.key === "Escape") setOpen(false); }
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Element && !target.closest(".theme-picker") && !target.closest(".theme-editor-panel")) {
+        setOpen(false);
+      }
+    }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [open]);
 
   function currentSnapshot(): EditorSnapshot { return { theme, customMode, palette, gradient: backgroundGradient, font, glass: glassMode, effect: effectMode, effectColour, effectGradient, effectGradientEnd, effectSize, depth, elementStyle, globe, motion: motionMode }; }
