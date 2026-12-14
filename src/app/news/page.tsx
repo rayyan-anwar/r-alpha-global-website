@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getServerApiBaseUrl } from "@/lib/server-api";
+
+export const metadata: Metadata = { title: "News & Updates", description: "Official announcements, research notes and published project updates from R-Alpha." };
 
 type NewsItem = { slug: string; title: string; summary: string; content_type: string; published_at: string | null };
 
