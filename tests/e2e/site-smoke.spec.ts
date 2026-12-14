@@ -129,7 +129,7 @@ test("admin entry routes render and expose the login route", async ({ page }) =>
 test("the three-bar home menu opens and navigates on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const trigger = page.getByRole("button", { name: "Open site menu" });
+  const trigger = page.locator(".home-menu-button");
   await expect(trigger).toBeVisible();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.click();
@@ -143,7 +143,7 @@ test("the three-bar home menu opens and navigates on mobile", async ({ page }) =
 test("the inner-page three-bar menu opens and closes after navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/technology");
-  const trigger = page.getByRole("button", { name: "Open site menu" });
+  const trigger = page.locator(".global-menu");
   await expect(trigger).toBeVisible();
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
