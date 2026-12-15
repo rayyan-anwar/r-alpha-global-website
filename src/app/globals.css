@@ -1724,3 +1724,31 @@ html, body {
 .venture-admin-row { display:grid; gap:9px; }
 .venture-admin-row > a { overflow-wrap:anywhere; color:var(--theme-accent); font-size:12px; }
 @media(max-width:600px) { .venture-admin-editor { padding:14px; } .venture-admin-actions { align-items:stretch; flex-direction:column; } .venture-admin-actions button { width:100%; } }
+
+
+/* Full-page universe layer: atmospheric background behind all page content. */
+.three-d-page-atmosphere {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .72;
+}
+.three-d-page-atmosphere canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#main-content, .global-nav, .global-footer {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 760px) {
+  .three-d-page-atmosphere { opacity: .48; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .three-d-page-atmosphere { opacity: .34; }
+}
