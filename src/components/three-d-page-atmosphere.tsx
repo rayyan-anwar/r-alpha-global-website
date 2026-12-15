@@ -14,6 +14,7 @@ export default function ThreeDPageAtmosphere() {
     let frame = 0;
     let renderer: WebGLRenderer | undefined;
     let observer: ResizeObserver | undefined;
+    let enabled = true;
 
     void import("three").then((THREE) => {
       if (disposed) return;
@@ -27,6 +28,17 @@ export default function ThreeDPageAtmosphere() {
         host.dataset.webgl = "unavailable";
         return;
       }
+
+      try {
+        const saved = window.localStorage.getItem("ralpha-universe-enabled");
+        if (saved !== null) enabled = saved === "true";
+      } catch { /* Use the default visible state when storage is unavailable. */ }
+      const onUniverseMode = (event: Event) => {
+        enabled = Boolean((event as CustomEvent<boolean>).detail);
+        host.style.visibility = enabled ? "visible" : "hidden";
+      };
+      window.addEventListener("ralpha-universe-mode-change", onUniverseMode);
+      host.style.visibility = enabled ? "visible" : "hidden";
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 80);
@@ -124,11 +136,12 @@ export default function ThreeDPageAtmosphere() {
             cloud.rotation.z += index % 2 === 0 ? 0.000035 : -0.000025;
           });
         }
-        renderer?.render(scene, camera);
+        if (enabled) renderer?.render(scene, camera);
       };
       render();
 
       const cleanup = () => {
+        window.removeEventListener("ralpha-universe-mode-change", onUniverseMode);
         window.cancelAnimationFrame(frame);
         observer?.disconnect();
         starGeometry.dispose();
