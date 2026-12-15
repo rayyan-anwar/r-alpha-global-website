@@ -150,7 +150,6 @@ function applyBackgroundGradient(gradient: BackgroundGradient, baseBackground: s
 export default function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>("midnight");
   const [open, setOpen] = useState(false);
-  const [controlsVisible, setControlsVisible] = useState(true);
   const [depth, setDepth] = useState(false);
   const [globe, setGlobe] = useState<GlobeSettings>(defaultGlobeSettings);
   const [font, setFont] = useState<FontId>("dm-sans");
@@ -240,20 +239,20 @@ export default function ThemeSwitcher() {
     } catch { /* Ignore invalid local theme data and keep the default palette. */ }
   }, []);
 
-  // Keep the appearance controls discoverable; the footer is their permanent home.
-  useEffect(() => {
-    setControlsVisible(true);
-  }, []);
-
   useEffect(() => {
     if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     function onKeyDown(event: KeyboardEvent) { if (event.key === "Escape") setOpen(false); }
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Element && !target.closest(".theme-picker") && !target.closest(".theme-editor-panel")) {
+        setOpen(false);
+      }
+    }
     window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [open]);
 
@@ -371,7 +370,7 @@ export default function ThemeSwitcher() {
   const rgb = hexToRgb(palette[activeColour]);
 
   return (
-    <div className={controlsVisible || open ? "theme-picker is-visible" : "theme-picker is-idle"} onMouseEnter={() => setControlsVisible(true)} onFocusCapture={() => setControlsVisible(true)}>
+    <div className="theme-picker">
       <button className={depth ? "global-depth-toggle active" : "global-depth-toggle"} type="button" aria-label="Toggle 3D effects" aria-pressed={depth} onClick={toggleDepth}>
         <Box size={15} /> <span>3D</span>
       </button>
@@ -380,8 +379,7 @@ export default function ThemeSwitcher() {
       </button>
       {open && typeof document !== "undefined" && createPortal(
         <>
-        <button className="theme-editor-backdrop" type="button" aria-label="Close appearance settings" onClick={() => setOpen(false)} />
-        <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-modal="true" aria-label="Website appearance settings">
+        <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-modal="false" aria-label="Website appearance settings">
           <div className="theme-picker-heading"><span>Appearance settings</span><small>Presets or build your own colour theme</small><div className="theme-history-actions"><button type="button" onClick={undo} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={redo} disabled={!future.length} aria-label="Redo style change"><Redo2 size={14}/> Redo</button></div></div>
           <div className="theme-picker-scroll-content">
           <section className="theme-picker-section" aria-labelledby="theme-picker-colours">

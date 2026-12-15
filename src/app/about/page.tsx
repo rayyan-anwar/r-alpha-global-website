@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+export const metadata: Metadata = { title: "About", description: "Learn about R-Alpha, its founder, principles and independent technology venture ecosystem." };
+
 const profiles = [
   { label: "GitHub", href: "https://github.com/rayyan-anwar", detail: "Projects and open-source work" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/rayyananwar21/", detail: "Professional profile" },

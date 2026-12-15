@@ -4,19 +4,21 @@ import { useState } from "react";
 import Link from "next/link";
 import ThreeDExperience from "@/components/three-d-experience";
 import InfinityMark from "@/components/infinity-mark";
-import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search, Menu, X } from "lucide-react";
+import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search, Menu, X, Newspaper } from "lucide-react";
 
 const destinations = [
   { title: "Technology", description: "Software, artificial intelligence, developer platforms and product engineering.", href: "/technology", icon: Cpu, index: "01" },
   { title: "Innovation Labs", description: "Experiments, emerging concepts and new product experiences.", href: "/innovation-labs", icon: Lightbulb, index: "02" },
   { title: "Research", description: "Research interests and exploration across emerging technologies.", href: "/research", icon: FlaskConical, index: "03" },
   { title: "Business", description: "Venture building, partnerships and business opportunities.", href: "/business", icon: BriefcaseBusiness, index: "04" },
-  { title: "Ecosystem", description: "Explore the independent ventures being developed by R-Alpha.", href: "/ecosystem", icon: Layers3, index: "05" },
+  { title: "Explore Ventures", description: "Discover each R-Alpha venture, its purpose and current development stage.", href: "/ventures", icon: Layers3, index: "05" },
   { title: "Intelligence Hub", description: "A curated entry point for technology briefings, research and innovation.", href: "/intelligence", icon: Cpu, index: "06" },
   { title: "Technology Radar", description: "Explore the technology domains R-Alpha follows and evaluates.", href: "/technology-radar", icon: Layers3, index: "07" },
   { title: "Project Explorer", description: "Browse ventures, their focus and published development stages.", href: "/projects", icon: Code2, index: "08" },
   { title: "Software Hub", description: "Discover software products and their current availability.", href: "/software", icon: Code2, index: "09" },
   { title: "Opportunities", description: "Explore careers, partnerships and collaboration pathways.", href: "/opportunities", icon: Users, index: "10" },
+  { title: "R-Alpha Pulse", description: "A continuously refreshed newsroom for technology, AI, science and space.", href: "/pulse", icon: Newspaper, index: "11" },
+  { title: "R-Alpha Pulse", description: "A continuously refreshed stream of technology, AI, science and space news.", href: "/pulse", icon: Newspaper, index: "11" },
 ];
 
 export default function Home() {
@@ -37,7 +39,7 @@ export default function Home() {
         </div>
         <nav id="home-site-menu" className={menuOpen ? "home-site-menu expanded" : "home-site-menu"} aria-label="All R-Alpha pages">
           {destinations.map((item) => <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.title}</Link>)}
-          <Link href="/careers" onClick={() => setMenuOpen(false)}>Careers</Link><Link href="/updates" onClick={() => setMenuOpen(false)}>Verified Updates</Link><Link href="/technology-news" onClick={() => setMenuOpen(false)}>Technical Newsroom</Link><Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
+          <Link href="/careers" onClick={() => setMenuOpen(false)}>Careers</Link><Link href="/updates" onClick={() => setMenuOpen(false)}>Verified Updates</Link><Link href="/pulse" onClick={() => setMenuOpen(false)}>R-Alpha Pulse · Live News</Link><Link href="/technology-news" onClick={() => setMenuOpen(false)}>Technical Newsroom</Link><Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
         </nav>
       </header>
 
@@ -49,7 +51,7 @@ export default function Home() {
           <h1>Engineering<br /><em>Tomorrow.</em></h1>
           <p className="subhead">Creating possibilities through technology, research and ventures that move the world forward.</p>
           <div className="hero-links">
-            <Link className="primary" href="/ecosystem">Explore our ecosystem <ArrowUpRight size={17} /></Link>
+            <Link className="primary" href="/ventures">Explore ventures <ArrowUpRight size={17} /></Link>
             <Link className="secondary" href="/about">Discover R-Alpha</Link>
           </div>
           <div className="hero-meta"><span>INDIA · BUILDING FOR THE WORLD</span><span>INNOVATE · BUILD · GROW</span></div>

@@ -6,7 +6,7 @@ import { useAdminSession } from "@/components/admin-session";
 
 type Entry = { id: string; slug: string; title: string; summary: string; body: string; content_type: string; source_url: string | null; status: string; published_at: string | null; scheduled_at: string | null };
 type Revision = { id: string; action: string; actor_user_id: string | null; created_at: string };
-const types = ["news", "technology_news", "announcement", "research_update", "press_release", "careers"];
+const types = ["news", "pulse_story", "technology_news", "announcement", "research_update", "press_release", "careers"];
 
 export default function ContentAdmin() {
   const { token, user, request } = useAdminSession();
@@ -87,7 +87,7 @@ export default function ContentAdmin() {
     <Link href="/admin" className="profile-back">← Admin workspace</Link>
     <div className="profile-kicker">ADMIN · EDITORIAL WORKSPACE</div>
     <h1>Content studio.</h1>
-    <p className="profile-intro">Create news, announcements, research updates, press releases and careers content. Drafts stay private until published by an authorized administrator.</p>
+    <p className="profile-intro">Manage website stories and the R-Alpha Pulse newsroom. Use “Pulse story” for editorial picks that appear in the dedicated Pulse feed. Drafts stay private until published by an authorized administrator.</p>
     {!token ? <div className="admin-warning">Sign in to manage editorial content. <Link href="/admin/login">Open admin sign in</Link></div> : <>
       {error && <p className="form-notice" role="alert">{error}</p>}
       {canEdit && <form className="contact-form" onSubmit={create}>
