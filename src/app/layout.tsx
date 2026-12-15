@@ -7,6 +7,8 @@ import ThemeSwitcher from "@/components/theme-switcher";
 import InteractionSprinkles from "@/components/interaction-sprinkles";
 import LiquidGlassMotion from "@/components/liquid-glass-motion";
 import CursorStudio from "@/components/cursor-studio";
+import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
+import UniverseToggle from "@/components/universe-toggle";
 import "./globals.css";
 import "./mobile-polish.css";
 
@@ -67,6 +69,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <ThreeDPageAtmosphere />
         <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute", pointerEvents: "none" }}>
           <filter id="ra-liquid-refraction" x="-12%" y="-12%" width="124%" height="124%">
             <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="8" result="glassNoise" />
@@ -81,6 +84,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteFooter />
         <ThemeSwitcher />
         <FeedbackButton />
+        <UniverseToggle />
       </body>
     </html>
   );
