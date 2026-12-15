@@ -44,8 +44,15 @@ export default function ThreeDExperience() {
     window.dispatchEvent(new CustomEvent("ralpha-universe-mode-change", { detail: next }));
   };
   useEffect(() => {
+    let initial = true;
+    try {
+      const saved = window.localStorage.getItem("ralpha-universe-enabled");
+      if (saved !== null) initial = saved === "true";
+    } catch { /* Use the default enabled state. */ }
     const syncUniverse = (event: Event) => setUniverseEnabled(Boolean((event as CustomEvent<boolean>).detail));
     window.addEventListener("ralpha-universe-mode-change", syncUniverse);
+    setUniverseEnabled(initial);
+    window.dispatchEvent(new CustomEvent("ralpha-universe-mode-change", { detail: initial }));
     return () => window.removeEventListener("ralpha-universe-mode-change", syncUniverse);
   }, []);
 
@@ -91,6 +98,11 @@ export default function ThreeDExperience() {
       universeLayer.name = "R-Alpha cosmic environment";
       scene.add(universeLayer);
       let cosmicVisible = true;
+      try {
+        const saved = window.localStorage.getItem("ralpha-universe-enabled");
+        if (saved !== null) cosmicVisible = saved === "true";
+      } catch { /* Keep the default visible state. */ }
+      universeLayer.visible = cosmicVisible;
       const onUniverseMode = (event: Event) => {
         cosmicVisible = Boolean((event as CustomEvent<boolean>).detail);
         universeLayer.visible = cosmicVisible;
