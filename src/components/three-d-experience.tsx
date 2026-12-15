@@ -40,8 +40,15 @@ export default function ThreeDExperience() {
   const toggleUniverse = () => {
     const next = !universeEnabled;
     setUniverseEnabled(next);
+    try { window.localStorage.setItem("ralpha-universe-enabled", String(next)); } catch { /* Optional persistence. */ }
     window.dispatchEvent(new CustomEvent("ralpha-universe-mode-change", { detail: next }));
   };
+  useEffect(() => {
+    const syncUniverse = (event: Event) => setUniverseEnabled(Boolean((event as CustomEvent<boolean>).detail));
+    window.addEventListener("ralpha-universe-mode-change", syncUniverse);
+    return () => window.removeEventListener("ralpha-universe-mode-change", syncUniverse);
+  }, []);
+
   useEffect(() => {
     if (!selectedVenture) return;
     const closeOnEscape = (event: KeyboardEvent) => {
