@@ -8,6 +8,7 @@ import InteractionSprinkles from "@/components/interaction-sprinkles";
 import LiquidGlassMotion from "@/components/liquid-glass-motion";
 import CursorStudio from "@/components/cursor-studio";
 import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
+import UniverseToggle from "@/components/universe-toggle";
 import "./globals.css";
 import "./mobile-polish.css";
 
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteFooter />
         <ThemeSwitcher />
         <FeedbackButton />
+        <UniverseToggle />
       </body>
     </html>
   );
