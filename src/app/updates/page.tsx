@@ -3,6 +3,18 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "16 December 2026",
+    dateTime: "2026-12-16",
+    label: "Homepage navigation cleanup and regression review",
+    title: "Homepage destination cards restored and duplicate navigation removed",
+    details: [
+      "Main-branch commits restored the premium homepage destination-card treatment, corrected duplicate destination numbering, removed a duplicate Pulse navigation item and removed an unused icon import. The latest cleanup also uses a supported flex alignment value.",
+      "For commit 0610b672, the Website CI frontend lint, route verification, TypeScript check and production build completed successfully. Backend migration verification and backend tests also completed successfully.",
+      "The Chromium desktop, Chromium mobile, Firefox desktop and WebKit desktop browser-test jobs all failed at the browser and accessibility test step. Their detailed failure output was not available in this review, so cross-browser acceptance is not claimed.",
+      "No new production deployment status was independently verified in this review. The production CMS launch gates documented below remain open."
+    ],
+  },
+  {
     date: "14 December 2026",
     dateTime: "2026-12-14",
     label: "Navigation test reliability and CMS release baseline",
