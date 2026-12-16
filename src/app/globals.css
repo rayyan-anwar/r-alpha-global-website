@@ -2404,3 +2404,19 @@ html, body {
     transform: none !important;
   }
 }
+
+
+/* Mobile: keep the Style label visible instead of collapsing it to an icon. */
+@media (max-width: 760px) {
+  .theme-picker > .theme-picker-trigger span,
+  .theme-picker > .global-depth-toggle span {
+    display: inline !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .theme-picker > .global-depth-toggle,
+  .theme-picker > .theme-picker-trigger {
+    white-space: nowrap;
+    font-size: 11px !important;
+  }
+}
