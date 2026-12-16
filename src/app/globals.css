@@ -1948,3 +1948,294 @@ html, body {
   .home-destination, .home-destination::after, .home-destination-link { transition: none !important; }
   .home-destination:hover { transform: none; }
 }
+
+
+/* Unified global card system: consistent surfaces across public pages and venture areas. */
+:root {
+  --ra-card-radius: 18px;
+  --ra-card-edge: color-mix(in srgb, var(--theme-accent, #c8a96a) 28%, var(--theme-line, rgba(255,255,255,.16)));
+  --ra-card-fill: color-mix(in srgb, var(--theme-panel, #142033) 78%, transparent);
+  --ra-card-shadow: 0 14px 38px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.profile-focus-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 16px;
+  border: 0;
+}
+.profile-focus-grid article,
+.projects-grid article,
+.opportunities-grid article,
+.radar-grid article,
+.intelligence-destination,
+.intelligence-briefs article,
+.tech-topic-grid article,
+.tech-brief-card,
+.pulse-story,
+.venture-section-nav a,
+.venture-page-pagination a,
+.profile-faq-list details,
+.founder-links a,
+.software-page-grid article,
+.updates-roadmap-grid article,
+.signal-grid article,
+.admin-card {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ra-card-edge);
+  border-radius: var(--ra-card-radius);
+  color: var(--theme-text, var(--text, #eef3fb));
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--theme-accent, #c8a96a) 9%, transparent), transparent 48%),
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--theme-panel, #142033) 88%, rgba(255,255,255,.06)),
+      color-mix(in srgb, var(--theme-panel, #142033) 76%, transparent));
+  box-shadow: var(--ra-card-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+.profile-focus-grid article,
+.projects-grid article,
+.opportunities-grid article,
+.radar-grid article,
+.intelligence-destination,
+.intelligence-briefs article,
+.tech-topic-grid article,
+.tech-brief-card,
+.pulse-story,
+.venture-section-nav a,
+.venture-page-pagination a,
+.profile-faq-list details,
+.founder-links a,
+.software-page-grid article,
+.updates-roadmap-grid article,
+.signal-grid article,
+.admin-card {
+  transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease, background .28s ease;
+}
+.profile-focus-grid article::before,
+.projects-grid article::before,
+.opportunities-grid article::before,
+.radar-grid article::before,
+.intelligence-destination::before,
+.intelligence-briefs article::before,
+.tech-topic-grid article::before,
+.tech-brief-card::before,
+.pulse-story::before,
+.venture-section-nav a::before,
+.profile-faq-list details::before,
+.founder-links a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(132deg, rgba(255,255,255,.12), transparent 38%, transparent 74%, color-mix(in srgb, var(--theme-accent, #c8a96a) 6%, transparent));
+}
+.profile-focus-grid article {
+  display: flex;
+  flex-direction: column;
+  min-height: 170px;
+  padding: 24px;
+  border-right: 1px solid var(--ra-card-edge);
+  border-bottom: 1px solid var(--ra-card-edge);
+}
+.profile-focus-grid article:nth-child(2),
+.profile-focus-grid article:last-child { border-right: 1px solid var(--ra-card-edge); }
+.profile-focus-grid article > span,
+.projects-grid .project-meta,
+.radar-grid .radar-card-top,
+.intelligence-destination > span,
+.intelligence-briefs article > span,
+.tech-brief-card .tech-brief-meta,
+.pulse-story .pulse-story-meta,
+.venture-section-nav a > span {
+  color: var(--theme-accent, #c8a96a);
+}
+.profile-focus-grid article h3 { margin: 24px 0 8px; line-height: 1.4; }
+.profile-focus-grid article p,
+.projects-grid article p,
+.opportunities-grid article p,
+.radar-grid article p,
+.intelligence-destination p,
+.intelligence-briefs article p,
+.tech-topic-grid article p,
+.tech-brief-card p,
+.pulse-story p {
+  color: var(--theme-muted, var(--muted, #a6b4c7));
+  line-height: 1.7;
+}
+.projects-grid,
+.opportunities-grid,
+.radar-grid,
+.intelligence-destinations,
+.intelligence-briefs,
+.tech-topic-grid,
+.pulse-story-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.projects-grid article,
+.opportunities-grid article,
+.radar-grid article,
+.intelligence-briefs article,
+.tech-topic-grid article,
+.tech-brief-card {
+  display: flex;
+  flex-direction: column;
+  padding: 23px;
+  min-height: 220px;
+}
+.projects-grid article h2,
+.opportunities-grid article h2,
+.radar-grid article h2,
+.intelligence-briefs article h3,
+.tech-topic-grid article h2,
+.tech-brief-card h3 { margin: 18px 0 10px; line-height: 1.3; }
+.projects-grid article > a,
+.opportunities-grid article > a,
+.intelligence-briefs article > a,
+.tech-brief-links a,
+.venture-section-nav a,
+.venture-page-pagination a {
+  color: var(--theme-accent, #c8a96a);
+  text-decoration: none;
+}
+.projects-grid article > a,
+.opportunities-grid article > a,
+.intelligence-briefs article > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.intelligence-destinations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.intelligence-destination {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  text-decoration: none;
+}
+.intelligence-destination h2 { margin: 4px 0 0; font-size: 21px; }
+.intelligence-destination b { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; color: var(--theme-accent, #c8a96a); }
+.intelligence-briefs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 22px 0; }
+.tech-topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 28px 0; }
+.pulse-story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pulse-story { padding: 22px; }
+.pulse-story-featured { grid-column: 1 / -1; }
+.venture-section-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 32px 0; }
+.venture-section-nav a { display: flex; flex-direction: column; gap: 9px; min-width: 0; padding: 20px; }
+.venture-section-nav a strong { color: var(--theme-text, var(--text)); }
+.venture-section-nav a small { color: var(--theme-muted, var(--muted)); line-height: 1.6; }
+.venture-section-nav a.active { border-color: var(--theme-accent, #c8a96a); background: color-mix(in srgb, var(--theme-accent, #c8a96a) 12%, var(--theme-panel, #142033)); }
+.venture-page-pagination { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 34px 0; }
+.venture-page-pagination a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; border: 1px solid var(--ra-card-edge); border-radius: var(--ra-card-radius); background: var(--ra-card-fill); }
+.profile-faq-list { display: grid; gap: 12px; }
+.profile-faq-list details { padding: 18px 20px; }
+.profile-faq-list summary { cursor: pointer; font-weight: 650; line-height: 1.5; }
+.profile-faq-list summary span { margin-right: 12px; color: var(--theme-accent, #c8a96a); }
+.profile-faq-list details p { margin: 14px 0 2px; color: var(--theme-muted, var(--muted)); line-height: 1.7; }
+.founder-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.founder-links a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; text-decoration: none; }
+.projects-grid article > *,
+.opportunities-grid article > *,
+.radar-grid article > *,
+.intelligence-destination > *,
+.intelligence-briefs article > *,
+.tech-topic-grid article > *,
+.tech-brief-card > *,
+.pulse-story > *,
+.venture-section-nav a > *,
+.founder-links a > * { min-width: 0; }
+.profile-focus-grid article:hover,
+.projects-grid article:hover,
+.opportunities-grid article:hover,
+.radar-grid article:hover,
+.intelligence-destination:hover,
+.intelligence-briefs article:hover,
+.tech-topic-grid article:hover,
+.tech-brief-card:hover,
+.pulse-story:hover,
+.venture-section-nav a:hover,
+.venture-page-pagination a:hover,
+.profile-faq-list details:hover,
+.founder-links a:hover,
+.software-page-grid article:hover,
+.updates-roadmap-grid article:hover,
+.signal-grid article:hover,
+.admin-card:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--theme-accent, #c8a96a) 62%, var(--theme-line, rgba(255,255,255,.16)));
+  box-shadow: 0 20px 46px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.profile-focus-grid article:focus-within,
+.projects-grid article:focus-within,
+.opportunities-grid article:focus-within,
+.radar-grid article:focus-within,
+.intelligence-destination:focus-visible,
+.venture-section-nav a:focus-visible,
+.venture-page-pagination a:focus-visible,
+.founder-links a:focus-visible {
+  outline: 2px solid var(--theme-accent, #c8a96a);
+  outline-offset: 3px;
+}
+:root[data-theme="light"] .profile-focus-grid article,
+:root[data-theme="light"] .projects-grid article,
+:root[data-theme="light"] .opportunities-grid article,
+:root[data-theme="light"] .radar-grid article,
+:root[data-theme="light"] .intelligence-destination,
+:root[data-theme="light"] .intelligence-briefs article,
+:root[data-theme="light"] .tech-topic-grid article,
+:root[data-theme="light"] .tech-brief-card,
+:root[data-theme="light"] .pulse-story,
+:root[data-theme="light"] .venture-section-nav a,
+:root[data-theme="light"] .venture-page-pagination a,
+:root[data-theme="light"] .profile-faq-list details,
+:root[data-theme="light"] .founder-links a,
+:root[data-theme="light"] .software-page-grid article {
+  color: var(--theme-text, #152238);
+  box-shadow: 0 12px 32px rgba(31,53,82,.08), inset 0 1px 0 rgba(255,255,255,.9);
+}
+@media (max-width: 980px) {
+  .projects-grid, .opportunities-grid, .radar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .venture-section-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .profile-focus-grid,
+  .projects-grid, .opportunities-grid, .radar-grid,
+  .intelligence-destinations, .intelligence-briefs,
+  .tech-topic-grid, .pulse-story-grid, .venture-section-nav,
+  .venture-page-pagination, .founder-links {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .profile-focus-grid article { min-height: 0; padding: 20px; border: 1px solid var(--ra-card-edge) !important; }
+  .profile-focus-grid article h3 { margin-top: 16px; }
+  .pulse-story-featured { grid-column: auto; }
+  .projects-grid article, .opportunities-grid article, .radar-grid article,
+  .intelligence-destination, .intelligence-briefs article, .tech-topic-grid article,
+  .tech-brief-card, .pulse-story, .venture-section-nav a, .founder-links a { padding: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-focus-grid article, .projects-grid article, .opportunities-grid article,
+  .radar-grid article, .intelligence-destination, .intelligence-briefs article,
+  .tech-topic-grid article, .tech-brief-card, .pulse-story, .venture-section-nav a,
+  .venture-page-pagination a, .profile-faq-list details, .founder-links a,
+  .software-page-grid article, .updates-roadmap-grid article, .signal-grid article,
+  .admin-card { transition: none !important; }
+  .profile-focus-grid article:hover, .projects-grid article:hover,
+  .opportunities-grid article:hover, .radar-grid article:hover,
+  .intelligence-destination:hover, .intelligence-briefs article:hover,
+  .tech-topic-grid article:hover, .tech-brief-card:hover, .pulse-story:hover,
+  .venture-section-nav a:hover, .venture-page-pagination a:hover,
+  .profile-faq-list details:hover, .founder-links a:hover,
+  .software-page-grid article:hover, .updates-roadmap-grid article:hover,
+  .signal-grid article:hover, .admin-card:hover { transform: none; }
+}
