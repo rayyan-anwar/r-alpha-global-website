@@ -1717,7 +1717,7 @@ html, body {
 .venture-admin-editor label, .venture-admin-actions label { display:grid; gap:6px; color:var(--theme-muted); font-size:12px; font-weight:650; }
 .venture-admin-editor input, .venture-admin-editor textarea, .venture-admin-editor select, .venture-admin-actions select { width:100%; min-height:42px; padding:10px 12px; border:1px solid var(--theme-line); border-radius:9px; color:var(--theme-text); background:color-mix(in srgb,var(--theme-panel) 72%,transparent); font:inherit; }
 .venture-admin-editor textarea { resize:vertical; }
-.venture-admin-actions { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin-top:8px; }
+.venture-admin-actions { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; margin-top:8px; }
 .venture-admin-actions label { min-width:min(220px,100%); }
 .venture-admin-actions button:disabled { opacity:.55; cursor:wait; }
 .venture-admin-actions button.secondary { border-color:var(--theme-line); color:var(--theme-text); background:transparent; }
