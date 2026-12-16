@@ -38,7 +38,7 @@ export default function Home() {
         </div>
         <nav id="home-site-menu" className={menuOpen ? "home-site-menu expanded" : "home-site-menu"} aria-label="All R-Alpha pages">
           {destinations.map((item) => <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.title}</Link>)}
-          <Link href="/careers" onClick={() => setMenuOpen(false)}>Careers</Link><Link href="/updates" onClick={() => setMenuOpen(false)}>Verified Updates</Link><Link href="/pulse" onClick={() => setMenuOpen(false)}>R-Alpha Pulse · Live News</Link><Link href="/technology-news" onClick={() => setMenuOpen(false)}>Technical Newsroom</Link><Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
+          <Link href="/careers" onClick={() => setMenuOpen(false)}>Careers</Link><Link href="/updates" onClick={() => setMenuOpen(false)}>Verified Updates</Link><Link href="/technology-news" onClick={() => setMenuOpen(false)}>Technical Newsroom</Link><Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
         </nav>
       </header>
 

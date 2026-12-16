@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getServerApiBaseUrl } from "@/lib/server-api";
-import { ArrowUpRight, Cpu, FlaskConical, ShieldCheck, Orbit, Layers3 } from "lucide-react";
+import { ArrowUpRight, FlaskConical, ShieldCheck, Orbit, Layers3 } from "lucide-react";
 
 type Brief = { slug: string; title: string; summary: string; published_at: string | null; source_url: string | null };
 
