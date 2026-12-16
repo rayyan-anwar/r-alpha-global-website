@@ -2335,3 +2335,29 @@ html, body {
 .global-quick-menu-panel strong { padding: 5px 9px 9px; color: var(--theme-accent, #c8a96a); font-size: 11px; letter-spacing: 1px; }
 .global-quick-menu-panel a { display: flex; align-items: center; min-height: 40px; padding: 9px; border-radius: 9px; color: var(--theme-text, var(--text)); text-decoration: none; font-size: 11px; }
 .global-quick-menu-panel a:hover, .global-quick-menu-panel a:focus-visible { background: color-mix(in srgb, var(--theme-accent, #c8a96a) 16%, transparent); outline-color: var(--theme-accent, #c8a96a); }
+
+
+/* Final stacking order: the navigation must remain above all hero and page layers. */
+.global-nav {
+  position: relative !important;
+  z-index: 10000 !important;
+  isolation: isolate;
+}
+.global-nav .global-links.expanded {
+  z-index: 10010 !important;
+}
+.global-nav .global-actions,
+.global-nav .global-quick-menu {
+  position: relative;
+  z-index: 10020;
+}
+.global-nav .global-quick-menu-panel {
+  z-index: 10030;
+  pointer-events: auto;
+}
+.global-nav .global-links.expanded a,
+.global-nav .global-quick-menu-panel a {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
