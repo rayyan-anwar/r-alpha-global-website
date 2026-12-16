@@ -2436,3 +2436,122 @@ html, body {
   .orbital-venture-list { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(300px, calc(100vw - 24px)); max-height: 38vh; }
   .orbital-info-panel { top: auto; right: 12px; bottom: 18px; width: min(320px, calc(100% - 24px)); transform: none; }
 }
+
+
+/* Appearance controls: restore a compact, consistent Style / 3D dock. */
+.theme-picker {
+  position: fixed !important;
+  top: auto !important;
+  right: max(16px, env(safe-area-inset-right)) !important;
+  bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+  left: auto !important;
+  z-index: 14000 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  width: 108px !important;
+  max-width: calc(100vw - 24px) !important;
+  margin: 0 !important;
+}
+.theme-picker > .global-depth-toggle,
+.theme-picker > .theme-picker-trigger {
+  order: initial;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: 108px !important;
+  min-width: 108px !important;
+  min-height: 42px !important;
+  padding: 9px 12px !important;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 42%, var(--theme-line)) !important;
+  border-radius: 13px !important;
+  color: var(--theme-text) !important;
+  background: color-mix(in srgb, var(--theme-panel) 84%, transparent) !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  font: 650 11px/1.2 var(--site-font, system-ui, sans-serif) !important;
+  transform: none !important;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease !important;
+}
+.theme-picker > .global-depth-toggle::before,
+.theme-picker > .theme-picker-trigger::before,
+.theme-picker > .global-depth-toggle::after,
+.theme-picker > .theme-picker-trigger::after {
+  content: none !important;
+  display: none !important;
+}
+.theme-picker > .global-depth-toggle:hover,
+.theme-picker > .theme-picker-trigger:hover,
+.theme-picker > .global-depth-toggle.active,
+.theme-picker > .theme-picker-trigger[aria-expanded="true"] {
+  border-color: var(--theme-accent) !important;
+  background: color-mix(in srgb, var(--theme-accent) 15%, var(--theme-panel)) !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.2), 0 0 0 1px color-mix(in srgb, var(--theme-accent) 18%, transparent) !important;
+  transform: translateY(-1px) !important;
+}
+.theme-picker > .global-depth-toggle:active,
+.theme-picker > .theme-picker-trigger:active {
+  transform: scale(.98) !important;
+  box-shadow: 0 3px 10px rgba(0,0,0,.16) !important;
+}
+.theme-picker > .global-depth-toggle svg,
+.theme-picker > .theme-picker-trigger svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+.theme-picker-panel {
+  position: fixed !important;
+  top: auto !important;
+  right: max(16px, env(safe-area-inset-right)) !important;
+  bottom: calc(116px + env(safe-area-inset-bottom)) !important;
+  left: auto !important;
+  width: min(400px, calc(100vw - 28px)) !important;
+  max-height: min(76dvh, 700px) !important;
+  overflow: hidden !important;
+  border: 1px solid var(--theme-line) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 22px 60px rgba(0,0,0,.28) !important;
+}
+.theme-picker-scroll-content {
+  max-height: calc(min(76dvh, 700px) - 112px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+@media (max-width: 760px) {
+  .theme-picker {
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    width: 100px !important;
+    gap: 7px !important;
+  }
+  .theme-picker > .global-depth-toggle,
+  .theme-picker > .theme-picker-trigger {
+    width: 100px !important;
+    min-width: 100px !important;
+    min-height: 42px !important;
+    padding: 9px 10px !important;
+  }
+  .theme-picker-panel {
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: calc(108px + env(safe-area-inset-bottom)) !important;
+    width: min(400px, calc(100vw - 24px)) !important;
+    max-height: min(72dvh, 640px) !important;
+  }
+  .theme-picker-scroll-content {
+    max-height: calc(min(72dvh, 640px) - 108px) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-picker > .global-depth-toggle,
+  .theme-picker > .theme-picker-trigger {
+    transition: none !important;
+    transform: none !important;
+  }
+}
