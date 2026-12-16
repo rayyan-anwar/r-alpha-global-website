@@ -18,7 +18,6 @@ const destinations = [
   { title: "Software Hub", description: "Discover software products and their current availability.", href: "/software", icon: Code2, index: "09" },
   { title: "Opportunities", description: "Explore careers, partnerships and collaboration pathways.", href: "/opportunities", icon: Users, index: "10" },
   { title: "R-Alpha Pulse", description: "A continuously refreshed newsroom for technology, AI, science and space.", href: "/pulse", icon: Newspaper, index: "11" },
-  { title: "R-Alpha Pulse", description: "A continuously refreshed stream of technology, AI, science and space news.", href: "/pulse", icon: Newspaper, index: "11" },
 ];
 
 export default function Home() {
@@ -76,7 +75,7 @@ export default function Home() {
               <h3>{title}</h3><p>{description}</p><span className="home-destination-link">Explore <ArrowUpRight size={15} /></span>
             </Link>
           ))}
-          <Link className="home-destination home-contact-card" href="/contact"><span className="home-destination-index">11</span><ArrowUpRight size={22} /><h3>Contact</h3><p>Questions, feedback, collaboration and enquiries.</p><span className="home-destination-link">Get in touch <ArrowUpRight size={15} /></span></Link>
+          <Link className="home-destination home-contact-card" href="/contact"><span className="home-destination-index">12</span><ArrowUpRight size={22} /><h3>Contact</h3><p>Questions, feedback, collaboration and enquiries.</p><span className="home-destination-link">Get in touch <ArrowUpRight size={15} /></span></Link>
         </div>
       </section>
     </main>
