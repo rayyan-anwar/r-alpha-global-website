@@ -2239,3 +2239,29 @@ html, body {
   .software-page-grid article:hover, .updates-roadmap-grid article:hover,
   .signal-grid article:hover, .admin-card:hover { transform: none; }
 }
+
+/* Keep decorative highlights above the card surface without covering content. */
+.profile-focus-grid article::before,
+.projects-grid article::before,
+.opportunities-grid article::before,
+.radar-grid article::before,
+.intelligence-destination::before,
+.intelligence-briefs article::before,
+.tech-topic-grid article::before,
+.tech-brief-card::before,
+.pulse-story::before,
+.venture-section-nav a::before,
+.profile-faq-list details::before,
+.founder-links a::before { z-index: 0; }
+.profile-focus-grid article > *,
+.projects-grid article > *,
+.opportunities-grid article > *,
+.radar-grid article > *,
+.intelligence-destination > *,
+.intelligence-briefs article > *,
+.tech-topic-grid article > *,
+.tech-brief-card > *,
+.pulse-story > *,
+.venture-section-nav a > *,
+.profile-faq-list details > *,
+.founder-links a > * { position: relative; z-index: 1; }
