@@ -24,17 +24,19 @@ function decodeXml(value: string) {
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
     .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)));
-  const removePublisherChrome = (input: string) => input
-    .replace(/<(script|style|nav|header|footer|aside)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
-    .replace(/<(div|section|ul)\b(?=[^>]*(?:class|id)=["'][^"']*(?:nav|menu|header|footer|breadcrumb|social|share)[^"']*["'])[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
-    .replace(/<[^>]+role=["']navigation["'][^>]*>[\s\S]*?<\/[^>]+>/gi, " ");
   const cdata = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
-  const withoutChrome = removePublisherChrome(removePublisherChrome(decodeEntities(cdata)));
-  return decodeEntities(withoutChrome)
+  const withoutChrome = decodeEntities(cdata)
+    .replace(/<(script|style|nav|header|footer)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<[^>]+role=["']navigation["'][^>]*>[\s\S]*?<\/[^>]+>/gi, " ");
+  let plain = decodeEntities(withoutChrome)
     .replace(/<[^>]*>/g, " ")
-    .replace(/Today[’']s APOD Archive[\s\S]*?Discover the cosmos!/i, "Discover the cosmos!")
-    .replace(/\bAPOD Science APOD\s*/i, "")
     .replace(/\s+/g, " ").trim();
+  const apodNavStart = plain.indexOf("Today’s APOD Archive");
+  const apodIntroStart = apodNavStart >= 0 ? plain.indexOf("Discover the cosmos!", apodNavStart) : -1;
+  if (apodNavStart >= 0 && apodIntroStart >= 0) {
+    plain = plain.slice(0, apodNavStart) + plain.slice(apodIntroStart);
+  }
+  return plain.replace("APOD Science APOD", "").replace(/\s+/g, " ").trim();
 }
 
 function tagValue(block: string, tag: string) {
