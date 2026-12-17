@@ -415,6 +415,7 @@ test("R-Alpha Pulse API returns attributed stories and feed health metadata", as
     expect(story.source).toBeTruthy();
     expect(["http:", "https:"]).toContain(new URL(story.url).protocol);
     expect(story.summary ?? "").not.toMatch(/<\s*\/?\s*[a-z][^>]*>/i);
+    expect(story.summary ?? "").not.toMatch(/Today[’']s APOD Archive|Submissions Index|APOD Science APOD/i);
   }
 });
 
