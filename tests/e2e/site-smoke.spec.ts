@@ -319,7 +319,7 @@ test("homepage tablet and mobile use the dedicated compact navigation", async ({
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     const primary = page.locator(".home-page > .nav > .home-main-nav");
-    const trigger = page.locator(".home-page > .nav > .home-menu-button");
+    const trigger = page.locator(".home-page > .nav > .nav-actions > .home-menu-button");
     await expect(primary, "primary nav should collapse at " + width + "px").toBeHidden();
     await expect(trigger, "menu trigger should be available at " + width + "px").toBeVisible();
     const dimensions = await page.evaluate(() => ({
