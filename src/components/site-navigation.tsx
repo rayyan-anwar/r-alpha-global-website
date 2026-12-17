@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X, ArrowUpRight, Search, MoreHorizontal } from "lucide-react";
 import InfinityMark from "@/components/infinity-mark";
 
@@ -12,8 +12,72 @@ export function SiteNavigation() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+    setQuickOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open && !quickOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        setQuickOpen(false);
+      }
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [open, quickOpen]);
+
   if (pathname === "/") return null;
-  return <header className="global-nav"><Link href="/" className="global-brand"><InfinityMark /><span>R-ALPHA<small>GLOBAL ECOSYSTEM</small></span></Link><nav id="global-navigation" className={open ? "global-links expanded" : "global-links"}>{links.map(([label, url]) => <Link key={label} href={url} aria-current={pathname === url ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>)}</nav><div className="global-actions"><Link href="/search" className="global-cta" aria-label="Search website"><Search size={15} /></Link><div className="global-quick-menu"><button className="global-quick-menu-trigger" type="button" aria-label="More R-Alpha destinations" title="More destinations" aria-expanded={quickOpen} aria-controls="global-quick-menu-panel" onClick={() => setQuickOpen((value) => !value)}><MoreHorizontal size={19}/></button>{quickOpen && <div className="global-quick-menu-panel" id="global-quick-menu-panel"><strong>Explore R-Alpha</strong><Link href="/ventures/cace" onClick={() => setQuickOpen(false)}>CACE · Compute Analysis</Link><Link href="/pulse" onClick={() => setQuickOpen(false)}>R-Alpha Pulse · Live News</Link><Link href="/technology-news" onClick={() => setQuickOpen(false)}>Technical Newsroom</Link><Link href="/technology-radar" onClick={() => setQuickOpen(false)}>Technology Radar</Link><Link href="/device-health" onClick={() => setQuickOpen(false)}>Device Health</Link><Link href="/projects" onClick={() => setQuickOpen(false)}>All Projects</Link><Link href="/updates" onClick={() => setQuickOpen(false)}>Verified Updates</Link><Link href="/support" onClick={() => setQuickOpen(false)}>Help &amp; Support</Link></div>}</div><Link href="/contact" className="global-cta">Connect <ArrowUpRight size={15} /></Link><button className="global-menu" type="button" aria-label={open ? "Close site menu" : "Open site menu"} title={open ? "Close menu" : "Open all pages"} aria-expanded={open} aria-controls="global-navigation" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button></div></header>;
+
+  const closeMenus = () => {
+    setOpen(false);
+    setQuickOpen(false);
+  };
+
+  return (
+    <header className="global-nav">
+      <Link href="/" className="global-brand"><InfinityMark /><span>R-ALPHA<small>GLOBAL ECOSYSTEM</small></span></Link>
+      {(open || quickOpen) && (
+        <button
+          className="global-menu-backdrop"
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={closeMenus}
+        />
+      )}
+      <nav id="global-navigation" className={open ? "global-links expanded" : "global-links"} aria-label="Main navigation">
+        {links.map(([label, url]) => (
+          <Link key={label} href={url} aria-current={pathname === url ? "page" : undefined} onClick={closeMenus}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="global-actions">
+        <Link href="/search" className="global-cta" aria-label="Search website"><Search size={15} /></Link>
+        <div className="global-quick-menu">
+          <button className="global-quick-menu-trigger" type="button" aria-label="More R-Alpha destinations" title="More destinations" aria-expanded={quickOpen} aria-controls="global-quick-menu-panel" onClick={() => setQuickOpen((value) => !value)}><MoreHorizontal size={19}/></button>
+          {quickOpen && (
+            <div className="global-quick-menu-panel" id="global-quick-menu-panel">
+              <strong>Explore R-Alpha</strong>
+              <Link href="/ventures/cace" onClick={closeMenus}>CACE · Compute Analysis</Link>
+              <Link href="/pulse" onClick={closeMenus}>R-Alpha Pulse · Live News</Link>
+              <Link href="/technology-news" onClick={closeMenus}>Technical Newsroom</Link>
+              <Link href="/technology-radar" onClick={closeMenus}>Technology Radar</Link>
+              <Link href="/device-health" onClick={closeMenus}>Device Health</Link>
+              <Link href="/projects" onClick={closeMenus}>All Projects</Link>
+              <Link href="/updates" onClick={closeMenus}>Verified Updates</Link>
+              <Link href="/support" onClick={closeMenus}>Help &amp; Support</Link>
+            </div>
+          )}
+        </div>
+        <Link href="/contact" className="global-cta">Connect <ArrowUpRight size={15} /></Link>
+        <button className="global-menu" type="button" aria-label={open ? "Close site menu" : "Open site menu"} title={open ? "Close menu" : "Open all pages"} aria-expanded={open} aria-controls="global-navigation" onClick={() => setOpen((value) => !value)}>{open ? <X /> : <Menu />}</button>
+      </div>
+    </header>
+  );
 }
 
 export function SiteFooter() {

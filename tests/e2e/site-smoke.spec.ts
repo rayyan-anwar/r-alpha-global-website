@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("homepage links to its dedicated section pages", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1").first()).toBeVisible();
-  for (const path of ["/technology", "/innovation-labs", "/research", "/business", "/ecosystem", "/software", "/careers", "/contact", "/about", "/intelligence", "/technology-radar", "/projects", "/opportunities"]) {
+  for (const path of ["/technology", "/innovation-labs", "/research", "/business", "/ventures", "/software", "/careers", "/contact", "/about", "/intelligence", "/technology-radar", "/projects", "/opportunities"]) {
     await expect(page.locator(`a[href="${path}"]`).first()).toBeAttached();
   }
 });
@@ -82,7 +82,7 @@ test("primary pages pass automated accessibility scan", async ({ page }) => {
   test.setTimeout(90_000);
   // Audit the fully rendered reduced-motion state; off-screen reveal elements otherwise remain translucent.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/", "/ecosystem", "/about", "/contact", "/accessibility"]) {
+  for (const path of ["/", "/ventures", "/about", "/contact", "/accessibility"]) {
     await page.goto(path);
     // Wait for visible scroll-reveal transitions on every route; not all pages use #main-content.
     await page.waitForFunction(() =>
@@ -105,7 +105,7 @@ test("keyboard focus is visible on the first interactive element", async ({ page
 test("public pages render on narrow mobile viewports without horizontal overflow", async ({ page }) => {
   for (const width of [320, 360, 375, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/", "/ecosystem", "/about", "/contact", "/technology", "/ventures/aivora"]) {
+    for (const path of ["/", "/ventures", "/about", "/contact", "/technology", "/ventures/aivora"]) {
       await page.goto(path);
       await expect(page.locator("body")).toBeVisible();
       const dimensions = await page.evaluate(() => ({
@@ -140,6 +140,28 @@ test("the three-bar home menu opens and navigates on mobile", async ({ page }) =
   await expect(page).toHaveURL(/\/technology-news$/);
 });
 
+test("homepage hamburger menu dismisses on outside tap and Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Open site menu" });
+  const menu = page.locator("#home-site-menu");
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  const newsroomLink = menu.getByRole("link", { name: "Technical Newsroom" });
+  await expect(newsroomLink).toBeVisible();
+  await expect(newsroomLink).toHaveCSS("pointer-events", "auto");
+  await page.getByRole("button", { name: "Close navigation menu" }).click({ position: { x: 4, y: 4 } });
+  await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: "Open site menu" }).click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: "Open site menu" }).click();
+  await menu.getByRole("link", { name: "Technical Newsroom" }).click();
+  await expect(page).toHaveURL(/\/technology-news$/);
+  await expect(page.locator("#home-site-menu")).toBeHidden();
+});
+
 test("the inner-page three-bar menu opens and closes after navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/technology");
@@ -148,11 +170,31 @@ test("the inner-page three-bar menu opens and closes after navigation", async ({
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#global-navigation")).toBeVisible();
-  await page.locator("#global-navigation").getByRole("link", { name: "Ecosystem" }).click();
-  await expect(page).toHaveURL(/\/ecosystem$/);
+  await page.locator("#global-navigation").getByRole("link", { name: "Ventures" }).click();
+  await expect(page).toHaveURL(/\/ventures$/);
   await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
 });
 
+
+
+test("inner-page navigation dismisses on outside tap and Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/technology");
+  const trigger = page.getByRole("button", { name: "Open site menu" });
+  const menu = page.locator("#global-navigation");
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Ventures" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Ventures" })).toHaveCSS("pointer-events", "auto");
+  await page.getByRole("button", { name: "Close navigation menu" }).click({ position: { x: 4, y: 4 } });
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Open site menu" }).click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
+});
 test("the three-dot destinations menu opens and its links navigate", async ({ page }) => {
   await page.goto("/technology");
   const trigger = page.getByRole("button", { name: "More R-Alpha destinations" });
@@ -174,7 +216,7 @@ test("Style editor stays centred in the viewport when opened from footer control
   await expect(controls).toBeVisible();
   await expect(page.getByRole("button", { name: "Toggle 3D effects" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
-  await expect(controls).toHaveCSS("position", "relative");
+  await expect(controls).toHaveCSS("position", "fixed");
   await page.getByRole("button", { name: "Choose website style" }).click();
   const panel = page.getByRole("dialog", { name: "Website appearance settings" });
   await expect(panel).toBeVisible();

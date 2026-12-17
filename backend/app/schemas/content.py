@@ -1,7 +1,7 @@
 from typing import Literal
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
-ContentType = Literal["news", "pulse_story", "announcement", "research_update", "press_release", "careers", "technology_news"]
+ContentType = Literal["news", "pulse_story", "community_game", "announcement", "research_update", "press_release", "careers", "technology_news"]
 
 
 class ContentCreate(BaseModel):
@@ -20,9 +20,9 @@ class ContentCreate(BaseModel):
         return str(TypeAdapter(AnyHttpUrl).validate_python(value)) if value else None
 
     @model_validator(mode="after")
-    def require_source_for_technical_news(self):
-        if self.content_type == "technology_news" and not self.source_url:
-            raise ValueError("Technical news requires an original HTTP source URL")
+    def require_source_for_linked_content(self):
+        if self.content_type in ("technology_news", "community_game") and not self.source_url:
+            raise ValueError("This content type requires an original HTTP source URL")
         return self
 
     @field_validator("title", "summary", "body")
@@ -46,9 +46,9 @@ class ContentUpdate(BaseModel):
         return str(TypeAdapter(AnyHttpUrl).validate_python(value)) if value else None
 
     @model_validator(mode="after")
-    def require_source_for_technical_news(self):
-        if self.content_type == "technology_news" and not self.source_url:
-            raise ValueError("Technical news requires an original HTTP source URL")
+    def require_source_for_linked_content(self):
+        if self.content_type in ("technology_news", "community_game") and not self.source_url:
+            raise ValueError("This content type requires an original HTTP source URL")
         return self
 
     @model_validator(mode="after")

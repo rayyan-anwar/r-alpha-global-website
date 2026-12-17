@@ -43,7 +43,6 @@ export default function UniverseToggle() {
       type="button"
       onClick={toggle}
       aria-pressed={enabled}
-      aria-label={enabled ? "Turn universe effects off" : "Turn universe effects on"}
       title="Show or hide the universe background"
     >
       <span className="global-universe-indicator" aria-hidden="true" />
