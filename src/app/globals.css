@@ -2417,3 +2417,28 @@ html, body {
   }
   .home-hero > .hero-copy { position: relative; z-index: 3; }
 }
+
+/* Keep the homepage universe in a true right-hand visual column, never below the hero title. */
+.home-hero > .hero-3d-scene {
+  inset: 3% -2% auto auto !important;
+  width: 48vw !important;
+  height: 94% !important;
+}
+.home-hero > .hero-copy { max-width: min(600px, 44vw); }
+@media (max-width: 900px) and (min-width: 721px) {
+  .home-hero > .hero-3d-scene {
+    inset: 3% -24% auto auto !important;
+    width: 65vw !important;
+    height: 94% !important;
+  }
+  .home-hero > .hero-copy { max-width: 48vw; }
+}
+@media (max-width: 720px) {
+  .home-hero > .hero-3d-scene {
+    inset: 39% -30% auto auto !important;
+    width: 112vw !important;
+    height: 58% !important;
+    opacity: .28;
+  }
+  .home-hero > .hero-copy { max-width: 100%; }
+}
