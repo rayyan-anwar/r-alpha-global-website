@@ -25,6 +25,8 @@ function decodeXml(value: string) {
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
     .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    // Some publishers entity-encode HTML inside CDATA; strip it again after decoding.
+    .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ").trim();
 }
 
