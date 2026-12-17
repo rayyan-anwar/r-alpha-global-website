@@ -9,23 +9,13 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
   }
 });
 
-test("the orbital universe exposes all nine ventures through accessible controls", async ({ page }) => {
+test("the homepage keeps Universe control in the global dock and avoids duplicate floating controls", async ({ page }) => {
   await page.goto("/");
-  const explore = page.getByRole("button", { name: "Explore ventures" });
-  await expect(explore).toBeVisible();
-  await explore.click();
-  const list = page.getByRole("navigation", { name: "Ventures orbiting the R-Alpha globe" });
-  await expect(list.getByRole("button")).toHaveCount(9);
-  const aivora = list.getByRole("button", { name: "AIVORA" });
-  await expect(aivora).toBeVisible();
-  // WebKit can report the newly opened scrollable directory as continuously moving.
-  await aivora.click({ force: true });
-  const details = page.getByRole("dialog", { name: "AIVORA venture details" });
-  await expect(details).toBeVisible();
-  await expect(details.getByRole("link", { name: /Open venture profile/ })).toHaveAttribute("href", "/ventures/aivora");
-  await expect(details.getByRole("button", { name: "Close venture details" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(details).toBeHidden();
+  await expect(page.locator(".orbital-universe-ui")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Universe/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Explore ventures/ }).first()).toHaveAttribute("href", "/ventures");
+  await expect(page.getByRole("button", { name: "Explore ventures" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Universe: On/ })).toHaveCount(0);
 });
 
 test("all nine venture directory links resolve to real profiles", async ({ page }) => {
@@ -304,6 +294,7 @@ test("homepage desktop header stays on one stable row at common desktop widths",
     await expect(header).toBeVisible();
     await expect(primary).toBeVisible();
     await expect(primary).toHaveCSS("flex-wrap", "nowrap");
+    await expect(page.locator(".home-page > .nav > .home-main-nav > a:nth-child(n+6)")).toBeHidden();
     await expect(page.locator(".home-page > .nav > .home-main-nav > a:last-child")).toBeHidden();
     await expect(actions.locator(".nav-cta")).toBeVisible();
     await expect(actions.locator(".home-menu-button")).toBeVisible();
@@ -327,5 +318,27 @@ test("homepage tablet and mobile use the dedicated compact navigation", async ({
       content: document.documentElement.scrollWidth,
     }));
     expect(dimensions.content, "horizontal overflow at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+  }
+});
+
+
+test("visible interactive controls stay inside the viewport on key page types", async ({ page }) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 390, height: 844 }, { width: 320, height: 720 }]) {
+    for (const path of ["/", "/ventures", "/technology", "/contact", "/pulse"]) {
+      await page.setViewportSize(viewport);
+      await page.goto(path);
+      const overflow = await page.evaluate(() => ({
+        width: document.documentElement.clientWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+      }));
+      expect(overflow.scrollWidth, path + " horizontal overflow at " + viewport.width).toBeLessThanOrEqual(overflow.width + 1);
+      const outside = await page.locator("button:visible, [role=button]:visible, a.primary:visible, a.nav-cta:visible").evaluateAll((nodes) =>
+        nodes.filter((node) => {
+          const rect = node.getBoundingClientRect();
+          return rect.width > 0 && (rect.left < -1 || rect.right > document.documentElement.clientWidth + 1);
+        }).length
+      );
+      expect(outside, path + " has controls outside the viewport at " + viewport.width).toBe(0);
+    }
   }
 });
