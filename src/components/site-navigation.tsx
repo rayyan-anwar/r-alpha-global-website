@@ -48,9 +48,9 @@ export function SiteNavigation() {
           onClick={closeMenus}
         />
       )}
-      <nav id="global-navigation" className={open ? "global-links expanded" : "global-links"} aria-label="Main navigation" aria-hidden={!open}>
+      <nav id="global-navigation" className={open ? "global-links expanded" : "global-links"} aria-label="Main navigation">
         {links.map(([label, url]) => (
-          <Link key={label} href={url} aria-current={pathname === url ? "page" : undefined} tabIndex={open ? 0 : -1} onClick={closeMenus}>
+          <Link key={label} href={url} aria-current={pathname === url ? "page" : undefined} onClick={closeMenus}>
             {label}
           </Link>
         ))}
