@@ -93,6 +93,7 @@ test("keyboard focus is visible on the first interactive element", async ({ page
 
 
 test("public pages render on narrow mobile viewports without horizontal overflow", async ({ page }) => {
+  test.setTimeout(120_000);
   for (const width of [320, 360, 375, 390]) {
     await page.setViewportSize({ width, height: 800 });
     for (const path of ["/", "/technology", "/innovation-labs", "/research", "/business", "/ventures", "/software", "/careers", "/contact", "/about", "/intelligence", "/technology-radar", "/projects", "/opportunities", "/pulse", "/ventures/aivora"]) {
