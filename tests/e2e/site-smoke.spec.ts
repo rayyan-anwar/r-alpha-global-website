@@ -29,7 +29,7 @@ test("all nine venture directory links resolve to real profiles", async ({ page 
 
 test("site search filters the public destination directory", async ({ page }) => {
   await page.goto("/search");
-  const search = page.getByRole("searchbox", { name: "Search website pages" });
+  const search = page.locator('input[type="search"][aria-label="Search website pages"]');
   await expect(search).toBeVisible();
   await search.fill("research");
   await expect(page.getByRole("link", { name: /Research.*Explore|Research.*Open page/i }).first()).toBeVisible();
