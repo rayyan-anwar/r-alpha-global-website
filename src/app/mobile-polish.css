@@ -726,3 +726,85 @@
   .home-page > .nav .brand small { font-size: 6px; letter-spacing: 1.2px; }
   .home-page > .nav > .nav-actions > .nav-cta { padding-inline: 8px !important; }
 }
+
+
+/* R-Alpha responsive header contract. Keep desktop and compact layouts
+   independent; selectors follow the actual header DOM hierarchy. */
+@media (min-width: 1201px) {
+  .home-page > header.nav {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    gap: clamp(12px, 1.5vw, 24px) !important;
+    padding-inline: clamp(24px, 5vw, 76px) !important;
+    min-height: 88px;
+  }
+  .home-page > header.nav > .brand {
+    flex: 0 0 clamp(175px, 16vw, 220px) !important;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .home-page > header.nav > .home-main-nav {
+    display: flex !important;
+    position: static !important;
+    flex: 1 1 auto !important;
+    min-width: 0;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: clamp(9px, .9vw, 15px) !important;
+    white-space: nowrap;
+  }
+  .home-page > header.nav > .home-main-nav > a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: clamp(9px, .68vw, 11px);
+  }
+  .home-page > header.nav > .home-main-nav > a:last-child { display: none !important; }
+  .home-page > header.nav > .nav-actions {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center;
+    gap: 8px !important;
+  }
+  .home-page > header.nav > .nav-actions > .home-menu-button {
+    display: inline-flex !important;
+    flex: 0 0 42px;
+  }
+  .home-page > header.nav > .home-site-menu.expanded {
+    right: clamp(24px, 5vw, 76px) !important;
+    width: min(600px, calc(100vw - 48px)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1200px) {
+  .home-page > header.nav {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    gap: 14px !important;
+    padding-inline: clamp(18px, 3vw, 36px) !important;
+    min-height: 82px;
+  }
+  .home-page > header.nav > .brand { flex: 1 1 auto !important; min-width: 0; }
+  .home-page > header.nav > .home-main-nav { display: none !important; }
+  .home-page > header.nav > .nav-actions { display: flex !important; flex: 0 0 auto !important; }
+  .home-page > header.nav > .nav-actions > .home-menu-button { display: inline-flex !important; }
+  .home-page > header.nav > .home-site-menu.expanded {
+    right: 18px !important;
+    width: min(480px, calc(100vw - 36px)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-page > header.nav > .home-main-nav { display: none !important; }
+  .home-page > header.nav > .nav-actions > .home-menu-button { display: inline-flex !important; }
+  .home-page > header.nav > .home-site-menu.expanded {
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
