@@ -95,7 +95,7 @@ test("keyboard focus is visible on the first interactive element", async ({ page
 test("public pages render on narrow mobile viewports without horizontal overflow", async ({ page }) => {
   for (const width of [320, 360, 375, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/", "/ventures", "/about", "/contact", "/technology", "/ventures/aivora"]) {
+    for (const path of ["/", "/technology", "/innovation-labs", "/research", "/business", "/ventures", "/software", "/careers", "/contact", "/about", "/intelligence", "/technology-radar", "/projects", "/opportunities", "/pulse", "/ventures/aivora"]) {
       await page.goto(path);
       await expect(page.locator("body")).toBeVisible();
       const dimensions = await page.evaluate(() => ({
@@ -103,6 +103,13 @@ test("public pages render on narrow mobile viewports without horizontal overflow
         content: document.documentElement.scrollWidth,
       }));
       expect(dimensions.content, path + " overflows at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+      const outsideControls = await page.locator("button:visible, [role=button]:visible, a.primary:visible, a.nav-cta:visible").evaluateAll((nodes) =>
+        nodes.filter((node) => {
+          const rect = node.getBoundingClientRect();
+          return rect.width > 0 && (rect.left < -1 || rect.right > document.documentElement.clientWidth + 1);
+        }).length
+      );
+      expect(outsideControls, path + " has a visible control outside the viewport at " + width + "px").toBe(0);
     }
   }
 });
