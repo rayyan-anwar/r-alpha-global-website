@@ -25,13 +25,16 @@ function decodeXml(value: string) {
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
     .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)));
   const removePublisherChrome = (input: string) => input
-    .replace(/<(script|style|nav|header|footer)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
-    .replace(/<[^>]+role=["']navigation["'][^>]*>[\s\S]*?<\/[^>]+>/gi, " ");
-  const cdata = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+    .replace(/<(script|style|nav|header|footer|aside)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, " ")
+    .replace(/<(div|section|ul)\\b(?=[^>]*(?:class|id)=["'][^"']*(?:nav|menu|header|footer|breadcrumb|social|share)[^"']*["'])[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, " ")
+    .replace(/<[^>]+role=["']navigation["'][^>]*>[\\s\\S]*?<\\/[^>]+>/gi, " ");
+  const cdata = value.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1");
   const withoutChrome = removePublisherChrome(removePublisherChrome(decodeEntities(cdata)));
   return decodeEntities(withoutChrome)
     .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ").trim();
+    .replace(/Today[’']s APOD Archive[\\s\\S]*?Discover the cosmos!/i, "Discover the cosmos!")
+    .replace(/\\bAPOD Science APOD\\s*/i, "")
+    .replace(/\\s+/g, " ").trim();
 }
 
 function tagValue(block: string, tag: string) {
