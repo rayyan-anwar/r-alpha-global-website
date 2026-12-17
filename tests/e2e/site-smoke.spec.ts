@@ -72,7 +72,7 @@ test("primary pages pass automated accessibility scan", async ({ page }) => {
   test.setTimeout(90_000);
   // Audit the fully rendered reduced-motion state; off-screen reveal elements otherwise remain translucent.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/", "/ventures", "/about", "/contact", "/accessibility"]) {
+  for (const path of ["/", "/ventures", "/about", "/contact", "/accessibility", "/pulse"]) {
     await page.goto(path);
     // Wait for visible scroll-reveal transitions on every route; not all pages use #main-content.
     await page.waitForFunction(() =>
