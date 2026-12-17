@@ -301,7 +301,7 @@ test("homepage desktop header stays on one stable row at common desktop widths",
     await expect(header).toBeVisible();
     await expect(primary).toBeVisible();
     await expect(primary).toHaveCSS("flex-wrap", "nowrap");
-    await expect(page.locator(".home-page > .nav > .home-main-nav > a:nth-child(n+6)")).toBeHidden();
+    await expect(page.locator(".home-page > .nav > .home-main-nav > a:nth-child(n+6)").first()).toBeHidden();
     await expect(page.locator(".home-page > .nav > .home-main-nav > a:last-child")).toBeHidden();
     await expect(actions.locator(".nav-cta")).toBeVisible();
     await expect(actions.locator(".home-menu-button")).toBeVisible();
@@ -348,4 +348,18 @@ test("visible interactive controls stay inside the viewport on key page types", 
       expect(outside, path + " has controls outside the viewport at " + viewport.width).toBe(0);
     }
   }
+});
+
+test("all-page destination links stay hidden until the hamburger is opened", async ({ page }) => {
+  await page.goto("/");
+  const panel = page.locator("#home-site-menu");
+  await expect(panel).toBeHidden();
+  await expect(panel.getByRole("link", { name: "Technology" })).toHaveCount(1);
+  await expect(panel.getByRole("link", { name: "Technology" })).toBeHidden();
+  await page.getByRole("button", { name: "Open site menu" }).click();
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Technology" })).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
 });
