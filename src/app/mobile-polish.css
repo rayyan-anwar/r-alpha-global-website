@@ -808,3 +808,70 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+
+/* Site-wide responsive interaction baseline. Additive: preserves each page's
+   existing component styling while guaranteeing touch-safe, viewport-safe controls. */
+.site button,
+.site [role="button"],
+.global-nav button,
+.global-footer button,
+.theme-picker button,
+.global-universe-toggle,
+.feedback-float {
+  box-sizing: border-box;
+  max-width: 100%;
+  touch-action: manipulation;
+}
+.site button,
+.site [role="button"],
+.global-nav button,
+.global-footer button,
+.theme-picker button {
+  min-height: 44px;
+}
+.site a,
+.global-nav a,
+.global-footer a {
+  overflow-wrap: anywhere;
+}
+.site input,
+.site select,
+.site textarea,
+.global-nav input,
+.global-nav select,
+.global-nav textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.site :focus-visible,
+.global-nav :focus-visible,
+.global-footer :focus-visible,
+.theme-picker :focus-visible {
+  outline: 2px solid var(--theme-accent, #c8a96a);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .global-universe-toggle {
+    left: max(10px, env(safe-area-inset-left)) !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    min-height: 44px !important;
+    padding-inline: 12px !important;
+  }
+  .site button,
+  .site [role="button"],
+  .global-nav button,
+  .global-footer button,
+  .theme-picker button {
+    max-width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .global-universe-toggle {
+    font-size: 10px;
+    gap: 6px;
+    padding-inline: 9px !important;
+  }
+}
