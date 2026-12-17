@@ -6,7 +6,7 @@ import { useAdminSession } from "@/components/admin-session";
 
 type Entry = { id: string; slug: string; title: string; summary: string; body: string; content_type: string; source_url: string | null; status: string; published_at: string | null; scheduled_at: string | null };
 type Revision = { id: string; action: string; actor_user_id: string | null; created_at: string };
-const types = ["news", "pulse_story", "technology_news", "announcement", "research_update", "press_release", "careers"];
+const types = ["news", "pulse_story", "community_game", "technology_news", "announcement", "research_update", "press_release", "careers"];
 
 export default function ContentAdmin() {
   const { token, user, request } = useAdminSession();
