@@ -2388,3 +2388,32 @@ html, body {
     white-space: normal;
   }
 }
+
+
+/* Homepage hero: keep the 3D universe in its dedicated right-side visual column.
+   A later interaction rule previously reset inset to 0 and stretched the canvas
+   across the copy, making the scene appear beneath/behind the hero headline. */
+.home-hero { isolation: isolate; }
+.home-hero > .hero-3d-scene {
+  inset: 3% 1.5% auto auto !important;
+  width: min(58vw, 820px) !important;
+  height: 94% !important;
+  max-width: none;
+}
+@media (max-width: 900px) {
+  .home-hero > .hero-3d-scene {
+    inset: 3% -16% auto auto !important;
+    width: 76vw !important;
+    height: 94% !important;
+  }
+}
+@media (max-width: 720px) {
+  .home-hero > .hero-3d-scene {
+    inset: 15% -30% auto auto !important;
+    width: 112vw !important;
+    height: 80% !important;
+    opacity: .38;
+    pointer-events: none;
+  }
+  .home-hero > .hero-copy { position: relative; z-index: 3; }
+}
