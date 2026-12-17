@@ -7,7 +7,7 @@
 - [x] GitHub repository and main branch connected.
 - [x] Production homepage and eight representative routes returned HTTP 200 on 17 December 2026.
 - [x] Next.js frontend deployed to Vercel.
-- [x] Latest production frontend commit `0403a8858719873808c0fdbd8f3d9116b73f267e` reached Vercel `READY` in deployment `dpl_AkWxT28vZP7HbtUPJBMNXQDZfncV`.
+- [x] Latest production frontend deployment reached Vercel `READY`: commit `b0a3f286a891dae3a090c42f2e86380e45fee2a8`, deployment `dpl_22KGp1bWjJiRp3hPmANgyJFXZX17` (17 December 2026). The previous application-content release is commit `0403a8858719873808c0fdbd8f3d9116b73f267e`.
 - [x] Nine public venture profiles, including CACE, exist in frontend source.
 - [x] Nine-node orbital globe experience, drag/zoom, hover labels, detail panel and accessible venture directory implemented and deployed.
 - [x] Cursor visibility and natural-scroll correction deployed.
@@ -71,11 +71,11 @@ There are currently zero user accounts in the production database. No default ad
 - [ ] Configure Render provider health-check path to `/ready`; current Render service setting is blank.
 - [ ] Verify hourly monitor cadence; latest listed run at review time was #50009836763 (08:25 UTC).
 - [ ] Configure actual backup credentials and destination. Run #49950785171 passed only the configuration-check step; PostgreSQL client install, AWS credentials, dump validation and upload were skipped, so no backup is evidenced.
-- [ ] Complete the remaining release gates tracked in [issue #undefined](https://github.com/rayyan-anwar/r-alpha-global-website/issues/70).
+- [ ] Complete the remaining release gates tracked in [issue #70](https://github.com/rayyan-anwar/r-alpha-global-website/issues/70).
 
 ## Quality, accessibility and legal
 
-- [x] Automated CI lint, typecheck, build, backend/migration and desktop/mobile browser checks passed for PR #42 before merge.
+- [x] Automated CI lint, typecheck, build, backend/migration and Chromium desktop checks passed on main commit `b0a3f286a891dae3a090c42f2e86380e45fee2a8` (run #50087631992). Firefox, WebKit and Chromium mobile browser checks were still running at the latest inspection; do not mark the run fully passed until they finish.
 - [x] Automated accessibility scans and mobile overflow checks are included in CI.
 - [ ] Physical phone/tablet visual QA across common browsers.
 - [ ] Manual keyboard, screen-reader, focus and contrast review.
@@ -93,4 +93,4 @@ There are currently zero user accounts in the production database. No default ad
 
 ## Release approval
 
-The public frontend is live. The latest production health-monitor run passed, but the Render provider health-check setting is blank and backend migrations, owner admin bootstrap, live authentication, contact abuse controls, actual backup/restore, monitoring cadence, accessibility, legal and independent security gates remain open. Do not call the CMS or full platform fully production-ready until those gates are evidenced. Record exact commit SHA, deployment ID, operator, date, test environment, results and rollback plan.
+The public frontend is live on Vercel deployment `dpl_22KGp1bWjJiRp3hPmANgyJFXZX17` (READY). The deployed Render backend source includes `/ready`, but the provider health-check setting remains blank. Backend migrations, owner admin bootstrap, live authentication, contact abuse controls, actual backup/restore, monitoring cadence, accessibility, legal and independent security gates remain open. Do not call the CMS or full platform fully production-ready until those gates are evidenced. Record exact commit SHA, deployment ID, operator, date, test environment, results and rollback plan.
