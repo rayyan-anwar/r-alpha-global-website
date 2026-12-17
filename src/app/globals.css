@@ -2606,3 +2606,28 @@ html, body {
   .motion-preview-orb, .motion-style-demo i { animation: none !important; }
   .theme-option, .motion-style-option { transition: none !important; }
 }
+
+
+/* Complete styling for the remaining Style editor sections and panel layout. */
+.theme-picker-panel {
+  position: fixed; z-index: 1200; top: 50%; right: clamp(14px, 3vw, 42px);
+  width: min(430px, calc(100vw - 28px)); max-height: min(82vh, 780px);
+  transform: translateY(-50%); overflow: hidden;
+  border: 1px solid var(--theme-line, rgba(255,255,255,.16));
+  border-radius: 18px; background: var(--theme-panel, #111b2b);
+  box-shadow: 0 24px 80px rgba(0,0,0,.42);
+}
+.theme-picker-scroll-content { max-height: calc(min(82vh, 780px) - 82px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--theme-accent, #c8a96a) transparent; padding: 0 2px 12px; }
+.theme-picker-scroll-content::-webkit-scrollbar { width: 6px; }
+.theme-picker-scroll-content::-webkit-scrollbar-thumb { border-radius: 8px; background: color-mix(in srgb, var(--theme-accent, #c8a96a) 60%, transparent); }
+.theme-effects-section, .theme-element-section, .theme-accessibility-section, .theme-globe-section, .theme-glass-section { display: grid; gap: 10px; }
+.theme-picker-section-title { display: flex; align-items: center; gap: 7px; }
+.theme-effect-select, .theme-picker-font-select { width: 100%; min-height: 38px; padding: 8px 32px 8px 11px; border: 1px solid var(--theme-line, rgba(255,255,255,.15)); border-radius: 9px; color: var(--theme-text, #eef3fb); background: var(--theme-bg, #080d18); font: 600 11px var(--site-font, system-ui, sans-serif); }
+.theme-picker-panel input[type=checkbox] { accent-color: var(--theme-accent, #c8a96a); }
+.theme-picker-panel input[type=range] { accent-color: var(--theme-accent, #c8a96a); cursor: pointer; }
+.theme-globe-toggles label { padding: 7px; border: 1px solid var(--theme-line, rgba(255,255,255,.12)); border-radius: 7px; background: var(--theme-bg, #080d18); }
+.theme-picker-font-section { margin-bottom: 12px; }
+@media (max-width: 720px) {
+  .theme-picker-panel { top: auto; right: 10px; bottom: 10px; left: 10px; width: auto; max-height: min(82dvh, 760px); transform: none; }
+  .theme-picker-scroll-content { max-height: calc(min(82dvh, 760px) - 82px); }
+}
