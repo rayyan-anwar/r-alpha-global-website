@@ -73,8 +73,7 @@ export default function PulsePage() {
     const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? (process.env.NEXT_PUBLIC_API_PROXY_ENABLED === "true" ? "" : null);
     if (base === null) { setGameSubmitState("unconfigured"); return; }
     setGameSubmitState("sending");
-    const message = ["COMMUNITY GAME SUBMISSION", "Game: " + gameTitle, "Category: " + gameCategory, "Game URL: " + gameUrl, "Description: " + gameDescription].join("
-");
+    const message = ["COMMUNITY GAME SUBMISSION", "Game: " + gameTitle, "Category: " + gameCategory, "Game URL: " + gameUrl, "Description: " + gameDescription].join("\\n");
     try {
       const response = await fetch(base.replace(/\/$/, "") + "/api/contact", {
         method: "POST",
