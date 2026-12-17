@@ -875,3 +875,49 @@
     padding-inline: 9px !important;
   }
 }
+
+
+/* Final desktop header contract: a compact, single-row primary navigation.
+   Secondary destinations remain available in the all-pages menu. */
+@media (min-width: 1201px) {
+  .home-page > header.nav {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    gap: clamp(12px, 1.6vw, 22px) !important;
+    padding-inline: clamp(24px, 4.5vw, 72px) !important;
+    min-height: 88px !important;
+  }
+  .home-page > header.nav > .brand {
+    flex: 0 0 clamp(170px, 17vw, 215px) !important;
+    min-width: 0 !important;
+  }
+  .home-page > header.nav > .home-main-nav {
+    display: flex !important;
+    position: static !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: clamp(10px, 1.15vw, 16px) !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+  }
+  .home-page > header.nav > .home-main-nav > a {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: clamp(9px, .72vw, 11px) !important;
+  }
+  .home-page > header.nav > .home-main-nav > a:nth-child(n+6) {
+    display: none !important;
+  }
+  .home-page > header.nav > .nav-actions {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+}
