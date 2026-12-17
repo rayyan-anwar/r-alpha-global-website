@@ -366,3 +366,53 @@ test("all-page destination links stay hidden until the hamburger is opened", asy
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
 });
+
+
+test("R-Alpha Pulse renders its dedicated infinity-orbit animation and mood controls", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pulse");
+  const orbit = page.locator(".pulse-orbit-art");
+  const infinity = page.locator(".pulse-orbit-core");
+  await expect(orbit).toBeVisible();
+  await expect(infinity).toBeVisible();
+  await expect(page.locator(".pulse-hero h1")).toContainText("Pulse.");
+  await expect(page.locator(".pulse-mood-card")).toHaveCount(6);
+  const animationName = await infinity.evaluate((element) => getComputedStyle(element).animationName);
+  expect(animationName).toBe("pulse-infinity-breathe");
+  await page.getByRole("button", { name: /Focused/ }).click();
+  await expect(page.getByRole("button", { name: /Focused/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /Curious/ }).click();
+  await expect(page.getByRole("button", { name: /Curious/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("R-Alpha Pulse respects reduced motion and remains usable on narrow screens", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/pulse");
+    await expect(page.locator(".pulse-orbit-core")).toBeVisible();
+    const motion = await page.locator(".pulse-orbit-core").evaluate((element) => getComputedStyle(element).animationName);
+    expect(motion).toBe("none");
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, "Pulse overflows at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+    await expect(page.getByRole("button", { name: /Refresh/ })).toBeVisible();
+  }
+});
+
+test("R-Alpha Pulse API returns attributed stories and feed health metadata", async ({ request }) => {
+  const response = await request.get("/api/pulse");
+  expect(response.ok()).toBeTruthy();
+  const payload = await response.json();
+  expect(Array.isArray(payload.stories)).toBeTruthy();
+  expect(typeof payload.updatedAt).toBe("string");
+  expect(typeof payload.sourcesAvailable).toBe("number");
+  expect(typeof payload.sourcesChecked).toBe("number");
+  for (const story of payload.stories.slice(0, 5)) {
+    expect(story.title).toBeTruthy();
+    expect(story.source).toBeTruthy();
+    expect(["http:", "https:"]).toContain(new URL(story.url).protocol);
+  }
+});
