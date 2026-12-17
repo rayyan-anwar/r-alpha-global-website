@@ -19,13 +19,17 @@ const FEEDS = [
 type Story = { id: string; title: string; summary: string; url: string; source: string; category: string; publishedAt: string | null };
 
 function decodeXml(value: string) {
-  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]*>/g, " ")
+  const decodeEntities = (input: string) => input
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
-    // Some publishers entity-encode HTML inside CDATA; strip it again after decoding.
+    .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)));
+  const removePublisherChrome = (input: string) => input
+    .replace(/<(script|style|nav|header|footer)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<[^>]+role=["']navigation["'][^>]*>[\s\S]*?<\/[^>]+>/gi, " ");
+  const cdata = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  const withoutChrome = removePublisherChrome(removePublisherChrome(decodeEntities(cdata)));
+  return decodeEntities(withoutChrome)
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ").trim();
 }
