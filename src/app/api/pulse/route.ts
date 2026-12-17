@@ -48,7 +48,8 @@ function parseFeed(xml: string, feed: typeof FEEDS[number]): Story[] {
   }).filter((story): story is Story => story !== null);
 }
 
-export async function GET() {\n  let communityGames: Array<{ slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null }> = [];
+export async function GET() {
+  let communityGames: Array<{ slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null }> = [];
   const results = await Promise.allSettled(FEEDS.map(async feed => {
     const response = await fetch(feed.url, {
       headers: { "User-Agent": "R-Alpha-Pulse/1.0 (+https://r-alpha-global-website.vercel.app)" },
@@ -74,9 +75,7 @@ export async function GET() {\n  let communityGames: Array<{ slug: string; title
     try {
       const response = await fetch(`${apiBase}/api/content?content_type=community_game&limit=40`, { next: { revalidate: 900 }, signal: AbortSignal.timeout(5000) });
       if (response.ok) {
-        const communityGames = await response.json() as Array<{ slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null }>;
-        // The feed route carries approved game entries to the client as a separate collection.
-        (globalThis as typeof globalThis & { __pulseGames?: unknown }).__pulseGames = communityGames;
+        communityGames = await response.json() as typeof communityGames;
       }
     } catch { /* Game discovery is optional when the CMS API is offline. */ }
   }
@@ -85,6 +84,7 @@ export async function GET() {\n  let communityGames: Array<{ slug: string; title
     .sort((a, b) => (b.publishedAt ? Date.parse(b.publishedAt) : 0) - (a.publishedAt ? Date.parse(a.publishedAt) : 0)).slice(0, 80);
   return NextResponse.json({
     stories: unique,
+    games: communityGames,
     updatedAt: new Date().toISOString(),
     sourcesAvailable: results.filter(result => result.status === "fulfilled").length,
     sourcesChecked: FEEDS.length,
