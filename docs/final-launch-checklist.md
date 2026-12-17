@@ -1,12 +1,13 @@
 # R-Alpha Website — Final Launch Checklist
 
-**Last reconciled:** 13 December 2026.
+**Last reconciled:** 17 December 2026.
 
 ## Verified source and frontend hosting
 
 - [x] GitHub repository and main branch connected.
+- [x] Production homepage and eight representative routes returned HTTP 200 on 17 December 2026.
 - [x] Next.js frontend deployed to Vercel.
-- [x] Latest production frontend commit `dff04fa1cc434fdb96d97f734e319b8cc757a882` reached Vercel `READY`.
+- [x] Latest production frontend commit `0403a8858719873808c0fdbd8f3d9116b73f267e` reached Vercel `READY` in deployment `dpl_AkWxT28vZP7HbtUPJBMNXQDZfncV`.
 - [x] Nine public venture profiles, including CACE, exist in frontend source.
 - [x] Nine-node orbital globe experience, drag/zoom, hover labels, detail panel and accessible venture directory implemented and deployed.
 - [x] Cursor visibility and natural-scroll correction deployed.
@@ -66,7 +67,11 @@ There are currently zero user accounts in the production database. No default ad
 - [ ] Configure automated database backups, off-site retention and alerting.
 - [ ] Complete an isolated restore drill and record evidence.
 - [ ] Configure uptime/error/security monitoring, log retention and incident response.
-- [ ] Close health-monitor issue #20 only after successful live monitoring evidence.
+- [x] Production readiness/liveness monitor succeeded in run [#50009836763](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/50009836763); incident #20 closed based on this evidence.
+- [ ] Configure Render provider health-check path to `/ready`; current Render service setting is blank.
+- [ ] Verify hourly monitor cadence; latest listed run at review time was #50009836763 (08:25 UTC).
+- [ ] Configure actual backup credentials and destination. Run #49950785171 passed only the configuration-check step; PostgreSQL client install, AWS credentials, dump validation and upload were skipped, so no backup is evidenced.
+- [ ] Complete the remaining release gates tracked in [issue #undefined](https://github.com/rayyan-anwar/r-alpha-global-website/issues/70).
 
 ## Quality, accessibility and legal
 
@@ -88,4 +93,4 @@ There are currently zero user accounts in the production database. No default ad
 
 ## Release approval
 
-The public frontend is live. Do not call the CMS or full platform fully production-ready until backend migrations, owner admin bootstrap, live authentication, contact, backup/restore, monitoring, accessibility, legal and independent security gates above are evidenced. Record exact commit SHA, deployment ID, operator, date, test environment, results and rollback plan.
+The public frontend is live. The latest production health-monitor run passed, but the Render provider health-check setting is blank and backend migrations, owner admin bootstrap, live authentication, contact abuse controls, actual backup/restore, monitoring cadence, accessibility, legal and independent security gates remain open. Do not call the CMS or full platform fully production-ready until those gates are evidenced. Record exact commit SHA, deployment ID, operator, date, test environment, results and rollback plan.
