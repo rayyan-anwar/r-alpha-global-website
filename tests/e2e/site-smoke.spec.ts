@@ -153,6 +153,26 @@ test("the inner-page three-bar menu opens and closes after navigation", async ({
   await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
 });
 
+
+
+test("inner-page navigation dismisses on outside tap and Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/technology");
+  const trigger = page.getByRole("button", { name: "Open site menu" });
+  const menu = page.locator("#global-navigation");
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Ventures" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Ventures" })).toHaveCSS("pointer-events", "auto");
+  await page.getByRole("button", { name: "Close navigation menu" }).click({ position: { x: 4, y: 4 } });
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Open site menu" }).click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
+});
 test("the three-dot destinations menu opens and its links navigate", async ({ page }) => {
   await page.goto("/technology");
   const trigger = page.getByRole("button", { name: "More R-Alpha destinations" });
