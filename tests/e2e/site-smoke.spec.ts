@@ -308,7 +308,7 @@ test("homepage mobile preview keeps navigation, hero copy and controls within th
     expect(dimensions.content, "homepage horizontal overflow at " + width + "px")
       .toBeLessThanOrEqual(dimensions.viewport + 1);
 
-    if (width <= 760) {
+    if (width <= 820) {
       const trigger = page.locator(".home-menu-button");
       await expect(trigger, "mobile menu trigger at " + width + "px").toBeVisible();
       await expect(page.locator(".home-main-nav")).toBeHidden();
