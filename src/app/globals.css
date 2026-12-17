@@ -2213,8 +2213,8 @@ html, body {
 
 
 /* The orbital canvas stays decorative; only venture detail panels receive pointer input. */
-.hero-3d-scene { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.hero-3d-scene canvas { pointer-events: none; }
+.hero-3d-scene { position: absolute; inset: 0; z-index: 2; pointer-events: auto; }
+.hero-3d-scene canvas { pointer-events: auto; touch-action: pan-y; }
 .orbital-info-panel {
   position: absolute;
   z-index: 14;
