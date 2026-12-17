@@ -2374,3 +2374,17 @@ html, body {
     font-size: 11px !important;
   }
 }
+
+
+/* Keep venture status filters fully inside narrow viewports; wrapping is clearer than a clipped horizontal control rail. */
+@media (max-width: 760px) {
+  .venture-directory-filters {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    max-width: 100%;
+  }
+  .venture-directory-filters button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
