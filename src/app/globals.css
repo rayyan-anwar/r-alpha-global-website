@@ -2631,3 +2631,36 @@ html, body {
   .theme-picker-panel { top: auto; right: 10px; bottom: 10px; left: 10px; width: auto; max-height: min(82dvh, 760px); transform: none; }
   .theme-picker-scroll-content { max-height: calc(min(82dvh, 760px) - 82px); }
 }
+
+
+/* Final Style editor positioning guard: override legacy popover rules consistently. */
+.theme-picker-panel.theme-editor-panel {
+  position: fixed !important;
+  top: auto !important;
+  right: max(16px, env(safe-area-inset-right)) !important;
+  bottom: calc(116px + env(safe-area-inset-bottom)) !important;
+  left: auto !important;
+  width: min(400px, calc(100vw - 32px)) !important;
+  height: auto !important;
+  max-height: min(76dvh, 700px) !important;
+  transform: none !important;
+  overflow: hidden !important;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-scroll-content {
+  max-height: calc(min(76dvh, 700px) - 112px) !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+@media (max-width: 760px) {
+  .theme-picker-panel.theme-editor-panel {
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: calc(108px + env(safe-area-inset-bottom)) !important;
+    left: max(12px, env(safe-area-inset-left)) !important;
+    width: auto !important;
+    max-height: min(72dvh, 640px) !important;
+  }
+  .theme-picker-panel.theme-editor-panel .theme-picker-scroll-content {
+    max-height: calc(min(72dvh, 640px) - 108px) !important;
+  }
+}
