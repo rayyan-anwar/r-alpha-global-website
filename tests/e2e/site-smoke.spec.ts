@@ -410,10 +410,11 @@ test("R-Alpha Pulse API returns attributed stories and feed health metadata", as
   expect(typeof payload.updatedAt).toBe("string");
   expect(typeof payload.sourcesAvailable).toBe("number");
   expect(typeof payload.sourcesChecked).toBe("number");
-  for (const story of payload.stories.slice(0, 5)) {
+  for (const story of payload.stories) {
     expect(story.title).toBeTruthy();
     expect(story.source).toBeTruthy();
     expect(["http:", "https:"]).toContain(new URL(story.url).protocol);
+    expect(story.summary ?? "").not.toMatch(/<\\s*\\/?\\s*[a-z][^>]*>/i);
   }
 });
 
