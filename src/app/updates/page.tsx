@@ -3,6 +3,18 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "17 December 2026",
+    dateTime: "2026-12-17",
+    label: "Responsive homepage layout and release verification",
+    title: "Homepage navigation layout rules separated by desktop, tablet and mobile breakpoints",
+    details: [
+      "The main-branch change in commit 445c178e adds explicit homepage header layout rules for wide desktop, tablet, mobile and narrow-phone widths. The existing navigation destinations and routes are retained; the responsive rules adjust layout, menu width and tap-target sizing.",
+      "Website CI run 49977906684 completed successfully for this commit. Frontend dependency audit, lint, route and venture-profile verification, TypeScript checking and production build passed. Backend migration verification and backend tests passed. Chromium desktop, Chromium mobile, Firefox desktop and WebKit desktop browser and accessibility test jobs also passed.",
+      "Vercel reported the matching main-branch production deployment READY for commit 445c178e. Physical-device acceptance remains separate from automated browser coverage."
+    ],
+  },
+
+  {
     date: "16 December 2026",
     dateTime: "2026-12-16",
     label: "Homepage navigation cleanup and regression review",
