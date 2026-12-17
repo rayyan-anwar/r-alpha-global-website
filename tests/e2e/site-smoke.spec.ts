@@ -103,10 +103,12 @@ test("public pages render on narrow mobile viewports without horizontal overflow
         content: document.documentElement.scrollWidth,
       }));
       expect(dimensions.content, path + " overflows at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
-      const outsideControls = await page.locator("button:visible, [role=button]:visible, a.primary:visible, a.nav-cta:visible").evaluateAll((nodes) =>
+      const outsideControls = await page.locator("button, [role=button], a.primary, a.nav-cta").evaluateAll((nodes) =>
         nodes.filter((node) => {
+          const style = getComputedStyle(node);
+          if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
           const rect = node.getBoundingClientRect();
-          return rect.width > 0 && (rect.left < -1 || rect.right > document.documentElement.clientWidth + 1);
+          return rect.width > 0 && rect.height > 0 && (rect.left < -1 || rect.right > document.documentElement.clientWidth + 1);
         }).length
       );
       expect(outsideControls, path + " has a visible control outside the viewport at " + width + "px").toBe(0);
