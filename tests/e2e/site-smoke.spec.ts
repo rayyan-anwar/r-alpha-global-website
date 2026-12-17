@@ -354,7 +354,7 @@ test("all-page destination links stay hidden until the hamburger is opened", asy
   await page.goto("/");
   const panel = page.locator("#home-site-menu");
   await expect(panel).toBeHidden();
-  await expect(panel.getByRole("link", { name: "Technology" })).toHaveCount(1);
+  await expect(panel.locator('a[href="/technology"]')).toHaveCount(1);
   await expect(panel.getByRole("link", { name: "Technology" })).toBeHidden();
   await page.getByRole("button", { name: "Open site menu" }).click();
   await expect(panel).toBeVisible();
