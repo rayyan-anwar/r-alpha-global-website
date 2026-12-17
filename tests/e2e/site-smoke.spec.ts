@@ -292,3 +292,61 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await expect(panel).toBeHidden();
   }
 });
+
+
+test("homepage mobile preview keeps navigation, hero copy and controls within the viewport", async ({ page }) => {
+  for (const width of [320, 360, 375, 390, 430, 760, 768, 820]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await expect(page.locator(".home-hero h1")).toContainText("Engineering");
+    await expect(page.locator(".home-hero .hero-links .primary")).toBeVisible();
+
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, "homepage horizontal overflow at " + width + "px")
+      .toBeLessThanOrEqual(dimensions.viewport + 1);
+
+    if (width <= 760) {
+      const trigger = page.locator(".home-menu-button");
+      await expect(trigger, "mobile menu trigger at " + width + "px").toBeVisible();
+      await expect(page.locator(".home-main-nav")).toBeHidden();
+      await trigger.click();
+      const menu = page.locator("#home-site-menu");
+      await expect(menu).toBeVisible();
+      const bounds = await menu.boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width + 1);
+      await expect(menu.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeHidden();
+    } else {
+      await expect(page.locator(".home-menu-button")).toBeHidden();
+      await expect(page.locator(".home-main-nav")).toBeVisible();
+    }
+
+    const heroCopy = await page.locator(".home-hero .hero-copy").boundingBox();
+    expect(heroCopy).not.toBeNull();
+    expect(heroCopy!.x).toBeGreaterThanOrEqual(0);
+    expect(heroCopy!.x + heroCopy!.width).toBeLessThanOrEqual(width + 1);
+  }
+});
+
+test("homepage mobile hero keeps the universe visual below the headline layer", async ({ page }) => {
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const scene = page.locator(".home-hero > .hero-3d-scene");
+    await expect(scene).toBeVisible();
+    await expect(page.locator(".home-hero .hero-copy")).toBeVisible();
+    const styles = await scene.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { pointerEvents: style.pointerEvents, opacity: Number(style.opacity), bottom: style.bottom };
+    });
+    expect(styles.pointerEvents).toBe("none");
+    expect(styles.opacity).toBeLessThanOrEqual(0.3);
+    expect(styles.bottom).not.toBe("auto");
+  }
+});
