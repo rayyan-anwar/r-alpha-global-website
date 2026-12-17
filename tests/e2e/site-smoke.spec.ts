@@ -292,3 +292,40 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await expect(panel).toBeHidden();
   }
 });
+
+
+test("homepage desktop header stays on one stable row at common desktop widths", async ({ page }) => {
+  for (const width of [1280, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const header = page.locator(".home-page > .nav");
+    const primary = page.locator(".home-page > .nav > .home-main-nav");
+    const actions = page.locator(".home-page > .nav > .nav-actions");
+    await expect(header).toBeVisible();
+    await expect(primary).toBeVisible();
+    await expect(primary).toHaveCSS("flex-wrap", "nowrap");
+    await expect(page.locator(".home-page > .nav > .home-main-nav > a:last-child")).toBeHidden();
+    await expect(actions.locator(".nav-cta")).toBeVisible();
+    await expect(actions.locator(".home-menu-button")).toBeVisible();
+    const positions = await primary.locator("a:visible").evaluateAll((links) =>
+      links.map((link) => Math.round(link.getBoundingClientRect().top))
+    );
+    expect(new Set(positions).size, "desktop navigation wrapped at " + width + "px").toBeLessThanOrEqual(1);
+  }
+});
+
+test("homepage tablet and mobile use the dedicated compact navigation", async ({ page }) => {
+  for (const width of [1024, 820, 760, 430, 390, 360, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const primary = page.locator(".home-page > .nav > .home-main-nav");
+    const trigger = page.locator(".home-page > .nav > .home-menu-button");
+    await expect(primary, "primary nav should collapse at " + width + "px").toBeHidden();
+    await expect(trigger, "menu trigger should be available at " + width + "px").toBeVisible();
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, "horizontal overflow at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+  }
+});
