@@ -158,7 +158,7 @@ test("homepage hamburger menu dismisses on outside tap and Escape", async ({ pag
   await expect(menu).toBeHidden();
   await page.getByRole("button", { name: "Open site menu" }).click();
   await menu.getByRole("link", { name: "Technical Newsroom" }).click();
-  await expect(page).toHaveURL(/\\/technology-news$/);
+  await expect(page).toHaveURL(/\/technology-news$/);
   await expect(page.locator("#home-site-menu")).toBeHidden();
 });
 
