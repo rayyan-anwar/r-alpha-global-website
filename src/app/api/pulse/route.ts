@@ -44,19 +44,11 @@ function parseFeed(xml: string, feed: typeof FEEDS[number]): Story[] {
     try { const parsed = new URL(rawLink); if (parsed.protocol === "https:" || parsed.protocol === "http:") url = parsed.toString(); } catch {}
     if (!title || !url) return null;
     const date = rawDate ? new Date(rawDate) : null;
-    return {
-      id: url,
-      title: title.slice(0, 240),
-      summary: rawSummary.slice(0, 360),
-      url,
-      source: feed.name,
-      category: feed.category,
-      publishedAt: date && !Number.isNaN(date.getTime()) ? date.toISOString() : null,
-    };
+    return { id: url, title: title.slice(0, 240), summary: rawSummary.slice(0, 360), url, source: feed.name, category: feed.category, publishedAt: date && !Number.isNaN(date.getTime()) ? date.toISOString() : null };
   }).filter((story): story is Story => story !== null);
 }
 
-export async function GET() {
+export async function GET() {\n  let communityGames: Array<{ slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null }> = [];
   const results = await Promise.allSettled(FEEDS.map(async feed => {
     const response = await fetch(feed.url, {
       headers: { "User-Agent": "R-Alpha-Pulse/1.0 (+https://r-alpha-global-website.vercel.app)" },
@@ -66,46 +58,31 @@ export async function GET() {
     if (!response.ok) throw new Error("Feed unavailable");
     return parseFeed(await response.text(), feed);
   }));
-  // Keep one prolific publisher (for example, arXiv) from crowding out the whole feed.
   const stories = results.flatMap(result => result.status === "fulfilled"
-    ? [...result.value]
-        .sort((a, b) => (b.publishedAt ? Date.parse(b.publishedAt) : 0) - (a.publishedAt ? Date.parse(a.publishedAt) : 0))
-        .slice(0, 12)
+    ? [...result.value].sort((a, b) => (b.publishedAt ? Date.parse(b.publishedAt) : 0) - (a.publishedAt ? Date.parse(a.publishedAt) : 0)).slice(0, 12)
     : []);
 
-  // Published Pulse stories created and approved in the existing admin content studio.
   const apiBase = getServerApiBaseUrl();
   if (apiBase) {
     try {
-      const response = await fetch(`${apiBase}/api/content?content_type=pulse_story&limit=30`, {
-        next: { revalidate: 900 },
-        signal: AbortSignal.timeout(5000),
-      });
+      const response = await fetch(`${apiBase}/api/content?content_type=pulse_story&limit=30`, { next: { revalidate: 900 }, signal: AbortSignal.timeout(5000) });
       if (response.ok) {
-        const editorial = await response.json() as Array<{
-          slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null;
-        }>;
-        for (const entry of editorial) {
-          const sourceUrl = entry.source_url || `/news/${encodeURIComponent(entry.slug)}`;
-          stories.push({
-            id: `editorial:${entry.slug}`,
-            title: entry.title,
-            summary: (entry.summary || "").slice(0, 360),
-            url: sourceUrl,
-            source: "R-Alpha Editorial",
-            category: "Technology",
-            publishedAt: entry.published_at || null,
-          });
-        }
+        const editorial = await response.json() as Array<{ slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null }>;
+        for (const entry of editorial) stories.push({ id: `editorial:${entry.slug}`, title: entry.title, summary: (entry.summary || "").slice(0, 360), url: entry.source_url || `/news/${encodeURIComponent(entry.slug)}`, source: "R-Alpha Editorial", category: "Technology", publishedAt: entry.published_at || null });
       }
-    } catch {
-      // Publisher RSS remains available when the optional editorial API is offline.
-    }
+    } catch { /* Publisher RSS remains available when the optional editorial API is offline. */ }
+    try {
+      const response = await fetch(`${apiBase}/api/content?content_type=community_game&limit=40`, { next: { revalidate: 900 }, signal: AbortSignal.timeout(5000) });
+      if (response.ok) {
+        const communityGames = await response.json() as Array<{ slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null }>;
+        // The feed route carries approved game entries to the client as a separate collection.
+        (globalThis as typeof globalThis & { __pulseGames?: unknown }).__pulseGames = communityGames;
+      }
+    } catch { /* Game discovery is optional when the CMS API is offline. */ }
   }
 
   const unique = [...new Map(stories.map(story => [story.url, story])).values()]
-    .sort((a, b) => (b.publishedAt ? Date.parse(b.publishedAt) : 0) - (a.publishedAt ? Date.parse(a.publishedAt) : 0))
-    .slice(0, 80);
+    .sort((a, b) => (b.publishedAt ? Date.parse(b.publishedAt) : 0) - (a.publishedAt ? Date.parse(a.publishedAt) : 0)).slice(0, 80);
   return NextResponse.json({
     stories: unique,
     updatedAt: new Date().toISOString(),
