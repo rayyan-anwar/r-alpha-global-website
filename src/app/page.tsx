@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import ThreeDExperience from "@/components/three-d-experience";
 import InfinityMark from "@/components/infinity-mark";
@@ -21,11 +22,24 @@ const destinations = [
 ];
 
 export default function Home() {
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
   return (
     <main className="site home-page">
       <header className="nav">
         <Link className="brand" href="/"><InfinityMark /><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
+        {menuOpen && <button className="home-menu-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />}
         <nav className={menuOpen ? "home-main-nav expanded" : "home-main-nav"} aria-label="Main navigation">
           {destinations.slice(0, 5).map((item) => <Link key={item.href} href={item.href}>{item.title === "Innovation Labs" ? "Innovation" : item.title}</Link>)}
           <Link href="/careers">Careers</Link>
