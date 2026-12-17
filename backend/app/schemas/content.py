@@ -47,7 +47,7 @@ class ContentUpdate(BaseModel):
 
     @model_validator(mode="after")
     def require_source_for_linked_content(self):
-        if self.content_type == "technology_news" and not self.source_url:
+        if self.content_type in ("technology_news", "community_game") and not self.source_url:
             raise ValueError("This content type requires an original HTTP source URL")
         return self
 
