@@ -46,23 +46,15 @@ export default function PulsePage() {
     try {
       const response = await fetch("/api/pulse", { cache: "no-store" });
       if (!response.ok) throw new Error("Feed unavailable");
-      const payload = await response.json() as FeedResponse;\n      setData(payload);\n      setGames(payload.games ?? []);
+      const payload = await response.json() as FeedResponse;
+      setData(payload);
+      setGames(payload.games ?? []);
     } catch { setError(true); }
     finally { setLoading(false); }
   }, []);
 
-  const loadGames = useCallback(async () => {
-    try {
-      const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? (process.env.NEXT_PUBLIC_API_PROXY_ENABLED === "true" ? "" : null);
-      if (base === null) return;
-      const response = await fetch(base.replace(/\/$/, "") + "/api/content?content_type=community_game&limit=40", { cache: "no-store" });
-      if (response.ok) setGames(await response.json() as Game[]);
-    } catch { /* The newsroom remains usable when the optional CMS API is offline. */ }
-  }, []);
-
   useEffect(() => {
     void loadFeed();
-    void loadGames();
     const interval = window.setInterval(() => void loadFeed(), 15 * 60 * 1000);
     return () => window.clearInterval(interval);
   }, [loadFeed]);
@@ -81,7 +73,8 @@ export default function PulsePage() {
     const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? (process.env.NEXT_PUBLIC_API_PROXY_ENABLED === "true" ? "" : null);
     if (base === null) { setGameSubmitState("unconfigured"); return; }
     setGameSubmitState("sending");
-    const message = ["COMMUNITY GAME SUBMISSION", "Game: " + gameTitle, "Category: " + gameCategory, "Game URL: " + gameUrl, "Description: " + gameDescription].join("\n");
+    const message = ["COMMUNITY GAME SUBMISSION", "Game: " + gameTitle, "Category: " + gameCategory, "Game URL: " + gameUrl, "Description: " + gameDescription].join("
+");
     try {
       const response = await fetch(base.replace(/\/$/, "") + "/api/contact", {
         method: "POST",
