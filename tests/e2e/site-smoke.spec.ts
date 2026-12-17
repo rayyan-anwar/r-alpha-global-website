@@ -140,6 +140,28 @@ test("the three-bar home menu opens and navigates on mobile", async ({ page }) =
   await expect(page).toHaveURL(/\/technology-news$/);
 });
 
+test("homepage hamburger menu dismisses on outside tap and Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Open site menu" });
+  const menu = page.locator("#home-site-menu");
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  const newsroomLink = menu.getByRole("link", { name: "Technical Newsroom" });
+  await expect(newsroomLink).toBeVisible();
+  await expect(newsroomLink).toHaveCSS("pointer-events", "auto");
+  await page.getByRole("button", { name: "Close navigation menu" }).click({ position: { x: 4, y: 4 } });
+  await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: "Open site menu" }).click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: "Open site menu" }).click();
+  await menu.getByRole("link", { name: "Technical Newsroom" }).click();
+  await expect(page).toHaveURL(/\\/technology-news$/);
+  await expect(page.locator("#home-site-menu")).toBeHidden();
+});
+
 test("the inner-page three-bar menu opens and closes after navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/technology");
