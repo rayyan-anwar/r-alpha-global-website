@@ -416,3 +416,20 @@ test("R-Alpha Pulse API returns attributed stories and feed health metadata", as
     expect(["http:", "https:"]).toContain(new URL(story.url).protocol);
   }
 });
+
+
+test("the three-dot destination menu opens above page layers and its links navigate", async ({ page }) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/technology-news");
+    const trigger = page.getByRole("button", { name: "More R-Alpha destinations" });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const pulseLink = page.getByRole("link", { name: "R-Alpha Pulse · Live News" });
+    await expect(pulseLink).toBeVisible();
+    await pulseLink.click();
+    await expect(page).toHaveURL(/\/pulse$/);
+    await expect(page.locator(".pulse-hero h1")).toContainText("Pulse.");
+  }
+});
