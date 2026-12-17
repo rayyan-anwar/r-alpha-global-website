@@ -99,12 +99,12 @@ export default function PulsePage() {
     </section>
     <section className="pulse-content">
       <div className="pulse-section-heading"><div><span className="pulse-overline">YOUR MOMENT, YOUR SIGNAL</span><h2>What&apos;s your mood<span>?</span></h2></div></div>
-      <div className="pulse-mood-grid" aria-label="Choose a mood">
+      <div className="pulse-mood-grid" role="group" aria-label="Choose a mood">
         {moods.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={mood === item.id ? "pulse-mood-card active" : "pulse-mood-card"} aria-pressed={mood === item.id} onClick={() => { setMood(item.id); setCategory("All"); }}><Icon size={18}/><strong>{item.label}</strong><small>{item.hint}</small></button>; })}
       </div>
       <div className="pulse-section-heading"><div><span className="pulse-overline">THE SIGNAL STREAM</span><h2>Latest intelligence<span>.</span></h2></div><button className="pulse-refresh" onClick={() => void loadFeed()} disabled={loading}><RefreshCw size={15} className={loading ? "pulse-spinning" : ""}/> Refresh</button></div>
       <div className="pulse-toolbar">
-        <div className="pulse-categories" aria-label="Filter news by category">{categories.map((item, index) => { const Icon = icons[index]; return <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}><Icon size={14}/>{item}</button>; })}</div>
+        <div className="pulse-categories" role="group" aria-label="Filter news by category">{categories.map((item, index) => { const Icon = icons[index]; return <button key={item} type="button" aria-pressed={category === item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}><Icon size={14}/>{item}</button>; })}</div>
         <label className="pulse-search"><Search size={16}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search the signal stream..." aria-label="Search news"/></label>
       </div>
       <div className="pulse-feed-meta"><span>{stories.length} RESULTS</span><span>{data ? data.sourcesAvailable + "/" + data.sourcesChecked + " PUBLISHER FEEDS REACHABLE" : "CHECKING PUBLISHERS"}</span></div>
