@@ -2562,6 +2562,10 @@ html, body {
     height: 94% !important;
     opacity: .72 !important;
   }
+  .home-page > .hero.home-hero .orbital-universe-ui,
+  .home-page > .hero.home-hero .orbital-info-panel {
+    right: calc(18% + 18px) !important;
+  }
 }
 
 @media (max-width: 820px) {
