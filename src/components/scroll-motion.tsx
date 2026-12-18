@@ -9,7 +9,9 @@ type MotionMode =
   | "magnetic" | "tilt" | "spotlight" | "image-reveal" | "ripple"
   | "split-text" | "typewriter" | "glitch" | "counter" | "preloader"
   | "curtain" | "svg-draw" | "glass" | "neumorphism" | "clay" | "blobs"
-  | "aurora" | "accordion" | "lightbox" | "micro";
+  | "aurora" | "accordion" | "lightbox" | "micro"
+  | "logo-cutout" | "letter-grid" | "portfolio-zoom" | "counter-preloader"
+  | "rapid-image" | "curtain-reveal" | "cinematic-video";
 
 const modes: MotionMode[] = [
   "off", "parallax", "fade-slide", "scrollytelling", "horizontal", "pinned",
@@ -106,7 +108,7 @@ export default function ScrollMotion() {
             element.style.setProperty("--parallax-y", `${bounded * (element.hasAttribute("data-parallax") ? 34 : 14)}px`);
           });
         }
-        if (mode === "zoom-reveal") {
+        if (mode === "zoom-reveal" || mode === "portfolio-zoom") {
           targets.forEach((element) => {
             const rect = element.getBoundingClientRect();
             const progress = Math.max(0, Math.min(1, 1 - Math.abs(rect.top + rect.height / 2 - viewport / 2) / viewport));
@@ -156,7 +158,7 @@ export default function ScrollMotion() {
     };
 
     const applySplitText = () => {
-      if (mode !== "split-text" || reduced) return;
+      if ((mode !== "split-text" && mode !== "letter-grid") || reduced) return;
       document.querySelectorAll<HTMLElement>("#main-content h1, #main-content h2, #main-content [data-split-text]").forEach((element) => {
         if (element.dataset.motionSplitReady === "true") return;
         const originalNodes = Array.from(element.childNodes).map((node) => node.cloneNode(true));
@@ -171,7 +173,7 @@ export default function ScrollMotion() {
             if (/\s/.test(character)) fragment.append(document.createTextNode(character));
             else {
               const span = document.createElement("span");
-              span.className = "motion-split-char";
+              span.className = mode === "letter-grid" ? "motion-grid-char" : "motion-split-char";
               span.style.setProperty("--char-index", String(index));
               span.textContent = character;
               fragment.append(span);
@@ -213,11 +215,11 @@ export default function ScrollMotion() {
 
     const runCurtain = () => {
       if (mode !== "curtain" || reduced) return;
-      document.body.classList.remove("motion-page-transition");
+      document.body.classList.remove("motion-page-transition", "motion-curtain-reveal-active");
       void document.body.offsetWidth;
-      document.body.classList.add("motion-page-transition");
+      document.body.classList.add("motion-page-transition", "motion-curtain-reveal-active");
       window.clearTimeout(curtainTimer);
-      curtainTimer = window.setTimeout(() => document.body.classList.remove("motion-page-transition"), 750);
+      curtainTimer = window.setTimeout(() => document.body.classList.remove("motion-page-transition", "motion-curtain-reveal-active"), 1050);
     };
 
     const setMode = (next: MotionMode) => {
@@ -234,12 +236,12 @@ export default function ScrollMotion() {
         }
       });
       onPointerLeave();
-      if (next !== "split-text") restoreSplitText();
-      if (next === "split-text") applySplitText();
-      if (next !== "counter") resetCounters();
-      if (next === "counter") animateCounters();
+      if (next !== "split-text" && next !== "letter-grid") restoreSplitText();
+      if (next === "split-text" || next === "letter-grid") applySplitText();
+      if (next !== "counter" && next !== "counter-preloader") resetCounters();
+      if (next === "counter" || next === "counter-preloader") animateCounters();
       if (next === "svg-draw") drawSvg();
-      if (next === "curtain") runCurtain();
+      if (next === "curtain" || next === "curtain-reveal") runCurtain();
       updateScroll();
     };
 
@@ -369,10 +371,30 @@ export default function ScrollMotion() {
 
     const activateModeFeatures = () => {
       onPointerLeave();
-      if (mode === "counter") animateCounters();
-      if (mode === "split-text") applySplitText();
+      const main = document.querySelector<HTMLElement>("#main-content");
+      main?.classList.toggle("motion-logo-cutout", mode === "logo-cutout");
+      main?.classList.toggle("motion-portfolio-zoom", mode === "portfolio-zoom");
+      main?.classList.toggle("motion-counter-preloader", mode === "counter-preloader");
+      main?.classList.toggle("motion-rapid-image", mode === "rapid-image");
+      main?.classList.toggle("motion-cinematic-video", mode === "cinematic-video");
+      if (mode === "counter-preloader" && !reduced) {
+        document.body.classList.remove("motion-counter-preloader-active");
+        void document.body.offsetWidth;
+        document.body.classList.add("motion-counter-preloader-active");
+        window.setTimeout(() => document.body.classList.remove("motion-counter-preloader-active"), 920);
+      }
+      if (mode === "curtain-reveal") runCurtain();
+      const imageTargets = Array.from(document.querySelectorAll<HTMLElement>("#main-content img"));
+      imageTargets.forEach((image, index) => {
+        image.classList.toggle("motion-rapid-image-target", mode === "rapid-image");
+        image.style.setProperty("--rapid-image-order", String(index % 8));
+      });
+      const videoTargets = Array.from(document.querySelectorAll<HTMLElement>("#main-content video"));
+      videoTargets.forEach((video) => video.classList.toggle("motion-cinematic-video-target", mode === "cinematic-video"));
+      if (mode === "counter" || mode === "counter-preloader") animateCounters();
+      if (mode === "split-text" || mode === "letter-grid") applySplitText();
       if (mode === "svg-draw") drawSvg();
-      if (mode === "curtain") runCurtain();
+      if (mode === "curtain" || mode === "curtain-reveal") runCurtain();
       updateScroll();
     };
 
@@ -401,7 +423,7 @@ export default function ScrollMotion() {
       document.removeEventListener("pointerover", onPointerOver);
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKeyDown);
-      document.body.classList.remove("motion-page-transition");
+      document.body.classList.remove("motion-page-transition", "motion-curtain-reveal-active", "motion-counter-preloader-active");
       targets.forEach((target) => {
         target.classList.remove("motion-reveal", "motion-visible");
         ["--motion-order", "--scroll-progress", "--parallax-y", "--scroll-zoom"].forEach((property) => target.style.removeProperty(property));
