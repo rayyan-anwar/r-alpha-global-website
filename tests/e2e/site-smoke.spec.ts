@@ -530,7 +530,7 @@ test("R-Alpha Pulse API returns plain publisher summaries without navigation chr
     expect(story.title).toBeTruthy();
     expect(story.source).toBeTruthy();
     expect([ "http:", "https:" ]).toContain(new URL(story.url).protocol);
-    expect(story.summary ?? "").not.toMatch(/<\\s*\\/?\\s*[a-z][^>]*>/i);
+    expect(story.summary ?? "").not.toMatch(/<\s*\/?\s*[a-z][^>]*>/i);
     expect(story.summary ?? "").not.toMatch(/Today[’']s APOD Archive|Submissions Index|APOD Science APOD/i);
   }
 });
