@@ -35,25 +35,13 @@ const palettes: Record<GlobeStyle, { core: number; wire: number; ring: number; g
 export default function ThreeDExperience() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [selectedVenture, setSelectedVenture] = useState<VenturePlanet | null>(null);
-  const [directoryOpen, setDirectoryOpen] = useState(false);
-  const [universeEnabled, setUniverseEnabled] = useState(true);
-  const toggleUniverse = () => {
-    const next = !universeEnabled;
-    setUniverseEnabled(next);
-    try { window.localStorage.setItem("ralpha-universe-enabled", String(next)); } catch { /* Optional persistence. */ }
-    window.dispatchEvent(new CustomEvent("ralpha-universe-mode-change", { detail: next }));
-  };
   useEffect(() => {
     let initial = true;
     try {
       const saved = window.localStorage.getItem("ralpha-universe-enabled");
       if (saved !== null) initial = saved === "true";
     } catch { /* Use the default enabled state. */ }
-    const syncUniverse = (event: Event) => setUniverseEnabled(Boolean((event as CustomEvent<boolean>).detail));
-    window.addEventListener("ralpha-universe-mode-change", syncUniverse);
-    setUniverseEnabled(initial);
     window.dispatchEvent(new CustomEvent("ralpha-universe-mode-change", { detail: initial }));
-    return () => window.removeEventListener("ralpha-universe-mode-change", syncUniverse);
   }, []);
 
   useEffect(() => {
@@ -822,23 +810,6 @@ export default function ThreeDExperience() {
 
   return (
     <div ref={hostRef} className="hero-3d-scene" data-webgl="loading">
-      <div className="orbital-universe-ui">
-        <div className="orbital-universe-actions">
-          <button type="button" className="orbital-universe-toggle" aria-pressed={universeEnabled} onClick={toggleUniverse}>
-            Universe: {universeEnabled ? "On" : "Off"}
-          </button>
-          <button type="button" className="orbital-explore-button" aria-expanded={directoryOpen} onClick={() => setDirectoryOpen((open) => !open)}>
-            {directoryOpen ? "Close venture list" : "Explore ventures"}
-          </button>
-        </div>
-        {directoryOpen && (
-          <nav className="orbital-venture-list" aria-label="Ventures orbiting the R-Alpha globe">
-            {venturePlanets.map((venture) => (
-              <button type="button" key={venture.slug} onClick={() => { setSelectedVenture(venture); setDirectoryOpen(false); }}>{venture.name}</button>
-            ))}
-          </nav>
-        )}
-      </div>
       {selectedVenture && (
         <section className="orbital-info-panel" role="dialog" aria-label={selectedVenture.name + " venture details"}>
           <button type="button" className="orbital-panel-close" aria-label="Close venture details" onClick={() => setSelectedVenture(null)}>×</button>
