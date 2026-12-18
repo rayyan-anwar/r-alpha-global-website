@@ -787,3 +787,51 @@
     pointer-events: auto !important;
   }
 }
+
+
+/* iPad portrait and compact tablet: park the venture picker opposite the right-side utility dock. */
+@media (min-width: 681px) and (max-width: 820px) {
+  .home-hero .orbital-universe-ui {
+    position: fixed !important;
+    top: auto !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    width: 170px !important;
+    max-width: 170px !important;
+    align-items: stretch !important;
+    z-index: 13000 !important;
+    pointer-events: auto !important;
+  }
+  .home-hero .orbital-universe-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  .home-hero .orbital-universe-toggle { display: none !important; }
+  .home-hero .orbital-explore-button { width: 100% !important; min-height: 42px; }
+  .home-hero .orbital-venture-list {
+    position: absolute !important;
+    top: auto !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: calc(100% + 8px) !important;
+    width: min(300px, calc(100vw - 24px)) !important;
+    max-height: min(38vh, 300px) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    overflow-y: auto !important;
+  }
+  .home-hero .orbital-info-panel {
+    position: fixed !important;
+    top: auto !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(110px + env(safe-area-inset-bottom)) !important;
+    width: min(300px, calc(100vw - 24px)) !important;
+    max-height: min(38vh, 300px) !important;
+    overflow-y: auto !important;
+    transform: none !important;
+    z-index: 13010 !important;
+    pointer-events: auto !important;
+  }
+}
