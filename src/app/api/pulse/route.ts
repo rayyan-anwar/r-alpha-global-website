@@ -19,13 +19,24 @@ const FEEDS = [
 type Story = { id: string; title: string; summary: string; url: string; source: string; category: string; publishedAt: string | null };
 
 function decodeXml(value: string) {
-  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]*>/g, " ")
+  const decodeEntities = (input: string) => input
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)));
+  const cdata = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  const withoutChrome = decodeEntities(cdata)
+    .replace(/<(script|style|nav|header|footer)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<[^>]+role=["']navigation["'][^>]*>[\s\S]*?<\/[^>]+>/gi, " ");
+  let plain = decodeEntities(withoutChrome)
+    .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ").trim();
+  const apodNavStart = plain.indexOf("Today’s APOD Archive");
+  const apodIntroStart = apodNavStart >= 0 ? plain.indexOf("Discover the cosmos!", apodNavStart) : -1;
+  if (apodNavStart >= 0 && apodIntroStart >= 0) {
+    plain = plain.slice(0, apodNavStart) + plain.slice(apodIntroStart);
+  }
+  return plain.replace("APOD Science APOD", "").replace(/\s+/g, " ").trim();
 }
 
 function tagValue(block: string, tag: string) {
