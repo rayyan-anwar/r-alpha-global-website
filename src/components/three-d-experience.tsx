@@ -75,7 +75,17 @@ export default function ThreeDExperience() {
     const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
     if (reducedMotion || saveData) {
       host.dataset.webgl = "lightweight";
-      return;
+      let universeVisible = true;
+      try {
+        const saved = window.localStorage.getItem("ralpha-universe-enabled");
+        if (saved !== null) universeVisible = saved === "true";
+      } catch { /* Keep the lightweight globe visible by default. */ }
+      host.dataset.universe = String(universeVisible);
+      const onUniverseMode = (event: Event) => {
+        host.dataset.universe = String(Boolean((event as CustomEvent<boolean>).detail));
+      };
+      window.addEventListener("ralpha-universe-mode-change", onUniverseMode);
+      return () => window.removeEventListener("ralpha-universe-mode-change", onUniverseMode);
     }
     let settings = defaults;
     try {
