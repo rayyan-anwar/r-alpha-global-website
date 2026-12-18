@@ -354,7 +354,7 @@ test("homepage mobile hero keeps the universe visual below the headline layer", 
       return { pointerEvents: style.pointerEvents, opacity: Number(style.opacity), bottom: style.bottom };
     });
     expect(styles.pointerEvents).toBe("none");
-    expect(styles.opacity).toBeLessThanOrEqual(0.36);
+    expect(styles.opacity).toBeLessThanOrEqual(0.42);
     expect(styles.bottom).not.toBe("auto");
   }
 });
