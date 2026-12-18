@@ -214,7 +214,7 @@ export default function ScrollMotion() {
     };
 
     const runCurtain = () => {
-      if (mode !== "curtain" || reduced) return;
+      if ((mode !== "curtain" && mode !== "curtain-reveal") || reduced) return;
       document.body.classList.remove("motion-page-transition", "motion-curtain-reveal-active");
       void document.body.offsetWidth;
       document.body.classList.add("motion-page-transition", "motion-curtain-reveal-active");
