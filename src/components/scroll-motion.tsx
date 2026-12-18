@@ -240,6 +240,25 @@ export default function ScrollMotion() {
       if (next === "split-text" || next === "letter-grid") applySplitText();
       if (next !== "counter" && next !== "counter-preloader") resetCounters();
       if (next === "counter" || next === "counter-preloader") animateCounters();
+      const main = document.querySelector<HTMLElement>("#main-content");
+      main?.classList.toggle("motion-logo-cutout", next === "logo-cutout");
+      main?.classList.toggle("motion-portfolio-zoom", next === "portfolio-zoom");
+      main?.classList.toggle("motion-rapid-image", next === "rapid-image");
+      main?.classList.toggle("motion-cinematic-video", next === "cinematic-video");
+      main?.classList.toggle("motion-counter-preloader", next === "counter-preloader");
+      document.querySelectorAll<HTMLElement>("#main-content img").forEach((image, index) => {
+        image.classList.toggle("motion-rapid-image-target", next === "rapid-image");
+        image.style.setProperty("--rapid-image-order", String(index % 8));
+      });
+      document.querySelectorAll<HTMLElement>("#main-content video").forEach((video) => {
+        video.classList.toggle("motion-cinematic-video-target", next === "cinematic-video");
+      });
+      if (next === "counter-preloader" && !reduced) {
+        document.body.classList.remove("motion-counter-preloader-active");
+        void document.body.offsetWidth;
+        document.body.classList.add("motion-counter-preloader-active");
+        window.setTimeout(() => document.body.classList.remove("motion-counter-preloader-active"), 920);
+      }
       if (next === "svg-draw") drawSvg();
       if (next === "curtain" || next === "curtain-reveal") runCurtain();
       updateScroll();
