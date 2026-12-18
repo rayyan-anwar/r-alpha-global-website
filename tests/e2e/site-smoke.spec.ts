@@ -381,6 +381,7 @@ test("public site routes remain responsive and interactive controls stay accessi
   const internalLinks = new Set<string>();
   const unnamedControls: string[] = [];
   const outsideControls: string[] = [];
+  const invalidAnchors: string[] = [];
 
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
@@ -400,8 +401,13 @@ test("public site routes remain responsive and interactive controls stay accessi
           const rect = node.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && (rect.left < -1 || rect.right > viewport + 1);
         }).map((node) => location.pathname + " " + node.tagName.toLowerCase() + "." + (node as HTMLElement).className);
-        const links = [...document.querySelectorAll("a[href]")].map((anchor) => (anchor as HTMLAnchorElement).getAttribute("href") || "");
-        return { viewport, content, unnamed, outside, links };
+        const anchors = [...document.querySelectorAll("a")];
+        const invalidLinks = anchors.filter((anchor) => {
+          const href = anchor.getAttribute("href");
+          return !href || !href.trim() || href.trim() === "#";
+        }).map((anchor) => location.pathname + " link." + anchor.className);
+        const links = anchors.map((anchor) => (anchor as HTMLAnchorElement).getAttribute("href") || "");
+        return { viewport, content, unnamed, outside, invalidLinks, links };
       });
       expect(auditResult.content, path + " horizontal overflow at " + width + "px")
         .toBeLessThanOrEqual(auditResult.viewport + 1);
@@ -409,6 +415,7 @@ test("public site routes remain responsive and interactive controls stay accessi
       if (width === 320) {
         unnamedControls.push(...auditResult.unnamed);
         outsideControls.push(...auditResult.outside);
+        invalidAnchors.push(...auditResult.invalidLinks);
         for (const href of auditResult.links) {
           if (href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/api/") && !href.startsWith("/#")) {
             internalLinks.add(href.split("#")[0]);
@@ -420,6 +427,7 @@ test("public site routes remain responsive and interactive controls stay accessi
 
   expect(unnamedControls, "buttons without an accessible name").toEqual([]);
   expect(outsideControls, "visible interactive controls outside the viewport").toEqual([]);
+  expect(invalidAnchors, "links without a working destination").toEqual([]);
   for (const href of internalLinks) {
     const response = await request.get(href);
     expect(response.status(), "internal link " + href).toBeLessThan(400);
