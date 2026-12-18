@@ -735,3 +735,55 @@
   .home-page > .nav .brand small { font-size: 6px; letter-spacing: 1.2px; }
   .home-page > .nav > .nav-actions > .nav-cta { padding-inline: 8px !important; }
 }
+
+
+/* Phone-safe orbital controls: keep the venture picker inside the viewport,
+   above the bottom utility dock, while the WebGL canvas remains decorative. */
+@media (max-width: 680px) {
+  .home-hero .orbital-universe-ui {
+    position: fixed !important;
+    top: auto !important;
+    right: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    left: auto !important;
+    width: min(170px, calc(100vw - 150px)) !important;
+    max-width: min(170px, calc(100vw - 150px)) !important;
+    align-items: stretch !important;
+    z-index: 13000 !important;
+    pointer-events: auto !important;
+  }
+  .home-hero .orbital-universe-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  /* The persistent global dock already owns Universe On/Off on phones. */
+  .home-hero .orbital-universe-toggle { display: none !important; }
+  .home-hero .orbital-explore-button {
+    width: 100% !important;
+    min-height: 42px;
+    white-space: normal;
+  }
+  .home-hero .orbital-venture-list {
+    position: absolute !important;
+    top: auto !important;
+    right: 0 !important;
+    bottom: calc(100% + 8px) !important;
+    width: min(296px, calc(100vw - 24px)) !important;
+    max-height: min(38vh, 280px) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    overflow-y: auto !important;
+  }
+  .home-hero .orbital-info-panel {
+    position: fixed !important;
+    top: auto !important;
+    right: 12px !important;
+    bottom: calc(110px + env(safe-area-inset-bottom)) !important;
+    width: min(300px, calc(100vw - 24px)) !important;
+    max-height: min(38vh, 280px) !important;
+    overflow-y: auto !important;
+    transform: none !important;
+    z-index: 13010 !important;
+    pointer-events: auto !important;
+  }
+}
