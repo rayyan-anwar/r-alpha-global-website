@@ -7,10 +7,12 @@
 
 ## Verified current release
 
-- Main branch frontend commit: `c84331ec2b1c8958e08efc30d7f9d0db8314f1d2`.
-- Vercel production deployment `dpl_133Xcpg3wHSAkgrCJ3xEw6Bf5ssq` is `READY` for that commit.
-- GitHub Actions Website CI run `50233939200` (run #1071) passed all six jobs: frontend lint/typecheck/build and route verification, backend tests/migration verification, Chromium desktop/mobile, Firefox desktop and WebKit desktop.
+- Main branch frontend commit: `0ccf01d54302602a0f1c555d757c01e8ac390b1c`.
+- Vercel production deployment `dpl_8eRh11mnKHhTY1UhAGoGBUN49Fvo` is `READY` for that commit.
+- GitHub Actions Website CI run `50309154762` (run #1077) passed all six jobs on the current commit: frontend dependency audit/lint/typecheck/build and route verification, backend tests/migration verification, Chromium desktop/mobile, Firefox desktop and WebKit desktop. The run also passed the comprehensive route/responsive audit in Chromium desktop.
 - The 18 December responsive release comment records a full responsive audit at 320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280 and 1440px, plus public, venture and admin-entry route checks at 320, 768, 834, 1024 and 1440px. Checks include horizontal overflow, off-screen controls, accessible button names, placeholder links and internal-link responses.
+- Production Pulse API was rechecked after deployment: HTTP 200, 80 stories, 9 of 10 configured publishers available in the sampled response, and no raw HTML or known publisher-navigation fragments in the 80 checked summaries. Publisher availability can vary.
+- The production homepage, Pulse, Updates and Ventures routes returned HTTP 200 after the current deployment.
 - PR #71 and PR #72 are merged. Do not re-merge them.
 - Render API service `r-alpha-api` (`srv-dca42tjrjlhs738o9lv0`) has auto-deploy disabled and remains live on backend commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`.
 - The source exposes `/health` and database-backed `/ready`; Render's provider health-check path is still blank. Verify the live readiness endpoint before setting the provider path to `/ready`.
@@ -63,7 +65,7 @@
 
 ## Open pull requests
 
-- PR #69 is stale relative to current `main` and reports a non-mergeable state. Its sanitizer/accessibility changes need to be reconciled selectively against current code; do not force-merge the branch.
+- PR #69 is stale relative to current `main` and reports a non-mergeable state. Its Pulse RSS sanitizer and accessible mood/category filter changes have already been applied selectively to `main` in commits `1aa020d` and `b646ebf`, with regression coverage in `3ad70b4`. Do not force-merge the remaining branch; its unrelated CSS, universe-control and navigation changes require individual review.
 - PR #54 is an older global editorial redesign. Review its diff against current `main` and existing responsive fixes before considering any cherry-pick or merge.
 - Open Dependabot PRs must be assessed individually with CI and compatibility checks. Do not bulk-merge dependency updates.
 
