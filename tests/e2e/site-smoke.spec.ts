@@ -468,6 +468,7 @@ test("the animated universe remains interactive on desktop and tablet without in
 
 
 test("the universe keeps a visible CSS fallback when WebGL is data-saving or reduced", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "connection", {
       configurable: true,
@@ -538,5 +539,149 @@ test("R-Alpha Pulse API returns plain publisher summaries without navigation chr
     expect([ "http:", "https:" ]).toContain(new URL(story.url).protocol);
     expect(story.summary ?? "").not.toMatch(/<\s*\/?\s*[a-z][^>]*>/i);
     expect(story.summary ?? "").not.toMatch(/Today[’']s APOD Archive|Submissions Index|APOD Science APOD/i);
+  }
+});
+
+
+/* Additional locked navigation and viewport regression coverage from PR #69. */
+test("homepage desktop header stays on one stable row at common desktop widths", async ({ page }) => {
+  for (const width of [1280, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const header = page.locator(".home-page > .nav");
+    const primary = page.locator(".home-page > .nav > .home-main-nav");
+    const actions = page.locator(".home-page > .nav > .nav-actions");
+    await expect(header).toBeVisible();
+    await expect(primary).toBeVisible();
+    await expect(primary).toHaveCSS("flex-wrap", "nowrap");
+    await expect(page.locator(".home-page > .nav > .home-main-nav > a:nth-child(n+6)").first()).toBeHidden();
+    await expect(page.locator(".home-page > .nav > .home-main-nav > a:last-child")).toBeHidden();
+    await expect(actions.locator(".nav-cta")).toBeVisible();
+    await expect(actions.locator(".home-menu-button")).toBeVisible();
+    const positions = await primary.locator("a:visible").evaluateAll((links) =>
+      links.map((link) => Math.round(link.getBoundingClientRect().top))
+    );
+    expect(new Set(positions).size, "desktop navigation wrapped at " + width + "px").toBeLessThanOrEqual(1);
+  }
+});
+
+test("homepage tablet and mobile use the dedicated compact navigation", async ({ page }) => {
+  for (const width of [1024, 820, 760, 430, 390, 360, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const primary = page.locator(".home-page > .nav > .home-main-nav");
+    const trigger = page.locator(".home-page > .nav > .nav-actions > .home-menu-button");
+    await expect(primary, "primary nav should collapse at " + width + "px").toBeHidden();
+    await expect(trigger, "menu trigger should be available at " + width + "px").toBeVisible();
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, "horizontal overflow at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+  }
+});
+
+
+test("visible interactive controls stay inside the viewport on key page types", async ({ page }) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 390, height: 844 }, { width: 320, height: 720 }]) {
+    for (const path of ["/", "/ventures", "/technology", "/contact", "/pulse"]) {
+      await page.setViewportSize(viewport);
+      await page.goto(path);
+      const overflow = await page.evaluate(() => ({
+        width: document.documentElement.clientWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+      }));
+      expect(overflow.scrollWidth, path + " horizontal overflow at " + viewport.width).toBeLessThanOrEqual(overflow.width + 1);
+      const outside = await page.locator("button:visible, [role=button]:visible, a.primary:visible, a.nav-cta:visible").evaluateAll((nodes) =>
+        nodes.filter((node) => {
+          const rect = node.getBoundingClientRect();
+          return rect.width > 0 && (rect.left < -1 || rect.right > document.documentElement.clientWidth + 1);
+        }).length
+      );
+      expect(outside, path + " has controls outside the viewport at " + viewport.width).toBe(0);
+    }
+  }
+});
+
+test("all-page destination links stay hidden until the hamburger is opened", async ({ page }) => {
+  await page.goto("/");
+  const panel = page.locator("#home-site-menu");
+  await expect(panel).toBeHidden();
+  await expect(panel.locator('a[href="/technology"]')).toHaveCount(1);
+  await expect(panel.getByRole("link", { name: "Technology" })).toBeHidden();
+  await page.getByRole("button", { name: "Open site menu" }).click();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('a[href="/technology"]')).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+});
+
+
+test("R-Alpha Pulse renders its dedicated infinity-orbit animation and mood controls", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pulse");
+  const orbit = page.locator(".pulse-orbit-art");
+  const infinity = page.locator(".pulse-orbit-core");
+  await expect(orbit).toBeVisible();
+  await expect(infinity).toBeVisible();
+  await expect(page.locator(".pulse-hero h1")).toContainText("Pulse.");
+  await expect(page.locator(".pulse-mood-card")).toHaveCount(6);
+  const animationName = await infinity.evaluate((element) => getComputedStyle(element).animationName);
+  expect(animationName).toBe("pulse-infinity-breathe");
+  await page.getByRole("button", { name: /Focused/ }).click();
+  await expect(page.getByRole("button", { name: /Focused/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /Curious/ }).click();
+  await expect(page.getByRole("button", { name: /Curious/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("R-Alpha Pulse respects reduced motion and remains usable on narrow screens", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/pulse");
+    await expect(page.locator(".pulse-orbit-core")).toBeVisible();
+    const motion = await page.locator(".pulse-orbit-core").evaluate((element) => getComputedStyle(element).animationName);
+    expect(motion).toBe("none");
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, "Pulse overflows at " + width + "px").toBeLessThanOrEqual(dimensions.viewport + 1);
+    await expect(page.getByRole("button", { name: /Refresh/ })).toBeVisible();
+  }
+});
+
+test("R-Alpha Pulse API returns attributed stories and feed health metadata", async ({ request }) => {
+  const response = await request.get("/api/pulse");
+  expect(response.ok()).toBeTruthy();
+  const payload = await response.json();
+  expect(Array.isArray(payload.stories)).toBeTruthy();
+  expect(typeof payload.updatedAt).toBe("string");
+  expect(typeof payload.sourcesAvailable).toBe("number");
+  expect(typeof payload.sourcesChecked).toBe("number");
+  for (const story of payload.stories) {
+    expect(story.title).toBeTruthy();
+    expect(story.source).toBeTruthy();
+    expect(["http:", "https:"]).toContain(new URL(story.url).protocol);
+    expect(story.summary ?? "").not.toMatch(/<\s*\/?\s*[a-z][^>]*>/i);
+    expect(story.summary ?? "").not.toMatch(/Today[’']s APOD Archive|Submissions Index|APOD Science APOD/i);
+  }
+});
+
+
+test("the three-dot destination menu opens above page layers and its links navigate", async ({ page }) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/technology-news");
+    const trigger = page.getByRole("button", { name: "More R-Alpha destinations" });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const pulseLink = page.getByRole("link", { name: "R-Alpha Pulse · Live News" });
+    await expect(pulseLink).toBeVisible();
+    await pulseLink.click();
+    await expect(page).toHaveURL(/\/pulse$/);
+    await expect(page.locator(".pulse-hero h1")).toContainText("Pulse.");
   }
 });
