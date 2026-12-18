@@ -3005,10 +3005,10 @@ html, body {
 
 
 /* Premium motion studio presets: logo, typography, portfolio, image, curtain and video reveals. */
-#main-content.motion-logo-cutout .brandmark,
-#main-content.motion-logo-cutout .global-mark,
-#main-content.motion-logo-cutout .global-brand img,
-#main-content.motion-logo-cutout .brand img {
+html[data-motion="logo-cutout"] .brandmark,
+html[data-motion="logo-cutout"] .global-mark,
+html[data-motion="logo-cutout"] .global-brand img,
+html[data-motion="logo-cutout"] .brand img {
   animation: motion-logo-cutout 1.25s cubic-bezier(.2,.75,.2,1) both;
   transform-origin: center;
 }
@@ -3027,7 +3027,7 @@ html, body {
   transform-origin: center 55%;
   transition: box-shadow .45s ease, border-color .35s ease;
 }
-#main-content.motion-counter-preloader-active::before {
+body.motion-counter-preloader-active::before {
   content: "R-ALPHA  /  EXPERIENCE LOADING";
   position: fixed;
   z-index: 2147483000;
@@ -3073,9 +3073,10 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
 @keyframes motion-cinematic-video-reveal { 0% { clip-path: inset(50% 8% 50% 8%); filter: brightness(.3) saturate(.3); } 65% { clip-path: inset(4% 3% 4% 3%); filter: brightness(1.1) saturate(.9); } 100% { clip-path: inset(0 0 0 0); filter: saturate(.9) contrast(1.06); } }
 @media (prefers-reduced-motion: reduce) {
   #main-content.motion-logo-cutout .brandmark, #main-content.motion-logo-cutout .global-mark,
-  #main-content.motion-logo-cutout .global-brand img, #main-content.motion-logo-cutout .brand img,
+  html[data-motion="logo-cutout"] .brandmark, html[data-motion="logo-cutout"] .global-mark,
+  html[data-motion="logo-cutout"] .global-brand img, html[data-motion="logo-cutout"] .brand img,
   .motion-grid-char, #main-content.motion-rapid-image .motion-rapid-image-target,
   #main-content.motion-cinematic-video .motion-cinematic-video-target,
   body.motion-curtain-reveal-active::before, body.motion-curtain-reveal-active::after,
-  #main-content.motion-counter-preloader-active::before { animation: none !important; clip-path: none !important; opacity: 1 !important; transform: none !important; }
+  body.motion-counter-preloader-active::before { animation: none !important; clip-path: none !important; opacity: 1 !important; transform: none !important; }
 }
