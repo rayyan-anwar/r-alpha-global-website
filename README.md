@@ -82,7 +82,7 @@ Production media uploads remain disabled until private persistent object storage
 
 ## Release gates still open
 
-- Deploy the current backend source deliberately so migrations 0011 and 0012 apply; verify CACE and editorial source URLs in production.
+- Verify live `/health`, database-backed `/ready`, and the Vercel same-origin API proxy; then configure Render's health-check path to `/ready`.
 - Bootstrap the first Super Admin and enroll MFA.
 - Verify live health/readiness, CORS, cookies, CSRF, login/logout, session expiry and role permissions through the Vercel proxy.
 - Verify contact submission and inbox triage; configure SMTP only if notifications are required.
