@@ -240,6 +240,30 @@ test("Style editor stays centred in the viewport when opened from footer control
   await expect(panel).toBeHidden();
 });
 
+test("Style studio exposes and activates all seven cinematic reveal presets", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Choose website style" }).click();
+  const panel = page.getByRole("dialog", { name: "Website appearance settings" });
+  await expect(panel).toBeVisible();
+  const presets = [
+    ["Logo cutout reveal", "logo-cutout"],
+    ["Letter grid reveal", "letter-grid"],
+    ["Portfolio zoom reveal", "portfolio-zoom"],
+    ["Counter preloader", "counter-preloader"],
+    ["Rapid image reveal", "rapid-image"],
+    ["Cinematic curtain reveal", "curtain-reveal"],
+    ["Cinematic video reveal", "cinematic-video"],
+  ] as const;
+  for (const [label, value] of presets) {
+    const option = panel.getByRole("button", { name: label });
+    await expect(option).toBeVisible();
+    await option.click();
+    await expect(page.locator("html")).toHaveAttribute("data-motion", value);
+  }
+  await expect(page.locator("#main-content")).toHaveClass(/motion-cinematic-video/);
+  await page.keyboard.press("Escape");
+});
 test("glassmorphism is visibly enabled on navigation and content cards", async ({ page }) => {
   await page.goto("/");
   const nav = await page.locator(".nav").first().evaluate((element) => {
