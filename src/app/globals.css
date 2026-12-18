@@ -2212,9 +2212,9 @@ html, body {
 }
 
 
-/* Keep orbital venture controls interactive above the WebGL canvas on touch screens. */
-.hero-3d-scene { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.hero-3d-scene canvas { pointer-events: none; }
+/* Keep the 3D scene interactive on desktop and tablet; compact touch layouts opt out below. */
+.hero-3d-scene { position: absolute; inset: 0; z-index: 2; pointer-events: auto; }
+.hero-3d-scene canvas { pointer-events: auto; touch-action: pan-y; }
 .orbital-universe-ui {
   position: absolute;
   z-index: 12;
