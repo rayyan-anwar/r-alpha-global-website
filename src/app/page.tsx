@@ -24,7 +24,9 @@ const destinations = [
 export default function Home() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
+  useEffect(() => setHydrated(true), []);
   useEffect(() => setMenuOpen(false), [pathname]);
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function Home() {
         </nav>
         <div className="nav-actions">
           <Link className="nav-cta" href="/contact">Connect <ArrowUpRight size={14} /></Link>
-          <button className="menubtn home-menu-button" type="button" aria-label={menuOpen ? "Close site menu" : "Open site menu"} aria-expanded={menuOpen} aria-controls="home-site-menu" onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
+          <button className="menubtn home-menu-button" type="button" aria-label={menuOpen ? "Close site menu" : "Open site menu"} aria-expanded={menuOpen} aria-controls="home-site-menu" data-hydrated={hydrated ? "true" : "false"} onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         </div>
         <nav id="home-site-menu" className={menuOpen ? "home-site-menu expanded" : "home-site-menu"} aria-label="All R-Alpha pages">
           {destinations.map((item) => <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.title}</Link>)}
