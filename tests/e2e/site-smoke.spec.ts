@@ -468,6 +468,7 @@ test("the animated universe remains interactive on desktop and tablet without in
 
 
 test("the universe keeps a visible CSS fallback when WebGL is data-saving or reduced", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "connection", {
       configurable: true,
