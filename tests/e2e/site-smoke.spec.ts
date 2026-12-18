@@ -372,7 +372,10 @@ test("public site routes remain responsive and interactive controls stay accessi
     "/technology-radar", "/terms", "/updates", "/ventures", "/ventures/aivora",
     "/ventures/fortis", "/ventures/cace", "/ventures/botforge", "/ventures/fortisni",
     "/ventures/cooksy", "/ventures/vayro", "/ventures/r-trade",
-    "/ventures/r-alpha-ayurveda", "/admin", "/admin/login"
+    "/ventures/r-alpha-ayurveda", "/ventures/aivora/overview", "/ventures/aivora/capabilities",
+    "/ventures/aivora/roadmap", "/pages", "/admin", "/admin/login", "/admin/audit-logs",
+    "/admin/builder", "/admin/contact-inquiries", "/admin/content", "/admin/media",
+    "/admin/pages", "/admin/security", "/admin/users", "/admin/ventures"
   ];
   const widths = [320, 768, 1024, 1440];
   const internalLinks = new Set<string>();
