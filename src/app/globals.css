@@ -2621,7 +2621,7 @@ html, body {
     left: auto !important;
     width: 116vw !important;
     height: 56% !important;
-    opacity: .34 !important;
+    opacity: .4 !important;
     pointer-events: none !important;
     z-index: 1;
   }
