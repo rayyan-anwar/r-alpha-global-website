@@ -433,3 +433,15 @@ test("public site routes remain responsive and interactive controls stay accessi
     expect(response.status(), "internal link " + href).toBeLessThan(400);
   }
 });
+
+
+test("the animated universe remains interactive on desktop and tablet without intercepting phone taps", async ({ page }) => {
+  for (const width of [1440, 1280, 1024, 900, 834, 820, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const scene = page.locator(".home-hero > .hero-3d-scene");
+    await expect(scene).toBeVisible();
+    const pointerEvents = await scene.evaluate((element) => getComputedStyle(element).pointerEvents);
+    expect(pointerEvents, "universe pointer behavior at " + width + "px").toBe(width <= 820 ? "none" : "auto");
+  }
+});
