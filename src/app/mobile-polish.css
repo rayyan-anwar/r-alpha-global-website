@@ -791,6 +791,7 @@
 
 /* iPad portrait and compact tablet: park the venture picker opposite the right-side utility dock. */
 @media (min-width: 681px) and (max-width: 820px) {
+  .home-hero .hero-3d-scene { contain: none !important; }
   .home-hero .orbital-universe-ui {
     position: fixed !important;
     top: auto !important;
