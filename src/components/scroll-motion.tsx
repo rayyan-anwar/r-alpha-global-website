@@ -19,6 +19,8 @@ const modes: MotionMode[] = [
   "tilt", "spotlight", "image-reveal", "ripple", "split-text", "typewriter",
   "glitch", "counter", "preloader", "curtain", "svg-draw", "glass",
   "neumorphism", "clay", "blobs", "aurora", "accordion", "lightbox", "micro",
+  "logo-cutout", "letter-grid", "portfolio-zoom", "counter-preloader",
+  "rapid-image", "curtain-reveal", "cinematic-video",
 ];
 
 const revealSelector = [
