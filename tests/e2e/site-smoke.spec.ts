@@ -358,3 +358,57 @@ test("homepage mobile hero keeps the universe visual below the headline layer", 
     expect(styles.bottom).not.toBe("auto");
   }
 });
+
+
+test("public site routes remain responsive and interactive controls stay accessible", async ({ page, request }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-desktop", "Run the full route matrix once; mobile and cross-browser smoke suites cover the shared components.");
+  test.setTimeout(240_000);
+  const routes = [
+    "/", "/about", "/accessibility", "/business", "/careers", "/contact", "/cookies",
+    "/device-health", "/ecosystem", "/faq", "/innovation-labs", "/intelligence",
+    "/investors", "/media", "/news", "/opportunities", "/partnerships", "/privacy",
+    "/projects", "/pulse", "/research", "/search", "/security", "/sitemap",
+    "/software", "/solutions", "/support", "/technology", "/technology-news",
+    "/technology-radar", "/terms", "/updates", "/ventures", "/ventures/aivora",
+    "/ventures/fortis", "/ventures/cace", "/ventures/botforge", "/ventures/fortisni",
+    "/ventures/cooksy", "/ventures/vayro", "/ventures/r-trade",
+    "/ventures/r-alpha-ayurveda", "/admin", "/admin/login"
+  ];
+  const widths = [320, 768, 1024, 1440];
+  const internalLinks = new Set<string>();
+  const unnamedControls: string[] = [];
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of routes) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("body"), path + " at " + width + "px").toBeVisible();
+      const auditResult = await page.evaluate(() => {
+        const viewport = document.documentElement.clientWidth;
+        const content = document.documentElement.scrollWidth;
+        const unnamed = [...document.querySelectorAll("button")].filter((button) => {
+          const label = button.getAttribute("aria-label") || button.getAttribute("title") || button.innerText || "";
+          return !label.trim();
+        }).map((button) => location.pathname + " button." + button.className);
+        const links = [...document.querySelectorAll("a[href]")].map((anchor) => (anchor as HTMLAnchorElement).getAttribute("href") || "");
+        return { viewport, content, unnamed, links };
+      });
+      expect(auditResult.content, path + " horizontal overflow at " + width + "px")
+        .toBeLessThanOrEqual(auditResult.viewport + 1);
+      if (width === 320) {
+        unnamedControls.push(...auditResult.unnamed);
+        for (const href of auditResult.links) {
+          if (href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/api/") && !href.startsWith("/#")) {
+            internalLinks.add(href.split("#")[0]);
+          }
+        }
+      }
+    }
+  }
+
+  expect(unnamedControls, "buttons without an accessible name").toEqual([]);
+  for (const href of internalLinks) {
+    const response = await request.get(href);
+    expect(response.status(), "internal link " + href).toBeLessThan(400);
+  }
+});
