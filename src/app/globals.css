@@ -2551,6 +2551,9 @@ html, body {
     background: rgba(3, 8, 16, .28);
   }
 
+}
+
+@media (max-width: 820px) {
   .home-page > .hero.home-hero {
     min-height: 760px;
     min-height: max(740px, 86svh);
