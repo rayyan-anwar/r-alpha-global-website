@@ -120,7 +120,8 @@ export default function ThreeDExperience() {
       const starGeometry = new THREE.BufferGeometry();
       starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
       starGeometry.setAttribute("aSize", new THREE.BufferAttribute(starSizes, 1));
-      const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xc8d9f4, size: .035, transparent: true, opacity: .72, sizeAttenuation: true }));
+      const starsMaterial = new THREE.PointsMaterial({ color: 0xd7e6ff, size: .038, transparent: true, opacity: .72, sizeAttenuation: true, depthWrite: false });
+      const stars = new THREE.Points(starGeometry, starsMaterial);
       universeLayer.add(stars);
 
       // A layered spiral galaxy: dense core, four dust-rich arms and a faint outer halo.
@@ -298,6 +299,11 @@ export default function ThreeDExperience() {
           new THREE.MeshStandardMaterial({ color: planetSpec.colour, roughness: .86, metalness: .04, emissive: planetSpec.colour, emissiveIntensity: .08 })
         );
         planetGroup.add(planet);
+        const atmosphereGlow = new THREE.Mesh(
+          new THREE.SphereGeometry(planetSpec.radius * 1.12, 24, 18),
+          new THREE.MeshBasicMaterial({ color: index === 1 ? 0xd99c7f : 0x91baff, transparent: true, opacity: .075, side: THREE.BackSide, depthWrite: false })
+        );
+        planetGroup.add(atmosphereGlow);
         if (index === 2) {
           const planetaryRing = new THREE.Mesh(
             new THREE.TorusGeometry(planetSpec.radius * 1.48, .012, 5, 64),
@@ -762,6 +768,8 @@ export default function ThreeDExperience() {
           cometNucleus.rotation.set(t * .18, t * .24, t * .11);
           cometParticles.rotation.z = Math.sin(t * .3) * .035;
           galaxy.rotation.z = t * .012;
+          starsMaterial.opacity = .64 + (Math.sin(t * .72) + 1) * .055;
+          asteroids.rotation.z = t * .018;
           nebulae.forEach((cloud, index) => { cloud.rotation.z = Math.sin(t * .035 + index) * .025; });
           distantPlanets.forEach((planet, index) => { planet.rotation.y = t * (.025 + index * .009); });
           meteors.forEach((meteor, index) => {
