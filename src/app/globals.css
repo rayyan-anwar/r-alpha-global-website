@@ -2553,6 +2553,17 @@ html, body {
 
 }
 
+/* Tablet composition: reserve a clean text column and keep the animated universe visible on the right. */
+@media (min-width: 821px) and (max-width: 1100px) {
+  .home-page > .hero.home-hero > .hero-copy { max-width: 48vw; }
+  .home-page > .hero.home-hero > .hero-3d-scene {
+    inset: 3% -18% auto auto !important;
+    width: 60vw !important;
+    height: 94% !important;
+    opacity: .72 !important;
+  }
+}
+
 @media (max-width: 820px) {
   .home-page > .hero.home-hero {
     min-height: 760px;
