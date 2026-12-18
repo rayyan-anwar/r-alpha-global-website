@@ -112,8 +112,17 @@
     opacity: .2;
     pointer-events: none;
   }
+  /* Keep the WebGL canvas decorative on touch devices while preserving its real HTML controls. */
   .home-hero .hero-3d-scene {
-    pointer-events: auto;
+    pointer-events: none !important;
+    contain: none;
+  }
+  .home-hero .hero-3d-scene canvas {
+    pointer-events: none !important;
+  }
+  .home-hero .orbital-universe-ui,
+  .home-hero .orbital-info-panel {
+    pointer-events: auto !important;
   }
   .theme-picker {
     left: auto !important;
@@ -354,7 +363,7 @@
 @media (max-width: 760px) {
   .theme-picker {
     position: fixed !important;
-    inset: auto auto max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+    inset: auto auto calc(68px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
     display: flex !important;
     width: max-content !important;
     max-width: calc(100vw - 24px) !important;
@@ -363,7 +372,7 @@
   }
   .theme-picker-panel {
     position: fixed !important;
-    inset: auto auto calc(72px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+    inset: auto auto calc(124px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
     width: min(360px, calc(100vw - 24px)) !important;
     max-height: min(72dvh, 620px) !important;
   }
@@ -726,6 +735,160 @@
   .home-page > .nav .brand small { font-size: 6px; letter-spacing: 1.2px; }
   .home-page > .nav > .nav-actions > .nav-cta { padding-inline: 8px !important; }
 }
+
+
+/* Phone-safe orbital controls: keep the venture picker inside the viewport,
+   above the bottom utility dock, while the WebGL canvas remains decorative. */
+@media (max-width: 680px) {
+  .home-hero .orbital-universe-ui {
+    position: absolute !important;
+    top: auto !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    left: auto !important;
+    width: min(170px, calc(100vw - 150px)) !important;
+    max-width: min(170px, calc(100vw - 150px)) !important;
+    align-items: stretch !important;
+    z-index: 13000 !important;
+    pointer-events: auto !important;
+  }
+  .home-hero .orbital-universe-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  /* The persistent global dock already owns Universe On/Off on phones. */
+  .home-hero .orbital-universe-toggle { display: none !important; }
+  .home-hero .orbital-explore-button {
+    width: 100% !important;
+    min-height: 42px;
+    white-space: normal;
+  }
+  .home-hero .orbital-venture-list {
+    position: absolute !important;
+    top: auto !important;
+    right: 0 !important;
+    bottom: calc(100% + 8px) !important;
+    width: min(296px, calc(100vw - 24px)) !important;
+    max-height: min(38vh, 280px) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    overflow-y: auto !important;
+  }
+  .home-hero .orbital-info-panel {
+    position: absolute !important;
+    top: auto !important;
+    right: 12px !important;
+    bottom: 70px !important;
+    width: min(300px, calc(100vw - 24px)) !important;
+    max-height: min(38vh, 280px) !important;
+    overflow-y: auto !important;
+    transform: none !important;
+    z-index: 13010 !important;
+    pointer-events: auto !important;
+  }
+}
+
+
+/* iPad portrait and compact tablet: park the venture picker opposite the right-side utility dock. */
+@media (min-width: 681px) and (max-width: 820px) {
+  .home-hero .hero-3d-scene { contain: none !important; }
+  .home-hero .orbital-universe-ui {
+    position: absolute !important;
+    top: auto !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: 12px !important;
+    width: 170px !important;
+    max-width: 170px !important;
+    align-items: stretch !important;
+    z-index: 13000 !important;
+    pointer-events: auto !important;
+  }
+  .home-hero .orbital-universe-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  .home-hero .orbital-universe-toggle { display: none !important; }
+  .home-hero .orbital-explore-button { width: 100% !important; min-height: 42px; }
+  .home-hero .orbital-venture-list {
+    position: absolute !important;
+    top: auto !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: calc(100% + 8px) !important;
+    width: min(300px, calc(100vw - 24px)) !important;
+    max-height: min(38vh, 300px) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    overflow-y: auto !important;
+  }
+  .home-hero .orbital-info-panel {
+    position: absolute !important;
+    top: auto !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: 70px !important;
+    width: min(300px, calc(100vw - 24px)) !important;
+    max-height: min(38vh, 300px) !important;
+    overflow-y: auto !important;
+    transform: none !important;
+    z-index: 13010 !important;
+    pointer-events: auto !important;
+  }
+}
+
+
+/* Open orbital panels must sit above the hero copy while the dimmed canvas stays unobtrusive. */
+@media (max-width: 820px) {
+  .home-page > .hero.home-hero > .hero-3d-scene:has(.orbital-venture-list),
+  .home-page > .hero.home-hero > .hero-3d-scene:has(.orbital-info-panel) {
+    z-index: 4 !important;
+  }
+  .home-page > .hero.home-hero > .hero-3d-scene:has(.orbital-venture-list) canvas,
+  .home-page > .hero.home-hero > .hero-3d-scene:has(.orbital-info-panel) canvas {
+    opacity: .14 !important;
+  }
+}
+
+
+/* Venture status filters wrap into real touch targets instead of spilling beyond narrow screens. */
+@media (max-width: 820px) {
+  .ventures-index-page .venture-directory-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+  }
+  .ventures-index-page .venture-directory-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    overflow: visible;
+  }
+  .ventures-index-page .venture-directory-filters button {
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    white-space: normal;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  .ventures-index-page .venture-directory-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .ventures-index-page .venture-directory-filters button {
+    min-width: 0;
+    justify-content: space-between;
+    white-space: normal;
+  }
+}
+
 
 
 /* R-Alpha responsive header contract. Keep desktop and compact layouts
