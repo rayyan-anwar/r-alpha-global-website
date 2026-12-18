@@ -507,3 +507,30 @@ test("the universe keeps a visible CSS fallback when WebGL is data-saving or red
   await expect(scene).toHaveAttribute("data-universe", "true");
   await expect.poll(() => scene.evaluate((element) => getComputedStyle(element, "::before").opacity)).toBe("1");
 });
+
+
+test("R-Alpha Pulse mood and category controls expose accessible selection groups", async ({ page }) => {
+  await page.goto("/pulse");
+  const moods = page.getByRole("group", { name: "Choose a mood" });
+  const categories = page.getByRole("group", { name: "Filter news by category" });
+  await expect(moods).toBeVisible();
+  await expect(moods.getByRole("button")).toHaveCount(6);
+  await expect(categories).toBeVisible();
+  await expect(categories.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
+  await categories.getByRole("button", { name: /Science & Research/ }).click();
+  await expect(categories.getByRole("button", { name: /Science & Research/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("R-Alpha Pulse API returns plain publisher summaries without navigation chrome", async ({ request }) => {
+  const response = await request.get("/api/pulse");
+  expect(response.ok()).toBeTruthy();
+  const payload = await response.json();
+  expect(Array.isArray(payload.stories)).toBeTruthy();
+  for (const story of payload.stories) {
+    expect(story.title).toBeTruthy();
+    expect(story.source).toBeTruthy();
+    expect([ "http:", "https:" ]).toContain(new URL(story.url).protocol);
+    expect(story.summary ?? "").not.toMatch(/<\\s*\\/?\\s*[a-z][^>]*>/i);
+    expect(story.summary ?? "").not.toMatch(/Today[’']s APOD Archive|Submissions Index|APOD Science APOD/i);
+  }
+});
