@@ -1455,3 +1455,74 @@
   }
   .pulse-orbit-core { transform: none; }
 }
+
+
+/* R-Alpha Pulse: visible orbital motion, depth and accessible motion fallback. */
+.pulse-orbit-art {
+  overflow: visible;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(108,157,226,.13) 0%, rgba(38,67,111,.08) 28%, transparent 68%),
+    radial-gradient(circle, color-mix(in srgb, var(--theme-accent, #c8a96a) 10%, transparent) 0%, transparent 70%);
+  filter: drop-shadow(0 18px 42px rgba(12,27,51,.22));
+  transition: filter .45s ease, transform .45s ease;
+}
+.pulse-orbit-art::before,
+.pulse-orbit-art::after {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border: 1px solid rgba(139,183,245,.17);
+  border-radius: 50%;
+  transform: rotate(-32deg) scaleY(.42);
+  pointer-events: none;
+  animation: pulse-deep-orbit 34s linear infinite;
+}
+.pulse-orbit-art::after {
+  inset: 24%;
+  border-color: rgba(207,173,111,.22);
+  transform: rotate(58deg) scaleY(.56);
+  animation-duration: 22s;
+  animation-direction: reverse;
+}
+.pulse-orbit-art[data-visible="true"] { filter: drop-shadow(0 22px 55px rgba(26,63,111,.34)); }
+.pulse-orbit-art[data-visible="true"] .pulse-orbit { animation-duration: 13s; }
+.pulse-orbit-art[data-visible="true"] .pulse-orbit-b { animation-duration: 17s; }
+.pulse-orbit-core {
+  background:
+    radial-gradient(circle at 34% 27%, rgba(235,245,255,.28), transparent 23%),
+    radial-gradient(circle at 50% 50%, rgba(106,159,231,.18), transparent 68%),
+    color-mix(in srgb, var(--theme-panel, #101827) 82%, transparent);
+  box-shadow: 0 0 42px rgba(81,132,201,.24), 0 0 90px rgba(81,132,201,.12), inset 0 0 34px rgba(125,181,255,.14);
+  text-shadow: 0 0 18px rgba(145,190,255,.5);
+}
+.pulse-live-dot { animation: pulse-live-beat 1.6s ease-in-out infinite; }
+@keyframes pulse-deep-orbit { from { rotate: 0deg; } to { rotate: 360deg; } }
+@keyframes pulse-accessible-breathe { 0%,100% { opacity: .82; filter: brightness(.96); } 50% { opacity: 1; filter: brightness(1.12); } }
+@media (prefers-reduced-motion: reduce) {
+  .pulse-orbit-art::before, .pulse-orbit-art::after,
+  .pulse-orbit, .pulse-orbit-b, .pulse-orbit-core::before, .pulse-orbit-core::after { animation: none !important; }
+  .pulse-orbit-core { animation: pulse-accessible-breathe 5s ease-in-out infinite !important; transform: none; }
+  .pulse-live-dot { animation: pulse-accessible-breathe 3s ease-in-out infinite !important; }
+}
+
+/* The homepage menu must override the base nav's hidden state on every viewport. */
+.home-page > .nav > .home-site-menu.expanded {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+.home-page > .nav > .nav-actions > .home-menu-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+  min-width: 42px;
+  min-height: 42px;
+  position: relative;
+  z-index: 75;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.home-page > .nav > .home-menu-backdrop { display: block; position: fixed; inset: 0; z-index: 55; border: 0; background: rgba(3,8,16,.38); }
+.home-page > .nav > .home-site-menu { z-index: 80; }
