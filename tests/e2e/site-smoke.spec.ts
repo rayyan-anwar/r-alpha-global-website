@@ -487,4 +487,14 @@ test("the universe keeps a visible CSS fallback when WebGL is data-saving or red
   expect(fallback.orbitContent).not.toBe("none");
   expect(fallback.orbitWidth).toBeGreaterThan(0);
   expect(fallback.orbitAnimation).toBe("none");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const universeToggle = page.locator(".global-universe-toggle");
+  await expect(universeToggle).toBeVisible();
+  await universeToggle.click();
+  await expect(scene).toHaveAttribute("data-universe", "false");
+  await expect.poll(() => scene.evaluate((element) => getComputedStyle(element, "::before").opacity)).toBe("0");
+  await universeToggle.click();
+  await expect(scene).toHaveAttribute("data-universe", "true");
+  await expect.poll(() => scene.evaluate((element) => getComputedStyle(element, "::before").opacity)).toBe("1");
 });
