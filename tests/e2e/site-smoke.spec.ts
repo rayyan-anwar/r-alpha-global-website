@@ -20,6 +20,7 @@ test("the orbital universe exposes all nine ventures through accessible controls
   await expect(aivora).toBeVisible();
   // WebKit can report the newly opened scrollable directory as continuously moving.
   await aivora.click({ force: true });
+  await expect(page.getByRole("dialog", { name: "AIVORA venture details" })).toBeAttached();
   const details = page.getByRole("dialog", { name: "AIVORA venture details" });
   await expect(details).toBeVisible();
   await expect(details.getByRole("link", { name: /Open venture profile/ })).toHaveAttribute("href", "/ventures/aivora");
@@ -290,5 +291,168 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await expect(panel).toBeVisible();
     await panel.getByRole("button", { name: "Done" }).click({ force: true });
     await expect(panel).toBeHidden();
+  }
+});
+
+
+test("homepage responsive preview keeps navigation, hero copy and controls within the viewport", async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const width of [320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await expect(page.locator(".home-hero h1")).toContainText("Engineering");
+    await expect(page.locator(".home-hero .hero-links .primary")).toBeVisible();
+
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, "homepage horizontal overflow at " + width + "px")
+      .toBeLessThanOrEqual(dimensions.viewport + 1);
+
+    if (width <= 1100) {
+      const trigger = page.locator(".home-menu-button");
+      await expect(trigger, "mobile menu trigger at " + width + "px").toBeVisible();
+      await expect(page.locator(".home-main-nav")).toBeHidden();
+      await trigger.click({ force: true });
+      const menu = page.locator("#home-site-menu");
+      await expect(menu).toBeVisible();
+      const bounds = await menu.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return { x: rect.x, right: rect.right, width: rect.width };
+      });
+      expect(bounds.width).toBeGreaterThan(0);
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.right).toBeLessThanOrEqual(width + 1);
+      await expect(menu.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeHidden();
+    } else {
+      await expect(page.locator(".home-main-nav")).toBeVisible();
+      await expect(page.locator(".home-menu-button")).toBeVisible();
+    }
+
+    const heroCopy = await page.locator(".home-hero .hero-copy").evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return { x: rect.x, right: rect.right, width: rect.width };
+    });
+    expect(heroCopy.width).toBeGreaterThan(0);
+    expect(heroCopy.x).toBeGreaterThanOrEqual(0);
+    expect(heroCopy.right).toBeLessThanOrEqual(width + 1);
+  }
+});
+
+test("homepage mobile hero keeps the universe visual below the headline layer", async ({ page }) => {
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const scene = page.locator(".home-hero > .hero-3d-scene");
+    await expect(scene).toBeVisible();
+    await expect(page.locator(".home-hero .hero-copy")).toBeVisible();
+    const styles = await scene.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { pointerEvents: style.pointerEvents, opacity: Number(style.opacity), bottom: style.bottom };
+    });
+    expect(styles.pointerEvents).toBe("none");
+    expect(styles.opacity).toBeLessThanOrEqual(0.42);
+    expect(styles.bottom).not.toBe("auto");
+  }
+});
+
+
+test("public site routes remain responsive and interactive controls stay accessible", async ({ page, request }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-desktop", "Run the full route matrix once; mobile and cross-browser smoke suites cover the shared components.");
+  test.setTimeout(240_000);
+  const routes = [
+    "/", "/about", "/accessibility", "/business", "/careers", "/contact", "/cookies",
+    "/device-health", "/ecosystem", "/faq", "/innovation-labs", "/intelligence",
+    "/investors", "/media", "/news", "/opportunities", "/partnerships", "/privacy",
+    "/projects", "/pulse", "/research", "/search", "/security", "/sitemap",
+    "/software", "/solutions", "/support", "/technology", "/technology-news",
+    "/technology-radar", "/terms", "/updates", "/ventures", "/ventures/aivora",
+    "/ventures/fortis", "/ventures/cace", "/ventures/botforge", "/ventures/fortisni",
+    "/ventures/cooksy", "/ventures/vayro", "/ventures/r-trade",
+    "/ventures/r-alpha-ayurveda", "/ventures/aivora/overview", "/ventures/aivora/capabilities",
+    "/ventures/aivora/roadmap", "/pages", "/admin", "/admin/login"
+  ];
+  const widths = [320, 768, 834, 1024, 1440];
+  const internalLinks = new Set<string>();
+  const unnamedControls: string[] = [];
+  const outsideControls: string[] = [];
+  const invalidAnchors: string[] = [];
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of routes) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("body"), path + " at " + width + "px").toBeVisible();
+      let auditResult;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          auditResult = await page.evaluate(() => {
+            const viewport = document.documentElement.clientWidth;
+            const content = document.documentElement.scrollWidth;
+            const unnamed = [...document.querySelectorAll("button")].filter((button) => {
+              const label = button.getAttribute("aria-label") || button.getAttribute("title") || button.innerText || "";
+              return !label.trim();
+            }).map((button) => location.pathname + " button." + button.className);
+            const outside = [...document.querySelectorAll("button, [role=button], a.primary, a.nav-cta")].filter((node) => {
+              const style = getComputedStyle(node);
+              if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+              const rect = node.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 && (rect.left < -1 || rect.right > viewport + 1);
+            }).map((node) => location.pathname + " " + node.tagName.toLowerCase() + "." + (node as HTMLElement).className);
+            const anchors = [...document.querySelectorAll("a")];
+            const invalidLinks = anchors.filter((anchor) => {
+              const href = anchor.getAttribute("href");
+              return !href || !href.trim() || href.trim() === "#";
+            }).map((anchor) => location.pathname + " link." + anchor.className);
+            const links = anchors.map((anchor) => (anchor as HTMLAnchorElement).getAttribute("href") || "");
+            return { viewport, content, unnamed, outside, invalidLinks, links };
+          });
+          break;
+        } catch (error) {
+          if (attempt === 2) throw new Error("Responsive audit failed at " + path + " / " + width + "px: " + String(error));
+          await page.waitForLoadState("domcontentloaded").catch(() => undefined);
+          await page.waitForTimeout(150);
+        }
+      }
+      if (!auditResult) throw new Error("Responsive audit did not return results at " + path + " / " + width + "px");
+      expect(auditResult.content, path + " horizontal overflow at " + width + "px")
+        .toBeLessThanOrEqual(auditResult.viewport + 1);
+      expect(auditResult.outside, path + " visible controls outside viewport at " + width + "px").toEqual([]);
+      if (width === 320) {
+        unnamedControls.push(...auditResult.unnamed);
+        outsideControls.push(...auditResult.outside);
+        invalidAnchors.push(...auditResult.invalidLinks);
+        for (const href of auditResult.links) {
+          if (href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/api/") && !href.startsWith("/#")) {
+            internalLinks.add(href.split("#")[0]);
+          }
+        }
+      }
+    }
+  }
+
+  expect(unnamedControls, "buttons without an accessible name").toEqual([]);
+  expect(outsideControls, "visible interactive controls outside the viewport").toEqual([]);
+  expect(invalidAnchors, "links without a working destination").toEqual([]);
+  for (const href of internalLinks) {
+    const response = await request.get(href);
+    expect(response.status(), "internal link " + href).toBeLessThan(400);
+  }
+});
+
+
+test("the animated universe remains interactive on desktop and tablet without intercepting phone taps", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "chromium-mobile", "The desktop browser matrix covers pointer behavior at touch-sized viewports.");
+  test.setTimeout(90_000);
+  for (const width of [1440, 1280, 1024, 900, 834, 820, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const scene = page.locator(".home-hero .hero-3d-scene");
+    await expect(scene).toBeVisible();
+    const pointerEvents = await scene.evaluate((element) => getComputedStyle(element).pointerEvents);
+    expect(pointerEvents, "universe pointer behavior at " + width + "px").toBe(width <= 820 ? "none" : "auto");
   }
 });
