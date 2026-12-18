@@ -824,7 +824,7 @@ export default function ThreeDExperience() {
         {directoryOpen && (
           <nav className="orbital-venture-list" aria-label="Ventures orbiting the R-Alpha globe">
             {venturePlanets.map((venture) => (
-              <button type="button" key={venture.slug} onClick={() => setSelectedVenture(venture)}>{venture.name}</button>
+              <button type="button" key={venture.slug} onClick={() => { setSelectedVenture(venture); setDirectoryOpen(false); }}>{venture.name}</button>
             ))}
           </nav>
         )}
