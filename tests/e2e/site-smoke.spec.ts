@@ -132,6 +132,7 @@ test("the three-bar home menu opens and navigates on mobile", async ({ page }) =
   await page.goto("/");
   const trigger = page.locator(".home-menu-button");
   await expect(trigger).toBeVisible();
+  await expect(trigger).toHaveAttribute("data-hydrated", "true");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -313,10 +314,12 @@ test("homepage responsive preview keeps navigation, hero copy and controls withi
     if (width <= 1100) {
       const trigger = page.locator(".home-menu-button");
       await expect(trigger, "mobile menu trigger at " + width + "px").toBeVisible();
+      await expect(trigger, "hydrated mobile menu trigger at " + width + "px").toHaveAttribute("data-hydrated", "true");
       await expect(page.locator(".home-main-nav")).toBeHidden();
-      await trigger.click({ force: true });
+      await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
       const menu = page.locator("#home-site-menu");
-      await expect(menu).toBeVisible();
+      await expect(menu, "expanded home menu at " + width + "px").toBeVisible();
       const bounds = await menu.evaluate((element) => {
         const rect = element.getBoundingClientRect();
         return { x: rect.x, right: rect.right, width: rect.width };
@@ -455,4 +458,52 @@ test("the animated universe remains interactive on desktop and tablet without in
     const pointerEvents = await scene.evaluate((element) => getComputedStyle(element).pointerEvents);
     expect(pointerEvents, "universe pointer behavior at " + width + "px").toBe(width <= 820 ? "none" : "auto");
   }
+});
+
+
+test("the universe keeps a visible CSS fallback when WebGL is data-saving or reduced", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: { saveData: true },
+    });
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const scene = page.locator(".home-hero .hero-3d-scene");
+  await expect(scene).toHaveAttribute("data-webgl", "lightweight");
+  const fallback = await scene.evaluate((element) => {
+    const globe = getComputedStyle(element, "::before");
+    const orbit = getComputedStyle(element, "::after");
+    return {
+      globeContent: globe.content,
+      globeWidth: Number.parseFloat(globe.width),
+      globeBackground: globe.backgroundImage,
+      orbitContent: orbit.content,
+      orbitWidth: Number.parseFloat(orbit.width),
+      orbitAnimation: orbit.animationName,
+    };
+  });
+  expect(fallback.globeContent).not.toBe("none");
+  expect(fallback.globeWidth).toBeGreaterThan(0);
+  expect(fallback.globeBackground).not.toBe("none");
+  expect(fallback.orbitContent).not.toBe("none");
+  expect(fallback.orbitWidth).toBeGreaterThan(0);
+  expect(fallback.orbitAnimation).toBe("none");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const universeToggle = page.locator(".global-universe-toggle");
+  const themePicker = page.locator(".theme-picker");
+  await expect(universeToggle).toBeVisible();
+  const themeBounds = await themePicker.boundingBox();
+  const universeBounds = await universeToggle.boundingBox();
+  expect(themeBounds).not.toBeNull();
+  expect(universeBounds).not.toBeNull();
+  expect(themeBounds!.y + themeBounds!.height).toBeLessThan(universeBounds!.y);
+  await universeToggle.click();
+  await expect(scene).toHaveAttribute("data-universe", "false");
+  await expect.poll(() => scene.evaluate((element) => getComputedStyle(element, "::before").opacity)).toBe("0");
+  await universeToggle.click();
+  await expect(scene).toHaveAttribute("data-universe", "true");
+  await expect.poll(() => scene.evaluate((element) => getComputedStyle(element, "::before").opacity)).toBe("1");
 });
