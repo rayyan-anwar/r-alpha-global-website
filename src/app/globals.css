@@ -2467,7 +2467,7 @@ html, body {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .home-page > .nav {
     height: 68px;
     min-height: 68px;
