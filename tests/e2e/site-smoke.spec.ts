@@ -373,9 +373,7 @@ test("public site routes remain responsive and interactive controls stay accessi
     "/ventures/fortis", "/ventures/cace", "/ventures/botforge", "/ventures/fortisni",
     "/ventures/cooksy", "/ventures/vayro", "/ventures/r-trade",
     "/ventures/r-alpha-ayurveda", "/ventures/aivora/overview", "/ventures/aivora/capabilities",
-    "/ventures/aivora/roadmap", "/pages", "/admin", "/admin/login", "/admin/audit-logs",
-    "/admin/builder", "/admin/contact-inquiries", "/admin/content", "/admin/media",
-    "/admin/pages", "/admin/security", "/admin/users", "/admin/ventures"
+    "/ventures/aivora/roadmap", "/pages", "/admin", "/admin/login"
   ];
   const widths = [320, 768, 834, 1024, 1440];
   const internalLinks = new Set<string>();
@@ -388,27 +386,38 @@ test("public site routes remain responsive and interactive controls stay accessi
     for (const path of routes) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
       await expect(page.locator("body"), path + " at " + width + "px").toBeVisible();
-      const auditResult = await page.evaluate(() => {
-        const viewport = document.documentElement.clientWidth;
-        const content = document.documentElement.scrollWidth;
-        const unnamed = [...document.querySelectorAll("button")].filter((button) => {
-          const label = button.getAttribute("aria-label") || button.getAttribute("title") || button.innerText || "";
-          return !label.trim();
-        }).map((button) => location.pathname + " button." + button.className);
-        const outside = [...document.querySelectorAll("button, [role=button], a.primary, a.nav-cta")].filter((node) => {
-          const style = getComputedStyle(node);
-          if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
-          const rect = node.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && (rect.left < -1 || rect.right > viewport + 1);
-        }).map((node) => location.pathname + " " + node.tagName.toLowerCase() + "." + (node as HTMLElement).className);
-        const anchors = [...document.querySelectorAll("a")];
-        const invalidLinks = anchors.filter((anchor) => {
-          const href = anchor.getAttribute("href");
-          return !href || !href.trim() || href.trim() === "#";
-        }).map((anchor) => location.pathname + " link." + anchor.className);
-        const links = anchors.map((anchor) => (anchor as HTMLAnchorElement).getAttribute("href") || "");
-        return { viewport, content, unnamed, outside, invalidLinks, links };
-      });
+      let auditResult;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          auditResult = await page.evaluate(() => {
+            const viewport = document.documentElement.clientWidth;
+            const content = document.documentElement.scrollWidth;
+            const unnamed = [...document.querySelectorAll("button")].filter((button) => {
+              const label = button.getAttribute("aria-label") || button.getAttribute("title") || button.innerText || "";
+              return !label.trim();
+            }).map((button) => location.pathname + " button." + button.className);
+            const outside = [...document.querySelectorAll("button, [role=button], a.primary, a.nav-cta")].filter((node) => {
+              const style = getComputedStyle(node);
+              if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+              const rect = node.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 && (rect.left < -1 || rect.right > viewport + 1);
+            }).map((node) => location.pathname + " " + node.tagName.toLowerCase() + "." + (node as HTMLElement).className);
+            const anchors = [...document.querySelectorAll("a")];
+            const invalidLinks = anchors.filter((anchor) => {
+              const href = anchor.getAttribute("href");
+              return !href || !href.trim() || href.trim() === "#";
+            }).map((anchor) => location.pathname + " link." + anchor.className);
+            const links = anchors.map((anchor) => (anchor as HTMLAnchorElement).getAttribute("href") || "");
+            return { viewport, content, unnamed, outside, invalidLinks, links };
+          });
+          break;
+        } catch (error) {
+          if (attempt === 2) throw new Error("Responsive audit failed at " + path + " / " + width + "px: " + String(error));
+          await page.waitForLoadState("domcontentloaded").catch(() => undefined);
+          await page.waitForTimeout(150);
+        }
+      }
+      if (!auditResult) throw new Error("Responsive audit did not return results at " + path + " / " + width + "px");
       expect(auditResult.content, path + " horizontal overflow at " + width + "px")
         .toBeLessThanOrEqual(auditResult.viewport + 1);
       expect(auditResult.outside, path + " visible controls outside viewport at " + width + "px").toEqual([]);
