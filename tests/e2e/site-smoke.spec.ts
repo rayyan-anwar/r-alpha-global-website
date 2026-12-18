@@ -132,6 +132,7 @@ test("the three-bar home menu opens and navigates on mobile", async ({ page }) =
   await page.goto("/");
   const trigger = page.locator(".home-menu-button");
   await expect(trigger).toBeVisible();
+  await expect(trigger).toHaveAttribute("data-hydrated", "true");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -313,10 +314,12 @@ test("homepage responsive preview keeps navigation, hero copy and controls withi
     if (width <= 1100) {
       const trigger = page.locator(".home-menu-button");
       await expect(trigger, "mobile menu trigger at " + width + "px").toBeVisible();
+      await expect(trigger, "hydrated mobile menu trigger at " + width + "px").toHaveAttribute("data-hydrated", "true");
       await expect(page.locator(".home-main-nav")).toBeHidden();
-      await trigger.click({ force: true });
+      await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
       const menu = page.locator("#home-site-menu");
-      await expect(menu).toBeVisible();
+      await expect(menu, "expanded home menu at " + width + "px").toBeVisible();
       const bounds = await menu.evaluate((element) => {
         const rect = element.getBoundingClientRect();
         return { x: rect.x, right: rect.right, width: rect.width };
