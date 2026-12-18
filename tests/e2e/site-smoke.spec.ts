@@ -310,7 +310,7 @@ test("homepage responsive preview keeps navigation, hero copy and controls withi
     expect(dimensions.content, "homepage horizontal overflow at " + width + "px")
       .toBeLessThanOrEqual(dimensions.viewport + 1);
 
-    if (width <= 900) {
+    if (width <= 1100) {
       const trigger = page.locator(".home-menu-button");
       await expect(trigger, "mobile menu trigger at " + width + "px").toBeVisible();
       await expect(page.locator(".home-main-nav")).toBeHidden();
@@ -328,8 +328,8 @@ test("homepage responsive preview keeps navigation, hero copy and controls withi
       await page.keyboard.press("Escape");
       await expect(menu).toBeHidden();
     } else {
-      await expect(page.locator(".home-menu-button")).toBeHidden();
       await expect(page.locator(".home-main-nav")).toBeVisible();
+      await expect(page.locator(".home-menu-button")).toBeVisible();
     }
 
     const heroCopy = await page.locator(".home-hero .hero-copy").evaluate((element) => {
