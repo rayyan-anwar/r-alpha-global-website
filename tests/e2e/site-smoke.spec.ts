@@ -377,7 +377,7 @@ test("public site routes remain responsive and interactive controls stay accessi
     "/admin/builder", "/admin/contact-inquiries", "/admin/content", "/admin/media",
     "/admin/pages", "/admin/security", "/admin/users", "/admin/ventures"
   ];
-  const widths = [320, 768, 1024, 1440];
+  const widths = [320, 768, 834, 1024, 1440];
   const internalLinks = new Set<string>();
   const unnamedControls: string[] = [];
   const outsideControls: string[] = [];
