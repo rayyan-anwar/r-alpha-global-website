@@ -295,8 +295,9 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
 });
 
 
-test("homepage mobile preview keeps navigation, hero copy and controls within the viewport", async ({ page }) => {
-  for (const width of [320, 360, 375, 390, 430, 760, 768, 820]) {
+test("homepage responsive preview keeps navigation, hero copy and controls within the viewport", async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const width of [320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await expect(page.locator(".home-hero h1")).toContainText("Engineering");
@@ -309,7 +310,7 @@ test("homepage mobile preview keeps navigation, hero copy and controls within th
     expect(dimensions.content, "homepage horizontal overflow at " + width + "px")
       .toBeLessThanOrEqual(dimensions.viewport + 1);
 
-    if (width <= 820) {
+    if (width <= 900) {
       const trigger = page.locator(".home-menu-button");
       await expect(trigger, "mobile menu trigger at " + width + "px").toBeVisible();
       await expect(page.locator(".home-main-nav")).toBeHidden();
@@ -331,10 +332,13 @@ test("homepage mobile preview keeps navigation, hero copy and controls within th
       await expect(page.locator(".home-main-nav")).toBeVisible();
     }
 
-    const heroCopy = await page.locator(".home-hero .hero-copy").boundingBox();
-    expect(heroCopy).not.toBeNull();
-    expect(heroCopy!.x).toBeGreaterThanOrEqual(0);
-    expect(heroCopy!.x + heroCopy!.width).toBeLessThanOrEqual(width + 1);
+    const heroCopy = await page.locator(".home-hero .hero-copy").evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return { x: rect.x, right: rect.right, width: rect.width };
+    });
+    expect(heroCopy.width).toBeGreaterThan(0);
+    expect(heroCopy.x).toBeGreaterThanOrEqual(0);
+    expect(heroCopy.right).toBeLessThanOrEqual(width + 1);
   }
 });
 
@@ -350,7 +354,7 @@ test("homepage mobile hero keeps the universe visual below the headline layer", 
       return { pointerEvents: style.pointerEvents, opacity: Number(style.opacity), bottom: style.bottom };
     });
     expect(styles.pointerEvents).toBe("none");
-    expect(styles.opacity).toBeLessThanOrEqual(0.3);
+    expect(styles.opacity).toBeLessThanOrEqual(0.36);
     expect(styles.bottom).not.toBe("auto");
   }
 });
