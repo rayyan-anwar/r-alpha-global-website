@@ -2562,7 +2562,7 @@ html, body {
   }
   .home-page > .hero.home-hero > .hero-3d-scene {
     inset: 0 0 0 auto !important;
-    width: 52% !important;
+    width: 48% !important;
     height: 100% !important;
     opacity: .96 !important;
     z-index: 1 !important;
@@ -2574,7 +2574,7 @@ html, body {
   .home-page > .hero.home-hero > .hero-copy { max-width: 43vw; }
   .home-page > .hero.home-hero > .hero-3d-scene {
     inset: 3% 0 auto auto !important;
-    width: 55% !important;
+    width: 48% !important;
     height: 94% !important;
     opacity: .72 !important;
     z-index: 1 !important;
