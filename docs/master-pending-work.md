@@ -1,84 +1,80 @@
 # R-Alpha Website — Master Pending Work & Release Gate
 
-**Last reconciled:** 14 December 2026.
+**Last reconciled:** 18 December 2026  
+**Repository:** `rayyan-anwar/r-alpha-global-website`  
+**Production frontend:** https://r-alpha-global-website.vercel.app  
+**API:** https://r-alpha-api.onrender.com
 
-## Current code and hosting state
+## Verified current release
 
-- Repository: `rayyan-anwar/r-alpha-global-website`, branch `main`.
-- Public website: https://r-alpha-global-website.vercel.app
-- Latest production frontend commit: `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`.
-- Vercel deployment: `dpl_7FDbvTm6hG98kkQJHHbvdcoQ2L2N`, state `READY`.
-- PR #42's full CI matrix passed before merge. The post-merge main workflow run `49083834597` passed all six jobs after the 21-theme release.
-- Render API: https://r-alpha-api.onrender.com, service `srv-dca42tjrjlhs738o9lv0`; deployment `dep-dcg0miom7kps73fsf1bg` is LIVE on commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`; auto-deploy remains disabled; provider health-check path is still blank.
-- Neon project: `r-alpha-website`, production branch `br-round-silence-bizw74f0`.
-- Production database migration head: `0012_seed_cace_venture` (verified 14 December 2026).
-- Current source migration head: `0012_seed_cace_venture`. Migrations `0011_editorial_source_url` and `0012_seed_cace_venture` are applied; the CACE venture row and editorial `source_url` column are present.
+- Main branch frontend commit: `c84331ec2b1c8958e08efc30d7f9d0db8314f1d2`.
+- Vercel production deployment `dpl_133Xcpg3wHSAkgrCJ3xEw6Bf5ssq` is `READY` for that commit.
+- GitHub Actions Website CI run `50233939200` (run #1071) passed all six jobs: frontend lint/typecheck/build and route verification, backend tests/migration verification, Chromium desktop/mobile, Firefox desktop and WebKit desktop.
+- The 18 December responsive release comment records a full responsive audit at 320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280 and 1440px, plus public, venture and admin-entry route checks at 320, 768, 834, 1024 and 1440px. Checks include horizontal overflow, off-screen controls, accessible button names, placeholder links and internal-link responses.
+- PR #71 and PR #72 are merged. Do not re-merge them.
+- Render API service `r-alpha-api` (`srv-dca42tjrjlhs738o9lv0`) has auto-deploy disabled and remains live on backend commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`.
+- The source exposes `/health` and database-backed `/ready`; Render's provider health-check path is still blank. Verify the live readiness endpoint before setting the provider path to `/ready`.
+- Production database migration head `0012_seed_cace_venture`, CACE venture row and editorial `source_url` column were independently recorded as verified on 14 December. Do not re-run migrations just to close stale tracking text.
+- The production frontend is live. The CMS/admin and supporting operations are not fully launch-approved.
 
-## Implemented in source and live frontend
+## Implemented and verified in source
 
-- [x] Corporate, technology, research and venture ecosystem pages.
-- [x] Nine public venture profiles: AIVora, FORTIS, CACE, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda.
-- [x] Central 3D globe with nine venture orbits, separate tilted orbital planes and continuous movement.
-- [x] Drag-to-rotate, wheel zoom, hover labels, click-to-open venture detail panel and accessible venture directory.
-- [x] Exact Unicode `♾️` brand mark across homepage, navigation and footer; blocking entry overlay removed.
-- [x] Twenty-one appearance themes, including the premium Nebula palette, font choices, custom RGB/gradient controls, glass treatments and high-contrast default.
-- [x] User-selectable cursor styles, motion presets and interaction effects; reduced-motion and data-saving preferences respected.
-- [x] Viewport-fixed Style/3D controls with activity-based auto-hide and mobile placement checks.
-- [x] Cursor visibility correction and natural scrolling as the default.
-- [x] Device Health dashboard at `/device-health`, with automatic 30-second refresh.
-- [x] Site search, SEO metadata, sitemap and crawler directives.
-- [x] News, Technology News and Intelligence Hub server-side requests now use the configured server-only `API_PROXY_TARGET`.
-- [x] Updates journal is limited to verified changes.
+- Corporate, technology, research, ecosystem, venture, careers, updates and contact routes.
+- Nine venture profiles: AIVora, FORTIS, CACE, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda.
+- Immersive 3D globe with nine venture orbits, drag/zoom, labels, venture detail panel and accessible directory.
+- Twenty-one appearance themes, custom appearance controls, cursor options and optional motion/effects.
+- Natural scrolling default; reduced-motion and data-saving preferences respected.
+- Responsive navigation, hero and utility controls with touch-safe placement and lightweight universe fallback.
+- R-Alpha Pulse mood filters, stories, community game gallery/submission flow and infinity-core animation safeguards.
+- Site search, SEO metadata, sitemap and crawler directives.
+- Device Health dashboard and technical newsroom/intelligence API integration.
+- Private admin/CMS source: page/section editing, revisions, editorial workflows, venture manager, contact inbox, user/role manager, audit logs and media inventory.
+- Production media upload is intentionally fail-closed.
 
-## Implemented in source; production setup/content still pending
+## Remaining release gates
 
-- [x] Private admin login, role-aware workspace, session identity, MFA status and sign-out.
-- [x] Admin pages/sections, ordering/visibility, page revisions and restore.
-- [x] Editorial draft/edit/publish/archive/schedule/revision workflow.
-- [x] Venture manager, contact inbox, user/role manager and audit logs.
-- [x] Media inventory; production uploads fail closed until secure persistent storage and scanning are configured.
-- [x] CACE seed migration applied to the live database; the CACE venture row is present.
-- [ ] First production Super Admin bootstrap and live MFA/authentication acceptance (still blocked on owner-controlled account creation and MFA enrollment).
-- [ ] Actual CMS page and editorial records; production currently has zero of each.
-- [ ] The page-builder preview is content/order preview, not pixel-identical public-template rendering.
-- [ ] Public Ecosystem/Projects cards are still frontend-authored; admin venture edits are not yet guaranteed to update public cards automatically.
-- [ ] User management has role/access changes but no complete invitation/self-service provisioning flow.
+### P0 — Owner/provider operations
 
-## Production database snapshot
+1. Bootstrap the first Super Admin through the protected Render shell using `backend/scripts/bootstrap_admin.py`. This requires the owner's chosen email, name and a unique password; never put credentials in Git or chat.
+2. Enroll TOTP MFA immediately, store recovery codes offline and verify sign-in, sign-out, session expiry/revocation, CSRF and role boundaries.
+3. Review production JWT/MFA encryption secrets, exact allowed origins, secure cookie/SameSite settings and trusted-proxy configuration in Render. Secret values must not be exposed.
+4. Verify live `/health`, `/ready` and the Vercel same-origin API proxy; then set Render's provider health-check path to `/ready`. The connected Render tools do not expose a service-settings update operation.
+5. Submit a controlled contact inquiry and verify persistence and admin inbox triage. SMTP is not configured, so email notifications are unavailable. Add and verify public abuse/rate-limit protection before broad launch.
+6. Configure private persistent object storage, malware scanning/quarantine, retention and access logging before enabling production uploads.
+7. Configure real off-site database backup credentials/destination, execute a dump and upload, validate it, configure alerts, then complete an isolated restore drill. A successful workflow/configuration check alone is not proof of a usable backup.
+8. Verify hourly monitoring and incident alert delivery. Do not close the monitoring issue without fresh production evidence.
 
-Read-only query against the Neon production branch on 14 December 2026:
+### P1 — Content and product completeness
 
-- Seven configured role definitions.
-- Nine venture rows, including CACE (verified by read-only production query on 14 December 2026).
-- Zero user accounts, so no production administrator exists.
-- Zero CMS page records and zero editorial entries.
-- One stored contact inquiry.
-- Zero media assets.
+1. Add reviewed, genuinely sourced editorial records through the authenticated CMS; the last production snapshot recorded zero published editorial entries.
+2. Add the required CMS page records and verify public rendering.
+3. Decide whether public ecosystem/project cards must become database-driven; they are currently authored in the frontend and are not guaranteed to reflect admin venture edits.
+4. Decide whether the admin user module needs invitation/self-service provisioning; current source supports user visibility and role/access changes but not a complete invitation flow.
+5. Improve the private page-builder preview if pixel-identical public-template preview is required; current preview is content and section-order oriented.
+6. Configure SMTP only if email notifications are required.
 
-Do not create default credentials or invent an admin account. The first administrator must be created by the owner through the protected Render shell using `backend/scripts/bootstrap_admin.py`.
+### P1 — Final acceptance
 
-## Owner/provider actions still required
+1. Perform human visual review on real desktop, tablet/iPad and mobile devices. Automated viewport checks do not prove visual quality on physical hardware.
+2. Manually review keyboard-only operation, screen-reader labels/reading order, focus visibility and contrast.
+3. Measure Core Web Vitals and performance on constrained mobile hardware; check WebGL fallback, animation visibility and reduced-motion behavior.
+4. Complete privacy/legal review and an independent security assessment.
+5. Recheck every navigation destination, CTA, menu, form and interactive control against production.
 
-1. [x] **Backend deployment and migrations:** Render deployment `dep-dcg0miom7kps73fsf1bg` reached LIVE on 14 December. Production database head `0012_seed_cace_venture` and the CACE row were independently verified.
-2. Bootstrap the first owner-controlled administrator via Render protected shell. Use a unique email/password, enroll TOTP MFA immediately and store recovery codes offline.
-3. Review production JWT/MFA encryption keys, exact `ALLOWED_ORIGINS`, secure cookie and SameSite settings in Render. Never disclose secret values.
-4. Set Render health-check path to `/ready` after confirming live readiness. The current service setting is blank.
-5. Verify `/health`, `/ready`, the Vercel same-origin API proxy, login/logout, CSRF, MFA, expiry/revocation and role boundaries through an authenticated browser session.
-6. Verify a controlled contact submission is stored and visible in the admin inbox. SMTP is not configured, so email notifications are unavailable.
-7. Keep production media uploads disabled until private persistent object storage, malware scanning/quarantine, retention and access logging are configured.
-8. Configure automated backups, off-site retention, alerts and complete an isolated restore drill. Existing scheduled workflow has not evidenced a successful off-site backup/restore.
-9. Configure uptime/error/security monitoring, trusted-proxy review and incident response. Health-monitor issue #20 remains open.
-10. Complete physical-device visual QA, manual keyboard/screen-reader/contrast checks, Core Web Vitals, privacy/legal review and independent security assessment.
+## Open pull requests
 
-## Features intentionally gated or deferred
+- PR #69 is stale relative to current `main` and reports a non-mergeable state. Its sanitizer/accessibility changes need to be reconciled selectively against current code; do not force-merge the branch.
+- PR #54 is an older global editorial redesign. Review its diff against current `main` and existing responsive fixes before considering any cherry-pick or merge.
+- Open Dependabot PRs must be assessed individually with CI and compatibility checks. Do not bulk-merge dependency updates.
 
-- AI assistant: requires approved R-Alpha knowledge sources, privacy/abuse controls and funded provider/API configuration.
-- Hindi UI: add only with reviewed translations.
-- Live global technology map/data: requires licensed, reliable data sources and refresh cadence.
-- Production media upload: disabled pending storage and scanning controls.
-- SMTP alerts, paid hosting upgrades, paid SaaS and new domains: not configured or authorized.
-- Heavy always-on 3D and blocking entry overlays: not part of the lightweight default experience.
+## Intentionally gated or deferred
+
+- Public AI assistant until approved knowledge sources, privacy/abuse controls and a funded provider/API plan exist.
+- Hindi UI until reviewed translations are ready.
+- Live technology telemetry/maps until reliable licensed data sources and refresh terms are established.
+- Production media uploads until storage and scanning safeguards are operational.
+- Heavy always-on 3D or blocking entry overlays; the website must remain usable without WebGL and optional motion.
 
 ## Release decision
 
-The public frontend is live and the immersive venture-orbit experience is deployed. The CMS and backend are **not fully production-ready** until migrations are applied, the owner administrator is bootstrapped, live authentication/contact workflows are tested, and backups, monitoring, accessibility, legal and security acceptance gates are evidenced.
+The frontend is deployed and automated responsive/browser CI is passing. The overall website/CMS must not be described as fully production-ready until owner-controlled administrator/MFA setup, live security acceptance, contact abuse controls, secure media operations, verified backups and restore, monitoring, manual accessibility/performance review, privacy/legal review and independent security review are complete.
