@@ -889,10 +889,3 @@
   }
 }
 
-
-@media (min-width: 821px) and (max-width: 1100px) {
-  .home-page > .hero.home-hero .orbital-universe-ui,
-  .home-page > .hero.home-hero .orbital-info-panel {
-    right: calc(18% + 18px) !important;
-  }
-}
