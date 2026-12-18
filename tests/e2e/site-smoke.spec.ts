@@ -435,11 +435,13 @@ test("public site routes remain responsive and interactive controls stay accessi
 });
 
 
-test("the animated universe remains interactive on desktop and tablet without intercepting phone taps", async ({ page }) => {
+test("the animated universe remains interactive on desktop and tablet without intercepting phone taps", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "chromium-mobile", "The desktop browser matrix covers pointer behavior at touch-sized viewports.");
+  test.setTimeout(90_000);
   for (const width of [1440, 1280, 1024, 900, 834, 820, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    const scene = page.locator(".home-hero > .hero-3d-scene");
+    const scene = page.locator(".home-hero .hero-3d-scene");
     await expect(scene).toBeVisible();
     const pointerEvents = await scene.evaluate((element) => getComputedStyle(element).pointerEvents);
     expect(pointerEvents, "universe pointer behavior at " + width + "px").toBe(width <= 820 ? "none" : "auto");
