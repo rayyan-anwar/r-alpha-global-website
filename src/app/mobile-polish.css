@@ -112,8 +112,17 @@
     opacity: .2;
     pointer-events: none;
   }
+  /* Keep the WebGL canvas decorative on touch devices while preserving its real HTML controls. */
   .home-hero .hero-3d-scene {
-    pointer-events: auto;
+    pointer-events: none !important;
+    contain: none;
+  }
+  .home-hero .hero-3d-scene canvas {
+    pointer-events: none !important;
+  }
+  .home-hero .orbital-universe-ui,
+  .home-hero .orbital-info-panel {
+    pointer-events: auto !important;
   }
   .theme-picker {
     left: auto !important;
