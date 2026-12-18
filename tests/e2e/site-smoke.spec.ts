@@ -9,24 +9,30 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
   }
 });
 
-test("the orbital universe exposes all nine ventures through accessible controls", async ({ page }) => {
-  await page.goto("/");
-  const explore = page.getByRole("button", { name: "Explore ventures" });
-  await expect(explore).toBeVisible();
-  await explore.click();
-  const list = page.getByRole("navigation", { name: "Ventures orbiting the R-Alpha globe" });
-  await expect(list.getByRole("button")).toHaveCount(9);
-  const aivora = list.getByRole("button", { name: "AIVORA" });
-  await expect(aivora).toBeVisible();
-  // WebKit can report the newly opened scrollable directory as continuously moving.
-  await aivora.click({ force: true });
-  await expect(page.getByRole("dialog", { name: "AIVORA venture details" })).toBeAttached();
-  const details = page.getByRole("dialog", { name: "AIVORA venture details" });
-  await expect(details).toBeVisible();
-  await expect(details.getByRole("link", { name: /Open venture profile/ })).toHaveAttribute("href", "/ventures/aivora");
-  await expect(details.getByRole("button", { name: "Close venture details" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(details).toBeHidden();
+test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }) => {
+  for (const width of [1280, 1440, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const hero = page.locator(".home-page > .home-hero");
+    const scene = hero.locator(":scope > .hero-3d-scene");
+    const copy = hero.locator(":scope > .hero-copy");
+    await expect(scene).toBeVisible();
+    await expect(copy).toBeVisible();
+    await expect(scene.locator(".orbital-universe-ui")).toHaveCount(0);
+    await expect(scene.getByRole("button", { name: /Universe:|Explore ventures/ })).toHaveCount(0);
+    const layout = await page.evaluate(() => {
+      const hero = document.querySelector(".home-page > .home-hero")!;
+      const scene = hero.querySelector(":scope > .hero-3d-scene")!;
+      const copy = hero.querySelector(":scope > .hero-copy")!;
+      const heroRect = hero.getBoundingClientRect();
+      const sceneRect = scene.getBoundingClientRect();
+      const copyRect = copy.getBoundingClientRect();
+      return { heroLeft: heroRect.left, heroWidth: heroRect.width, sceneLeft: sceneRect.left, sceneRight: sceneRect.right, copyRight: copyRect.right };
+    });
+    expect(layout.sceneLeft).toBeGreaterThan(layout.heroLeft + layout.heroWidth * .42);
+    expect(layout.sceneRight).toBeLessThanOrEqual(width + 1);
+    expect(layout.copyRight).toBeLessThanOrEqual(layout.sceneLeft + 1);
+  }
 });
 
 test("all nine venture directory links resolve to real profiles", async ({ page }) => {
