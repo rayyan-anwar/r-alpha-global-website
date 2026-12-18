@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { ventureSlugs, ventureSections } from "@/lib/venture-content";
 import { getServerApiBaseUrl } from "@/lib/server-api";
 
-const routes = ["", "updates", "about", "ecosystem", "technology", "innovation-labs", "research", "solutions", "business", "partnerships", "investors", "careers", "news", "pulse", "media", "contact", "support", "faq", "privacy", "terms", "cookies", "security", "accessibility", "sitemap", "ventures", "ventures/aivora", "ventures/fortis", "ventures/botforge", "ventures/fortisni", "ventures/cooksy", "ventures/vayro", "ventures/r-trade", "ventures/r-alpha-ayurveda"];
+const routes = ["", "updates", "about", "ecosystem", "technology", "innovation-labs", "research", "solutions", "business", "partnerships", "investors", "careers", "news", "pulse", "media", "contact", "support", "faq", "privacy", "terms", "cookies", "security", "accessibility", "sitemap", "device-health", "intelligence", "technology-news", "technology-radar", "search", "projects", "opportunities", "software", "ventures", "ventures/aivora", "ventures/fortis", "ventures/botforge", "ventures/fortisni", "ventures/cooksy", "ventures/vayro", "ventures/r-trade", "ventures/r-alpha-ayurveda"];
 
 const ventureRoutes = ventureSlugs.flatMap(slug => [
   "ventures/" + slug,
