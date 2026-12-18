@@ -849,3 +849,42 @@
     opacity: .14 !important;
   }
 }
+
+
+/* Venture status filters wrap into real touch targets instead of spilling beyond narrow screens. */
+@media (max-width: 820px) {
+  .ventures-index-page .venture-directory-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+  }
+  .ventures-index-page .venture-directory-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    overflow: visible;
+  }
+  .ventures-index-page .venture-directory-filters button {
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    white-space: normal;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  .ventures-index-page .venture-directory-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .ventures-index-page .venture-directory-filters button {
+    min-width: 0;
+    justify-content: space-between;
+    white-space: normal;
+  }
+}
