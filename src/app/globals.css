@@ -2406,6 +2406,17 @@ html, body {
 }
 
 
+/* The fixed appearance dock must not create an invisible hit-test layer
+   over independent controls such as the persistent Universe toggle. */
+.theme-picker {
+  pointer-events: none;
+}
+.theme-picker > *,
+.theme-picker-panel,
+.theme-picker-panel * {
+  pointer-events: auto;
+}
+
 /* Mobile: keep the Style label visible instead of collapsing it to an icon. */
 @media (max-width: 760px) {
   .theme-picker > .theme-picker-trigger span,
