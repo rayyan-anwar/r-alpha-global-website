@@ -54,7 +54,7 @@ const globeStyles: { value: GlobeStyle; label: string; detail: string }[] = [
 ];
 type EditorSnapshot = { theme: ThemeId; customMode: boolean; palette: CustomPalette; gradient: BackgroundGradient; font: FontId; glass: GlassMode; effect: EffectMode; effectColour: string; effectGradient: boolean; effectGradientEnd: string; effectSize: number; depth: boolean; elementStyle: ElementStyle; globe: GlobeSettings; motion: MotionMode };
 const defaultElementStyle: ElementStyle = { target: "all", cardRadius: 18, buttonRadius: 12, shadow: 55, headingScale: 100 };
-type MotionMode = "off" | "parallax" | "fade-slide" | "scrollytelling" | "horizontal" | "pinned" | "stacked" | "zoom-reveal" | "marquee" | "card-lift" | "underline" | "magnetic" | "tilt" | "spotlight" | "image-reveal" | "ripple" | "split-text" | "typewriter" | "glitch" | "counter" | "preloader" | "curtain" | "svg-draw" | "glass" | "neumorphism" | "clay" | "blobs" | "aurora" | "accordion" | "lightbox" | "micro";
+type MotionMode = "off" | "parallax" | "fade-slide" | "scrollytelling" | "horizontal" | "pinned" | "stacked" | "zoom-reveal" | "marquee" | "card-lift" | "underline" | "magnetic" | "tilt" | "spotlight" | "image-reveal" | "ripple" | "split-text" | "typewriter" | "glitch" | "counter" | "preloader" | "curtain" | "svg-draw" | "glass" | "neumorphism" | "clay" | "blobs" | "aurora" | "accordion" | "lightbox" | "logo-cutout" | "letter-grid" | "portfolio-zoom" | "counter-preloader" | "rapid-image" | "curtain-reveal" | "cinematic-video" | "micro";
 const motionModes: { value: MotionMode; label: string }[] = [
   { value: "off", label: "Off · No motion" },
   { value: "parallax", label: "Parallax scrolling" },
@@ -86,6 +86,13 @@ const motionModes: { value: MotionMode; label: string }[] = [
   { value: "aurora", label: "Animated gradient / Aurora" },
   { value: "accordion", label: "Accordion / Smooth expand" },
   { value: "lightbox", label: "Modal / Lightbox" },
+  { value: "logo-cutout", label: "Logo cutout reveal" },
+  { value: "letter-grid", label: "Letter grid reveal" },
+  { value: "portfolio-zoom", label: "Portfolio zoom reveal" },
+  { value: "counter-preloader", label: "Counter preloader" },
+  { value: "rapid-image", label: "Rapid image reveal" },
+  { value: "curtain-reveal", label: "Cinematic curtain reveal" },
+  { value: "cinematic-video", label: "Cinematic video reveal" },
   { value: "micro", label: "Microinteractions" },
 ];
 type EffectMode = "sparkle" | "bubbles" | "confetti" | "stars" | "hearts" | "fireflies" | "petals" | "snow" | "ripple" | "orbs" | "comets" | "dust" | "neon" | "off";

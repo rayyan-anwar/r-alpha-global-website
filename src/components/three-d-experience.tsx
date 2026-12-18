@@ -88,8 +88,9 @@ export default function ThreeDExperience() {
     window.addEventListener("ralpha-globe-settings-change", onSettings);
     void import("three").then((THREE) => {
       if (disposed || !host) return;
+      const compactViewport = window.innerWidth < 760;
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
-      try { renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" }); }
+      try { renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !compactViewport, powerPreference: "low-power", stencil: false }); }
       catch { host.dataset.webgl = "unavailable"; return; }
       const scene = new THREE.Scene();
       const universeLayer = new THREE.Group();
@@ -108,7 +109,7 @@ export default function ThreeDExperience() {
       window.addEventListener("ralpha-universe-mode-change", onUniverseMode);
 
       // Distant star field: one low-cost point cloud rather than hundreds of DOM objects.
-      const starCount = window.innerWidth < 700 ? 220 : 460;
+      const starCount = compactViewport ? 96 : 460;
       const starPositions = new Float32Array(starCount * 3);
       const starSizes = new Float32Array(starCount);
       for (let index = 0; index < starCount; index += 1) {
@@ -120,13 +121,14 @@ export default function ThreeDExperience() {
       const starGeometry = new THREE.BufferGeometry();
       starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
       starGeometry.setAttribute("aSize", new THREE.BufferAttribute(starSizes, 1));
-      const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xc8d9f4, size: .035, transparent: true, opacity: .72, sizeAttenuation: true }));
+      const starsMaterial = new THREE.PointsMaterial({ color: 0xd7e6ff, size: .038, transparent: true, opacity: .72, sizeAttenuation: true, depthWrite: false });
+      const stars = new THREE.Points(starGeometry, starsMaterial);
       universeLayer.add(stars);
 
       // A layered spiral galaxy: dense core, four dust-rich arms and a faint outer halo.
       const galaxyPositions: number[] = [];
       const galaxyColours: number[] = [];
-      const galaxyCount = window.innerWidth < 700 ? 720 : 1680;
+      const galaxyCount = compactViewport ? 320 : 1680;
       const armColours = [new THREE.Color(0x9bbaff), new THREE.Color(0xd4b8ff), new THREE.Color(0xffd5ad)];
       for (let index = 0; index < galaxyCount; index += 1) {
         const radius = Math.pow(Math.random(), 0.72) * 2.05;
@@ -298,6 +300,11 @@ export default function ThreeDExperience() {
           new THREE.MeshStandardMaterial({ color: planetSpec.colour, roughness: .86, metalness: .04, emissive: planetSpec.colour, emissiveIntensity: .08 })
         );
         planetGroup.add(planet);
+        const atmosphereGlow = new THREE.Mesh(
+          new THREE.SphereGeometry(planetSpec.radius * 1.12, 24, 18),
+          new THREE.MeshBasicMaterial({ color: index === 1 ? 0xd99c7f : 0x91baff, transparent: true, opacity: .075, side: THREE.BackSide, depthWrite: false })
+        );
+        planetGroup.add(atmosphereGlow);
         if (index === 2) {
           const planetaryRing = new THREE.Mesh(
             new THREE.TorusGeometry(planetSpec.radius * 1.48, .012, 5, 64),
@@ -311,7 +318,7 @@ export default function ThreeDExperience() {
       });
 
       // One point cloud keeps the asteroid belt inexpensive to render.
-      const asteroidCount = window.innerWidth < 700 ? 90 : 240;
+      const asteroidCount = compactViewport ? 38 : 240;
       const asteroidPositions: number[] = [];
       for (let index = 0; index < asteroidCount; index += 1) {
         const angle = Math.random() * Math.PI * 2;
@@ -421,7 +428,7 @@ export default function ThreeDExperience() {
 
       const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
       camera.position.set(0, 0, 10.2);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1 : 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compactViewport ? .72 : 1.5));
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.domElement.setAttribute("aria-hidden", "true");
@@ -714,10 +721,11 @@ export default function ThreeDExperience() {
       const particleGeometry = new THREE.BufferGeometry(); particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
       const particlesMaterial = new THREE.PointsMaterial({ color: 0x9bbce6, size: .018, transparent: true, opacity: .55, sizeAttenuation: true });
       const particles = new THREE.Points(particleGeometry, particlesMaterial); scene.add(particles);
+      let compact = compactViewport;
       const resize = () => {
         const width = Math.max(1, host.clientWidth);
         const height = Math.max(1, host.clientHeight);
-        const compact = width < 760;
+        compact = width < 760;
         camera.aspect = width / height;
         camera.position.x = compact ? 0.15 : 0;
         baseCameraDistance = compact ? 12.5 : 10.2;
@@ -731,10 +739,13 @@ export default function ThreeDExperience() {
       let visible = true;
       const visibilityObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }); visibilityObserver.observe(host);
       const clock = new THREE.Clock();
+      let lastCompactRender = 0;
       const render = () => {
         frame = window.requestAnimationFrame(render);
         if (!visible) return;
         const elapsed = clock.getElapsedTime();
+        if (compact && elapsed - lastCompactRender < 1 / 30) return;
+        if (compact) lastCompactRender = elapsed;
         const palette = palettes[settings.style] || palettes.orbital;
         const speed = settings.speed / 100;
         coreMaterial.color.setHex(settings.style === "orbital" ? 0xd5e0e8 : palette.core); coreMaterial.emissive.setHex(palette.glow); coreMaterial.metalness = settings.style === "orbital" ? .18 : palette.metalness; coreMaterial.roughness = settings.style === "orbital" ? .78 : palette.roughness; coreMaterial.emissiveIntensity = settings.style === "orbital" ? .12 : palette.emissive;
@@ -762,6 +773,8 @@ export default function ThreeDExperience() {
           cometNucleus.rotation.set(t * .18, t * .24, t * .11);
           cometParticles.rotation.z = Math.sin(t * .3) * .035;
           galaxy.rotation.z = t * .012;
+          starsMaterial.opacity = .64 + (Math.sin(t * .72) + 1) * .055;
+          asteroids.rotation.z = t * .018;
           nebulae.forEach((cloud, index) => { cloud.rotation.z = Math.sin(t * .035 + index) * .025; });
           distantPlanets.forEach((planet, index) => { planet.rotation.y = t * (.025 + index * .009); });
           meteors.forEach((meteor, index) => {

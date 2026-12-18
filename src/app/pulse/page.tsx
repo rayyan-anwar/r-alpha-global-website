@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Atom, Bot, Cpu, FlaskConical, Gamepad2, Globe2, Heart, RefreshCw, Search, ShieldCheck, Sparkles, Send, Zap } from "lucide-react";
 
@@ -40,6 +40,17 @@ export default function PulsePage() {
   const [gameDescription, setGameDescription] = useState("");
   const [gameWebsite, setGameWebsite] = useState("");
   const [gameSubmitState, setGameSubmitState] = useState<"idle" | "sending" | "success" | "error" | "unconfigured">("idle");
+  const orbitArtRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const node = orbitArtRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      node.dataset.visible = entry.isIntersecting ? "true" : "false";
+    }, { threshold: 0.18 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const loadFeed = useCallback(async () => {
     setLoading(true); setError(false);
@@ -95,7 +106,7 @@ export default function PulsePage() {
         <p>Signals from the edge of discovery. A continuously refreshed view of technology, artificial intelligence, science and space, collected from the publishers doing the work.</p>
         <div className="pulse-live-line"><span className="pulse-live-dot"/> LIVE FEED <span>·</span> {data ? data.stories.length + " STORIES INDEXED" : "CONNECTING TO SOURCES"}</div>
       </div>
-      <div className="pulse-orbit-art" aria-hidden="true"><div className="pulse-orbit pulse-orbit-a"/><div className="pulse-orbit pulse-orbit-b"/><div className="pulse-orbit-core">∞</div><span className="pulse-orbit-label">KNOWLEDGE<br/>IN MOTION</span></div>
+      <div ref={orbitArtRef} className="pulse-orbit-art" data-visible="false" aria-hidden="true"><div className="pulse-orbit pulse-orbit-a"/><div className="pulse-orbit pulse-orbit-b"/><div className="pulse-orbit-core">∞</div><span className="pulse-orbit-label">KNOWLEDGE<br/>IN MOTION</span></div>
     </section>
     <section className="pulse-content">
       <div className="pulse-section-heading"><div><span className="pulse-overline">YOUR MOMENT, YOUR SIGNAL</span><h2>What&apos;s your mood<span>?</span></h2></div></div>
