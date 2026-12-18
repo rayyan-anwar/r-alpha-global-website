@@ -1606,7 +1606,7 @@ html, body {
 /* Persistent universe visibility control, available on every route. */
 .global-universe-toggle {
   position: fixed;
-  z-index: 95;
+  z-index: 14010;
   left: clamp(14px, 2.4vw, 30px);
   bottom: calc(22px + env(safe-area-inset-bottom));
   display: inline-flex;
