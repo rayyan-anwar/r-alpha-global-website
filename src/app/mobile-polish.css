@@ -1497,12 +1497,10 @@
 }
 .pulse-live-dot { animation: pulse-live-beat 1.6s ease-in-out infinite; }
 @keyframes pulse-deep-orbit { from { rotate: 0deg; } to { rotate: 360deg; } }
-@keyframes pulse-accessible-breathe { 0%,100% { opacity: .82; filter: brightness(.96); } 50% { opacity: 1; filter: brightness(1.12); } }
 @media (prefers-reduced-motion: reduce) {
   .pulse-orbit-art::before, .pulse-orbit-art::after,
   .pulse-orbit, .pulse-orbit-b, .pulse-orbit-core::before, .pulse-orbit-core::after { animation: none !important; }
-  .pulse-orbit-core { animation: pulse-accessible-breathe 5s ease-in-out infinite !important; transform: none; }
-  .pulse-live-dot { animation: pulse-accessible-breathe 3s ease-in-out infinite !important; }
+  .pulse-orbit-core, .pulse-live-dot { animation: none !important; transform: none; }
 }
 
 /* The homepage menu must override the base nav's hidden state on every viewport. */
