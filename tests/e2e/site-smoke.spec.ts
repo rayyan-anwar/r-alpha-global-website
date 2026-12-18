@@ -456,3 +456,35 @@ test("the animated universe remains interactive on desktop and tablet without in
     expect(pointerEvents, "universe pointer behavior at " + width + "px").toBe(width <= 820 ? "none" : "auto");
   }
 });
+
+
+test("the universe keeps a visible CSS fallback when WebGL is data-saving or reduced", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: { saveData: true },
+    });
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const scene = page.locator(".home-hero .hero-3d-scene");
+  await expect(scene).toHaveAttribute("data-webgl", "lightweight");
+  const fallback = await scene.evaluate((element) => {
+    const globe = getComputedStyle(element, "::before");
+    const orbit = getComputedStyle(element, "::after");
+    return {
+      globeContent: globe.content,
+      globeWidth: Number.parseFloat(globe.width),
+      globeBackground: globe.backgroundImage,
+      orbitContent: orbit.content,
+      orbitWidth: Number.parseFloat(orbit.width),
+      orbitAnimation: orbit.animationName,
+    };
+  });
+  expect(fallback.globeContent).not.toBe("none");
+  expect(fallback.globeWidth).toBeGreaterThan(0);
+  expect(fallback.globeBackground).not.toBe("none");
+  expect(fallback.orbitContent).not.toBe("none");
+  expect(fallback.orbitWidth).toBeGreaterThan(0);
+  expect(fallback.orbitAnimation).toBe("none");
+});
