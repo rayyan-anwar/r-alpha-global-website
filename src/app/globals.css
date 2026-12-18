@@ -2737,3 +2737,15 @@ html, body {
     animation: none !important;
   }
 }
+
+
+/* Keep the lightweight orbital fallback vivid while preserving the same control state as WebGL. */
+.hero-3d-scene[data-webgl="lightweight"],
+.hero-3d-scene[data-webgl="unavailable"] { opacity: .82 !important; }
+.hero-3d-scene[data-universe="false"][data-webgl="lightweight"]::before,
+.hero-3d-scene[data-universe="false"][data-webgl="lightweight"]::after,
+.hero-3d-scene[data-universe="false"][data-webgl="unavailable"]::before,
+.hero-3d-scene[data-universe="false"][data-webgl="unavailable"]::after {
+  opacity: 0;
+  transition: opacity .25s ease;
+}
