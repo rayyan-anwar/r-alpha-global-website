@@ -2708,6 +2708,7 @@ html, body {
 
 
 /* Always show the orbital identity when WebGL is unavailable, reduced, or data-saving. */
+.hero-3d-scene[data-webgl="loading"]::before,
 .hero-3d-scene[data-webgl="lightweight"]::before,
 .hero-3d-scene[data-webgl="unavailable"]::before {
   content: "";
@@ -2726,6 +2727,7 @@ html, body {
   pointer-events: none;
   z-index: 0;
 }
+.hero-3d-scene[data-webgl="loading"]::after,
 .hero-3d-scene[data-webgl="lightweight"]::after,
 .hero-3d-scene[data-webgl="unavailable"]::after {
   content: "";
@@ -2767,9 +2769,10 @@ html, body {
 }
 
 
-/* Keep the lightweight orbital fallback vivid while preserving the same control state as WebGL. */
+/* Keep a visible orbital fallback during WebGL startup and on reduced-capability devices. */
+.hero-3d-scene[data-webgl="loading"],
 .hero-3d-scene[data-webgl="lightweight"],
-.hero-3d-scene[data-webgl="unavailable"] { opacity: .82 !important; }
+.hero-3d-scene[data-webgl="unavailable"] { opacity: .82 !important; visibility: visible !important; }
 .hero-3d-scene[data-universe="false"][data-webgl="lightweight"]::before,
 .hero-3d-scene[data-universe="false"][data-webgl="lightweight"]::after,
 .hero-3d-scene[data-universe="false"][data-webgl="unavailable"]::before,
