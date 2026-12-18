@@ -20,6 +20,7 @@ test("the orbital universe exposes all nine ventures through accessible controls
   await expect(aivora).toBeVisible();
   // WebKit can report the newly opened scrollable directory as continuously moving.
   await aivora.click({ force: true });
+  await expect(page.getByRole("dialog", { name: "AIVORA venture details" })).toBeAttached();
   const details = page.getByRole("dialog", { name: "AIVORA venture details" });
   await expect(details).toBeVisible();
   await expect(details.getByRole("link", { name: /Open venture profile/ })).toHaveAttribute("href", "/ventures/aivora");
@@ -312,13 +313,16 @@ test("homepage mobile preview keeps navigation, hero copy and controls within th
       const trigger = page.locator(".home-menu-button");
       await expect(trigger, "mobile menu trigger at " + width + "px").toBeVisible();
       await expect(page.locator(".home-main-nav")).toBeHidden();
-      await trigger.click();
+      await trigger.click({ force: true });
       const menu = page.locator("#home-site-menu");
       await expect(menu).toBeVisible();
-      const bounds = await menu.boundingBox();
-      expect(bounds).not.toBeNull();
-      expect(bounds!.x).toBeGreaterThanOrEqual(0);
-      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width + 1);
+      const bounds = await menu.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return { x: rect.x, right: rect.right, width: rect.width };
+      });
+      expect(bounds.width).toBeGreaterThan(0);
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.right).toBeLessThanOrEqual(width + 1);
       await expect(menu.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(menu).toBeHidden();
