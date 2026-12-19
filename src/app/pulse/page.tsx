@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Atom, Bot, Cpu, FlaskConical, Gamepad2, Globe2, Heart, RefreshCw, Search, ShieldCheck, Sparkles, Send, Zap } from "lucide-react";
+import { ArrowUpRight, Atom, Bot, Cpu, FlaskConical, Gamepad2, Globe2, Heart, RefreshCw, Search, ShieldCheck, Sparkles, Send, Zap, ChevronLeft, ChevronRight } from "lucide-react";
 
-type Story = { id: string; title: string; summary: string; url: string; source: string; category: string; publishedAt: string | null };
+type Story = { id: string; title: string; summary: string; url: string; imageUrl?: string | null; source: string; category: string; publishedAt: string | null };
 type Game = { slug: string; title: string; summary?: string; body?: string; source_url?: string | null; published_at?: string | null };
 type FeedResponse = { stories: Story[]; games?: Game[]; updatedAt: string; sourcesAvailable: number; sourcesChecked: number };
 const categories = ["All", "Artificial Intelligence", "Technology", "Space", "Science & Research", "Cybersecurity"];
@@ -40,7 +40,7 @@ export default function PulsePage() {
   const [gameDescription, setGameDescription] = useState("");
   const [gameWebsite, setGameWebsite] = useState("");
   const [gameSubmitState, setGameSubmitState] = useState<"idle" | "sending" | "success" | "error" | "unconfigured">("idle");
-  const orbitArtRef = useRef<HTMLDivElement | null>(null);
+  const orbitArtRef = useRef<HTMLDivElement | null>(null);\n  const featuredTrackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const node = orbitArtRef.current;
@@ -106,7 +106,7 @@ export default function PulsePage() {
         <p>Signals from the edge of discovery. A continuously refreshed view of technology, artificial intelligence, science and space, collected from the publishers doing the work.</p>
         <div className="pulse-live-line"><span className="pulse-live-dot"/> LIVE FEED <span>·</span> {data ? data.stories.length + " STORIES INDEXED" : "CONNECTING TO SOURCES"}</div>
       </div>
-      <div ref={orbitArtRef} className="pulse-orbit-art" data-visible="false" aria-hidden="true"><div className="pulse-orbit pulse-orbit-a"/><div className="pulse-orbit pulse-orbit-b"/><div className="pulse-orbit-core">∞</div><span className="pulse-orbit-label">KNOWLEDGE<br/>IN MOTION</span></div>
+      <div ref={orbitArtRef} className="pulse-orbit-art" data-visible="false" aria-hidden="true"><div className="pulse-orbit pulse-orbit-a"/><div className="pulse-orbit pulse-orbit-b"/><div className="pulse-orbit-core"><span className="pulse-infinity-rotator">∞</span></div><span className="pulse-orbit-label">KNOWLEDGE<br/>IN MOTION</span></div>
     </section>
     <section className="pulse-content">
       <div className="pulse-section-heading"><div><span className="pulse-overline">YOUR MOMENT, YOUR SIGNAL</span><h2>What&apos;s your mood<span>?</span></h2></div></div>
