@@ -18,7 +18,8 @@ const destinations = [
   { title: "Project Explorer", description: "Browse ventures, their focus and published development stages.", href: "/projects", icon: Code2, index: "08" },
   { title: "Software Hub", description: "Discover software products and their current availability.", href: "/software", icon: Code2, index: "09" },
   { title: "Opportunities", description: "Explore careers, partnerships and collaboration pathways.", href: "/opportunities", icon: Users, index: "10" },
-  { title: "R-Alpha Pulse", description: "A continuously refreshed newsroom for technology, AI, science and space.", href: "/pulse", icon: Newspaper, index: "11" },\n  { title: "Motion Lab", description: "Explore 37 original responsive motion previews and apply styles.", href: "/motion-lab", icon: Sparkles, index: "12" },
+  { title: "R-Alpha Pulse", description: "A continuously refreshed newsroom for technology, AI, science and space.", href: "/pulse", icon: Newspaper, index: "11" },
+  { title: "Motion Lab", description: "Explore 37 original responsive motion previews and apply styles.", href: "/motion-lab", icon: Sparkles, index: "12" },
 ];
 
 export default function Home() {
