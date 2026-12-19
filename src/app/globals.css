@@ -2772,7 +2772,7 @@ html, body {
 /* Keep a visible orbital fallback during WebGL startup and on reduced-capability devices. */
 .hero-3d-scene[data-webgl="loading"],
 .hero-3d-scene[data-webgl="lightweight"],
-.hero-3d-scene[data-webgl="unavailable"] { opacity: .82 !important; visibility: visible !important; }
+.hero-3d-scene[data-webgl="unavailable"] { display: block !important; min-width: 240px; min-height: 240px; opacity: .82 !important; visibility: visible !important; pointer-events: none !important; }
 .hero-3d-scene[data-universe="false"][data-webgl="lightweight"]::before,
 .hero-3d-scene[data-universe="false"][data-webgl="lightweight"]::after,
 .hero-3d-scene[data-universe="false"][data-webgl="unavailable"]::before,
