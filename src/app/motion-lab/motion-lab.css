@@ -10,3 +10,15 @@
 @media(max-width:1050px){.motion-lab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.motion-lab-page{padding-inline:4%}}
 @media(max-width:620px){.motion-lab-page{padding:28px 16px 60px}.motion-lab-hero{padding:54px 0 42px}.motion-lab-hero h1{font-size:clamp(52px,15vw,76px)}.motion-lab-grid{grid-template-columns:1fr;gap:12px}.motion-lab-art{height:180px}.motion-lab-card-copy p{min-height:0}.motion-lab-section-head{align-items:start}.motion-lab-sticker{font-size:6px}.motion-lab-footer{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.motion-lab-art *,.motion-lab-art{animation:none!important;transition:none!important}.motion-lab-card{transition:none}}
+
+.motion-lab-open-link{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:38px;margin-top:9px;padding:8px 10px;border:1px solid var(--theme-line,rgba(255,255,255,.14));border-radius:8px;color:var(--theme-accent,#c8a96a);font-size:10px;text-decoration:none;background:color-mix(in srgb,var(--theme-accent,#c8a96a) 7%,transparent)}
+.motion-lab-open-link:hover{border-color:var(--theme-accent,#c8a96a);background:color-mix(in srgb,var(--theme-accent,#c8a96a) 13%,transparent)}
+.motion-lab-art[data-effect="counter"] .motion-lab-art-caption,.motion-lab-art[data-effect="counter-preloader"] .motion-lab-art-caption{font-size:0}
+.motion-lab-art[data-effect="counter"] .motion-lab-art-caption::after{content:"98";font-size:19px;color:var(--art-accent)}
+.motion-lab-art[data-effect="counter-preloader"] .motion-lab-art-caption::after{content:"100%";font-size:20px;color:var(--art-accent)}
+.motion-lab-art[data-effect="curtain"] .motion-lab-art-curtain.left{animation:ml-curtain-left 3.5s ease-in-out infinite}
+.motion-lab-art[data-effect="curtain"] .motion-lab-art-curtain.right{animation:ml-curtain-right 3.5s ease-in-out infinite}
+.motion-lab-art[data-effect="curtain-reveal"] .motion-lab-art-curtain.left{animation:ml-curtain-left 3.8s cubic-bezier(.7,0,.2,1) infinite}
+.motion-lab-art[data-effect="curtain-reveal"] .motion-lab-art-curtain.right{animation:ml-curtain-right 3.8s cubic-bezier(.7,0,.2,1) infinite}
+@keyframes ml-curtain-left{0%,100%{transform:translateX(0)}50%{transform:translateX(-102%)}}
+@keyframes ml-curtain-right{0%,100%{transform:translateX(0)}50%{transform:translateX(102%)}}
