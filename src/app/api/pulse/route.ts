@@ -40,7 +40,7 @@ function decodeXml(value: string) {
 }
 
 function tagValue(block: string, tag: string) {
-  const match = block.match(new RegExp("<(?:[\\w.-]+:)?" + tag + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + tag + "\\s*>", "i"));
+  const match = block.match(new RegExp("<(?:[\\w.-]+:)?" + tag + "\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + tag + "\\s*>", "i"));
   return match?.[1] ? decodeXml(match[1]) : "";
 }
 
@@ -51,9 +51,9 @@ function safeImageUrl(value: string | undefined) {
 
 function storyImage(block: string, rawSummary: string) {
   const candidates = [
-    block.match(/<(?:media:)?(?:content|thumbnail)\\b[^>]*url=["']([^"']+)["']/i)?.[1],
-    block.match(/<enclosure\\b[^>]*url=["']([^"']+)["'][^>]*type=["']image\\//i)?.[1],
-    rawSummary.match(/<img\\b[^>]*src=["']([^"']+)["']/i)?.[1],
+    block.match(/<(?:media:)?(?:content|thumbnail)\b[^>]*url=["']([^"']+)["']/i)?.[1],
+    block.match(/<enclosure\b[^>]*url=["']([^"']+)["'][^>]*type=["']image\//i)?.[1],
+    rawSummary.match(/<img\b[^>]*src=["']([^"']+)["']/i)?.[1],
   ];
   for (const candidate of candidates) { const safe = safeImageUrl(candidate); if (safe) return safe; }
   return null;
@@ -64,7 +64,8 @@ function parseFeed(xml: string, feed: typeof FEEDS[number]): Story[] {
   return blocks.map(block => {
     const title = tagValue(block, "title");
     const rawLink = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i)?.[1] || tagValue(block, "link") || tagValue(block, "guid");
-    const rawSummary = tagValue(block, "description") || tagValue(block, "summary") || tagValue(block, "content");\n    const imageUrl = storyImage(block, rawSummary);
+    const rawSummary = tagValue(block, "description") || tagValue(block, "summary") || tagValue(block, "content");
+    const imageUrl = storyImage(block, rawSummary);
     const rawDate = tagValue(block, "pubDate") || tagValue(block, "published") || tagValue(block, "updated") || tagValue(block, "date");
     let url = "";
     try { const parsed = new URL(rawLink); if (parsed.protocol === "https:" || parsed.protocol === "http:") url = parsed.toString(); } catch {}
