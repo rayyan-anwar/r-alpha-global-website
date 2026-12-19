@@ -24,7 +24,7 @@
 - Corporate, technology, research, ecosystem, venture, careers, updates and contact routes.
 - Nine venture profiles: AIVora, FORTIS, CACE, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda.
 - Immersive 3D globe with nine venture orbits, drag/zoom, labels, venture detail panel and accessible directory.
-- Twenty-one appearance themes, custom appearance controls, cursor options and optional motion/effects.
+- Twenty-one appearance themes, custom appearance controls, cursor options and a 38-style motion library with individual branded previews and seven cinematic reveal presets.
 - Natural scrolling default; reduced-motion and data-saving preferences respected.
 - Responsive navigation, hero and utility controls with touch-safe placement and lightweight universe fallback.
 - R-Alpha Pulse mood filters, stories, community game gallery/submission flow and infinity-core animation safeguards.
