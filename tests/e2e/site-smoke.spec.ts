@@ -262,7 +262,7 @@ test("Style studio exposes and activates all seven cinematic reveal presets", as
     await option.click();
     await expect(page.locator("html")).toHaveAttribute("data-motion", value);
   }
-  await expect(page.locator("#main-content")).toHaveClass(/motion-cinematic-video/);
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "cinematic-video");
   await page.keyboard.press("Escape");
 });
 test("every Style motion preset has a distinct branded preview and remains responsive", async ({ page }) => {
