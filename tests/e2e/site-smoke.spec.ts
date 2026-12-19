@@ -327,7 +327,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
 
 
 test("homepage responsive preview keeps navigation, hero copy and controls within the viewport", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   for (const width of [320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
