@@ -65,7 +65,7 @@ function parseFeed(xml: string, feed: typeof FEEDS[number]): Story[] {
     const title = tagValue(block, "title");
     const rawLink = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i)?.[1] || tagValue(block, "link") || tagValue(block, "guid");
     const rawSummary = tagValue(block, "description") || tagValue(block, "summary") || tagValue(block, "content");
-    const imageUrl = storyImage(block, rawSummary);
+    const imageUrl = storyImage(block, block);
     const rawDate = tagValue(block, "pubDate") || tagValue(block, "published") || tagValue(block, "updated") || tagValue(block, "date");
     let url = "";
     try { const parsed = new URL(rawLink); if (parsed.protocol === "https:" || parsed.protocol === "http:") url = parsed.toString(); } catch {}
