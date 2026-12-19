@@ -3367,3 +3367,16 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
 :root[data-font="oswald"] { --site-font: Oswald, "Arial Narrow", sans-serif; }
 :root[data-font="libre-baskerville"] { --site-font: "Libre Baskerville", Georgia, serif; }
 :root[data-font="cormorant"] { --site-font: "Cormorant Garamond", Garamond, serif; }
+
+
+/* WebKit-safe desktop bounds: reserve measurable space before WebGL starts. */
+@media (min-width: 821px) {
+  .home-page > .hero.home-hero > .hero-3d-scene[data-webgl="loading"],
+  .home-page > .hero.home-hero > .hero-3d-scene[data-webgl="lightweight"],
+  .home-page > .hero.home-hero > .hero-3d-scene[data-webgl="unavailable"] {
+    position: absolute !important; top: 3% !important; right: 0 !important; bottom: auto !important; left: auto !important;
+    display: block !important; visibility: visible !important; opacity: .82 !important;
+    width: 48vw !important; min-width: 320px !important; height: 94vh !important; min-height: 560px !important;
+    overflow: visible !important;
+  }
+}
