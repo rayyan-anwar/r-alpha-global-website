@@ -122,7 +122,17 @@ export default function PulsePage() {
       {error && <div className="pulse-empty"><strong>News feeds are temporarily unavailable.</strong><p>Try refreshing in a moment. The newsroom will return as soon as publisher feeds respond.</p></div>}
       {!error && loading && !data && <div className="pulse-empty">Connecting to publisher feeds…</div>}
       {!loading && !error && stories.length === 0 && <div className="pulse-empty">No stories match this mood and filter yet. Try another mood or clear your search.</div>}
+      {stories.length > 0 && <section className="pulse-featured-section" aria-label="Featured news thumbnails">
+        <div className="pulse-featured-heading"><div><span className="pulse-overline">VISUAL BRIEFING</span><h3>Stories in focus</h3></div>
+          <div className="pulse-featured-controls"><button type="button" aria-label="Previous featured stories" onClick={() => featuredTrackRef.current?.scrollBy({ left: -340, behavior: "smooth" })}><ChevronLeft size={17}/></button><button type="button" aria-label="Next featured stories" onClick={() => featuredTrackRef.current?.scrollBy({ left: 340, behavior: "smooth" })}><ChevronRight size={17}/></button></div>
+        </div>
+        <div className="pulse-featured-track" ref={featuredTrackRef}>{stories.slice(0, 12).map(story => <a className="pulse-featured-card" href={story.url} target="_blank" rel="noopener noreferrer" key={story.id}>
+          <div className="pulse-featured-image">{story.imageUrl ? <img src={story.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer"/> : <span className="pulse-featured-placeholder" aria-hidden="true"><Sparkles size={25}/><small>{story.category}</small></span>}<span>{story.category}</span></div>
+          <strong>{story.title}</strong><small>{story.source}</small>
+        </a>)}</div>
+      </section>}
       <div className="pulse-story-grid">{stories.map((story, index) => <article className={index === 0 ? "pulse-story pulse-story-featured" : "pulse-story"} key={story.id}>
+        {story.imageUrl && <div className="pulse-story-thumbnail"><img src={story.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer"/></div>}
         <div className="pulse-story-meta"><span>{story.category}</span><time dateTime={story.publishedAt ?? undefined}>{formatDate(story.publishedAt)}</time></div>
         <h3>{story.title}</h3>
         {story.summary && <p>{story.summary}</p>}
