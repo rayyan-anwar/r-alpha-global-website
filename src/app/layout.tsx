@@ -11,6 +11,7 @@ import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
 import UniverseToggle from "@/components/universe-toggle";
 import "./globals.css";
 import "./mobile-polish.css";
+import "./premium-design.css";
 
 function getMetadataBase(): URL | undefined {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://r-alpha-global-website.vercel.app";
