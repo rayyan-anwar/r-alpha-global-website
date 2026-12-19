@@ -1,25 +1,31 @@
-## Summary
-<!-- Describe only the requested additions. -->
+## Scope
+<!-- Describe the requested additions and the pages/components they affect. -->
 
-## Additive-only change review
+## Additive-only review
 - [ ] Adds the requested capability without removing existing functionality.
-- [ ] Preserves existing approved pages, content, cards, routes and interactions.
-- [ ] Uses scoped styles/components; no unrelated global redesign.
-- [ ] Keeps desktop, tablet and mobile behavior intact.
-- [ ] Keeps APIs, stored data and defaults backward-compatible.
-- [ ] Any unavoidable change to existing behavior has explicit user approval.
-- [ ] No existing feature was silently hidden, renamed, replaced or relocated.
+- [ ] Preserves approved pages, copy, cards, routes, animations and interactions.
+- [ ] Uses scoped styles and avoids unrelated global overrides.
+- [ ] Preserves API/data contracts and existing defaults.
+- [ ] Any unavoidable user-visible behavior change is explicitly documented and approved.
+
+## Responsive and accessibility review
+- [ ] Desktop layout checked.
+- [ ] Tablet/iPad layout checked.
+- [ ] Mobile layout checked, including narrow 320px viewport where relevant.
+- [ ] No horizontal overflow or off-screen controls.
+- [ ] Keyboard focus, accessible names and touch targets checked.
+- [ ] Reduced-motion behavior checked for animated features.
+- [ ] WebGL/data-saving fallback checked when relevant.
 
 ## Verification
-- [ ] Frontend typecheck/lint/build passed.
-- [ ] Backend tests/migrations passed where relevant.
-- [ ] Browser tests passed.
-- [ ] Desktop, tablet and mobile were checked.
-- [ ] No horizontal overflow or broken navigation.
+- [ ] Frontend lint, typecheck and production build pass.
+- [ ] Backend tests/migrations pass when relevant.
+- [ ] Browser regression tests pass.
 - [ ] Preview deployment inspected.
-
-## Preview
-<!-- Add preview URL and screenshots for visual changes. -->
+- [ ] Navigation destinations, CTAs, forms and interactive controls checked.
 
 ## Existing behavior affected
-<!-- Write "None" or list each affected behavior and link the explicit approval. -->
+<!-- Write "None" or list each affected behavior and its regression test. -->
+
+## Preview
+<!-- Link deployment and screenshots for visual changes. -->
