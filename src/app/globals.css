@@ -3094,3 +3094,25 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
     height: 94vh !important;
   }
 }
+
+
+/* Explicit desktop bounds keep the WebKit CSS fallback measurable before Three.js mounts. */
+@media (min-width: 821px) {
+  .home-page > .hero.home-hero > .hero-3d-scene[data-webgl="loading"],
+  .home-page > .hero.home-hero > .hero-3d-scene[data-webgl="lightweight"],
+  .home-page > .hero.home-hero > .hero-3d-scene[data-webgl="unavailable"] {
+    position: absolute !important;
+    top: 3% !important;
+    right: 0 !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 48vw !important;
+    min-width: 320px !important;
+    height: 94vh !important;
+    min-height: 560px !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: .82 !important;
+    overflow: visible !important;
+  }
+}
