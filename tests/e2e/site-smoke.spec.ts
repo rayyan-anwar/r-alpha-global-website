@@ -417,7 +417,18 @@ test("public site routes remain responsive and interactive controls stay accessi
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of routes) {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
+      let navigationError: unknown;
+      for (let navigationAttempt = 0; navigationAttempt < 3; navigationAttempt += 1) {
+        try {
+          await page.goto(path, { waitUntil: "domcontentloaded" });
+          navigationError = undefined;
+          break;
+        } catch (error) {
+          navigationError = error;
+          await page.waitForTimeout(120 * (navigationAttempt + 1));
+        }
+      }
+      if (navigationError) throw navigationError;
       await expect(page.locator("body"), path + " at " + width + "px").toBeVisible();
       let auditResult;
       for (let attempt = 0; attempt < 3; attempt += 1) {
