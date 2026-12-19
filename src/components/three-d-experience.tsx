@@ -59,6 +59,19 @@ export default function ThreeDExperience() {
     let cleanup: (() => void) | undefined;
     const host = hostRef.current;
     if (!host) return;
+    // Keep the CSS orbital fallback visible while WebKit or a data-saving browser waits for WebGL.
+    host.style.display = "block";
+    host.style.visibility = "visible";
+    if (window.innerWidth >= 821) {
+      host.style.position = "absolute";
+      host.style.top = "3%";
+      host.style.right = "0";
+      host.style.bottom = "auto";
+      host.style.left = "auto";
+      host.style.width = "48vw";
+      host.style.height = "94vh";
+      host.style.minHeight = "560px";
+    }
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
     if (reducedMotion || saveData) {

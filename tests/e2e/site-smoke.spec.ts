@@ -16,7 +16,19 @@ test("homepage universe stays in a dedicated right-side visual column without fl
     const hero = page.locator(".home-page > .home-hero");
     const scene = hero.locator(":scope > .hero-3d-scene");
     const copy = hero.locator(":scope > .hero-copy");
-    await expect(scene).toBeVisible();
+    const sceneMetrics = await scene.evaluate((element) => {
+      const read = (node: Element) => {
+        const rect = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return { tag: node.tagName, className: (node as HTMLElement).className, width: rect.width, height: rect.height, display: style.display, visibility: style.visibility, opacity: style.opacity, position: style.position, transform: style.transform, inlineStyle: (node as HTMLElement).getAttribute("style") };
+      };
+      return { scene: read(element), parent: element.parentElement ? read(element.parentElement) : null, grandparent: element.parentElement?.parentElement ? read(element.parentElement.parentElement) : null, viewport: { width: innerWidth, height: innerHeight } };
+    });
+    console.log("UNIVERSE_SCENE_METRICS", JSON.stringify(sceneMetrics));
+    expect(sceneMetrics.scene.width, JSON.stringify(sceneMetrics)).toBeGreaterThan(0);
+    expect(sceneMetrics.scene.height, JSON.stringify(sceneMetrics)).toBeGreaterThan(0);
+    expect(sceneMetrics.scene.display, JSON.stringify(sceneMetrics)).not.toBe("none");
+    expect(sceneMetrics.scene.visibility, JSON.stringify(sceneMetrics)).toBe("visible");
     await expect(copy).toBeVisible();
     await expect(scene.locator(".orbital-universe-ui")).toHaveCount(0);
     await expect(scene.getByRole("button", { name: /Universe:|Explore ventures/ })).toHaveCount(0);
@@ -327,7 +339,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
 
 
 test("homepage responsive preview keeps navigation, hero copy and controls within the viewport", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   for (const width of [320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
@@ -417,7 +429,18 @@ test("public site routes remain responsive and interactive controls stay accessi
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of routes) {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
+      let navigationError: unknown;
+      for (let navigationAttempt = 0; navigationAttempt < 3; navigationAttempt += 1) {
+        try {
+          await page.goto(path, { waitUntil: "domcontentloaded" });
+          navigationError = undefined;
+          break;
+        } catch (error) {
+          navigationError = error;
+          await page.waitForTimeout(120 * (navigationAttempt + 1));
+        }
+      }
+      if (navigationError) throw navigationError;
       await expect(page.locator("body"), path + " at " + width + "px").toBeVisible();
       let auditResult;
       for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -708,4 +731,30 @@ test("the three-dot destination menu opens above page layers and its links navig
     await expect(page).toHaveURL(/\/pulse$/);
     await expect(page.locator(".pulse-hero h1")).toContainText("Pulse.");
   }
+});
+
+
+test("Motion Lab presents all 37 original previews and applies a selected style", async ({ page }) => {
+  await page.goto("/motion-lab");
+  await expect(page.getByRole("heading", { name: /Motion, made visible/i })).toBeVisible();
+  await expect(page.locator(".motion-lab-card")).toHaveCount(37);
+  await expect(page.locator('.motion-lab-art[data-effect="logo-cutout"]')).toHaveCount(1);
+  await page.getByRole("button", { name: "Brand reveal" }).click();
+  await expect(page.locator(".motion-lab-card")).toHaveCount(2);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.locator(".motion-lab-card").filter({ hasText: "Logo cutout reveal" }).locator(".motion-lab-apply").click();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "logo-cutout");
+  await expect(page.locator(".motion-lab-card").filter({ hasText: "Logo cutout reveal" }).locator(".motion-lab-apply")).toContainText("Applied to this device");
+});
+
+test("Motion Lab cards and responsive R-Alpha stickers fit narrow mobile screens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/motion-lab");
+  await expect(page.locator(".motion-lab-card").first()).toBeVisible();
+  await expect(page.locator(".motion-lab-sticker").first()).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
 });

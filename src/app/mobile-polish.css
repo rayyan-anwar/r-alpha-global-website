@@ -1524,3 +1524,57 @@
 }
 .home-page > .nav > .home-menu-backdrop { display: block; position: fixed; inset: 0; z-index: 55; border: 0; background: rgba(3,8,16,.38); }
 .home-page > .nav > .home-site-menu { z-index: 80; }
+
+
+/* Motion Lab shortcut is also styled globally because the Style editor is mounted site-wide. */
+.motion-lab-open-link{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:38px;margin-top:9px;padding:8px 10px;border:1px solid var(--theme-line,rgba(255,255,255,.14));border-radius:8px;color:var(--theme-accent,#c8a96a);font-size:10px;text-decoration:none;background:color-mix(in srgb,var(--theme-accent,#c8a96a) 7%,transparent)}
+.motion-lab-open-link:hover{border-color:var(--theme-accent,#c8a96a);background:color-mix(in srgb,var(--theme-accent,#c8a96a) 13%,transparent)}
+/* Individual miniature demonstrations in the Style editor. */
+.motion-style-demo[data-motion-preview="parallax"] i{animation:style-pv-parallax 2.4s ease-in-out infinite alternate}
+.motion-style-demo[data-motion-preview="fade-slide"] i{animation:style-pv-fade 2.2s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="scrollytelling"] i{animation:style-pv-story 2.8s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="horizontal"] b{animation:style-pv-horizontal 2.2s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="pinned"] i{animation:style-pv-pin 2s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="stacked"] b{height:16px;box-shadow:0 4px 0 rgba(200,169,106,.5),0 8px 0 rgba(200,169,106,.25);animation:style-pv-stack 2.5s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="zoom-reveal"] i{animation:style-pv-zoom 2.3s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="marquee"] b{height:3px;animation:style-pv-marquee 1.8s linear infinite}
+.motion-style-demo[data-motion-preview="card-lift"] i{border-radius:3px;animation:style-pv-lift 2.1s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="underline"] b{height:2px;transform-origin:left;animation:style-pv-underline 1.8s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="magnetic"] em{animation:style-pv-magnetic 1.9s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="tilt"] i{border-radius:3px;animation:style-pv-tilt 2.2s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="spotlight"]{background:radial-gradient(circle at 25% 50%,rgba(200,169,106,.45),transparent 55%)}
+.motion-style-demo[data-motion-preview="spotlight"] em{animation:style-pv-spot 2.8s ease-in-out infinite alternate}
+.motion-style-demo[data-motion-preview="image-reveal"] i{animation:style-pv-mask 2.4s steps(1,end) infinite}
+.motion-style-demo[data-motion-preview="ripple"] i{animation:style-pv-ripple 2s ease-out infinite}
+.motion-style-demo[data-motion-preview="split-text"] i{border-radius:2px;animation:style-pv-split 2.1s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="typewriter"] b{height:15px;width:1px;animation:style-pv-caret .9s steps(2,end) infinite}
+.motion-style-demo[data-motion-preview="glitch"] i{animation:style-pv-glitch 1.8s steps(2,end) infinite}
+.motion-style-demo[data-motion-preview="counter"] em{width:13px;height:13px;border-radius:2px;animation:style-pv-counter 2.5s steps(4,end) infinite}
+.motion-style-demo[data-motion-preview="preloader"] b{height:16px;background:linear-gradient(90deg,transparent,var(--theme-accent,#c8a96a),transparent);animation:style-pv-shimmer 1.2s linear infinite}
+.motion-style-demo[data-motion-preview="curtain"] b{height:20px;width:24px;animation:style-pv-curtain 2.4s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="svg-draw"] i{border-radius:3px;clip-path:polygon(50% 0,100% 100%,0 100%);animation:style-pv-draw 2.4s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="glass"] i{backdrop-filter:blur(4px);background:rgba(180,210,255,.15);animation:style-pv-glass 2.5s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="neumorphism"] i{border:0;background:var(--theme-panel,#101827);box-shadow:3px 3px 6px #0008,-2px -2px 5px #ffffff20;animation:style-pv-neumo 2.2s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="clay"] i{border:0;background:linear-gradient(145deg,#e4c58a,#927143);box-shadow:inset 2px 2px 4px #fff6,inset -2px -2px 4px #0005;animation:style-pv-clay 2.5s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="blobs"] i{border:0;background:var(--theme-accent,#c8a96a);animation:style-pv-blob 3s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="aurora"]{background:linear-gradient(120deg,#101c2d,#315b67,#46386d);background-size:200% 200%;animation:style-pv-aurora 4s ease infinite}
+.motion-style-demo[data-motion-preview="accordion"] i{border-radius:2px;transform-origin:bottom;animation:style-pv-accordion 2s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="lightbox"] i{animation:style-pv-lightbox 2.5s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="logo-cutout"] i{border-radius:2px;clip-path:inset(0 50%);animation:style-pv-cutout 2.2s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="letter-grid"] b{height:15px;width:2px;box-shadow:4px 0 0 var(--theme-accent,#c8a96a),8px 0 0 var(--theme-accent,#c8a96a),12px 0 0 var(--theme-accent,#c8a96a);animation:style-pv-grid 2.4s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="portfolio-zoom"] i{border-radius:3px;animation:style-pv-portfolio 2.8s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="counter-preloader"] em{width:18px;height:2px;border-radius:2px;animation:style-pv-progress 2.5s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="rapid-image"] i{border-radius:2px;animation:style-pv-rapid 1.5s steps(1,end) infinite}
+.motion-style-demo[data-motion-preview="curtain-reveal"] b{height:20px;width:24px;animation:style-pv-split-curtain 2.8s cubic-bezier(.7,0,.2,1) infinite}
+.motion-style-demo[data-motion-preview="cinematic-video"] i{border-radius:2px;width:22px;height:15px;animation:style-pv-cinema 3s ease-in-out infinite}
+.motion-style-demo[data-motion-preview="micro"] em{animation:style-pv-micro 1.4s ease-in-out infinite}
+@keyframes style-pv-parallax{to{transform:translate(8px,-5px)}}@keyframes style-pv-fade{0%,100%{opacity:.15;transform:translateX(-7px)}50%{opacity:1;transform:translateX(5px)}}@keyframes style-pv-story{50%{transform:translateY(-7px) scale(1.25)}}@keyframes style-pv-horizontal{to{transform:translateX(-16px)}}@keyframes style-pv-pin{50%{transform:scale(1.4)}}@keyframes style-pv-stack{50%{transform:translateY(-5px) rotate(-12deg)}}@keyframes style-pv-zoom{0%,100%{transform:scale(.5)}50%{transform:scale(1.5)}}@keyframes style-pv-marquee{to{transform:translateX(-20px)}}@keyframes style-pv-lift{50%{transform:translateY(-5px);box-shadow:0 5px 10px #0009}}@keyframes style-pv-underline{0%,100%{transform:scaleX(.1)}50%{transform:scaleX(1)}}@keyframes style-pv-magnetic{50%{transform:translate(7px,-5px)}}@keyframes style-pv-tilt{50%{transform:perspective(80px) rotateY(35deg) rotateX(-15deg)}}@keyframes style-pv-spot{to{transform:translate(9px,-6px)}}@keyframes style-pv-mask{0%,45%{clip-path:inset(0 100% 0 0)}55%,95%{clip-path:inset(0)}}@keyframes style-pv-ripple{to{box-shadow:0 0 0 12px transparent;transform:scale(.7)}}@keyframes style-pv-split{0%,100%{transform:translateY(5px);opacity:.3}50%{transform:translateY(-4px);opacity:1}}@keyframes style-pv-caret{50%{opacity:0}}@keyframes style-pv-glitch{0%,90%,100%{transform:none}93%{transform:translateX(-4px)}96%{transform:translateX(4px)}}@keyframes style-pv-counter{0%{transform:scale(.7)}100%{transform:scale(1.25)}}@keyframes style-pv-shimmer{from{background-position:-25px 0}to{background-position:25px 0}}@keyframes style-pv-curtain{0%,100%{transform:translateX(-12px)}50%{transform:translateX(12px)}}@keyframes style-pv-draw{0%,100%{clip-path:inset(50%)}50%{clip-path:inset(0)}}@keyframes style-pv-glass{50%{transform:rotateY(35deg);box-shadow:0 0 12px #9bc5ff88}}@keyframes style-pv-neumo{50%{transform:translateY(2px);box-shadow:inset 2px 2px 5px #0008}}@keyframes style-pv-clay{50%{transform:scale(1.25,.8) rotate(15deg)}}@keyframes style-pv-blob{50%{border-radius:20% 80% 55% 45%;transform:rotate(100deg)}}@keyframes style-pv-aurora{to{background-position:100% 100%}}@keyframes style-pv-accordion{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}@keyframes style-pv-lightbox{50%{transform:scale(1.5);box-shadow:0 0 0 9px #c8a96a22}}@keyframes style-pv-cutout{0%,100%{clip-path:inset(0 50%)}50%{clip-path:inset(0)}}@keyframes style-pv-grid{0%,100%{opacity:.25;transform:translateX(-4px)}50%{opacity:1;transform:translateX(3px)}}@keyframes style-pv-portfolio{0%,100%{transform:scale(.7)}50%{transform:scale(1.3)}}@keyframes style-pv-progress{0%{transform:scaleX(.05);transform-origin:left}100%{transform:scaleX(1);transform-origin:left}}@keyframes style-pv-rapid{0%,30%{transform:translateX(-12px);opacity:.2}40%,65%{transform:none;opacity:1}75%,100%{transform:translateX(12px);opacity:.2}}@keyframes style-pv-split-curtain{0%,100%{transform:scaleX(1)}50%{transform:scaleX(0)}}@keyframes style-pv-cinema{0%,100%{transform:scaleX(.05)}50%{transform:scaleX(1)}}@keyframes style-pv-micro{50%{transform:scale(1.4);box-shadow:0 0 10px #c8a96a}}
+/* The large Style preview reflects the selected preset instead of replaying one generic orb. */
+.motion-preview-panel[data-motion-preview="logo-cutout"] .motion-preview-orb{border-radius:3px;clip-path:inset(0 50%);animation:style-pv-cutout 2.2s ease-in-out infinite}
+.motion-preview-panel[data-motion-preview="letter-grid"] .motion-preview-card{animation:style-pv-grid 2.4s ease-in-out infinite}
+.motion-preview-panel[data-motion-preview="portfolio-zoom"] .motion-preview-card{animation:style-pv-portfolio 2.8s ease-in-out infinite}
+.motion-preview-panel[data-motion-preview="counter-preloader"] .motion-preview-line{height:3px;transform-origin:left;animation:style-pv-progress 2.5s ease-in-out infinite}
+.motion-preview-panel[data-motion-preview="rapid-image"] .motion-preview-card{animation:style-pv-rapid 1.5s steps(1,end) infinite}
+.motion-preview-panel[data-motion-preview="curtain-reveal"] .motion-preview-card{animation:style-pv-split-curtain 2.8s cubic-bezier(.7,0,.2,1) infinite}
+.motion-preview-panel[data-motion-preview="cinematic-video"] .motion-preview-card{width:75%;height:56px;right:12%;animation:style-pv-cinema 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.motion-style-demo[data-motion-preview],.motion-style-demo[data-motion-preview] *,.motion-preview-panel[data-motion-preview] *{animation:none!important}}
