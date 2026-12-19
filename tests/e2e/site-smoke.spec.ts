@@ -297,37 +297,6 @@ test("every Style motion preset has a distinct branded preview and remains respo
   await page.keyboard.press("Escape");
 });
 
-test("every Style motion preset has a distinct branded preview and remains responsive", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Choose website style" }).click();
-  const panel = page.getByRole("dialog", { name: "Website appearance settings" });
-  await expect(panel).toBeVisible();
-  const section = panel.locator(".theme-motion-section");
-  await expect(section.locator(".theme-effect-live")).toHaveText("38 STYLES");
-  const options = section.locator(".motion-style-option");
-  await expect(options).toHaveCount(38);
-  await expect(section.locator(".motion-style-mark")).toHaveCount(38);
-  const signatures = await section.locator(".motion-style-demo").evaluateAll((nodes) =>
-    nodes.map((node) => getComputedStyle(node).getPropertyValue("--motion-preview-signature").trim())
-  );
-  expect(new Set(signatures).size).toBe(38);
-  const preview = section.locator(".motion-preview-stage");
-  await expect(preview).toHaveAttribute("data-motion-preview", "off");
-  await section.getByRole("button", { name: "Logo cutout reveal" }).click();
-  await expect(preview).toHaveAttribute("data-motion-preview", "logo-cutout");
-  await expect(page.locator("html")).toHaveAttribute("data-motion", "logo-cutout");
-  for (const width of [320, 390, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    const bounds = await section.evaluate((element) => ({
-      client: element.clientWidth,
-      scroll: element.scrollWidth,
-    }));
-    expect(bounds.scroll, "motion preview overflows at " + width + "px").toBeLessThanOrEqual(bounds.client + 1);
-  }
-  await page.keyboard.press("Escape");
-});
-
 test("glassmorphism is visibly enabled on navigation and content cards", async ({ page }) => {
   await page.goto("/");
   const nav = await page.locator(".nav").first().evaluate((element) => {
