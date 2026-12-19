@@ -472,7 +472,7 @@ export default function ThemeSwitcher() {
 
 
           <section className="theme-picker-section theme-motion-section" aria-labelledby="theme-picker-motion">
-            <div className="theme-picker-section-title" id="theme-picker-motion"><WandSparkles size={15}/> Motion & interaction library <span className="theme-effect-live">30 STYLES</span></div>
+            <div className="theme-picker-section-title" id="theme-picker-motion"><WandSparkles size={15}/> Motion & interaction library <span className="theme-effect-live">37 LIVE PREVIEWS</span></div>
             <p className="theme-effect-hint">Choose one motion style. Every tile has a moving mini-preview; the selected style is applied to supported page elements and saved on this device.</p>
             <Link className="motion-lab-open-link" href="/motion-lab">Open Motion Lab · 37 original previews <span aria-hidden="true">↗</span></Link>
             <div className="motion-preview-panel" data-motion-preview={motionMode} aria-live="polite">
