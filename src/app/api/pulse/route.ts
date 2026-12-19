@@ -16,7 +16,7 @@ const FEEDS = [
   { name: "BleepingComputer", url: "https://www.bleepingcomputer.com/feed/", category: "Cybersecurity" },
 ];
 
-type Story = { id: string; title: string; summary: string; url: string; source: string; category: string; publishedAt: string | null };
+type Story = { id: string; title: string; summary: string; url: string; imageUrl: string | null; source: string; category: string; publishedAt: string | null };
 
 function decodeXml(value: string) {
   const decodeEntities = (input: string) => input
@@ -44,18 +44,33 @@ function tagValue(block: string, tag: string) {
   return match?.[1] ? decodeXml(match[1]) : "";
 }
 
+function safeImageUrl(value: string | undefined) {
+  if (!value) return null;
+  try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null; } catch { return null; }
+}
+
+function storyImage(block: string, rawSummary: string) {
+  const candidates = [
+    block.match(/<(?:media:)?(?:content|thumbnail)\\b[^>]*url=["']([^"']+)["']/i)?.[1],
+    block.match(/<enclosure\\b[^>]*url=["']([^"']+)["'][^>]*type=["']image\\//i)?.[1],
+    rawSummary.match(/<img\\b[^>]*src=["']([^"']+)["']/i)?.[1],
+  ];
+  for (const candidate of candidates) { const safe = safeImageUrl(candidate); if (safe) return safe; }
+  return null;
+}
+
 function parseFeed(xml: string, feed: typeof FEEDS[number]): Story[] {
   const blocks = [...xml.matchAll(/<(item|entry)\b[^>]*>[\s\S]*?<\/\1>/gi)].map(match => match[0]);
   return blocks.map(block => {
     const title = tagValue(block, "title");
     const rawLink = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i)?.[1] || tagValue(block, "link") || tagValue(block, "guid");
-    const rawSummary = tagValue(block, "description") || tagValue(block, "summary") || tagValue(block, "content");
+    const rawSummary = tagValue(block, "description") || tagValue(block, "summary") || tagValue(block, "content");\n    const imageUrl = storyImage(block, rawSummary);
     const rawDate = tagValue(block, "pubDate") || tagValue(block, "published") || tagValue(block, "updated") || tagValue(block, "date");
     let url = "";
     try { const parsed = new URL(rawLink); if (parsed.protocol === "https:" || parsed.protocol === "http:") url = parsed.toString(); } catch {}
     if (!title || !url) return null;
     const date = rawDate ? new Date(rawDate) : null;
-    return { id: url, title: title.slice(0, 240), summary: rawSummary.slice(0, 360), url, source: feed.name, category: feed.category, publishedAt: date && !Number.isNaN(date.getTime()) ? date.toISOString() : null };
+    return { id: url, title: title.slice(0, 240), summary: rawSummary.slice(0, 360), url, imageUrl, source: feed.name, category: feed.category, publishedAt: date && !Number.isNaN(date.getTime()) ? date.toISOString() : null };
   }).filter((story): story is Story => story !== null);
 }
 
@@ -80,7 +95,7 @@ export async function GET() {
       const response = await fetch(`${apiBase}/api/content?content_type=pulse_story&limit=30`, { next: { revalidate: 900 }, signal: AbortSignal.timeout(5000) });
       if (response.ok) {
         const editorial = await response.json() as Array<{ slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null }>;
-        for (const entry of editorial) stories.push({ id: `editorial:${entry.slug}`, title: entry.title, summary: (entry.summary || "").slice(0, 360), url: entry.source_url || `/news/${encodeURIComponent(entry.slug)}`, source: "R-Alpha Editorial", category: "Technology", publishedAt: entry.published_at || null });
+        for (const entry of editorial) stories.push({ id: `editorial:${entry.slug}`, title: entry.title, summary: (entry.summary || "").slice(0, 360), url: entry.source_url || `/news/${encodeURIComponent(entry.slug)}`, imageUrl: null, source: "R-Alpha Editorial", category: "Technology", publishedAt: entry.published_at || null });
       }
     } catch { /* Publisher RSS remains available when the optional editorial API is offline. */ }
     try {
