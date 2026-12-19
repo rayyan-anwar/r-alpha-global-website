@@ -9,7 +9,8 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
   }
 });
 
-test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }) => {
+test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "chromium-mobile", "The mobile suite separately verifies the compact universe fallback and tap-safe behavior.");
   for (const width of [1280, 1440, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
