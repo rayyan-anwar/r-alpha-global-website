@@ -715,7 +715,7 @@ test("Motion Lab presents all 37 original previews and applies a selected style"
   await page.goto("/motion-lab");
   await expect(page.getByRole("heading", { name: /Motion, made visible/i })).toBeVisible();
   await expect(page.locator(".motion-lab-card")).toHaveCount(37);
-  await expect(page.locator('.motion-lab-card[data-effect="logo-cutout"]')).toHaveCount(0);
+  await expect(page.locator('.motion-lab-art[data-effect="logo-cutout"]')).toHaveCount(1);
   await page.getByRole("button", { name: "Brand reveal" }).click();
   await expect(page.locator(".motion-lab-card")).toHaveCount(2);
   await page.getByRole("button", { name: "All", exact: true }).click();
