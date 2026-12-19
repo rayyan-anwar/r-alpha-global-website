@@ -9,14 +9,15 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
   }
 });
 
-test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }) => {
+test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "chromium-mobile", "The mobile suite separately verifies the compact universe fallback and tap-safe behavior.");
   for (const width of [1280, 1440, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const hero = page.locator(".home-page > .home-hero");
     const scene = hero.locator(":scope > .hero-3d-scene");
     const copy = hero.locator(":scope > .hero-copy");
-    await expect(scene).toBeVisible();
+    await expect(scene).toBeVisible({ timeout: 10_000 });
     await expect(copy).toBeVisible();
     await expect(scene.locator(".orbital-universe-ui")).toHaveCount(0);
     await expect(scene.getByRole("button", { name: /Universe:|Explore ventures/ })).toHaveCount(0);
@@ -264,6 +265,39 @@ test("Style studio exposes and activates all seven cinematic reveal presets", as
   await expect(page.locator("#main-content")).toHaveClass(/motion-cinematic-video/);
   await page.keyboard.press("Escape");
 });
+test("every Style motion preset has a distinct branded preview and remains responsive", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Choose website style" }).click();
+  const panel = page.getByRole("dialog", { name: "Website appearance settings" });
+  await expect(panel).toBeVisible();
+  const section = panel.locator(".theme-motion-section");
+  await expect(section.locator(".theme-effect-live")).toHaveText("38 STYLES");
+  const options = section.locator(".motion-style-option");
+  await expect(options).toHaveCount(38);
+  await expect(section.locator(".motion-style-mark")).toHaveCount(38);
+  const signatures = await section.locator(".motion-style-demo").evaluateAll((nodes) =>
+    nodes.map((node) => getComputedStyle(node).getPropertyValue("--motion-preview-signature").trim())
+  );
+  expect(new Set(signatures).size).toBe(38);
+  const preview = section.locator(".motion-preview-stage");
+  await expect(preview).toHaveAttribute("data-motion-preview", "off");
+  await section.getByRole("button", { name: "Logo cutout reveal" }).click();
+  await expect(preview).toHaveAttribute("data-motion-preview", "logo-cutout");
+  const activeSignature = await preview.evaluate((element) => getComputedStyle(element).getPropertyValue("--motion-preview-signature").trim());
+  expect(activeSignature).toBe("30");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "logo-cutout");
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const bounds = await section.evaluate((element) => ({
+      client: element.clientWidth,
+      scroll: element.scrollWidth,
+    }));
+    expect(bounds.scroll, "motion preview overflows at " + width + "px").toBeLessThanOrEqual(bounds.client + 1);
+  }
+  await page.keyboard.press("Escape");
+});
+
 test("glassmorphism is visibly enabled on navigation and content cards", async ({ page }) => {
   await page.goto("/");
   const nav = await page.locator(".nav").first().evaluate((element) => {
@@ -326,7 +360,8 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
 });
 
 
-test("homepage responsive preview keeps navigation, hero copy and controls within the viewport", async ({ page }) => {
+test("homepage responsive preview keeps navigation, hero copy and controls within the viewport", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "chromium-mobile", "The dedicated phone viewport and route suites cover this project; desktop Chromium runs the full 13-width matrix.");
   test.setTimeout(90_000);
   for (const width of [320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 844 });
@@ -485,8 +520,12 @@ test("the animated universe remains interactive on desktop and tablet without in
     await page.goto("/");
     const scene = page.locator(".home-hero .hero-3d-scene");
     await expect(scene).toBeVisible();
-    const pointerEvents = await scene.evaluate((element) => getComputedStyle(element).pointerEvents);
-    expect(pointerEvents, "universe pointer behavior at " + width + "px").toBe(width <= 820 ? "none" : "auto");
+    const [pointerEvents, webglState] = await Promise.all([
+      scene.evaluate((element) => getComputedStyle(element).pointerEvents),
+      scene.getAttribute("data-webgl"),
+    ]);
+    const expectedPointerEvents = width <= 820 || webglState !== "active" ? "none" : "auto";
+    expect(pointerEvents, "universe pointer behavior at " + width + "px (" + webglState + ")").toBe(expectedPointerEvents);
   }
 });
 

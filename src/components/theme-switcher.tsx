@@ -471,16 +471,16 @@ export default function ThemeSwitcher() {
 
 
           <section className="theme-picker-section theme-motion-section" aria-labelledby="theme-picker-motion">
-            <div className="theme-picker-section-title" id="theme-picker-motion"><WandSparkles size={15}/> Motion & interaction library <span className="theme-effect-live">30 STYLES</span></div>
-            <p className="theme-effect-hint">Choose one motion style. Every tile has a moving mini-preview; the selected style is applied to supported page elements and saved on this device.</p>
+            <div className="theme-picker-section-title" id="theme-picker-motion"><WandSparkles size={15}/> Motion & interaction library <span className="theme-effect-live">{motionModes.length} STYLES</span></div>
+            <p className="theme-effect-hint">Choose one motion style. Every tile has its own animated preview, with the selected effect shown in the larger stage and applied to supported page elements.</p>
             <div className="motion-preview-panel" data-motion-preview={motionMode} aria-live="polite">
               <div className="motion-preview-panel-head"><span>LIVE PREVIEW</span><strong>{motionModes.find((item) => item.value === motionMode)?.label}</strong></div>
-              <div className="motion-preview-stage"><span className="motion-preview-orb"/><span className="motion-preview-line"/><span className="motion-preview-card"><i/><i/><i/></span></div>
-              <small>Preview panel · animated sample</small>
+              <div className="motion-preview-stage" data-motion-preview={motionMode}><span className="motion-preview-orb"/><span className="motion-preview-line"/><span className="motion-preview-card"><i/><i/><i/></span></div>
+              <small className="motion-preview-responsive"><span className="motion-preview-brand">R</span> R-ALPHA · RESPONSIVE PREVIEW</small>
             </div>
             <div className="motion-style-grid">
               {motionModes.map((item) => <button key={item.value} type="button" className={motionMode === item.value ? "motion-style-option active" : "motion-style-option"} aria-pressed={motionMode === item.value} onClick={() => chooseMotion(item.value)}>
-                <span className="motion-style-demo" data-motion-preview={item.value} aria-hidden="true"><i/><b/><em/></span>
+                <span className="motion-style-demo" data-motion-preview={item.value} aria-hidden="true"><i/><b/><em/><span className="motion-style-mark">R</span></span>
                 <span className="motion-style-name">{item.label}</span>
                 {motionMode === item.value && <Check size={13} className="motion-style-check" aria-label="Selected"/>}
               </button>)}
