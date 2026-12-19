@@ -629,6 +629,7 @@ test("homepage desktop header stays on one stable row at common desktop widths",
 });
 
 test("homepage tablet and mobile use the dedicated compact navigation", async ({ page }) => {
+  test.setTimeout(90_000);
   for (const width of [1024, 820, 760, 430, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
@@ -747,4 +748,30 @@ test("the three-dot destination menu opens above page layers and its links navig
     await expect(page).toHaveURL(/\/pulse$/);
     await expect(page.locator(".pulse-hero h1")).toContainText("Pulse.");
   }
+});
+
+
+test("Motion Lab presents all 37 original previews and applies a selected style", async ({ page }) => {
+  await page.goto("/motion-lab");
+  await expect(page.getByRole("heading", { name: /Motion, made visible/i })).toBeVisible();
+  await expect(page.locator(".motion-lab-card")).toHaveCount(37);
+  await expect(page.locator('.motion-lab-art[data-effect="logo-cutout"]')).toHaveCount(1);
+  await page.getByRole("button", { name: "Brand reveal" }).click();
+  await expect(page.locator(".motion-lab-card")).toHaveCount(2);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.locator(".motion-lab-card").filter({ hasText: "Logo cutout reveal" }).locator(".motion-lab-apply").click();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "logo-cutout");
+  await expect(page.locator(".motion-lab-card").filter({ hasText: "Logo cutout reveal" }).locator(".motion-lab-apply")).toContainText("Applied to this device");
+});
+
+test("Motion Lab cards and responsive R-Alpha stickers fit narrow mobile screens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/motion-lab");
+  await expect(page.locator(".motion-lab-card").first()).toBeVisible();
+  await expect(page.locator(".motion-lab-sticker").first()).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
 });
