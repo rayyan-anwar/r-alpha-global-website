@@ -17,14 +17,18 @@ test("homepage universe stays in a dedicated right-side visual column without fl
     const scene = hero.locator(":scope > .hero-3d-scene");
     const copy = hero.locator(":scope > .hero-copy");
     const sceneMetrics = await scene.evaluate((element) => {
-      const rect = element.getBoundingClientRect();
-      const style = getComputedStyle(element);
-      return { width: rect.width, height: rect.height, display: style.display, visibility: style.visibility, opacity: style.opacity };
+      const read = (node: Element) => {
+        const rect = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return { tag: node.tagName, className: (node as HTMLElement).className, width: rect.width, height: rect.height, display: style.display, visibility: style.visibility, opacity: style.opacity, position: style.position, transform: style.transform, inlineStyle: (node as HTMLElement).getAttribute("style") };
+      };
+      return { scene: read(element), parent: element.parentElement ? read(element.parentElement) : null, grandparent: element.parentElement?.parentElement ? read(element.parentElement.parentElement) : null, viewport: { width: innerWidth, height: innerHeight } };
     });
-    expect(sceneMetrics.width, JSON.stringify(sceneMetrics)).toBeGreaterThan(0);
-    expect(sceneMetrics.height, JSON.stringify(sceneMetrics)).toBeGreaterThan(0);
-    expect(sceneMetrics.display, JSON.stringify(sceneMetrics)).not.toBe("none");
-    expect(sceneMetrics.visibility, JSON.stringify(sceneMetrics)).toBe("visible");
+    console.log("UNIVERSE_SCENE_METRICS", JSON.stringify(sceneMetrics));
+    expect(sceneMetrics.scene.width, JSON.stringify(sceneMetrics)).toBeGreaterThan(0);
+    expect(sceneMetrics.scene.height, JSON.stringify(sceneMetrics)).toBeGreaterThan(0);
+    expect(sceneMetrics.scene.display, JSON.stringify(sceneMetrics)).not.toBe("none");
+    expect(sceneMetrics.scene.visibility, JSON.stringify(sceneMetrics)).toBe("visible");
     await expect(copy).toBeVisible();
     await expect(scene.locator(".orbital-universe-ui")).toHaveCount(0);
     await expect(scene.getByRole("button", { name: /Universe:|Explore ventures/ })).toHaveCount(0);
