@@ -63,7 +63,8 @@ export function SiteNavigation() {
             <div className="global-quick-menu-panel" id="global-quick-menu-panel">
               <strong>Explore R-Alpha</strong>
               <Link href="/ventures/cace" onClick={closeMenus}>CACE · Compute Analysis</Link>
-              <Link href="/pulse" onClick={closeMenus}>R-Alpha Pulse · Live News</Link>\n              <Link href="/motion-lab" onClick={closeMenus}>Motion Lab · 37 live previews</Link>
+              <Link href="/pulse" onClick={closeMenus}>R-Alpha Pulse · Live News</Link>
+              <Link href="/motion-lab" onClick={closeMenus}>Motion Lab · 37 live previews</Link>
               <Link href="/technology-news" onClick={closeMenus}>Technical Newsroom</Link>
               <Link href="/technology-radar" onClick={closeMenus}>Technology Radar</Link>
               <Link href="/device-health" onClick={closeMenus}>Device Health</Link>
