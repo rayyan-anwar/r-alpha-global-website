@@ -3080,3 +3080,17 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
   body.motion-curtain-reveal-active::before, body.motion-curtain-reveal-active::after,
   body.motion-counter-preloader-active::before { animation: none !important; clip-path: none !important; opacity: 1 !important; transform: none !important; }
 }
+
+
+/* WebKit can delay WebGL initialisation; keep the CSS universe fallback measurable and visible. */
+@media (min-width: 821px) {
+  .home-page > .hero.home-hero > .hero-3d-scene[data-webgl="loading"],
+  .home-page > .hero.home-hero > .hero-3d-scene[data-webgl="lightweight"],
+  .home-page > .hero.home-hero > .hero-3d-scene[data-webgl="unavailable"] {
+    display: block !important;
+    visibility: visible !important;
+    opacity: .82 !important;
+    min-height: 560px !important;
+    height: 94vh !important;
+  }
+}
