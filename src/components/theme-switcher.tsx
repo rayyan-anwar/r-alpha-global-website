@@ -130,6 +130,16 @@ const fonts: { id: FontId; label: string }[] = [
   { id: "verdana", label: "Verdana" }, { id: "garamond", label: "Garamond" },
   { id: "palatino", label: "Palatino" }, { id: "rounded", label: "Rounded" },
   { id: "georgia", label: "Georgia" },
+  { id: "inter", label: "Inter" }, { id: "roboto", label: "Roboto" },
+  { id: "open-sans", label: "Open Sans" }, { id: "lato", label: "Lato" },
+  { id: "montserrat", label: "Montserrat" }, { id: "poppins", label: "Poppins" },
+  { id: "nunito", label: "Nunito" }, { id: "raleway", label: "Raleway" },
+  { id: "playfair", label: "Playfair Display" }, { id: "merriweather", label: "Merriweather" },
+  { id: "source-sans", label: "Source Sans 3" }, { id: "work-sans", label: "Work Sans" },
+  { id: "outfit", label: "Outfit" }, { id: "plus-jakarta", label: "Plus Jakarta Sans" },
+  { id: "ibm-plex", label: "IBM Plex Sans" }, { id: "fira-code", label: "Fira Code" },
+  { id: "space-grotesk", label: "Space Grotesk" }, { id: "oswald", label: "Oswald" },
+  { id: "libre-baskerville", label: "Libre Baskerville" }, { id: "cormorant", label: "Cormorant Garamond" },
 ];
 function hexToRgb(hex: string) {
   const value = hex.replace("#", "");
