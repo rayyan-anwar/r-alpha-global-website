@@ -359,7 +359,8 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
 });
 
 
-test("homepage responsive preview keeps navigation, hero copy and controls within the viewport", async ({ page }) => {
+test("homepage responsive preview keeps navigation, hero copy and controls within the viewport", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "chromium-mobile", "The dedicated phone viewport and route suites cover this project; desktop Chromium runs the full 13-width matrix.");
   test.setTimeout(90_000);
   for (const width of [320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 844 });
