@@ -283,6 +283,8 @@ test("every Style motion preset has a distinct branded preview and remains respo
   await expect(preview).toHaveAttribute("data-motion-preview", "off");
   await section.getByRole("button", { name: "Logo cutout reveal" }).click();
   await expect(preview).toHaveAttribute("data-motion-preview", "logo-cutout");
+  const activeSignature = await preview.evaluate((element) => getComputedStyle(element).getPropertyValue("--motion-preview-signature").trim());
+  expect(activeSignature).toBe("30");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "logo-cutout");
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
