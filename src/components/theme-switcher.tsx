@@ -30,7 +30,7 @@ const themes = [
 ] as const;
 
 type ThemeId = (typeof themes)[number]["id"];
-type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono" | "arial" | "trebuchet" | "verdana" | "garamond" | "palatino" | "rounded" | "georgia";
+type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono" | "arial" | "trebuchet" | "verdana" | "garamond" | "palatino" | "rounded" | "georgia" | "inter" | "roboto" | "open-sans" | "lato" | "montserrat" | "poppins" | "nunito" | "raleway" | "playfair" | "merriweather" | "source-sans" | "work-sans" | "outfit" | "plus-jakarta" | "ibm-plex" | "fira-code" | "space-grotesk" | "oswald" | "libre-baskerville" | "cormorant";
 type GlassMode = "off" | "frosted" | "glass" | "liquid";
 type ColourKey = "background" | "surface" | "text" | "accent";
 type CustomPalette = Record<ColourKey, string>;
