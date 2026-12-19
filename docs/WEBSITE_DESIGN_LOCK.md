@@ -21,6 +21,13 @@ This is a preservation contract for the approved website. It does not prevent ad
 - `prefers-reduced-motion: reduce` must disable the Pulse orbit/core/live-indicator motion without hiding the content or controls.
 - Style editor controls remain styled by the existing `.theme-editor-panel` and `.theme-picker-panel` rules in `src/app/globals.css`. Keep the panel inside the viewport, scrollable and usable on touch screens.
 
+## Locked motion gallery
+
+- The Style panel exposes all 38 motion presets, including the seven cinematic reveal modes: logo cutout, letter grid, portfolio zoom, counter preloader, rapid image, curtain reveal and cinematic video.
+- Each preset tile has its own CSS-only mini-scene, a distinct regression signature and an R-Alpha monogram mark. The larger preview stage follows the selected preset and carries a responsive-preview label.
+- The count is derived from the actual preset array, not a hard-coded badge. Keep the count, preview tiles, CSS signatures and browser test in sync when a preset is added or removed.
+- Mini-previews must remain inside the Style panel at 320px through desktop widths and stop animating when reduced motion is requested.
+
 ## Locked responsive contract
 
 - Preserve the existing responsive rules in `src/app/mobile-polish.css` and `src/app/premium-design.css`.
