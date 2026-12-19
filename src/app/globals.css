@@ -3334,3 +3334,35 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
 .motion-preview-stage[data-motion-preview="cinematic-video"]::after { content:""; position:absolute; z-index:2; left:0; right:0; height:24%; background:#05080e; animation:motion-gallery-curtain 1.6s ease-in-out infinite alternate; }
 .motion-preview-stage[data-motion-preview="cinematic-video"]::after { bottom:0; top:auto; transform-origin:bottom; }
 .motion-preview-stage[data-motion-preview="micro"] .motion-preview-orb { animation:motion-gallery-pulse .7s ease-in-out infinite; }
+
+
+/* Expanded Style typography library. Font stacks include safe local fallbacks. */
+:root[data-font="dm-sans"] { --site-font: "DM Sans", "Segoe UI", sans-serif; }
+:root[data-font="manrope"] { --site-font: "Manrope", "Segoe UI", sans-serif; }
+:root[data-font="arial"] { --site-font: Arial, Helvetica, sans-serif; }
+:root[data-font="trebuchet"] { --site-font: "Trebuchet MS", sans-serif; }
+:root[data-font="verdana"] { --site-font: Verdana, sans-serif; }
+:root[data-font="garamond"] { --site-font: Garamond, "Times New Roman", serif; }
+:root[data-font="palatino"] { --site-font: "Palatino Linotype", Palatino, serif; }
+:root[data-font="rounded"] { --site-font: "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; }
+:root[data-font="georgia"] { --site-font: Georgia, serif; }
+:root[data-font="inter"] { --site-font: Inter, "Segoe UI", sans-serif; }
+:root[data-font="roboto"] { --site-font: Roboto, Arial, sans-serif; }
+:root[data-font="open-sans"] { --site-font: "Open Sans", Arial, sans-serif; }
+:root[data-font="lato"] { --site-font: Lato, "Segoe UI", sans-serif; }
+:root[data-font="montserrat"] { --site-font: Montserrat, "Segoe UI", sans-serif; }
+:root[data-font="poppins"] { --site-font: Poppins, "Segoe UI", sans-serif; }
+:root[data-font="nunito"] { --site-font: Nunito, "Segoe UI", sans-serif; }
+:root[data-font="raleway"] { --site-font: Raleway, "Segoe UI", sans-serif; }
+:root[data-font="playfair"] { --site-font: "Playfair Display", Georgia, serif; }
+:root[data-font="merriweather"] { --site-font: Merriweather, Georgia, serif; }
+:root[data-font="source-sans"] { --site-font: "Source Sans 3", Arial, sans-serif; }
+:root[data-font="work-sans"] { --site-font: "Work Sans", Arial, sans-serif; }
+:root[data-font="outfit"] { --site-font: Outfit, "Segoe UI", sans-serif; }
+:root[data-font="plus-jakarta"] { --site-font: "Plus Jakarta Sans", "Segoe UI", sans-serif; }
+:root[data-font="ibm-plex"] { --site-font: "IBM Plex Sans", Arial, sans-serif; }
+:root[data-font="fira-code"] { --site-font: "Fira Code", "SFMono-Regular", monospace; }
+:root[data-font="space-grotesk"] { --site-font: "Space Grotesk", "Segoe UI", sans-serif; }
+:root[data-font="oswald"] { --site-font: Oswald, "Arial Narrow", sans-serif; }
+:root[data-font="libre-baskerville"] { --site-font: "Libre Baskerville", Georgia, serif; }
+:root[data-font="cormorant"] { --site-font: "Cormorant Garamond", Garamond, serif; }
