@@ -1,19 +1,19 @@
 # R-Alpha Website — Master Pending Work & Release Gate
 
-**Last reconciled:** 18 December 2026  
+**Last reconciled:** 19 December 2026  
 **Repository:** `rayyan-anwar/r-alpha-global-website`  
 **Production frontend:** https://r-alpha-global-website.vercel.app  
 **API:** https://r-alpha-api.onrender.com
 
 ## Verified current release
 
-- Main branch frontend commit: `0ccf01d54302602a0f1c555d757c01e8ac390b1c`.
+- Main branch frontend commit before the design integration: `0ccf01d54302602a0f1c555d757c01e8ac390b1c`. Premium editorial design PR #54 was merged on 19 December as commit `1aa99f5ffcc960f90d16c7ddae97da60af3980e8`; verify its production deployment separately.
 - Vercel production deployment `dpl_8eRh11mnKHhTY1UhAGoGBUN49Fvo` is `READY` for that commit.
 - GitHub Actions Website CI run `50309154762` (run #1077) passed all six jobs on the current commit: frontend dependency audit/lint/typecheck/build and route verification, backend tests/migration verification, Chromium desktop/mobile, Firefox desktop and WebKit desktop. The run also passed the comprehensive route/responsive audit in Chromium desktop.
 - The 18 December responsive release comment records a full responsive audit at 320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280 and 1440px, plus public, venture and admin-entry route checks at 320, 768, 834, 1024 and 1440px. Checks include horizontal overflow, off-screen controls, accessible button names, placeholder links and internal-link responses.
 - Production Pulse API was rechecked after deployment: HTTP 200, 80 stories, 9 of 10 configured publishers available in the sampled response, and no raw HTML or known publisher-navigation fragments in the 80 checked summaries. Publisher availability can vary.
 - The production homepage, Pulse, Updates and Ventures routes returned HTTP 200 after the current deployment.
-- PR #71 and PR #72 are merged. Do not re-merge them.
+- PR #54, PR #71 and PR #72 are merged. Do not re-merge them.
 - Render API service `r-alpha-api` (`srv-dca42tjrjlhs738o9lv0`) has auto-deploy disabled and remains live on backend commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`.
 - The source exposes `/health` and database-backed `/ready`; Render's provider health-check path is still blank. Verify the live readiness endpoint before setting the provider path to `/ready`.
 - Production database migration head `0012_seed_cace_venture`, CACE venture row and editorial `source_url` column were independently recorded as verified on 14 December. Do not re-run migrations just to close stale tracking text.
@@ -65,8 +65,8 @@
 
 ## Open pull requests
 
-- PR #69 is stale relative to current `main` and reports a non-mergeable state. Its Pulse RSS sanitizer and accessible mood/category filter changes have already been applied selectively to `main` in commits `1aa020d` and `b646ebf`, with regression coverage in `3ad70b4`. Do not force-merge the remaining branch; its unrelated CSS, universe-control and navigation changes require individual review.
-- PR #54 is an older global editorial redesign. Review its diff against current `main` and existing responsive fixes before considering any cherry-pick or merge.
+- PR #69 is stale and non-mergeable. Its Pulse RSS sanitizer and accessible mood/category filter changes are already on `main` with regression coverage. Current `main` also has the newer responsive header, Pulse animation/reduced-motion styles, Style editor styling, global Universe toggle ownership and browser tests. The remaining PR #69 diff is not safe to merge wholesale because it is based on an older stylesheet and includes unrelated removals/overrides. The additive-only policy and locked design baseline are being added through a clean integration PR; close PR #69 as superseded after that PR is merged.
+- PR #54 premium editorial design system was merged on 19 December. Its CSS import is intentionally last after `globals.css` and `mobile-polish.css`.
 - Open Dependabot PRs must be assessed individually with CI and compatibility checks. Do not bulk-merge dependency updates.
 
 ## Intentionally gated or deferred
