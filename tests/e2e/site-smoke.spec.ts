@@ -16,7 +16,15 @@ test("homepage universe stays in a dedicated right-side visual column without fl
     const hero = page.locator(".home-page > .home-hero");
     const scene = hero.locator(":scope > .hero-3d-scene");
     const copy = hero.locator(":scope > .hero-copy");
-    await expect(scene).toBeVisible();
+    const sceneMetrics = await scene.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return { width: rect.width, height: rect.height, display: style.display, visibility: style.visibility, opacity: style.opacity };
+    });
+    expect(sceneMetrics.width, JSON.stringify(sceneMetrics)).toBeGreaterThan(0);
+    expect(sceneMetrics.height, JSON.stringify(sceneMetrics)).toBeGreaterThan(0);
+    expect(sceneMetrics.display, JSON.stringify(sceneMetrics)).not.toBe("none");
+    expect(sceneMetrics.visibility, JSON.stringify(sceneMetrics)).toBe("visible");
     await expect(copy).toBeVisible();
     await expect(scene.locator(".orbital-universe-ui")).toHaveCount(0);
     await expect(scene.getByRole("button", { name: /Universe:|Explore ventures/ })).toHaveCount(0);
