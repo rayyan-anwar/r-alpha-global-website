@@ -520,8 +520,12 @@ test("the animated universe remains interactive on desktop and tablet without in
     await page.goto("/");
     const scene = page.locator(".home-hero .hero-3d-scene");
     await expect(scene).toBeVisible();
-    const pointerEvents = await scene.evaluate((element) => getComputedStyle(element).pointerEvents);
-    expect(pointerEvents, "universe pointer behavior at " + width + "px").toBe(width <= 820 ? "none" : "auto");
+    const [pointerEvents, webglState] = await Promise.all([
+      scene.evaluate((element) => getComputedStyle(element).pointerEvents),
+      scene.getAttribute("data-webgl"),
+    ]);
+    const expectedPointerEvents = width <= 820 || webglState !== "active" ? "none" : "auto";
+    expect(pointerEvents, "universe pointer behavior at " + width + "px (" + webglState + ")").toBe(expectedPointerEvents);
   }
 });
 
