@@ -40,7 +40,8 @@ export default function PulsePage() {
   const [gameDescription, setGameDescription] = useState("");
   const [gameWebsite, setGameWebsite] = useState("");
   const [gameSubmitState, setGameSubmitState] = useState<"idle" | "sending" | "success" | "error" | "unconfigured">("idle");
-  const orbitArtRef = useRef<HTMLDivElement | null>(null);\n  const featuredTrackRef = useRef<HTMLDivElement | null>(null);
+  const orbitArtRef = useRef<HTMLDivElement | null>(null);
+  const featuredTrackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const node = orbitArtRef.current;
