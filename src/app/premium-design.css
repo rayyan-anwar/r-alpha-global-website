@@ -316,7 +316,7 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
   --theme-text: #f2f5fa;
   --theme-line: rgba(198,215,238,.15);
 }
-.home-page, .site { color-scheme: dark; }
+.home-page { color-scheme: dark; }
 .home-page > .nav {
   background: rgba(7,10,16,.82);
   border-bottom-color: rgba(190,210,238,.12);
@@ -418,3 +418,30 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
  .experience-bottom { padding:45px 22px; }
 }
 @media(prefers-reduced-motion:reduce) { .experience-orbit { animation:none; }.experience-card,.experience-actions a,.experience-bottom>a { transition:none; } }
+
+/* Carry the cool titanium accent through legacy page components as well. */
+:root[data-theme="midnight"] .contact-details svg,
+:root[data-theme="midnight"] .contact-method-icon,
+:root[data-theme="midnight"] .admin-card>svg,
+:root[data-theme="midnight"] .admin-card b,
+:root[data-theme="midnight"] .admin-list span,
+:root[data-theme="midnight"] .admin-user-row>span,
+:root[data-theme="midnight"] .profile-kicker,
+:root[data-theme="midnight"] .profile-type,
+:root[data-theme="midnight"] .profile-focus-grid article>span,
+:root[data-theme="midnight"] .signal-symbol,
+:root[data-theme="midnight"] .signal-grid article>a svg,
+:root[data-theme="midnight"] .global-brand:hover .brandmark { color:#a9caff; }
+:root[data-theme="midnight"] .contact-method:hover,
+:root[data-theme="midnight"] .admin-card:hover,
+:root[data-theme="midnight"] .venture:hover { border-color:rgba(142,188,255,.55); }
+:root[data-theme="midnight"] .contact-method-icon { border-color:rgba(142,188,255,.4); }
+:root[data-theme="midnight"] .profile-note { border-left-color:#8ebcff; }
+:root[data-theme="midnight"] .profile-cta,
+:root[data-theme="midnight"] .admin-login-link { background:#a9caff;color:#08111e; }
+:root[data-theme="midnight"] .admin-warning { border-color:rgba(142,188,255,.34);background:rgba(142,188,255,.07); }
+:root[data-theme="midnight"] .admin-warning a,
+:root[data-theme="midnight"] .admin-user-row .admin-user-actions a { color:#a9caff; }
+:root[data-theme="midnight"] .admin-inline-check input { accent-color:#8ebcff; }
+:root[data-theme="midnight"] .orb-core .brand-monogram { color:#a9caff; }
+:root[data-theme="midnight"] .brand:hover .brandmark { box-shadow:0 0 24px rgba(142,188,255,.22); }
