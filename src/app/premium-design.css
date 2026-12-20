@@ -287,3 +287,83 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
 @media (prefers-reduced-motion:reduce) {
   .home-destination,.home-destination::before { transition:none!important; }
 }
+
+
+/* R-Alpha Obsidian / Titanium premium direction.
+   Replaces the former warm brown/champagne accent with cool titanium and
+   electric blue. Existing theme choices remain available to visitors. */
+:root {
+  --ra-ink: #f4f7fb;
+  --ra-muted: #a7b2c3;
+  --ra-night: #070a10;
+  --ra-panel: #101722;
+  --ra-gold: #8ebcff;
+  --ra-blue: #8ebcff;
+  --ra-hairline: rgba(202,218,240,.14);
+  --ra-radius: 20px;
+  --ra-accent: #8ebcff;
+  --ra-silver: #c8d2df;
+}
+:root[data-theme="midnight"] {
+  --bg: #080d16;
+  --panel: #111a27;
+  --text: #f2f5fa;
+  --muted: #a4b1c2;
+  --line: rgba(198,215,238,.15);
+  --accent: #8ebcff;
+  --theme-bg: #080d16;
+  --theme-accent: #8ebcff;
+  --theme-text: #f2f5fa;
+  --theme-line: rgba(198,215,238,.15);
+}
+.home-page, .site { color-scheme: dark; }
+.home-page > .nav {
+  background: rgba(7,10,16,.82);
+  border-bottom-color: rgba(190,210,238,.12);
+}
+.home-hero {
+  background:
+    radial-gradient(ellipse at 78% 44%,rgba(66,130,218,.18),transparent 43%),
+    radial-gradient(ellipse at 18% 12%,rgba(183,201,226,.07),transparent 36%),
+    linear-gradient(135deg,#070a10 0%,#0b1422 58%,#080d16 100%);
+}
+.home-hero .pulse { background:#8ebcff; box-shadow:0 0 14px rgba(142,188,255,.65); }
+.home-hero h1 em,.site .section h2 em,.site .hero h1 em { color:#a9caff; }
+.home-page .nav-cta,.home-page .primary {
+  background:linear-gradient(135deg,#d9e3ef,#91bfff);
+  color:#08111e;
+  box-shadow:0 8px 26px rgba(91,151,225,.18);
+}
+.home-page .nav-cta:hover,.home-page .primary:hover { box-shadow:0 12px 34px rgba(91,151,225,.27); }
+.home-destination {
+  border-color:rgba(188,208,235,.15);
+  background:linear-gradient(145deg,rgba(174,198,230,.075),rgba(255,255,255,.018));
+}
+.home-destination:hover {
+  border-color:rgba(142,188,255,.55);
+  background:linear-gradient(145deg,rgba(142,188,255,.11),rgba(255,255,255,.025));
+  box-shadow:0 22px 55px rgba(0,0,0,.22);
+}
+.home-destination-index,.home-destination > svg,.home-destination-link { color:#a9caff; }
+.home-contact-card { background:linear-gradient(145deg,rgba(142,188,255,.12),rgba(255,255,255,.02)); }
+.global-nav { border-bottom-color:rgba(188,208,235,.14); }
+.global-links a[aria-current="page"],.global-footer-links a:hover,.footer-socials a:hover { color:#a9caff; }
+.global-actions .global-cta:hover { border-color:#8ebcff; background:rgba(142,188,255,.09); }
+.global-footer { background:linear-gradient(180deg,#0b111b,#070a10); }
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline-color:#9bc3ff;
+  outline-offset:4px;
+}
+.site.light .home-destination {
+  border-color:rgba(28,55,88,.16);
+  background:linear-gradient(145deg,#fff,#f2f6fb);
+}
+.site.light .home-destination-index,.site.light .home-destination-link { color:#285b96; }
+.site.light .home-destination > svg { color:#356da9; }
+.site.light .home-destination:hover { border-color:#7caee8; }
+.site.light .home-page .nav-cta,.site.light .home-page .primary { background:#245b98;color:#fff; }
+.global-universe-toggle { border-color:rgba(166,198,238,.28)!important; }
+.global-universe-indicator { background:#8ebcff!important; box-shadow:0 0 12px rgba(142,188,255,.7)!important; }
+@media (prefers-reduced-motion:reduce) {
+  .home-destination,.home-destination::before { transition:none!important; }
+}
