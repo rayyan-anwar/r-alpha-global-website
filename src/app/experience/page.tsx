@@ -3,11 +3,11 @@ import { ArrowRight, ArrowUpRight, Bot, BriefcaseBusiness, Globe2, Layers3, Netw
 
 const experiences = [
   { n: "01", title: "R-Alpha Universe", detail: "Explore the ecosystem through the existing interactive universe and its connected destinations.", href: "/ecosystem", action: "Enter the ecosystem", icon: Globe2, state: "LIVE" },
-  { n: "02", title: "Command Center", detail: "A central route into published projects, intelligence, newsroom updates and verified platform information.", href: "/intelligence", action: "Open intelligence", icon: ChartNoAxesCombined, state: "LIVE" },
+  { n: "02", title: "Command Center", detail: "A central route into published projects, intelligence, newsroom updates and verified platform information.", href: "/intelligence", action: "Open intelligence", icon: Radar, state: "LIVE" },
   { n: "03", title: "Product Playground", detail: "Explore product pages, current demos and published capabilities. Only working demonstrations are presented as live.", href: "/software", action: "Explore software", icon: Layers3, state: "LIVE" },
   { n: "04", title: "Intelligence Radar", detail: "Follow technology domains, research signals and source-linked briefings.", href: "/technology-radar", action: "Open radar", icon: Radar, state: "LIVE" },
   { n: "05", title: "Living Project Showcase", detail: "Browse ventures, project descriptions and their published development stages.", href: "/projects", action: "Explore projects", icon: Network, state: "LIVE" },
-  { n: "06", title: "Personal Experience", detail: "Choose a visual theme, typography, motion style and universe settings using the the global theme controls and Motion Lab.", href: "/motion-lab", action: "Open Motion Lab", icon: Sparkles, state: "LIVE" },
+  { n: "06", title: "Personal Experience", detail: "Choose a visual theme, typography, motion style and universe settings using the global theme controls and Motion Lab.", href: "/motion-lab", action: "Open Motion Lab", icon: Sparkles, state: "LIVE" },
   { n: "07", title: "Project Consultant", detail: "Prepare a structured project brief and send it to R-Alpha for a human-reviewed response. No automated AI advice is implied.", href: "/contact", action: "Start a project brief", icon: Bot, state: "GUIDED" },
   { n: "08", title: "Client Collaboration", detail: "Client accounts, private project rooms, file exchange and milestone tracking require a secure authenticated service before launch.", href: "/contact", action: "Discuss collaboration", icon: BriefcaseBusiness, state: "IN DEVELOPMENT" },
 ];
