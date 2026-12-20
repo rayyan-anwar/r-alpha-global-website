@@ -41,7 +41,7 @@ export default function Home() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = window.setInterval(() => {
       setHeroMessageIndex((current) => (current + 1) % heroMessages.length);
-    }, 1000);
+    }, 6000);
     return () => window.clearInterval(interval);
   }, []);
   useEffect(() => setMenuOpen(false), [pathname]);
