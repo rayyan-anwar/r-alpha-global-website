@@ -1,19 +1,19 @@
 # R-Alpha Website — Master Pending Work & Release Gate
 
-**Last reconciled:** 20 December 2026  
+**Last reconciled:** 20 December 2026, after PR #88 production release  
 **Repository:** `rayyan-anwar/r-alpha-global-website`  
 **Production frontend:** https://r-alpha-global-website.vercel.app  
 **API:** https://r-alpha-api.onrender.com
 
 ## Verified current release
 
-- Main commit: `2317fdcb3dcb1c5ce4bfc504c2a38040af06b6b5`.
-- Vercel production deployment `dpl_u8PNMFN8RfTXcy9Lc5B8LqUZ55Qh` is **READY** for the main commit. Production alias: https://r-alpha-global-website.vercel.app.
-- Main-branch GitHub Actions run `50590484595` passed all six jobs: frontend audit/lint/route verification/typecheck/build, backend tests and migration verification, Chromium desktop/mobile, Firefox desktop and WebKit desktop.
+- Main commit: `6c380869fc06ad040a09b4377ec4f047545f646d` (PR #88, Premium Obsidian redesign and Experience Studio).
+- Vercel production deployment for commit `6c380869fc06ad040a09b4377ec4f047545f646d` is **READY**. Production alias: https://r-alpha-global-website.vercel.app.
+- Latest main-branch GitHub Actions run #1183 passed. The PR #88 release matrix passed frontend lint/typecheck/build, backend tests/migration verification, and Chromium desktop/mobile, Firefox and WebKit browser smoke suites.
 - A fresh production health-monitor rerun `50590155136` passed all six monitored endpoints with HTTP 200: homepage, ecosystem, contact, AIVora, API `/ready` (database readiness) and API `/health` (liveness). Incident issue #76 was closed on this evidence. Continue hourly monitoring.
 - Production Vercel route checks returned HTTP 200 for `/`, `/pulse`, `/projects`, `/technology-radar`, `/motion-lab`, `/updates`, `/contact` and `/admin`.
 - Vercel reported no production runtime error clusters in the checked 24-hour window.
-- PR #81 reconciled this release-gate tracker; PR #82 published the verified Motion Lab/typography release note in `/updates`; PR #83 replaced the two raw Pulse `<img>` elements with lazy, responsive `next/image` components and removed the two Autoprefixer `align-items:end` warnings. All six PR #83 CI jobs passed, and the production deployment for merge commit `2317fdcb3dcb1c5ce4bfc504c2a38040af06b6b5` is **READY**. Its Vercel build has no Next.js raw-image or Autoprefixer warnings; only the platform-level npm `cache-dir` configuration warning remains.
+- PR #81 reconciled the earlier release-gate tracker; PR #82 published the verified Motion Lab/typography release note in `/updates`; PR #83 optimized Pulse thumbnails. PR #88 is now merged and deployed: Obsidian Titanium is the default palette, the Experience Studio is live at `/experience`, and the new hub is linked from navigation and homepage. Its Vercel build has no Next.js raw-image or Autoprefixer warnings; only the platform-level npm `cache-dir` configuration warning remains.
 - The Style studio exposes 38 motion presets with distinct branded mini-previews and seven cinematic reveal modes. The separate Motion Lab page provides 37 live CSS effect previews, filters, pause/play and Apply in Style controls.
 - The appearance editor contains 21 themes and 32 font choices, plus custom palette, gradient, cursor, effect and responsive preview controls.
 - R-Alpha Pulse includes mood/category/search filters, a featured thumbnail carousel with previous/next controls, source-linked story cards, a 15-minute feed refresh and a rotating infinity core. RSS sanitization and reduced-motion safeguards remain in place.
@@ -72,6 +72,7 @@ These are real release requirements, not unfinished frontend styling tasks. Some
 
 ## Open pull request reconciliation
 
+- PR #88 is merged to `main` (commit `6c380869fc06ad040a09b4377ec4f047545f646d`) and its production deployment is READY. It replaces the default brown/champagne treatment with Obsidian Titanium and adds the Experience Studio hub.
 - PR #80 is merged and is the current Motion Lab / typography / WebKit / mobile CI delivery.
 - PR #77 and #78 are closed as superseded. Their relevant menu, Pulse, universe and Motion Lab work is already represented by later approved commits on main. Their divergent branches were not force-merged.
 - PR #69 remains closed as superseded; its useful Pulse RSS sanitizer and accessible filter behavior were selectively incorporated earlier.
