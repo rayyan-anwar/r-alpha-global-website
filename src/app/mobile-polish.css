@@ -1545,7 +1545,7 @@
 .pulse-featured-placeholder small { font-size:9px; letter-spacing:.12em; }
 .pulse-featured-card strong { font-size:12px; line-height:1.55; font-weight:550; }
 .pulse-featured-card>small { color:var(--theme-muted,var(--muted)); font-size:9px; }
-.pulse-story-thumbnail { width:100%; aspect-ratio:16/9; overflow:hidden; margin:-22px -22px 18px; width:calc(100% + 44px); border-bottom:1px solid var(--theme-line,var(--line)); background:var(--theme-panel,var(--panel)); }
+.pulse-story-thumbnail { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; margin:-22px -22px 18px; width:calc(100% + 44px); border-bottom:1px solid var(--theme-line,var(--line)); background:var(--theme-panel,var(--panel)); }
 .pulse-story-thumbnail img { object-fit:cover; }
 @media(max-width:640px) {
  .pulse-featured-track { grid-auto-columns:minmax(215px,78%); }
