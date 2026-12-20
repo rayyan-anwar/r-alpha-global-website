@@ -3,6 +3,19 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "20 December 2026",
+    dateTime: "2026-12-20",
+    label: "Typography controls, newsroom thumbnails and Pulse reliability",
+    title: "Typography selector expanded and RSS thumbnail parsing corrected",
+    details: [
+      "Main-branch commits 4b2d5623 and 91ce4c54 expand the appearance selector to 32 font choices and load the curated web-font families used by those choices. The font families are requested from Google Fonts; no paid font service or new package dependency was added.",
+      "Commit daf1f607 changes the RSS image extraction call to inspect the complete feed item markup, allowing the existing thumbnail parser to see image elements outside the summary field.",
+      "Commits 2a6f32d7 and 6bea9471 correct the Pulse page carousel ref declaration. The final commit is 6bea9471b24ee168c8e80f5c4934ff20be09220f.",
+      "Website CI run 50514689349 completed successfully for the final main-branch commit. The dependency audit, lint, route and venture verification, TypeScript check, production build, backend tests, migration verification, Chromium desktop/mobile, Firefox desktop and WebKit desktop browser and accessibility jobs all passed.",
+      "GitHub reports the matching Vercel production status as successful, and the Vercel deployment record reports READY for commit 6bea9471. This automated verification does not replace physical-device acceptance. Production CMS activation and owner-controlled setup remain separate release gates."
+    ],
+  },
+  {
     date: "19 December 2026",
     dateTime: "2026-12-19",
     label: "Pulse, navigation, cinematic motion and mobile rendering",
@@ -242,7 +255,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 19 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 20 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
