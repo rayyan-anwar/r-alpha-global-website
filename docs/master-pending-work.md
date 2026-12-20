@@ -7,17 +7,18 @@
 
 ## Verified current release
 
-- Main commit: `1c9e0aeae848f198d10dbe08cf73210c4884e136`.
-- Vercel production deployment `dpl_CxYfkkDQN2dAqzUiR8Yg64idi8Fr` is **READY** for the main commit. Production alias: https://r-alpha-global-website.vercel.app.
+- Main commit: `2317fdcb3dcb1c5ce4bfc504c2a38040af06b6b5`.
+- Vercel production deployment `dpl_u8PNMFN8RfTXcy9Lc5B8LqUZ55Qh` is **READY** for the main commit. Production alias: https://r-alpha-global-website.vercel.app.
 - Main-branch GitHub Actions run `50590484595` passed all six jobs: frontend audit/lint/route verification/typecheck/build, backend tests and migration verification, Chromium desktop/mobile, Firefox desktop and WebKit desktop.
 - A fresh production health-monitor rerun `50590155136` passed all six monitored endpoints with HTTP 200: homepage, ecosystem, contact, AIVora, API `/ready` (database readiness) and API `/health` (liveness). Incident issue #76 was closed on this evidence. Continue hourly monitoring.
 - Production Vercel route checks returned HTTP 200 for `/`, `/pulse`, `/projects`, `/technology-radar`, `/motion-lab`, `/updates`, `/contact` and `/admin`.
 - Vercel reported no production runtime error clusters in the checked 24-hour window.
+- PR #81 reconciled this release-gate tracker; PR #82 published the verified Motion Lab/typography release note in `/updates`; PR #83 replaced the two raw Pulse `<img>` elements with lazy, responsive `next/image` components and removed the two Autoprefixer `align-items:end` warnings. All six PR #83 CI jobs passed, and the production deployment for merge commit `2317fdcb3dcb1c5ce4bfc504c2a38040af06b6b5` is **READY**. Its Vercel build has no Next.js raw-image or Autoprefixer warnings; only the platform-level npm `cache-dir` configuration warning remains.
 - The Style studio exposes 38 motion presets with distinct branded mini-previews and seven cinematic reveal modes. The separate Motion Lab page provides 37 live CSS effect previews, filters, pause/play and Apply in Style controls.
 - The appearance editor contains 21 themes and 32 font choices, plus custom palette, gradient, cursor, effect and responsive preview controls.
 - R-Alpha Pulse includes mood/category/search filters, a featured thumbnail carousel with previous/next controls, source-linked story cards, a 15-minute feed refresh and a rotating infinity core. RSS sanitization and reduced-motion safeguards remain in place.
 - The Projects / “Ideas in motion” cards contain venture descriptions, development details and profile links. Technology Radar / “Signals worth understanding” cards contain domain notes, “What to watch” and “Why it matters” content, with animated icon marks.
-- PR #80 is merged. It consolidated Motion Lab, premium typography, WebKit universe fallback sizing and mobile CI corrections. PRs #77 and #78 were closed as superseded after their relevant behavior was confirmed on main; neither stale branch was merged.
+- PR #80 is merged. It consolidated Motion Lab, premium typography, WebKit universe fallback sizing and mobile CI corrections. PR #81 and #82 are merged documentation/content reconciliation. PR #83 is merged and optimizes Pulse newsroom thumbnails. PRs #77 and #78 were closed as superseded after their relevant behavior was confirmed on main; neither stale branch was merged.
 - Render API service `r-alpha-api` (`srv-dca42tjrjlhs738o9lv0`) is live on backend commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`; auto-deploy remains disabled. The production health check confirmed `/ready` and `/health` return 200.
 - Production database migration head `0012_seed_cace_venture`, the CACE venture row and editorial `source_url` column were independently recorded as verified on 14 December. Do not rerun migrations merely to close stale tracking text.
 - The frontend is deployed and automated CI is green. The overall website/CMS is **not yet fully launch-approved**; see the owner/provider and final-acceptance gates below.
