@@ -1,74 +1,81 @@
 # R-Alpha Website — Master Pending Work & Release Gate
 
-**Last reconciled:** 19 December 2026  
+**Last reconciled:** 20 December 2026  
 **Repository:** `rayyan-anwar/r-alpha-global-website`  
 **Production frontend:** https://r-alpha-global-website.vercel.app  
 **API:** https://r-alpha-api.onrender.com
 
 ## Verified current release
 
-- Main branch frontend commit: `12decf31e9c6bf1c56ba64ee6db6d3be72d6d175`. Premium editorial design PR #54 was merged as `1aa99f5ffcc960f90d16c7ddae97da60af3980e8`; design/responsive lock PR #79 was merged as `12decf31e9c6bf1c56ba64ee6db6d3be72d6d175`.
-- Vercel production deployment `dpl_2jfLnhynyyPTmMZknzhha1tWP3kX` is `READY` for main commit `12decf31e9c6bf1c56ba64ee6db6d3be72d6d175`; aliases include `https://r-alpha-global-website.vercel.app`.
-- GitHub Actions Website CI run `50490227767` passed all six jobs on the PR #79 head commit `eba2013ceaf4e76b1d09d47bbd1d670f28df99bc` before squash merge: frontend dependency audit/lint/typecheck/build and route verification, backend tests/migration verification, Chromium desktop/mobile, Firefox desktop and WebKit desktop. The production-branch CI run `50490767196` is also running against the squash merge commit.
-- Responsive regression coverage includes 320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280 and 1440px, plus public, venture and admin-entry route checks at 320, 768, 834, 1024 and 1440px. Checks include horizontal overflow, off-screen controls, accessible button names, placeholder links and internal-link responses.
-- The Style studio now exposes 38 motion presets with individual animated mini-previews, unique preview signatures, an R-Alpha monogram on every preview card and a selected-effect responsive preview stage. Seven cinematic reveal presets remain included: logo cutout, letter grid, portfolio zoom, counter preloader, rapid image, curtain reveal and cinematic video.
-- Production Pulse API was rechecked after deployment: HTTP 200, 80 stories, 9 of 10 configured publishers available in the sampled response, and no raw HTML or known publisher-navigation fragments in the 80 checked summaries. Publisher availability can vary.
-- The production homepage, Pulse, Updates and Ventures routes returned HTTP 200 after the current deployment.
-- PR #54, PR #71, PR #72 and PR #79 are merged. Do not re-merge them. PR #79 adds the 38-style branded motion gallery, design lock and stricter additive-only PR checklist.
-- Render API service `r-alpha-api` (`srv-dca42tjrjlhs738o9lv0`) has auto-deploy disabled and remains live on backend commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`.
-- The source exposes `/health` and database-backed `/ready`; Render's provider health-check path is still blank. Verify the live readiness endpoint before setting the provider path to `/ready`.
-- Production database migration head `0012_seed_cace_venture`, CACE venture row and editorial `source_url` column were independently recorded as verified on 14 December. Do not re-run migrations just to close stale tracking text.
-- The production frontend is live. The CMS/admin and supporting operations are not fully launch-approved.
+- Main commit: `1c9e0aeae848f198d10dbe08cf73210c4884e136`.
+- Vercel production deployment `dpl_CxYfkkDQN2dAqzUiR8Yg64idi8Fr` is **READY** for the main commit. Production alias: https://r-alpha-global-website.vercel.app.
+- Main-branch GitHub Actions run `50590484595` passed all six jobs: frontend audit/lint/route verification/typecheck/build, backend tests and migration verification, Chromium desktop/mobile, Firefox desktop and WebKit desktop.
+- A fresh production health-monitor rerun `50590155136` passed all six monitored endpoints with HTTP 200: homepage, ecosystem, contact, AIVora, API `/ready` (database readiness) and API `/health` (liveness). Incident issue #76 was closed on this evidence. Continue hourly monitoring.
+- Production Vercel route checks returned HTTP 200 for `/`, `/pulse`, `/projects`, `/technology-radar`, `/motion-lab`, `/updates`, `/contact` and `/admin`.
+- Vercel reported no production runtime error clusters in the checked 24-hour window.
+- The Style studio exposes 38 motion presets with distinct branded mini-previews and seven cinematic reveal modes. The separate Motion Lab page provides 37 live CSS effect previews, filters, pause/play and Apply in Style controls.
+- The appearance editor contains 21 themes and 32 font choices, plus custom palette, gradient, cursor, effect and responsive preview controls.
+- R-Alpha Pulse includes mood/category/search filters, a featured thumbnail carousel with previous/next controls, source-linked story cards, a 15-minute feed refresh and a rotating infinity core. RSS sanitization and reduced-motion safeguards remain in place.
+- The Projects / “Ideas in motion” cards contain venture descriptions, development details and profile links. Technology Radar / “Signals worth understanding” cards contain domain notes, “What to watch” and “Why it matters” content, with animated icon marks.
+- PR #80 is merged. It consolidated Motion Lab, premium typography, WebKit universe fallback sizing and mobile CI corrections. PRs #77 and #78 were closed as superseded after their relevant behavior was confirmed on main; neither stale branch was merged.
+- Render API service `r-alpha-api` (`srv-dca42tjrjlhs738o9lv0`) is live on backend commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`; auto-deploy remains disabled. The production health check confirmed `/ready` and `/health` return 200.
+- Production database migration head `0012_seed_cace_venture`, the CACE venture row and editorial `source_url` column were independently recorded as verified on 14 December. Do not rerun migrations merely to close stale tracking text.
+- The frontend is deployed and automated CI is green. The overall website/CMS is **not yet fully launch-approved**; see the owner/provider and final-acceptance gates below.
 
 ## Implemented and verified in source
 
-- Corporate, technology, research, ecosystem, venture, careers, updates and contact routes.
+- Corporate, technology, research, ecosystem, venture, careers, updates, newsroom and contact routes.
 - Nine venture profiles: AIVora, FORTIS, CACE, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda.
-- Immersive 3D globe with nine venture orbits, drag/zoom, labels, venture detail panel and accessible directory.
-- Twenty-one appearance themes, custom appearance controls, cursor options and a 38-style motion library with individual branded previews and seven cinematic reveal presets.
-- Natural scrolling default; reduced-motion and data-saving preferences respected.
-- Responsive navigation, hero and utility controls with touch-safe placement and lightweight universe fallback.
-- R-Alpha Pulse mood filters, stories, community game gallery/submission flow and infinity-core animation safeguards.
-- Site search, SEO metadata, sitemap and crawler directives.
-- Device Health dashboard and technical newsroom/intelligence API integration.
+- Immersive 3D globe with venture orbits, drag/zoom, labels, detail panel and accessible directory.
+- Premium editorial typography system; 32 selectable fonts; 21 appearance themes; custom appearance controls.
+- 38 individually previewed Style motion presets and 37 additional Motion Lab demonstrations, including the seven requested cinematic reveal modes.
+- Responsive navigation, homepage hero, utility controls, touch-safe placement and a usable non-WebGL universe fallback.
+- R-Alpha Pulse mood filters, source-linked stories, featured news thumbnail carousel, community game gallery/submission flow and rotating infinity-core animation.
+- Projects cards with development details; Technology Radar cards with explanatory content and animated logo/icon marks.
+- Site search, SEO metadata, sitemap, crawler directives, Device Health dashboard and technical newsroom/intelligence API integration.
 - Private admin/CMS source: page/section editing, revisions, editorial workflows, venture manager, contact inbox, user/role manager, audit logs and media inventory.
-- Production media upload is intentionally fail-closed.
+- Production media uploads intentionally fail closed until durable private storage and scanning safeguards exist.
+- Responsive/browser CI covers desktop, tablet and mobile viewport matrices, Chromium, Firefox and WebKit.
 
 ## Remaining release gates
 
+These are real release requirements, not unfinished frontend styling tasks. Some require owner credentials, provider-dashboard access, real submissions, or physical-device review. Do not fabricate completion evidence or create default credentials.
+
 ### P0 — Owner/provider operations
 
-1. Bootstrap the first Super Admin through the protected Render shell using `backend/scripts/bootstrap_admin.py`. This requires the owner's chosen email, name and a unique password; never put credentials in Git or chat.
-2. Enroll TOTP MFA immediately, store recovery codes offline and verify sign-in, sign-out, session expiry/revocation, CSRF and role boundaries.
-3. Review production JWT/MFA encryption secrets, exact allowed origins, secure cookie/SameSite settings and trusted-proxy configuration in Render. Secret values must not be exposed.
-4. Verify live `/health`, `/ready` and the Vercel same-origin API proxy; then set Render's provider health-check path to `/ready`. The connected Render tools do not expose a service-settings update operation.
-5. Submit a controlled contact inquiry and verify persistence and admin inbox triage. SMTP is not configured, so email notifications are unavailable. Add and verify public abuse/rate-limit protection before broad launch.
-6. Configure private persistent object storage, malware scanning/quarantine, retention and access logging before enabling production uploads.
-7. Configure real off-site database backup credentials/destination, execute a dump and upload, validate it, configure alerts, then complete an isolated restore drill. A successful workflow/configuration check alone is not proof of a usable backup.
-8. Verify hourly monitoring and incident alert delivery. Do not close the monitoring issue without fresh production evidence.
+1. **First Super Admin:** Bootstrap through the protected Render shell using `backend/scripts/bootstrap_admin.py`. The owner must supply the intended email, display name and unique password directly in the protected environment. Never put credentials in Git, issues or chat.
+2. **MFA and account acceptance:** Enroll TOTP MFA, store recovery codes offline, and verify sign-in/out, session expiry/revocation, CSRF protection and role boundaries.
+3. **Production secrets and origin policy:** Review JWT/MFA encryption secrets, exact allowed origins, secure cookie/SameSite settings and trusted-proxy configuration in Render. Never expose secret values.
+4. **Provider health check:** The application endpoints `/health` and database-backed `/ready` passed the 20 December production check. Set Render's provider health-check path to `/ready` in the Render Dashboard; the connected Render service tools do not expose a service-settings update operation.
+5. **Contact operations:** Submit a controlled real contact inquiry and verify database persistence and admin inbox triage. SMTP is not configured, so email notifications are unavailable. Add and verify public abuse/rate-limit protection before broad launch.
+6. **Media safety:** Configure private persistent object storage, malware scanning/quarantine, retention and access logging before enabling production uploads.
+7. **Backups and restore:** Configure a real off-site backup destination and credentials, execute a dump/upload, validate it, configure alerts and complete an isolated restore drill. A successful workflow/configuration check alone is not proof of a usable backup.
+8. **Monitoring:** Keep hourly health monitoring active and verify incident alert delivery over subsequent scheduled runs. Issue #76 is closed based on the passing rerun; reopen if a later monitor fails.
 
 ### P1 — Content and product completeness
 
-1. Add reviewed, genuinely sourced editorial records through the authenticated CMS; the last production snapshot recorded zero published editorial entries.
+1. Add reviewed, genuinely sourced editorial records through the authenticated CMS; the last recorded production snapshot had zero published editorial entries.
 2. Add the required CMS page records and verify public rendering.
-3. Decide whether public ecosystem/project cards must become database-driven; they are currently authored in the frontend and are not guaranteed to reflect admin venture edits.
+3. Decide whether public ecosystem/project cards must become database-driven; they are currently frontend-authored and are not guaranteed to reflect admin venture edits.
 4. Decide whether the admin user module needs invitation/self-service provisioning; current source supports user visibility and role/access changes but not a complete invitation flow.
-5. Improve the private page-builder preview if pixel-identical public-template preview is required; current preview is content and section-order oriented.
+5. Improve the private page-builder preview only if pixel-identical public-template preview is a release requirement; current preview is content and section-order oriented.
 6. Configure SMTP only if email notifications are required.
 
 ### P1 — Final acceptance
 
-1. Perform human visual review on real desktop, tablet/iPad and mobile devices. Automated viewport checks do not prove visual quality on physical hardware.
-2. Manually review keyboard-only operation, screen-reader labels/reading order, focus visibility and contrast.
-3. Measure Core Web Vitals and performance on constrained mobile hardware; check WebGL fallback, animation visibility and reduced-motion behavior.
-4. Complete privacy/legal review and an independent security assessment.
-5. Recheck every navigation destination, CTA, menu, form and interactive control against production.
+1. Human visual review on real desktop, tablet/iPad and mobile devices. Automated viewport checks do not prove physical-device visual quality.
+2. Manual keyboard-only, screen-reader reading order/labels, focus visibility and contrast review.
+3. Core Web Vitals and constrained-mobile performance measurement; verify WebGL fallback, animation visibility and reduced-motion behavior on actual hardware.
+4. Privacy/legal review and an independent security assessment.
+5. Recheck every production navigation destination, CTA, menu, form and interactive control against production.
 
-## Open pull requests
+## Open pull request reconciliation
 
-- PR #69 is closed as superseded, not merged. Its useful Pulse RSS sanitizer, accessible mood/category filters and related tests are already on `main`; the stale CSS/Universe diff was not merged because it could overwrite newer responsive work. The additive-only policy, PR checklist and locked design baseline are now on `main` through PR #79.
-- PR #54 premium editorial design system was merged on 19 December. Its CSS import is intentionally last after `globals.css` and `mobile-polish.css`.
-- Open Dependabot PRs must be assessed individually with CI and compatibility checks. Do not bulk-merge dependency updates.
+- PR #80 is merged and is the current Motion Lab / typography / WebKit / mobile CI delivery.
+- PR #77 and #78 are closed as superseded. Their relevant menu, Pulse, universe and Motion Lab work is already represented by later approved commits on main. Their divergent branches were not force-merged.
+- PR #69 remains closed as superseded; its useful Pulse RSS sanitizer and accessible filter behavior were selectively incorporated earlier.
+- PR #54 premium editorial design and PR #79 responsive/design lock are already merged.
+- Open Dependabot PRs must be reviewed individually with compatibility checks and CI; do not bulk-merge dependency updates.
 
 ## Intentionally gated or deferred
 
@@ -80,4 +87,4 @@
 
 ## Release decision
 
-The frontend is deployed and automated responsive/browser CI is passing. The overall website/CMS must not be described as fully production-ready until owner-controlled administrator/MFA setup, live security acceptance, contact abuse controls, secure media operations, verified backups and restore, monitoring, manual accessibility/performance review, privacy/legal review and independent security review are complete.
+The public frontend is deployed, the latest main-branch CI matrix is green, the requested typography/content/motion updates are present, and the production health check currently passes. The overall website/CMS must not be described as fully production-ready until the owner-controlled Super Admin/MFA setup, production security acceptance, contact abuse controls, secure media operations, verified backups and restore, sustained monitoring, manual accessibility/performance review, privacy/legal review and independent security assessment are complete.
