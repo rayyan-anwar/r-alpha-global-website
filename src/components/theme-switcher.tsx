@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { ChangeEvent } from "react";
 import { createPortal } from "react-dom";
 import { Box, Check, Palette, Type, RotateCcw, Save, Sparkles, WandSparkles, Undo2, Redo2, Download, Upload } from "lucide-react";
@@ -483,6 +484,7 @@ export default function ThemeSwitcher() {
           <section className="theme-picker-section theme-motion-section" aria-labelledby="theme-picker-motion">
             <div className="theme-picker-section-title" id="theme-picker-motion"><WandSparkles size={15}/> Motion & interaction library <span className="theme-effect-live">{motionModes.length} STYLES</span></div>
             <p className="theme-effect-hint">Choose one motion style. Every tile has its own animated preview, with the selected effect shown in the larger stage and applied to supported page elements.</p>
+            <Link className="motion-lab-open-link" href="/motion-lab">Open Motion Lab · 37 original previews <span aria-hidden="true">↗</span></Link>
             <div className="motion-preview-panel" data-motion-preview={motionMode} aria-live="polite">
               <div className="motion-preview-panel-head"><span>LIVE PREVIEW</span><strong>{motionModes.find((item) => item.value === motionMode)?.label}</strong></div>
               <div className="motion-preview-stage" data-motion-preview={motionMode}><span className="motion-preview-orb"/><span className="motion-preview-line"/><span className="motion-preview-card"><i/><i/><i/></span></div>

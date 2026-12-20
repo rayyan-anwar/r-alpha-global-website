@@ -12,6 +12,7 @@ import UniverseToggle from "@/components/universe-toggle";
 import "./globals.css";
 import "./mobile-polish.css";
 import "./premium-design.css";
+import "./typography-system.css";
 
 function getMetadataBase(): URL | undefined {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://r-alpha-global-website.vercel.app";

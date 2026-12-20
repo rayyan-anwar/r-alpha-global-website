@@ -1,0 +1,77 @@
+/* R-Alpha editorial typography system
+   Display: Space Grotesk | Interface: Manrope | Accent: Cormorant Garamond
+   Existing font selector in Style settings remains available for previews and overrides. */
+:root {
+  --ra-font-display: "Space Grotesk", "Manrope", sans-serif;
+  --ra-font-body: "Manrope", "DM Sans", sans-serif;
+  --ra-font-accent: "Cormorant Garamond", Georgia, serif;
+  --ra-font-mono: "Fira Code", ui-monospace, monospace;
+  --ra-type-tracking-display: -0.045em;
+  --ra-type-tracking-ui: -0.018em;
+}
+html, body, button, input, textarea, select {
+  font-family: var(--ra-font-body);
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+}
+body {
+  font-size: 15px;
+  letter-spacing: var(--ra-type-tracking-ui);
+}
+h1, h2, h3, h4, h5, h6,
+.site h1, .site h2, .site h3, .site h4,
+.profile-shell h1, .profile-shell h2,
+.section h2, .hero h1, .venture h3 {
+  font-family: var(--ra-font-display) !important;
+  font-optical-sizing: auto;
+  letter-spacing: var(--ra-type-tracking-display);
+  text-wrap: balance;
+}
+p, li, label, input, textarea, select, button, a {
+  font-family: var(--ra-font-body);
+}
+.hero h1, .section h2, .profile-shell h1 {
+  font-weight: 500;
+  line-height: 1.04;
+}
+h1 em, h2 em, h3 em,
+.display-accent, .editorial-accent {
+  font-family: var(--ra-font-accent) !important;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: -0.035em;
+}
+.eyebrow, .section-tag, .type, .number, .status,
+.profile-kicker, .profile-type, .hero-meta,
+.nav nav a, .brand, .brand small, .footer,
+button[aria-label], .micro-label {
+  font-family: var(--ra-font-mono);
+  letter-spacing: .11em;
+}
+.brand, .nav-cta, .primary, .secondary, .textlink {
+  font-family: var(--ra-font-display);
+  letter-spacing: .015em;
+}
+.venture h3, .principles h4 {
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+.description, .subhead, .intro-content p, .innovation-inner p,
+.contact p, .section-head p, .profile-intro {
+  font-family: var(--ra-font-body);
+  letter-spacing: -.012em;
+  line-height: 1.82;
+}
+code, pre, kbd, samp {
+  font-family: var(--ra-font-mono);
+}
+@media (max-width: 720px) {
+  body { font-size: 14px; }
+  .hero h1, .section h2, .profile-shell h1 {
+    letter-spacing: -.05em;
+    text-wrap: pretty;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto; }
+}
