@@ -30,6 +30,10 @@ const themes = [
   { id: "nebula", label: "Nebula", colors: ["#100d22", "#d8a7ff"], premium: true },
 ] as const;
 
+type StyleSection = "themes" | "effects" | "motion" | "elements" | "cursor" | "accessibility" | "globe" | "glass" | "typography";
+const styleSections: { id: StyleSection; number: string; label: string }[] = [
+  { id: "themes", number: "01", label: "Themes" }, { id: "effects", number: "02", label: "Effects" }, { id: "motion", number: "03", label: "Motion" }, { id: "elements", number: "04", label: "Elements" }, { id: "cursor", number: "05", label: "Cursor" }, { id: "accessibility", number: "06", label: "Access" }, { id: "globe", number: "07", label: "3D Globe" }, { id: "glass", number: "08", label: "Glass" }, { id: "typography", number: "09", label: "Type" },
+];
 type ThemeId = (typeof themes)[number]["id"];
 type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono" | "arial" | "trebuchet" | "verdana" | "garamond" | "palatino" | "rounded" | "georgia" | "inter" | "roboto" | "open-sans" | "lato" | "montserrat" | "poppins" | "nunito" | "raleway" | "playfair" | "merriweather" | "source-sans" | "work-sans" | "outfit" | "plus-jakarta" | "ibm-plex" | "fira-code" | "space-grotesk" | "oswald" | "libre-baskerville" | "cormorant";
 type GlassMode = "off" | "frosted" | "glass" | "liquid";
@@ -168,6 +172,7 @@ function applyBackgroundGradient(gradient: BackgroundGradient, baseBackground: s
 export default function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>("midnight");
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<StyleSection>("themes");
   const [depth, setDepth] = useState(false);
   const [globe, setGlobe] = useState<GlobeSettings>(defaultGlobeSettings);
   const [font, setFont] = useState<FontId>("dm-sans");
@@ -400,6 +405,10 @@ export default function ThemeSwitcher() {
         <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-modal="false" aria-label="Website appearance settings">
           <div className="theme-picker-heading"><span>Style &amp; appearance</span><small>Choose a colour theme or customise the full interface.</small><div className="theme-history-actions"><button type="button" onClick={undo} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={redo} disabled={!future.length} aria-label="Redo style change"><Redo2 size={14}/> Redo</button></div></div>
           <div className="theme-picker-scroll-content">
+          <nav className="theme-section-index" aria-label="Style settings index">
+            {styleSections.map((item) => <button key={item.id} type="button" className={activeSection === item.id ? "active" : ""} aria-current={activeSection === item.id ? "page" : undefined} onClick={() => setActiveSection(item.id)}><span>{item.number}</span>{item.label}</button>)}
+          </nav>
+          {activeSection === "themes" && <>
           <section className="theme-picker-section" aria-labelledby="theme-picker-colours">
             <div className="theme-picker-section-title" id="theme-picker-colours">Colour themes</div>
             <div className="theme-picker-grid">
@@ -458,7 +467,8 @@ export default function ThemeSwitcher() {
             {savedPalettes.length > 0 && <div className="theme-saved-list"><small>Saved custom themes</small>{savedPalettes.map((item) => <button key={item.name} type="button" onClick={() => { setThemeName(item.name); loadPalette(item.palette); }}><span style={{ background: `linear-gradient(135deg, ${item.palette.background}, ${item.palette.accent})` }} />{item.name}</button>)}</div>}
           </section>
 
-          <section className="theme-picker-section theme-effects-section" aria-labelledby="theme-picker-effects">
+          </>}
+          {activeSection === "effects" && <section className="theme-picker-section theme-effects-section" aria-labelledby="theme-picker-effects">
             <div className="theme-picker-section-title" id="theme-picker-effects"><Sparkles size={15} /> Interaction effects</div>
             <div className="theme-effect-card">
               <div className="theme-effect-icon"><WandSparkles size={20} /></div>
@@ -478,10 +488,10 @@ export default function ThemeSwitcher() {
               <div className="theme-effect-colour-pickers"><label htmlFor="ralpha-effect-colour"> {effectGradient ? "Start colour" : "Colour"} <input id="ralpha-effect-colour" type="color" value={effectColour} onChange={(event) => updateEffectAppearance({ colour: event.target.value })} /></label>{effectGradient && <label htmlFor="ralpha-effect-gradient-end">End colour <input id="ralpha-effect-gradient-end" type="color" value={effectGradientEnd} onChange={(event) => updateEffectAppearance({ gradientEnd: event.target.value })} /></label>}</div>
               <label className="theme-effect-size-control" htmlFor="ralpha-effect-size"><span>Particle size <b>{effectSize}%</b></span><input id="ralpha-effect-size" type="range" min="50" max="200" step="10" value={effectSize} onChange={(event) => updateEffectAppearance({ size: Number(event.target.value) })} /></label>
             </div>
-          </section>
+          </section>}
 
 
-          <section className="theme-picker-section theme-motion-section" aria-labelledby="theme-picker-motion">
+          {activeSection === "motion" && <section className="theme-picker-section theme-motion-section" aria-labelledby="theme-picker-motion">
             <div className="theme-picker-section-title" id="theme-picker-motion"><WandSparkles size={15}/> Motion & interaction library <span className="theme-effect-live">{motionModes.length} STYLES</span></div>
             <p className="theme-effect-hint">Choose one motion style. Every tile has its own animated preview, with the selected effect shown in the larger stage and applied to supported page elements.</p>
             <Link className="motion-lab-open-link" href="/motion-lab">Open Motion Lab · 37 original previews <span aria-hidden="true">↗</span></Link>
@@ -498,8 +508,8 @@ export default function ThemeSwitcher() {
               </button>)}
             </div>
             <p className="theme-effect-hint">Some styles are motion-led visual treatments. Complex storytelling, horizontal scenes and content-specific counters activate only where the page has suitable content. Reduced-motion preferences are respected.</p>
-          </section>
-          <section className="theme-picker-section theme-element-section" aria-labelledby="theme-picker-elements">
+          </section>}
+          {activeSection === "elements" && <section className="theme-picker-section theme-element-section" aria-labelledby="theme-picker-elements">
             <div className="theme-picker-section-title" id="theme-picker-elements"><Box size={14}/> Element-level design controls</div>
             <p className="theme-effect-hint">Choose which element group receives the controls below.</p>
             <label className="theme-range-control"><span>Apply settings to</span><select aria-label="Element group to customise" value={elementStyle.target} onChange={(event) => updateElementStyle({ ...elementStyle, target: event.target.value as ElementStyle["target"] })}><option value="all">All supported elements</option><option value="cards">Cards & panels</option><option value="buttons">Buttons & actions</option><option value="headings">Headings</option><option value="navigation">Navigation</option></select></label>
@@ -507,20 +517,20 @@ export default function ThemeSwitcher() {
             <label className="theme-range-control"><span>Button corner radius <b>{elementStyle.buttonRadius}px</b></span><input type="range" min="0" max="30" value={elementStyle.buttonRadius} onChange={(event) => updateElementStyle({ ...elementStyle, buttonRadius: Number(event.target.value) })}/></label>
             <label className="theme-range-control"><span>Shadow depth <b>{elementStyle.shadow}%</b></span><input type="range" min="0" max="100" step="5" value={elementStyle.shadow} onChange={(event) => updateElementStyle({ ...elementStyle, shadow: Number(event.target.value) })}/></label>
             <label className="theme-range-control"><span>Heading scale <b>{elementStyle.headingScale}%</b></span><input type="range" min="80" max="120" step="5" value={elementStyle.headingScale} onChange={(event) => updateElementStyle({ ...elementStyle, headingScale: Number(event.target.value) })}/></label>
-          </section>
-          <section className="theme-picker-section" aria-labelledby="theme-picker-cursor">
+          </section>}
+          {activeSection === "cursor" && <section className="theme-picker-section" aria-labelledby="theme-picker-cursor">
             <div className="theme-picker-section-title" id="theme-picker-cursor">Cursor Studio</div>
             <p className="theme-effect-hint">Choose a lightweight pointer style. Custom cursors automatically switch off on touch devices and when reduced motion is enabled.</p>
             <label className="theme-range-control"><span>Cursor design</span><select value={cursorStyle} onChange={(event) => { const value = event.target.value; setCursorStyle(value); window.localStorage.setItem("ralpha-cursor-style", value); document.documentElement.dataset.cursor = value; window.dispatchEvent(new CustomEvent("ralpha-cursor-change", { detail: value })); }}>
               <option value="system">System default</option><option value="infinity">Infinity</option><option value="dot">Dot</option><option value="ring">Ring</option><option value="glow">Glow</option><option value="magnetic">Magnetic halo</option><option value="crosshair">Crosshair</option><option value="trail">Soft trail</option>
             </select></label>
-          </section>
-          <section className="theme-picker-section theme-accessibility-section" aria-labelledby="theme-picker-accessibility">
+          </section>}
+          {activeSection === "accessibility" && <section className="theme-picker-section theme-accessibility-section" aria-labelledby="theme-picker-accessibility">
             <div className="theme-picker-section-title" id="theme-picker-accessibility">Accessibility</div>
             <label className="theme-contrast-toggle"><input type="checkbox" checked={highContrast} onChange={toggleContrast}/> High contrast mode</label>
             <p className="theme-effect-hint">System reduced-motion preferences are already respected by the animation and particle effects.</p>
-          </section>
-          <section className="theme-picker-section theme-globe-section" aria-labelledby="theme-picker-globe">
+          </section>}
+          {activeSection === "globe" && <section className="theme-picker-section theme-globe-section" aria-labelledby="theme-picker-globe">
             <div className="theme-picker-section-title" id="theme-picker-globe"><Box size={15}/> 3D Globe Studio</div>
             <p className="theme-effect-hint">Change the moving hero globe, lighting, motion and atmosphere. Changes apply live and are saved on this device.</p>
             <label className="theme-range-control"><span>Globe style</span><select value={globe.style} onChange={(event) => updateGlobe({ ...globe, style: event.target.value as GlobeStyle })}>{globeStyles.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
@@ -534,20 +544,20 @@ export default function ThemeSwitcher() {
               <label><input type="checkbox" checked={globe.pointer} onChange={(event) => updateGlobe({ ...globe, pointer: event.target.checked })}/> Pointer interaction</label>
             </div>
             <button className="theme-globe-reset" type="button" onClick={() => updateGlobe(defaultGlobeSettings)}>Reset globe settings</button>
-          </section>
-          <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">
+          </section>}
+          {activeSection === "glass" && <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">
             <label className="theme-picker-section-title" id="theme-picker-glass" htmlFor="ralpha-glass-select"><WandSparkles size={14} /> Glassmorphism</label>
             <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={(event) => chooseGlass(event.target.value as GlassMode)}>
               <option value="off">Off</option><option value="frosted">Frosted glass</option><option value="glass">Crystal glass</option><option value="liquid">Liquid glass</option>
             </select>
             <p className="theme-effect-hint">Controls the transparency, blur, reflective edges and depth of cards, panels and navigation.</p>
-          </section>
-          <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
+          </section>}
+          {activeSection === "typography" && <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
             <label className="theme-picker-section-title" id="theme-picker-font" htmlFor="ralpha-font-select"><Type size={14} /> Typography</label>
             <select id="ralpha-font-select" className="theme-picker-font-select" value={font} onChange={(event) => chooseFont(event.target.value as FontId)}>
               {fonts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
-          </section>
+          </section>}
           </div>
           <footer className="theme-picker-footer"><button className="theme-picker-done" type="button" onClick={() => setOpen(false)}>Done</button></footer>
         </div>
