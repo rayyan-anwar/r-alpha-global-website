@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Bot, BriefcaseBusiness, Activity, Cpu, Globe2, Layers3, Network, Radar, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bot, BriefcaseBusiness, Globe2, Layers3, Network, Radar, Sparkles } from "lucide-react";
 
 const experiences = [
   { n: "01", title: "R-Alpha Universe", detail: "Explore the ecosystem through the existing interactive universe and its connected destinations.", href: "/ecosystem", action: "Enter the ecosystem", icon: Globe2, state: "LIVE" },
@@ -17,7 +17,7 @@ export default function ExperiencePage() {
     <section className="experience-hero">
       <p className="experience-kicker"><span /> R-ALPHA / INTERACTIVE ECOSYSTEM</p>
       <h1>Technology you can <em>explore.</em></h1>
-      <p className="experience-lead">A connected front door to R-Alpha's universe, intelligence, ventures and product experiences. Explore what is live today and see what is being built next.</p>
+      <p className="experience-lead">A connected front door to R-Alpha&apos;s universe, intelligence, ventures and product experiences. Explore what is live today and see what is being built next.</p>
       <div className="experience-actions"><Link href="/ecosystem">Explore the universe <ArrowUpRight size={16}/></Link><Link href="/contact">Build with R-Alpha <ArrowRight size={16}/></Link></div>
       <div className="experience-orbit" aria-hidden="true"><span/><i/><b>∞</b></div>
     </section>
