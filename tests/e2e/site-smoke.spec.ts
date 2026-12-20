@@ -816,3 +816,17 @@ test("Motion Lab cards and responsive R-Alpha stickers fit narrow mobile screens
   }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
 });
+
+
+test("Experience Studio exposes all eight destinations and labels planned services", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/experience");
+  await expect(page.getByRole("heading", { name: /Technology you can explore/i })).toBeVisible();
+  await expect(page.locator(".experience-card")).toHaveCount(8);
+  await expect(page.locator(".experience-card").filter({ hasText: "Client Collaboration" }).locator('[data-state="IN DEVELOPMENT"]')).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
+});

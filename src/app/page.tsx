@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import ThreeDExperience from "@/components/three-d-experience";
 import InfinityMark from "@/components/infinity-mark";
-import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search, Menu, X, Newspaper } from "lucide-react";
+import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search, Menu, X, Newspaper, Sparkles } from "lucide-react";
 
 const destinations = [
   { title: "Technology", description: "Software, artificial intelligence, developer platforms and product engineering.", href: "/technology", icon: Cpu, index: "01" },
@@ -18,7 +18,8 @@ const destinations = [
   { title: "Project Explorer", description: "Browse ventures, their focus and published development stages.", href: "/projects", icon: Code2, index: "08" },
   { title: "Software Hub", description: "Discover software products and their current availability.", href: "/software", icon: Code2, index: "09" },
   { title: "Opportunities", description: "Explore careers, partnerships and collaboration pathways.", href: "/opportunities", icon: Users, index: "10" },
-  { title: "R-Alpha Pulse", description: "A continuously refreshed newsroom for technology, AI, science and space.", href: "/pulse", icon: Newspaper, index: "11" },
+  { title: "Experience Studio", description: "Explore the interactive R-Alpha ecosystem, live destinations and planned premium experiences.", href: "/experience", icon: Sparkles, index: "11" },
+  { title: "R-Alpha Pulse", description: "A continuously refreshed newsroom for technology, AI, science and space.", href: "/pulse", icon: Newspaper, index: "12" },
 ];
 
 export default function Home() {
