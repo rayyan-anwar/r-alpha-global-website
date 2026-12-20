@@ -5,6 +5,19 @@ const updates = [
   {
     date: "20 December 2026",
     dateTime: "2026-12-20",
+    label: "Motion Lab, premium typography and responsive verification",
+    title: "Thirty-seven motion studies and a refined typography system reach production",
+    details: [
+      "Merged PR #80 adds the dedicated Motion Lab with 37 original responsive CSS previews, category filters, per-preview pause/play controls and Apply in Style actions.",
+      "The appearance system now includes a premium editorial typography layer and 32 mapped font choices across the existing 21 themes. The Style editor retains its 38 motion presets and seven cinematic reveal modes.",
+      "The same release corrects WebKit fallback sizing for the universe scene when WebGL is unavailable and stabilizes the mobile compact-navigation browser check.",
+      "Main-branch Website CI run 50590484595 passed all six jobs: frontend audit, lint, route verification, typecheck, production build, backend tests and migration verification, plus Chromium desktop/mobile, Firefox desktop and WebKit desktop browser and accessibility checks.",
+      "Vercel production deployment dpl_CxYfkkDQN2dAqzUiR8Yg64idi8Fr reached READY for main commit 1c9e0aeae848f198d10dbe08cf73210c4884e136. Production route checks returned HTTP 200 for the homepage, Pulse, Projects, Technology Radar, Motion Lab, Updates, Contact and Admin entry. Physical-device acceptance and owner-controlled CMS setup remain separate release gates."
+    ],
+  },
+  {
+    date: "20 December 2026",
+    dateTime: "2026-12-20",
     label: "Typography controls, newsroom thumbnails and Pulse reliability",
     title: "Typography selector expanded and RSS thumbnail parsing corrected",
     details: [
