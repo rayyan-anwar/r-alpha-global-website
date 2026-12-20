@@ -367,3 +367,54 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
 @media (prefers-reduced-motion:reduce) {
   .home-destination,.home-destination::before { transition:none!important; }
 }
+
+
+/* Experience Studio: restrained, cinematic and responsive. */
+.experience-page { min-height:100vh; overflow:clip; background:#080d16; color:#f2f6fc; }
+.experience-hero { position:relative; isolation:isolate; min-height:620px; display:flex; flex-direction:column; justify-content:center; padding:clamp(100px,13vw,170px) clamp(22px,8vw,120px) 90px; overflow:hidden; border-bottom:1px solid rgba(190,210,238,.13); }
+.experience-hero::before { content:""; position:absolute; z-index:-1; width:min(62vw,760px); aspect-ratio:1; right:-8%; top:50%; transform:translateY(-50%); border:1px solid rgba(142,188,255,.18); border-radius:50%; box-shadow:inset 0 0 90px rgba(72,130,210,.07),0 0 120px rgba(72,130,210,.08); }
+.experience-kicker,.experience-section-head>div>span,.experience-bottom>div>span { display:flex; align-items:center; gap:10px; color:#a9caff; font-size:10px; font-weight:700; letter-spacing:.2em; }
+.experience-kicker span { width:7px;height:7px;border-radius:50%;background:#8ebcff;box-shadow:0 0 16px #8ebcff; }
+.experience-hero h1 { max-width:800px; margin:30px 0 22px; font-size:clamp(54px,8vw,104px); line-height:.98; letter-spacing:-.075em; font-weight:560; }
+.experience-hero h1 em { color:#a9caff;font-style:normal; }
+.experience-lead { max-width:590px; color:#a9b7ca; font-size:clamp(15px,1.5vw,18px); line-height:1.85; }
+.experience-actions { display:flex;flex-wrap:wrap;gap:14px;margin-top:34px; }
+.experience-actions a,.experience-bottom>a { display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 18px;border:1px solid rgba(169,202,255,.45);border-radius:999px;color:#eaf2ff;text-decoration:none;font-size:12px;transition:background .2s,border-color .2s,transform .2s; }
+.experience-actions a:first-child,.experience-bottom>a { background:linear-gradient(135deg,#d9e3ef,#91bfff);color:#08111e;border-color:transparent;font-weight:700; }
+.experience-actions a:hover,.experience-bottom>a:hover { transform:translateY(-2px);border-color:#c3dcff;background-color:rgba(142,188,255,.12); }
+.experience-orbit { position:absolute;z-index:-1;right:clamp(20px,13vw,190px);top:50%;width:clamp(230px,30vw,410px);aspect-ratio:1;transform:translateY(-50%);border:1px solid rgba(142,188,255,.35);border-radius:50%;animation:experience-orbit 38s linear infinite; }
+.experience-orbit::before,.experience-orbit::after { content:"";position:absolute;inset:12%;border:1px solid rgba(142,188,255,.22);border-radius:50%;transform:rotateX(68deg) rotate(32deg); }
+.experience-orbit::after { inset:25%;transform:rotateY(68deg) rotate(-28deg); }
+.experience-orbit span { position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#dceaff,#5c91cf 25%,#152b49 70%);box-shadow:0 0 55px rgba(105,166,239,.34); }
+.experience-orbit i { position:absolute;top:12%;left:50%;width:9px;height:9px;border-radius:50%;background:#dbeaff;box-shadow:0 0 18px #a9caff; }
+.experience-orbit b { position:absolute;inset:0;display:grid;place-items:center;color:rgba(236,245,255,.86);font:300 clamp(48px,7vw,88px)/1 Georgia,serif; }
+@keyframes experience-orbit { to { transform:translateY(-50%) rotate(360deg); } }
+.experience-section { max-width:1500px;margin:auto;padding:clamp(76px,9vw,120px) clamp(22px,6vw,90px); }
+.experience-section-head { display:flex;justify-content:space-between;align-items:flex-end;gap:35px;margin-bottom:42px; }
+.experience-section-head h2,.experience-bottom h2 { margin:17px 0 0;font-size:clamp(34px,5vw,58px);font-weight:540;letter-spacing:-.06em;line-height:1.04; }
+.experience-section-head>p { max-width:360px;margin:0;color:#9eacc0;font-size:13px;line-height:1.8; }
+.experience-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px; }
+.experience-card { min-height:270px;display:flex;flex-direction:column;padding:23px;border:1px solid rgba(188,208,235,.14);background:linear-gradient(145deg,rgba(174,198,230,.065),rgba(255,255,255,.012));transition:transform .25s,border-color .25s,background .25s; }
+.experience-card:hover { transform:translateY(-5px);border-color:rgba(142,188,255,.52);background:linear-gradient(145deg,rgba(142,188,255,.1),rgba(255,255,255,.02)); }
+.experience-card-top { display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;color:#8fa0b7;font-size:10px;letter-spacing:.15em; }
+.experience-card-top small { color:#a9caff;font-size:8px;font-weight:700;letter-spacing:.12em; }
+.experience-card-top small[data-state="IN DEVELOPMENT"] { color:#aeb8c6; }
+.experience-card>svg { color:#a9caff; }
+.experience-card h3 { margin:17px 0 9px;font-size:18px;font-weight:560;letter-spacing:-.035em; }
+.experience-card p { margin:0;color:#9eacc0;font-size:12px;line-height:1.75; }
+.experience-card>a { display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:22px;color:#c4dcff;font-size:11px;text-decoration:none; }
+.experience-bottom { display:flex;justify-content:space-between;align-items:center;gap:30px;padding:clamp(35px,6vw,76px) clamp(22px,8vw,120px);border-top:1px solid rgba(188,208,235,.14);background:linear-gradient(110deg,#0c1523,#0a101a); }
+.experience-bottom>div { max-width:620px; }
+.experience-bottom p { color:#a9b7ca;font-size:13px;line-height:1.8; }
+.experience-bottom>a { flex:0 0 auto; }
+@media(max-width:1050px) { .experience-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.experience-orbit { right:-8%;opacity:.55; } }
+@media(max-width:760px) {
+ .experience-hero { min-height:650px;padding:100px 22px 70px;justify-content:flex-start; }
+ .experience-hero h1 { font-size:clamp(49px,13vw,72px); }
+ .experience-orbit { width:250px;right:-95px;top:auto;bottom:-80px;transform:none;opacity:.34; }
+ .experience-section-head,.experience-bottom { align-items:flex-start;flex-direction:column; }
+ .experience-grid { grid-template-columns:1fr; }
+ .experience-card { min-height:225px; }
+ .experience-bottom { padding:45px 22px; }
+}
+@media(prefers-reduced-motion:reduce) { .experience-orbit { animation:none; }.experience-card,.experience-actions a,.experience-bottom>a { transition:none; } }
