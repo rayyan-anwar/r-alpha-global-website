@@ -344,8 +344,8 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await expect(panel.locator(".theme-option")).toHaveCount(21);
     await expect(panel.locator("#ralpha-font-select")).toBeVisible();
     await expect(panel.locator("#ralpha-font-select option")).toHaveCount(32);
-    await panel.locator("#ralpha-font-select").selectOption("cormorant-garamond", { force: true });
-    await expect(page.locator("html")).toHaveAttribute("data-font", "cormorant-garamond");
+    await panel.locator("#ralpha-font-select").selectOption("cormorant", { force: true });
+    await expect(page.locator("html")).toHaveAttribute("data-font", "cormorant");
     const panelBox = await panel.evaluate((element) => { const rect = element.getBoundingClientRect(); return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }; });
     expect(panelBox).not.toBeNull();
     expect(panelBox!.x).toBeGreaterThanOrEqual(0);
