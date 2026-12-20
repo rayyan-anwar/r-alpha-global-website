@@ -8,7 +8,7 @@ This is a preservation contract for the approved website. It does not prevent ad
 ## Locked visual system
 
 - The premium editorial layer is loaded from `src/app/premium-design.css` through `src/app/layout.tsx`.
-- Keep the midnight/ink surfaces, restrained champagne accent, editorial typography, deliberate whitespace, and destination-card hierarchy.
+- Keep the Obsidian/ink surfaces, titanium neutrals, electric-blue accent, editorial typography, deliberate whitespace, and destination-card hierarchy.
 - Preserve the selected visitor theme, including readable light-theme card and menu contrast.
 - Keep the CSS lightweight. Do not add a blocking intro, mandatory WebGL, or heavy always-on animation.
 
@@ -59,3 +59,13 @@ Do not reorder or remove these imports without checking the resulting cascade on
 ## Release rule
 
 No blanket merge of stale branches. Rebase or selectively port changes onto current `main`, run the full relevant CI matrix, inspect the Vercel preview and preserve the approved baseline. This lock can be changed only by an explicit request to alter the named visual or interaction behavior.
+
+
+## Premium Experience Studio
+
+- The default dark identity is Obsidian Titanium: near-black surfaces, cool titanium text and restrained electric-blue accents. The previous brown/champagne accent is not the default brand treatment.
+- Preserve visitor-selectable themes; the Obsidian Titanium palette is the default for new visitors and the Midnight theme identifier remains backward-compatible with existing saved preferences.
+- The `/experience` route is the discovery hub for the eight ecosystem experiences. It links to existing live destinations and labels guided or in-development services accurately.
+- Client accounts, private project rooms, file exchange and milestone tracking must remain labelled in development until authentication, storage, access controls and operational testing are complete.
+- Keep the orbital Experience Studio motif CSS-only, responsive and disabled under reduced-motion preferences. Do not make WebGL mandatory.
+- The Experience Studio route must remain in the sitemap, homepage destination list and global navigation. Its mobile layout is covered by the browser smoke suite.
