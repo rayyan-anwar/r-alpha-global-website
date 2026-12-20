@@ -3604,3 +3604,69 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
   from { opacity: 0; transform: translateY(12px); filter: blur(5px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
+
+
+/* Style Studio numbered index: switch major controls without paging through one long list. */
+.theme-picker-panel.theme-editor-panel .theme-section-index {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--theme-line, rgba(255,255,255,.14));
+  background: var(--theme-panel, #111b2b);
+}
+.theme-picker-panel.theme-editor-panel .theme-section-index button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid var(--theme-line, rgba(255,255,255,.12));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--theme-bg, #080d18) 55%, transparent);
+  color: var(--theme-text, #eef3fb);
+  font: inherit;
+  font-size: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+.theme-picker-panel.theme-editor-panel .theme-section-index button span {
+  color: var(--theme-muted, #a6b4c7);
+  font: 700 9px/1 ui-monospace, monospace;
+}
+.theme-picker-panel.theme-editor-panel .theme-section-index button.active {
+  border-color: var(--theme-accent, #8ebcff);
+  background: color-mix(in srgb, var(--theme-accent, #8ebcff) 15%, var(--theme-panel, #111b2b));
+  color: var(--theme-text, #fff);
+}
+.theme-picker-panel.theme-editor-panel .theme-section-index button.active span {
+  color: var(--theme-accent, #8ebcff);
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-scroll-content > section {
+  margin-top: 0;
+}
+@media (max-width: 420px) {
+  .theme-picker-panel.theme-editor-panel .theme-section-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    padding: 8px 1px;
+  }
+  .theme-picker-panel.theme-editor-panel .theme-section-index button {
+    justify-content: flex-start;
+    gap: 5px;
+    min-height: 34px;
+    padding: 6px 5px;
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-picker-panel.theme-editor-panel .theme-section-index button {
+    transition: none !important;
+  }
+}
