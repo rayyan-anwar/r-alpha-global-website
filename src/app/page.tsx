@@ -7,6 +7,14 @@ import ThreeDExperience from "@/components/three-d-experience";
 import InfinityMark from "@/components/infinity-mark";
 import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search, Menu, X, Newspaper, Sparkles } from "lucide-react";
 
+const heroMessages = [
+  { first: "Engineering", second: "Tomorrow." },
+  { first: "Building", second: "What’s Next." },
+  { first: "Turning Ideas", second: "Into Impact." },
+  { first: "Creating", second: "Possibilities." },
+  { first: "Designing", second: "A Smarter Future." },
+];
+
 const destinations = [
   { title: "Technology", description: "Software, artificial intelligence, developer platforms and product engineering.", href: "/technology", icon: Cpu, index: "01" },
   { title: "Innovation Labs", description: "Experiments, emerging concepts and new product experiences.", href: "/innovation-labs", icon: Lightbulb, index: "02" },
@@ -26,8 +34,16 @@ export default function Home() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [heroMessageIndex, setHeroMessageIndex] = useState(0);
 
   useEffect(() => setHydrated(true), []);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const interval = window.setInterval(() => {
+      setHeroMessageIndex((current) => (current + 1) % heroMessages.length);
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, []);
   useEffect(() => setMenuOpen(false), [pathname]);
 
   useEffect(() => {
@@ -64,7 +80,7 @@ export default function Home() {
         <ThreeDExperience />
         <div className="hero-copy">
           <p className="eyebrow"><span className="pulse" /> INDEPENDENT VENTURE ECOSYSTEM</p>
-          <h1>Engineering<br /><em>Tomorrow.</em></h1>
+          <h1 className="hero-rotating-headline" aria-live="off" aria-label={`${heroMessages[heroMessageIndex].first} ${heroMessages[heroMessageIndex].second}`}><span key={heroMessageIndex} className="hero-rotating-copy">{heroMessages[heroMessageIndex].first}<br /><em>{heroMessages[heroMessageIndex].second}</em></span></h1>
           <p className="subhead">Creating possibilities through technology, research and ventures that move the world forward.</p>
           <div className="hero-links">
             <Link className="primary" href="/ventures">Explore ventures <ArrowUpRight size={17} /></Link>
