@@ -398,10 +398,10 @@ export default function ThemeSwitcher() {
       {open && typeof document !== "undefined" && createPortal(
         <>
         <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-modal="false" aria-label="Website appearance settings">
-          <div className="theme-picker-heading"><span>Appearance settings</span><small>Presets or build your own colour theme</small><div className="theme-history-actions"><button type="button" onClick={undo} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={redo} disabled={!future.length} aria-label="Redo style change"><Redo2 size={14}/> Redo</button></div></div>
+          <div className="theme-picker-heading"><span>Style &amp; appearance</span><small>Choose a colour theme or customise the full interface.</small><div className="theme-history-actions"><button type="button" onClick={undo} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={redo} disabled={!future.length} aria-label="Redo style change"><Redo2 size={14}/> Redo</button></div></div>
           <div className="theme-picker-scroll-content">
           <section className="theme-picker-section" aria-labelledby="theme-picker-colours">
-            <div className="theme-picker-section-title" id="theme-picker-colours">Preset themes</div>
+            <div className="theme-picker-section-title" id="theme-picker-colours">Colour themes</div>
             <div className="theme-picker-grid">
               {themes.map((item) => (
                 <button key={item.id} type="button" className={!customMode && theme === item.id ? "theme-option selected" : "theme-option"} aria-label={item.label} title={item.label} aria-pressed={!customMode && theme === item.id} onClick={() => chooseTheme(item.id)}>
