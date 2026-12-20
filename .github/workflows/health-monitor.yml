@@ -30,7 +30,7 @@ jobs:
         run: bash scripts/health-monitor.sh
       - name: Open or update incident issue on failure
         if: steps.health.outcome == 'failure'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const title = "Automated production health check failing";
