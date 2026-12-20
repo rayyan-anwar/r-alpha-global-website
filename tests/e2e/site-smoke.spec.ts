@@ -343,6 +343,9 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await expect(panel).toBeVisible();
     await expect(panel.locator(".theme-option")).toHaveCount(21);
     await expect(panel.locator("#ralpha-font-select")).toBeVisible();
+    await expect(panel.locator("#ralpha-font-select option")).toHaveCount(32);
+    await panel.locator("#ralpha-font-select").selectOption("cormorant", { force: true });
+    await expect(page.locator("html")).toHaveAttribute("data-font", "cormorant");
     const panelBox = await panel.evaluate((element) => { const rect = element.getBoundingClientRect(); return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }; });
     expect(panelBox).not.toBeNull();
     expect(panelBox!.x).toBeGreaterThanOrEqual(0);
@@ -679,6 +682,44 @@ test("all-page destination links stay hidden until the hamburger is opened", asy
   await expect(panel.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
+});
+
+
+test("R-Alpha Pulse featured-news carousel displays thumbnails and slides both ways", async ({ page }) => {
+  const stories = Array.from({ length: 8 }, (_, index) => ({
+    id: `featured-${index + 1}`,
+    title: `Featured story ${index + 1}`,
+    summary: `A deterministic newsroom fixture for carousel interaction ${index + 1}.`,
+    url: `https://publisher.example/stories/${index + 1}`,
+    imageUrl: `https://images.example.test/story-${index + 1}.svg`,
+    source: "Test Publisher",
+    category: "Technology",
+    publishedAt: "2026-12-20T06:00:00Z",
+  }));
+  await page.route("**/api/pulse", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ stories, games: [], updatedAt: "2026-12-20T06:00:00Z", sourcesAvailable: 1, sourcesChecked: 1 }),
+  }));
+  await page.route("https://images.example.test/**", (route) => route.fulfill({
+    status: 200,
+    contentType: "image/svg+xml",
+    body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="#c8a96a"/></svg>',
+  }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/pulse");
+  const track = page.locator(".pulse-featured-track");
+  await expect(page.getByRole("region", { name: "Featured news thumbnails" })).toBeVisible();
+  await expect(track.locator(".pulse-featured-card")).toHaveCount(8);
+  await expect(track.locator("img")).toHaveCount(8);
+
+  const before = await track.evaluate((element) => element.scrollLeft);
+  await page.getByRole("button", { name: "Next featured stories" }).click();
+  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(before + 100);
+  const afterNext = await track.evaluate((element) => element.scrollLeft);
+
+  await page.getByRole("button", { name: "Previous featured stories" }).click();
+  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeLessThan(afterNext - 100);
 });
 
 
