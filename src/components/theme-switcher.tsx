@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { Box, Check, Palette, Type, RotateCcw, Save, Sparkles, WandSparkles, Undo2, Redo2, Download, Upload } from "lucide-react";
 
 const themes = [
-  { id: "midnight", label: "Midnight", colors: ["#080d18", "#c8a96a"] },
+  { id: "midnight", label: "Obsidian Titanium", colors: ["#080d16", "#8ebcff"] },
   { id: "arctic", label: "Arctic", colors: ["#edf5fb", "#2875b9"] },
   { id: "silver", label: "Silver", colors: ["#e8ebf0", "#52657c"] },
   { id: "ocean", label: "Ocean", colors: ["#071b2c", "#42b9d5"] },
@@ -115,7 +115,7 @@ const effectModes: { value: EffectMode; label: string; detail: string }[] = [
 ];
 const defaultGradient: BackgroundGradient = { enabled: false, start: "#080d18", end: "#263b59", angle: 135 };
 const defaultPalette: CustomPalette = {
-  background: "#080d18", surface: "#18263a", text: "#eef3fb", accent: "#c8a96a",
+  background: "#080d16", surface: "#111b2a", text: "#f2f6fc", accent: "#8ebcff",
 };
 const colourLabels: { id: ColourKey; label: string }[] = [
   { id: "background", label: "Background" },
@@ -180,7 +180,7 @@ export default function ThemeSwitcher() {
   const [savedPalettes, setSavedPalettes] = useState<{ name: string; palette: CustomPalette }[]>([]);
   const [effectMode, setEffectMode] = useState<EffectMode>("sparkle");
   const [motionMode, setMotionMode] = useState<MotionMode>("off");
-  const [effectColour, setEffectColour] = useState("#c8a96a");
+  const [effectColour, setEffectColour] = useState("#8ebcff");
   const [effectGradient, setEffectGradient] = useState(false);
   const [effectGradientEnd, setEffectGradientEnd] = useState("#7c9cff");
   const [effectSize, setEffectSize] = useState(100);
