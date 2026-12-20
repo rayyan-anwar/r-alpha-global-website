@@ -3380,3 +3380,64 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
     overflow: visible !important;
   }
 }
+
+/* Style theme tiles: keep each swatch, theme name and category in a clear vertical order. */
+.theme-picker-panel.theme-editor-panel .theme-picker-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: 9px !important;
+}
+.theme-picker-panel.theme-editor-panel .theme-option {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 104px;
+  padding: 12px 6px 10px;
+  text-align: center;
+  line-height: 1.25;
+}
+.theme-picker-panel.theme-editor-panel .theme-option-circle {
+  display: block;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+}
+.theme-picker-panel.theme-editor-panel .theme-option-label {
+  display: block;
+  width: 100%;
+  min-height: 2.5em;
+  overflow-wrap: anywhere;
+  color: var(--theme-text, #eef3fb);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.theme-picker-panel.theme-editor-panel .theme-premium-tag,
+.theme-picker-panel.theme-editor-panel .theme-category-tag {
+  display: block;
+  margin-top: 0;
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: .09em;
+  text-align: center;
+}
+.theme-picker-panel.theme-editor-panel .theme-option-check {
+  top: 7px;
+  right: 7px;
+}
+@media (max-width: 420px) {
+  .theme-picker-panel.theme-editor-panel .theme-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .theme-picker-panel.theme-editor-panel .theme-option {
+    min-height: 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-picker-panel.theme-editor-panel .theme-option {
+    transition: none !important;
+  }
+}
