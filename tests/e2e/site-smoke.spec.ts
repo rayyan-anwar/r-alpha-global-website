@@ -604,6 +604,8 @@ test("R-Alpha Pulse API returns plain publisher summaries without navigation chr
   expect(response.ok()).toBeTruthy();
   const payload = await response.json();
   expect(Array.isArray(payload.stories)).toBeTruthy();
+  expect(payload.sourcesAvailable).toBeGreaterThan(0);
+  expect(payload.stories.length, "reachable publisher feeds should produce parseable stories").toBeGreaterThan(0);
   for (const story of payload.stories) {
     expect(story.title).toBeTruthy();
     expect(story.source).toBeTruthy();
