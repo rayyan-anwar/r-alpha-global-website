@@ -3812,15 +3812,7 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
   pointer-events: auto;
   transform: translateY(0);
 }
-.theme-picker:focus-within > .global-depth-toggle,
-.theme-picker:focus-within > .theme-picker-trigger,
-.theme-picker:has(.theme-editor-panel) > .global-depth-toggle,
-.theme-picker:has(.theme-editor-panel) > .theme-picker-trigger {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0);
-}
+
 @media (prefers-reduced-motion: reduce) {
   .theme-picker > .global-depth-toggle,
   .theme-picker > .theme-picker-trigger { transition: none; }
