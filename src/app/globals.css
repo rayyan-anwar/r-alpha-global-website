@@ -3817,3 +3817,19 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
   .theme-picker > .global-depth-toggle,
   .theme-picker > .theme-picker-trigger { transition: none; }
 }
+
+
+/* Venture identity marks: restrained animated monograms, not substitute product logos. */
+.venture-directory-grid .venture-logo-card { position:relative; overflow:hidden; }
+.venture-logo-stage { position:relative; display:grid; place-items:center; width:76px; height:76px; margin:4px 0 18px; isolation:isolate; color:var(--theme-accent,#c8a96a); }
+.venture-logo-stage::before { content:""; position:absolute; inset:8px; border:1px solid color-mix(in srgb,var(--theme-accent,#c8a96a) 44%,transparent); border-radius:22px; transform:rotate(45deg); background:color-mix(in srgb,var(--theme-accent,#c8a96a) 7%,transparent); transition:transform .55s cubic-bezier(.2,.8,.2,1),border-radius .55s ease,background .3s ease; }
+.venture-logo-monogram { position:relative; z-index:2; display:grid; place-items:center; width:46px; height:46px; border:1px solid color-mix(in srgb,var(--theme-accent,#c8a96a) 65%,transparent); border-radius:14px; color:var(--theme-text,#f3f5f8); font:700 15px/1 ui-sans-serif,system-ui,sans-serif; letter-spacing:-.08em; background:color-mix(in srgb,var(--theme-panel,#111b2b) 88%,transparent); box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.12); transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease; }
+.venture-logo-orbit { position:absolute; z-index:1; inset:1px 13px; border:1px solid color-mix(in srgb,var(--theme-accent,#c8a96a) 54%,transparent); border-radius:50%; transform:rotate(-35deg); }
+.venture-logo-orbit-one { animation:venture-logo-orbit 8s linear infinite; }
+.venture-logo-orbit-two { inset:13px 1px; opacity:.55; transform:rotate(35deg); animation:venture-logo-orbit 11s linear infinite reverse; }
+.venture-logo-spark { position:absolute; z-index:3; top:8px; right:8px; width:5px; height:5px; border-radius:50%; background:var(--theme-accent,#c8a96a); box-shadow:0 0 12px var(--theme-accent,#c8a96a); animation:venture-logo-pulse 2.4s ease-in-out infinite; }
+.venture-logo-card:hover .venture-logo-stage::before { transform:rotate(135deg) scale(1.05); border-radius:16px; background:color-mix(in srgb,var(--theme-accent,#c8a96a) 13%,transparent); }
+.venture-logo-card:hover .venture-logo-monogram { transform:translateY(-3px) scale(1.06); box-shadow:0 12px 30px color-mix(in srgb,var(--theme-accent,#c8a96a) 18%,transparent); }
+@keyframes venture-logo-orbit { to { transform:rotate(325deg); } }
+@keyframes venture-logo-pulse { 0%,100% { opacity:.45; transform:scale(.8); } 50% { opacity:1; transform:scale(1.35); } }
+@media (prefers-reduced-motion:reduce) { .venture-logo-orbit,.venture-logo-spark { animation:none !important; } .venture-logo-card:hover .venture-logo-stage::before,.venture-logo-card:hover .venture-logo-monogram { transform:none; } }
