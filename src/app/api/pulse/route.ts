@@ -40,7 +40,7 @@ function decodeXml(value: string) {
 }
 
 function tagValue(block: string, tag: string) {
-  const match = block.match(new RegExp("<(?:[\\w.-]+:)?" + tag + "\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + tag + "\\s*>", "i"));
+  const match = block.match(new RegExp("<(?:[\\w.-]+:)?" + tag + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + tag + "\\s*>", "i"));
   return match?.[1] ? decodeXml(match[1]) : "";
 }
 
