@@ -90,6 +90,54 @@ export const ventureContent: Record<string, VentureContent> = {
       ])
     }
   },
+  campuspulse: {
+    name: "CampusPulse", type: "College Attendance & Academic Administration", status: "In Development",
+    summary: "A college-focused platform designed to bring attendance, class operations and student administration into one organised digital workspace.",
+    pages: {
+      overview: page("A clearer view of campus life.", "01 · VISION & OVERVIEW", "CampusPulse is an R-Alpha education technology initiative focused on simplifying everyday college attendance and academic administration. It is being designed around distinct student, teacher and administrator experiences, with the college's identity and essential records kept consistent across the platform.", [
+        { heading: "The challenge", body: "Many colleges rely on disconnected registers, spreadsheets and messaging groups to manage attendance and communicate routine updates. CampusPulse explores a more organised workflow that reduces repetitive administration while keeping teachers and administrators in control of official records." },
+        { heading: "Who it serves", body: "The intended users are colleges, teachers, students and authorised administrators. Each role should see only the information and actions appropriate to its responsibilities.", points: ["Students: attendance status, timetable and personal academic information", "Teachers: class attendance, schedules and approved class operations", "Administrators: college setup, user management, courses and reports"] },
+        { heading: "Core approach", body: "The product direction includes college-specific identity, controlled attendance sessions, student records, teacher and administrator permissions, timetable management and exportable reports. Attendance rules and corrections must remain transparent and auditable." },
+        { heading: "Current status", body: "CampusPulse is in development. Features such as biometric or fingerprint sign-in, messaging integrations and automated workflows remain subject to device support, provider configuration, security review and end-to-end verification before being described as available." }
+      ]),
+      capabilities: page("Attendance and administration, organised by role.", "02 · PRODUCTS & CAPABILITIES", "CampusPulse is planned as a role-based system. Its capabilities are being shaped around reliable records, clear permissions and practical college workflows.", [
+        { heading: "Attendance sessions", body: "Teachers can open a class attendance session and students can mark their attendance within a configured time window. The system should close the session predictably, record late or missed responses according to college policy and provide a controlled correction process." },
+        { heading: "Student and teacher records", body: "Administrators can manage student and teacher profiles, course assignments and relevant contact details. Students may request changes to their own information, with sensitive edits routed through an authorised approval process.", points: ["Student profiles and automatically assigned identifiers", "Teacher profiles and course assignments", "Bulk import and export workflows", "Approval-based changes to protected student details"] },
+        { heading: "Timetables, holidays and reports", body: "The planned academic workspace includes class timetables, teacher schedules, holiday assignment and monthly attendance summaries. Reports should identify the college and reporting period and support practical export formats." },
+        { heading: "Communication and security", body: "Attendance notifications and messaging-group updates may be integrated through supported providers. Authentication, role boundaries, database policies, audit trails and secure handling of student information are essential release requirements; no integration should be presented as active until it is configured and tested." }
+      ]),
+      roadmap: page("Reliable college workflows before expansion.", "03 · ROADMAP & COLLABORATION", "CampusPulse will be developed in stages, with permission boundaries and attendance accuracy taking priority over adding more modules.", [
+        { heading: "Stage 1 · Secure college foundation", body: "Complete college setup, role-based authentication, persistent college identity, student and teacher records, course structure and database access policies. Validate that each role can access only its permitted records." },
+        { heading: "Stage 2 · Attendance and academic operations", body: "Verify timed attendance sessions, teacher controls, timetable management, holiday assignment, monthly reporting and reliable exports. Test edge cases such as expired sessions, duplicate submissions and authorised corrections." },
+        { heading: "Stage 3 · Integrations and mobile delivery", body: "Evaluate messaging notifications, supported device authentication and installable mobile experiences. Each integration requires provider configuration, privacy review and tests on real devices before release." },
+        { heading: "How to collaborate", body: "Colleges, teachers, student representatives and education administrators can help validate workflows and accessibility needs. Any pilot, institutional partnership or deployment commitment will be stated only after it is agreed and operationally ready." }
+      ])
+    }
+  },
+  "r-alpha-education": {
+    name: "R-Alpha Education", type: "Learning & Exam Preparation Platform", status: "In Development",
+    summary: "An education initiative designed to connect live and recorded learning, educator-led courses, practice questions and exam preparation with useful career and opportunity information.",
+    pages: {
+      overview: page("Learning should lead somewhere.", "01 · VISION & OVERVIEW", "R-Alpha Education is an education platform initiative intended to make structured learning and exam preparation more accessible. It brings together educators, students and learning resources, with a focus on practical value, clear course organisation and opportunities beyond the classroom.", [
+        { heading: "The purpose", body: "Students often need to move between separate services for live classes, recorded lessons, practice questions, exam schedules and career information. R-Alpha Education explores a connected learning destination where these resources can be organised around courses, goals and learner progress." },
+        { heading: "For students and educators", body: "Students should be able to discover useful courses, attend live sessions, revisit recordings and practise with relevant questions. Teachers should be able to register, organise learning material and support students through a clear course workflow.", points: ["Live and recorded classes", "Teacher registration and course publishing workflows", "Practice questions and topic-wise learning", "Exam calendars, test series and progress visibility"] },
+        { heading: "Accessible by design", body: "The platform aims to offer a useful free or low-cost entry point for students. Premium options, if introduced, should add clear value without making essential learning resources inaccessible. Course quality and question accuracy should take priority over catalogue size." },
+        { heading: "Current status", body: "R-Alpha Education is in development. Course availability, live teaching schedules, question-bank partnerships and external content feeds will be shown only when the relevant educator or source has supplied and verified them." }
+      ]),
+      capabilities: page("A connected toolkit for learning and preparation.", "02 · PRODUCTS & CAPABILITIES", "The platform is planned around learning delivery, practice, assessment and guidance. Content provenance and educator control are central to its design.", [
+        { heading: "Live and recorded learning", body: "Educators can organise live sessions and recorded lessons within courses. Students should be able to find upcoming classes, access recordings they are entitled to view and continue learning across supported devices." },
+        { heading: "Practice questions and test series", body: "Students need more than a generic question list. Practice should be organised by subject, topic, difficulty and exam relevance, with explanations where available. External educational websites may contribute questions through an attributed submission or integration workflow, subject to permission and quality checks.", points: ["Topic-wise and exam-wise practice", "Timed tests and mock test series", "Answer explanations and review", "Source attribution and moderation for contributed questions"] },
+        { heading: "Exam calendar and opportunities", body: "A dedicated information area can track exam dates, application windows, eligibility notices and government-job opportunities. Important dates and notices should link to authoritative sources and show when the information was last checked." },
+        { heading: "Educator tools and sustainability", body: "Teacher onboarding, course management and learner communication are planned foundations. Clearly labelled sponsorship or advertising placements may support operating costs, but advertisements must remain separate from lessons, assessments and official notices." }
+      ]),
+      roadmap: page("Build trust, learning quality and access.", "03 · ROADMAP & COLLABORATION", "The roadmap prioritises a dependable student experience and credible content sources before broad expansion.", [
+        { heading: "Stage 1 · Learning foundation", body: "Complete student and educator account flows, course structure, live-session scheduling, recorded lesson access and responsive learning pages. Establish clear permissions for course owners and learners." },
+        { heading: "Stage 2 · Practice and assessment", body: "Add question banks, topic-wise practice, test series, explanations and an exam calendar. Establish review and attribution workflows for educator-submitted and externally sourced questions." },
+        { heading: "Stage 3 · Opportunities and sustainable access", body: "Expand verified career and government-exam information, introduce useful student support resources and evaluate clearly disclosed advertising or optional paid services. Keep core learning access affordable and measure quality through learner feedback." },
+        { heading: "How to collaborate", body: "Teachers, coaching professionals, colleges, question authors and trusted education publishers may contribute courses or practice material. Content licensing, attribution, accuracy checks and any commercial arrangement must be agreed before publication." }
+      ])
+    }
+  },
   botforge: {
     name: "BotForge", type: "AI Bot Development Platform", status: "Planning",
     summary: "A platform concept for creating, configuring and managing task-focused bots through a guided workflow.",
