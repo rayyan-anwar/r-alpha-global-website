@@ -28,13 +28,22 @@ export default function VentureDirectory({ items }: { items: Venture[] }) {
     </div>
     <p className="venture-directory-count" aria-live="polite">Showing {visible.length} of {items.length} ventures</p>
     <div className="profile-focus-grid ecosystem-directory venture-directory-grid">
-      {visible.map((venture, index) => <article key={venture.slug}>
+      {visible.map((venture, index) => {
+        const mark = venture.name === "R-Alpha Ayurveda" ? "RA" : venture.name === "R-Trade" ? "RT" : venture.name === "BotForge" ? "BF" : venture.name === "Fortisni" ? "FN" : venture.name.slice(0, 2).toUpperCase();
+        return <article key={venture.slug} className="venture-logo-card">
+        <div className="venture-logo-stage" aria-hidden="true" data-venture={venture.slug}>
+          <span className="venture-logo-orbit venture-logo-orbit-one" />
+          <span className="venture-logo-orbit venture-logo-orbit-two" />
+          <span className="venture-logo-monogram">{mark}</span>
+          <span className="venture-logo-spark" />
+        </div>
         <div className="venture-directory-card-top"><span>{String(index + 1).padStart(2, "0")} / {venture.category.toUpperCase()}</span><b className={"venture-status venture-status-" + venture.status.toLowerCase().replaceAll(" ", "-")}>{venture.status}</b></div>
         <h3>{venture.name}</h3>
         <p>{venture.description}</p>
         <small>{venture.detail}</small>
         <Link href={"/ventures/" + venture.slug}>Explore venture <ArrowUpRight size={15}/></Link>
-      </article>)}
+      </article>;
+      })}
     </div>
     {visible.length === 0 && <div className="venture-directory-empty"><h2>No matching ventures</h2><p>Try another search term or clear the status filter.</p><button type="button" onClick={() => { setQuery(""); setStatus("All"); }}>Reset filters</button></div>}
     <p className="profile-note">Status labels describe the currently published stage, not a delivery promise. Planned features, partnerships and future services are not represented as live unless explicitly marked Live and verified.</p>
