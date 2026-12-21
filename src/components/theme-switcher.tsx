@@ -172,6 +172,7 @@ function applyBackgroundGradient(gradient: BackgroundGradient, baseBackground: s
 export default function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>("midnight");
   const [open, setOpen] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(false);
   const [activeSection, setActiveSection] = useState<StyleSection>("themes");
   const [depth, setDepth] = useState(false);
   const [globe, setGlobe] = useState<GlobeSettings>(defaultGlobeSettings);
@@ -261,6 +262,41 @@ export default function ThemeSwitcher() {
       if (stored) setSavedPalettes(JSON.parse(stored));
     } catch { /* Ignore invalid local theme data and keep the default palette. */ }
   }, []);
+
+  useEffect(() => {
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+    let touchStart: { x: number; y: number } | null = null;
+    const revealControls = () => {
+      setControlsVisible(true);
+      if (hideTimer) clearTimeout(hideTimer);
+      if (!open) hideTimer = setTimeout(() => setControlsVisible(false), 3200);
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (touch) touchStart = { x: touch.clientX, y: touch.clientY };
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      const touch = event.changedTouches[0];
+      if (!touch || !touchStart) return;
+      const distance = Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y);
+      touchStart = null;
+      if (distance > 28) revealControls();
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") revealControls();
+    };
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("wheel", revealControls, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => {
+      if (hideTimer) clearTimeout(hideTimer);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("wheel", revealControls);
+      window.removeEventListener("pointermove", onPointerMove);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -393,7 +429,7 @@ export default function ThemeSwitcher() {
   const rgb = hexToRgb(palette[activeColour]);
 
   return (
-    <div className="theme-picker">
+    <div className={controlsVisible || open ? "theme-picker controls-visible" : "theme-picker"} data-controls-visible={controlsVisible || open}>
       <button className={depth ? "global-depth-toggle active" : "global-depth-toggle"} type="button" aria-label="Toggle 3D effects" aria-pressed={depth} onClick={toggleDepth}>
         <Box size={15} /> <span>3D</span>
       </button>
