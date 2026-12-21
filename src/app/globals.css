@@ -3670,3 +3670,127 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
     transition: none !important;
   }
 }
+
+
+/* Mobile layout repair: reserve space for floating tools and keep search/navigation clear. */
+@media (max-width: 760px) {
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .global-nav {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow: visible;
+  }
+  .global-nav > .global-brand { flex: 1 1 auto; min-width: 0; }
+  .global-nav > .global-actions {
+    flex: 0 0 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .global-nav > .global-actions > .global-cta:first-child {
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  .global-nav > .global-actions > .global-cta:last-of-type {
+    flex: 0 0 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .global-nav > .global-links { min-width: 0; }
+  .global-nav > .global-actions > .global-menu { flex: 0 0 36px; }
+  .home-page > .nav { min-width: 0; width: 100%; }
+  .home-page > .nav > .brand { flex: 1 1 auto; min-width: 0; }
+  .home-page > .nav > .nav-actions { flex: 0 0 auto; min-width: 0; }
+  .home-page > .nav > .home-main-nav { display: none !important; }
+}
+
+/* The two appearance controls form one compact dock instead of a vertical stack. */
+@media (max-width: 760px) {
+  .theme-picker {
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    left: auto !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+  }
+  .theme-picker > .global-depth-toggle,
+  .theme-picker > .theme-picker-trigger {
+    width: auto !important;
+    min-width: 88px !important;
+    min-height: 40px !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    font-size: 10px !important;
+    border-radius: 11px !important;
+  }
+  .theme-picker-panel.theme-editor-panel {
+    top: max(10px, env(safe-area-inset-top)) !important;
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: calc(62px + env(safe-area-inset-bottom)) !important;
+    left: max(10px, env(safe-area-inset-left)) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .theme-picker-panel.theme-editor-panel .theme-picker-heading {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 5px 10px;
+    margin-bottom: 8px;
+  }
+  .theme-picker-panel.theme-editor-panel .theme-picker-heading > small {
+    grid-column: 1 / -1;
+    line-height: 1.45;
+  }
+  .theme-picker-panel.theme-editor-panel .theme-picker-scroll-content {
+    flex: 1 1 auto;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+  .theme-picker-panel.theme-editor-panel .theme-section-index {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    margin-top: 0;
+    background: var(--theme-panel, #111b2b);
+  }
+  .theme-picker-panel.theme-editor-panel .theme-picker-footer {
+    flex: 0 0 auto;
+    padding-bottom: max(2px, env(safe-area-inset-bottom));
+  }
+  .global-universe-toggle {
+    left: max(10px, env(safe-area-inset-left)) !important;
+    bottom: calc(62px + env(safe-area-inset-bottom)) !important;
+    z-index: 13990 !important;
+  }
+}
+@media (max-width: 380px) {
+  .theme-picker > .global-depth-toggle,
+  .theme-picker > .theme-picker-trigger {
+    min-width: 80px !important;
+    padding-inline: 8px !important;
+    font-size: 9px !important;
+  }
+  .global-nav { padding-inline: 9px !important; gap: 5px !important; }
+  .global-nav > .global-brand { gap: 5px; font-size: 10px; letter-spacing: 1px; }
+  .global-nav > .global-brand small { font-size: 6px; letter-spacing: .9px; }
+  .global-nav > .global-actions { gap: 4px; }
+  .global-nav > .global-actions > .global-cta:last-of-type { padding-inline: 7px; font-size: 9px; }
+}
