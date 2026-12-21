@@ -247,6 +247,7 @@ test("Style studio exposes and activates all seven cinematic reveal presets", as
   await page.getByRole("button", { name: "Choose website style" }).click();
   const panel = page.getByRole("dialog", { name: "Website appearance settings" });
   await expect(panel).toBeVisible();
+  await panel.locator(".theme-section-index").getByRole("button", { name: /03 Motion/ }).click();
   const presets = [
     ["Logo cutout reveal", "logo-cutout"],
     ["Letter grid reveal", "letter-grid"],
@@ -271,6 +272,7 @@ test("every Style motion preset has a distinct branded preview and remains respo
   await page.getByRole("button", { name: "Choose website style" }).click();
   const panel = page.getByRole("dialog", { name: "Website appearance settings" });
   await expect(panel).toBeVisible();
+  await panel.locator(".theme-section-index").getByRole("button", { name: /03 Motion/ }).click();
   const section = panel.locator(".theme-motion-section");
   await expect(section.locator(".theme-effect-live")).toHaveText("38 STYLES");
   const options = section.locator(".motion-style-option");
@@ -342,6 +344,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     const panel = page.getByRole("dialog", { name: "Website appearance settings" });
     await expect(panel).toBeVisible();
     await expect(panel.locator(".theme-option")).toHaveCount(21);
+    await panel.locator(".theme-section-index").getByRole("button", { name: /09 Type/ }).click();
     await expect(panel.locator("#ralpha-font-select")).toBeVisible();
     await expect(panel.locator("#ralpha-font-select option")).toHaveCount(32);
     await panel.locator("#ralpha-font-select").selectOption("cormorant", { force: true });
