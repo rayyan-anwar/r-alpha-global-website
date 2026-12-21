@@ -5,6 +5,19 @@ const updates = [
   {
     date: "20 December 2026",
     dateTime: "2026-12-20",
+    label: "Obsidian Titanium identity and Experience Studio release",
+    title: "Premium Obsidian redesign and Experience Studio reach production",
+    details: [
+      "Merged PR #88 sets Obsidian Titanium as the default appearance palette and applies the titanium accent consistently across the existing site components.",
+      "The new Experience Studio is available at /experience and is linked from the main navigation and homepage. Its responsive page and feature states are covered by the release browser checks.",
+      "The Experience Studio route was added to the sitemap. The change also removes an unused icon, clarifies personalization controls and keeps homepage destination indices unique.",
+      "Main-branch Website CI run #1183 completed successfully across all six jobs: frontend dependency audit, lint, route and venture verification, TypeScript and production build; backend tests and migration verification; and Chromium desktop, Chromium mobile, Firefox desktop and WebKit desktop browser and accessibility checks.",
+      "The matching Vercel production status is successful, and the release tracker records the deployment READY for commit 6c380869fc06ad040a09b4377ec4f047545f646d. This does not replace physical-device acceptance or owner-controlled CMS setup."
+    ],
+  },
+  {
+    date: "20 December 2026",
+    dateTime: "2026-12-20",
     label: "Motion Lab, premium typography and responsive verification",
     title: "Thirty-seven motion studies and a refined typography system reach production",
     details: [
