@@ -223,10 +223,15 @@ test("Style editor stays centred in the viewport when opened from footer control
   await page.goto("/");
   const controls = page.locator(".theme-picker");
   await expect(controls).toBeVisible();
-  await expect(page.getByRole("button", { name: "Toggle 3D effects" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
+  const depthButton = page.getByRole("button", { name: "Toggle 3D effects" });
+  const styleButton = page.getByRole("button", { name: "Choose website style" });
+  await expect(depthButton).toBeHidden();
+  await expect(styleButton).toBeHidden();
   await expect(controls).toHaveCSS("position", "fixed");
-  await page.getByRole("button", { name: "Choose website style" }).click();
+  await page.evaluate(() => window.dispatchEvent(new PointerEvent("pointermove", { pointerType: "mouse", clientX: 180, clientY: 420 })));
+  await expect(depthButton).toBeVisible();
+  await expect(styleButton).toBeVisible();
+  await styleButton.click();
   const panel = page.getByRole("dialog", { name: "Website appearance settings" });
   await expect(panel).toBeVisible();
   const bounds = await panel.evaluate((element) => {
