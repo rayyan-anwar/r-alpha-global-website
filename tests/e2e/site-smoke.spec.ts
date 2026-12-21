@@ -357,6 +357,8 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(viewport.height + 1);
     // WebKit can report the animated settings surface as intercepting this target even after the panel is visible.
     // Force only the test interaction; the following assertions still verify the real theme state update.
+    await panel.locator(".theme-section-index").getByRole("button", { name: /01 Themes/ }).click();
+    await expect(panel.locator(".theme-option")).toHaveCount(21);
     await panel.getByRole("button", { name: "Ocean" }).click({ force: true });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "ocean");
     await expect(panel).toBeVisible();
