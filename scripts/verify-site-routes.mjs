@@ -77,4 +77,4 @@ if (missing.length) {
   for (const item of missing) console.error(`- ${item.file}: ${item.href}`);
   process.exit(1);
 }
-console.log(`Verified ${routes.size} app routes, internal literal links and ${[...readFileSync(path.join(root, "src", "lib", "ventures.ts"), "utf8").matchAll(/slug:\\s*"([a-z0-9-]+)"/g)].length} venture profiles.`);
+console.log(`Verified ${routes.size} app routes, internal literal links and ${[...readFileSync(path.join(root, "src", "lib", "ventures.ts"), "utf8").matchAll(/slug:\s*"([a-z0-9-]+)"/g)].length} venture profiles.`);
