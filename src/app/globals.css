@@ -3987,3 +3987,24 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
 @media (prefers-reduced-motion: reduce) {
   .theme-picker-panel.theme-editor-panel .theme-section-index button { transition: none !important; }
 }
+
+
+/* Keep the refined Style Studio panel inside touch viewports. */
+@media (max-width: 760px) {
+  .theme-picker-panel.theme-editor-panel {
+    top: max(10px, env(safe-area-inset-top)) !important;
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: calc(62px + env(safe-area-inset-bottom)) !important;
+    left: max(10px, env(safe-area-inset-left)) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: min(82dvh, 760px) !important;
+  }
+}
+.theme-picker-panel.theme-editor-panel .theme-section-index button:focus-visible,
+.theme-picker-panel.theme-editor-panel button:focus-visible,
+.theme-picker-panel.theme-editor-panel select:focus-visible,
+.theme-picker-panel.theme-editor-panel input:focus-visible {
+  outline: 2px solid var(--theme-accent, #c8a96a);
+  outline-offset: 2px;
+}
