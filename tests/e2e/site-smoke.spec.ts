@@ -249,7 +249,10 @@ test("Style editor stays centred in the viewport when opened from footer control
 test("Style studio exposes and activates all seven cinematic reveal presets", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  await page.mouse.wheel(0, 100);
+  const controls = page.locator(".theme-picker");
+  await expect(controls).toHaveAttribute("data-controls-ready", "true");
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(controls).toHaveClass(/controls-visible/);
   await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
   await page.getByRole("button", { name: "Choose website style" }).click();
   const panel = page.getByRole("dialog", { name: "Website appearance settings" });
@@ -278,7 +281,10 @@ test("Style studio exposes and activates all seven cinematic reveal presets", as
 test("every Style motion preset has a distinct branded preview and remains responsive", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.mouse.wheel(0, 100);
+  const controls = page.locator(".theme-picker");
+  await expect(controls).toHaveAttribute("data-controls-ready", "true");
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(controls).toHaveClass(/controls-visible/);
   await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
   await page.getByRole("button", { name: "Choose website style" }).click();
   const panel = page.getByRole("dialog", { name: "Website appearance settings" });
@@ -337,7 +343,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await page.setViewportSize(viewport);
     await page.goto("/");
     const controls = page.locator(".theme-picker");
-    await expect(controls).toBeAttached({ timeout: 15_000 });
+    await expect(controls).toHaveAttribute("data-controls-ready", "true", { timeout: 15_000 });
     await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
     await expect(controls).toHaveClass(/controls-visible/);
     await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
