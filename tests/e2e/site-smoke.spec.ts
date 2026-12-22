@@ -409,12 +409,21 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
       expect(bounds).not.toBeNull();
       await page.touchscreen.tap(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
     } else {
-      const receivesPointer = await oceanOption.evaluate((element) => {
+      const hitTest = await oceanOption.evaluate((element) => {
         const rect = element.getBoundingClientRect();
-        const target = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        return Boolean(target && (target === element || element.contains(target)));
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const target = document.elementFromPoint(x, y);
+        return {
+          receivesPointer: Boolean(target && (target === element || element.contains(target))),
+          targetTag: target?.tagName || "none",
+          targetClass: typeof target?.className === "string" ? target.className : "",
+          targetText: target?.textContent?.trim().slice(0, 80) || "",
+          optionRect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+          scrollTop: document.querySelector<HTMLElement>(".theme-picker-scroll-content")?.scrollTop ?? -1,
+        };
       });
-      expect(receivesPointer).toBeTruthy();
+      expect(hitTest.receivesPointer, `Palette hit test: ${JSON.stringify(hitTest)}`).toBeTruthy();
       await oceanOption.click();
     }
     await expect(page.locator("html")).toHaveAttribute("data-theme", "ocean");
