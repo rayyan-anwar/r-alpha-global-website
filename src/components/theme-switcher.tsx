@@ -377,6 +377,14 @@ export default function ThemeSwitcher() {
     window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next));
     applyBackgroundGradient(next, palette.background);
   }
+  function selectStyleSection(section: StyleSection) {
+    setActiveSection(section);
+    const scrollContent = document.querySelector<HTMLElement>(".theme-picker-scroll-content");
+    if (scrollContent) scrollContent.scrollTop = 0;
+    const panel = document.querySelector<HTMLElement>(".theme-picker-panel");
+    if (panel) panel.scrollTop = 0;
+  }
+
   function chooseTheme(next: ThemeId) {
     remember(); setTheme(next); setCustomMode(false);
     document.documentElement.dataset.customTheme = "off";
@@ -467,7 +475,7 @@ export default function ThemeSwitcher() {
           <div className="theme-picker-heading"><span>Style Studio</span><small>A considered set of controls for colour, motion, surfaces and type. Changes preview on this device.</small><div className="theme-history-actions"><button type="button" onClick={undo} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={redo} disabled={!future.length} aria-label="Redo style change"><Redo2 size={14}/> Redo</button></div></div>
           <div className="theme-picker-scroll-content">
           <nav className="theme-section-index" aria-label="Style Studio sections">
-            {styleSections.map((item) => <button key={item.id} type="button" className={activeSection === item.id ? "active" : ""} aria-current={activeSection === item.id ? "page" : undefined} onClick={() => setActiveSection(item.id)}><span>{item.number}</span><b>{item.label}</b></button>)}
+            {styleSections.map((item) => <button key={item.id} type="button" className={activeSection === item.id ? "active" : ""} aria-current={activeSection === item.id ? "page" : undefined} onClick={() => selectStyleSection(item.id)}><span>{item.number}</span><b>{item.label}</b></button>)}
           </nav>
           <div className="theme-section-guide" aria-live="polite">
             <span className="theme-section-guide-kicker">{styleSections.find((item) => item.id === activeSection)?.number} / SECTION GUIDE</span>
