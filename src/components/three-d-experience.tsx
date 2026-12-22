@@ -434,6 +434,9 @@ export default function ThreeDExperience() {
       renderer.domElement.setAttribute("aria-hidden", "true");
       renderer.domElement.className = "three-d-canvas";
       host.appendChild(renderer.domElement);
+      // Mark WebGL as active once the renderer exists so the CSS loading fallback
+      // is removed and the real canvas becomes the visible scene.
+      host.dataset.webgl = "active";
       const world = new THREE.Group();
       scene.add(world);
       scene.add(new THREE.AmbientLight(0x9dbce8, .82));
