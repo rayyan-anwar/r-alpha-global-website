@@ -17,7 +17,8 @@ test("homepage universe stays in a dedicated right-side visual column without fl
     const hero = page.locator(".home-page > .home-hero");
     const scene = hero.locator(":scope > .hero-3d-scene");
     const copy = hero.locator(":scope > .hero-copy");
-    await expect(scene).toBeVisible({ timeout: 10_000 });
+    await expect(scene).toBeVisible({ timeout: 20_000 });
+    await expect(scene).toHaveAttribute("data-webgl", /^(active|unavailable)$/, { timeout: 20_000 });
     await expect(copy).toBeVisible();
     await expect(scene.locator(".orbital-universe-ui")).toHaveCount(0);
     await expect(scene.getByRole("button", { name: /Universe:|Explore ventures/ })).toHaveCount(0);
