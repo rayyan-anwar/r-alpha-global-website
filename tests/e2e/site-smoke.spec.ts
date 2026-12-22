@@ -378,6 +378,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     const panel = page.getByRole("dialog", { name: "Website appearance settings" });
     await expect(panel).toBeVisible();
     await expect(panel.locator(".theme-option")).toHaveCount(21);
+    await expect(panel.locator(".theme-option").first()).toHaveCSS("display", "grid");
     await panel.locator(".theme-section-index").getByRole("button", { name: /09 Typography/ }).click();
     await expect(panel.locator("#ralpha-font-select")).toBeVisible();
     await expect(panel.locator("#ralpha-font-select option")).toHaveCount(32);
@@ -393,6 +394,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     // Force only the test interaction; the following assertions still verify the real theme state update.
     await panel.locator(".theme-section-index").getByRole("button", { name: /01 Themes/ }).click();
     await expect(panel.locator(".theme-option")).toHaveCount(21);
+    await expect(panel.locator(".theme-option").first()).toHaveCSS("display", "grid");
     const oceanOption = panel.getByRole("button", { name: "Ocean" });
     await oceanOption.scrollIntoViewIfNeeded();
     if (testInfo.project.name === "chromium-mobile" && viewport.width <= 760) {
