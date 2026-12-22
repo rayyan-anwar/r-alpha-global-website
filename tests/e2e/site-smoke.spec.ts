@@ -397,6 +397,13 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await expect(panel.locator(".theme-option").first()).toHaveCSS("display", "grid");
     const oceanOption = panel.getByRole("button", { name: "Ocean" });
     await oceanOption.scrollIntoViewIfNeeded();
+    await expect(oceanOption).toBeVisible();
+    const oceanBounds = await oceanOption.boundingBox();
+    const activePanelBounds = await panel.boundingBox();
+    expect(oceanBounds).not.toBeNull();
+    expect(activePanelBounds).not.toBeNull();
+    expect(oceanBounds!.y).toBeGreaterThanOrEqual(activePanelBounds!.y);
+    expect(oceanBounds!.y + oceanBounds!.height).toBeLessThanOrEqual(activePanelBounds!.y + activePanelBounds!.height);
     if (testInfo.project.name === "chromium-mobile" && viewport.width <= 760) {
       const bounds = await oceanOption.boundingBox();
       expect(bounds).not.toBeNull();
