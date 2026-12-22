@@ -307,6 +307,7 @@ export default function ThemeSwitcher() {
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("wheel", revealControls, { passive: true });
+    window.addEventListener("scroll", revealControls, { passive: true });
     window.addEventListener("keydown", revealControls);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     return () => {
@@ -314,6 +315,7 @@ export default function ThemeSwitcher() {
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("wheel", revealControls);
+      window.removeEventListener("scroll", revealControls);
       window.removeEventListener("keydown", revealControls);
       window.removeEventListener("pointermove", onPointerMove);
     };
