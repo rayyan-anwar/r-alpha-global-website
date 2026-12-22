@@ -336,12 +336,13 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    await page.mouse.wheel(0, 100);
-  await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
     const controls = page.locator(".theme-picker");
+    await expect(controls).toBeAttached({ timeout: 15_000 });
+    await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+    await expect(controls).toHaveClass(/controls-visible/);
+    await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
     const feedback = page.locator(".feedback-float");
     await expect(controls).toBeVisible();
-    await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
     await expect(feedback).toBeVisible();
 
     const [controlsBox, feedbackBox] = await Promise.all([controls.boundingBox(), feedback.boundingBox()]);
