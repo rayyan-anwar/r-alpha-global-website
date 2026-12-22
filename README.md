@@ -11,10 +11,11 @@ Corporate website, venture ecosystem and private CMS foundation for R-Alpha Glob
 - Frontend hosting: Vercel
 - Backend hosting: Render
 - Database: Neon PostgreSQL
-- Latest production frontend commit: `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`
-- Latest production Vercel deployment: `dpl_7FDbvTm6hG98kkQJHHbvdcoQ2L2N` (`READY`)
+- Latest main/frontend commit: `87180b7847725dec8cfce3dfea40ec7ad96cbd63` (Style Studio interaction fixes)
+- Latest production Vercel deployment recorded: `dpl_AeeZrGhd1WAHHK6eWuJx5oa8ytqL` (`READY`)
+- Backend Render deployment remains on commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`.
 
-The public frontend is live. The backend/CMS is **not yet launch-approved**: the Render backend was manually deployed from `main` on 14 December, the live database is at migration `0012_seed_cace_venture`, and the CACE venture seed is present. No production administrator has been created, and no CMS page or editorial records exist yet.
+The public frontend is live. The API has an active availability incident: hourly monitor run #39 (`51000948200`, 22 December 2026) returned HTTP 502 for both `/health` and `/ready`, while the four sampled frontend routes returned 200. Keep incident [#89](https://github.com/rayyan-anwar/r-alpha-global-website/issues/89) open until fresh checks pass after wake-up. The backend/CMS is **not yet launch-approved**: the Render backend was manually deployed from `main` on 14 December, the live database is at migration `0012_seed_cace_venture`, and the CACE venture seed is present. No production administrator has been created, and no CMS page or editorial records exist yet.
 
 See the [full feature and production audit](docs/feature-audit-2026-12-13.md) and [master pending work](docs/master-pending-work.md) before making release claims.
 
@@ -88,7 +89,7 @@ Production media uploads remain disabled until private persistent object storage
 - Verify contact submission and inbox triage; configure SMTP only if notifications are required.
 - Configure private persistent media storage and malware scanning before enabling uploads.
 - Configure off-site backups, alerting and a successful isolated restore drill.
-- Verify uptime/error/security monitoring and close health-monitor issue #20 only after a successful live run.
+- Resolve active health-monitor issue #89; verify sustained `/health` and `/ready` availability and incident alert delivery before closing it.
 - Complete physical-device QA, manual accessibility review, Core Web Vitals, privacy/legal review and independent security assessment.
 
 The website is live, but do not call the CMS or full platform fully production-ready until these gates are evidenced.
