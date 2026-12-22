@@ -368,7 +368,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     }
 
     const styleButton = page.getByRole("button", { name: "Choose website style" });
-    if (testInfo.project.name === "chromium-mobile" && viewport.width <= 760) {
+    if (testInfo.project.name === "chromium-mobile") {
       const bounds = await styleButton.boundingBox();
       expect(bounds).not.toBeNull();
       await page.touchscreen.tap(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
@@ -404,12 +404,18 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     expect(activePanelBounds).not.toBeNull();
     expect(oceanBounds!.y).toBeGreaterThanOrEqual(activePanelBounds!.y);
     expect(oceanBounds!.y + oceanBounds!.height).toBeLessThanOrEqual(activePanelBounds!.y + activePanelBounds!.height);
-    if (testInfo.project.name === "chromium-mobile" && viewport.width <= 760) {
+    if (testInfo.project.name === "chromium-mobile") {
       const bounds = await oceanOption.boundingBox();
       expect(bounds).not.toBeNull();
       await page.touchscreen.tap(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
     } else {
-      await oceanOption.click({ force: true });
+      const receivesPointer = await oceanOption.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const target = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return Boolean(target && (target === element || element.contains(target)));
+      });
+      expect(receivesPointer).toBeTruthy();
+      await oceanOption.click();
     }
     await expect(page.locator("html")).toHaveAttribute("data-theme", "ocean");
     await expect(panel).toBeVisible();
