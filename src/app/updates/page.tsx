@@ -3,6 +3,18 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "22 December 2026",
+    dateTime: "2026-12-22",
+    label: "Responsive Style Studio regression coverage",
+    title: "Scroll-to-reveal behavior added to the mobile Style Studio browser check",
+    details: [
+      "Main-branch commit d3d28c46196a01b70e89c11989369287b0f2b4c6 adds a mobile viewport scroll gesture and a visibility assertion before the Style Studio control is activated. This strengthens coverage for the deliberate reveal interaction without changing the public interface.",
+      "Website CI run #1219 completed the frontend dependency audit, lint, route and venture verification, TypeScript check, production build, backend tests and migration verification successfully. The WebKit desktop browser job also passed.",
+      "The Chromium desktop, Chromium mobile and Firefox desktop browser jobs failed. The Chromium desktop logs show two Style Studio/appearance-control tests timing out while trying to click the Choose website style button because it was not visible at click time. This is an unresolved responsive interaction or test-timing issue; the cross-browser matrix is not green.",
+      "Vercel reports a successful production status and a READY deployment for main commit d3d28c46196a01b70e89c11989369287b0f2b4c6. This confirms deployment readiness, not complete browser acceptance."
+    ],
+  },
+  {
     date: "20 December 2026",
     dateTime: "2026-12-20",
     label: "Obsidian Titanium identity and Experience Studio release",
@@ -281,7 +293,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 20 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 22 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
