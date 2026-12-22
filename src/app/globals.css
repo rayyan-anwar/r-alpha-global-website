@@ -4008,3 +4008,38 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
   outline: 2px solid var(--theme-accent, #c8a96a);
   outline-offset: 2px;
 }
+
+
+/* Restore the intended theme swatch grid after the shared button reset. */
+.theme-picker-panel.theme-editor-panel .theme-option {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  justify-content: stretch;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  padding: 9px;
+  border-radius: 13px;
+  text-align: left;
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-picker-panel.theme-editor-panel .theme-option-circle {
+  grid-column: 1 / -1;
+}
+.theme-picker-panel.theme-editor-panel .theme-option-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+@media (hover: none) and (pointer: coarse) {
+  .theme-picker-panel.theme-editor-panel .theme-option:hover {
+    transform: none !important;
+  }
+}
