@@ -102,4 +102,4 @@ The public frontend is deployed and latest main-branch CI matrix is green; the r
 - Style Studio section content, responsive scroll behavior, footer overlap, palette click/touch interactions and section scroll reset were fixed and covered by desktop/mobile browser tests.
 - Latest scheduled API monitor run #39 is a failure, not a pass. Four frontend routes returned 200; `/ready` and `/health` returned 502. Issue #89 remains open.
 - Render `r-alpha-api` is Free plan, auto-deploy disabled, blank provider health-check path. The app process logged a normal shutdown at 07:05 UTC after successful API requests. Do not claim the API is healthy based on earlier successful checks.
-- Current open-PR listing returned zero. Review dependency alerts directly in GitHub; no open Dependabot PRs were found by the repository PR query.
+- Full open-PR endpoint query returned nine PRs (#16 and #90–#97). All reported `mergeable: false`; Vercel checks are green but complete CI/compatibility review remains pending.
