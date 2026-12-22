@@ -11,11 +11,11 @@ Corporate website, venture ecosystem and private CMS foundation for R-Alpha Glob
 - Frontend hosting: Vercel
 - Backend hosting: Render
 - Database: Neon PostgreSQL
-- Latest main/frontend commit: `87180b7847725dec8cfce3dfea40ec7ad96cbd63` (Style Studio interaction fixes)
-- Latest production Vercel deployment recorded: `dpl_AeeZrGhd1WAHHK6eWuJx5oa8ytqL` (`READY`)
-- Backend Render deployment remains on commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`.
+- Latest frontend code commit previously browser-verified: `87180b7847725dec8cfce3dfea40ec7ad96cbd63` (Style Studio interaction fixes)
+- Latest production Vercel deployment: `dpl_CaTZFyFZFSDJ3Axep5ctiWwyWadU` (`READY`), including the latest release-gate documentation commit `93faebcb7cb2adbdd35a2fda2e22c74d61a80d56`
+- Latest backend Render deployment: `dep-dcl2qmnavr4c73eaodd0`, live from main commit `62a90369690ee3e00032f8d8b6e94f7f43123ee8`.
 
-The public frontend is live. The API has an active availability incident: hourly monitor run #39 (`51000948200`, 22 December 2026) returned HTTP 502 for both `/health` and `/ready`, while the four sampled frontend routes returned 200. Keep incident [#89](https://github.com/rayyan-anwar/r-alpha-global-website/issues/89) open until fresh checks pass after wake-up. The backend/CMS is **not yet launch-approved**: the Render backend was manually deployed from `main` on 14 December, the live database is at migration `0012_seed_cace_venture`, and the CACE venture seed is present. No production administrator has been created, and no CMS page or editorial records exist yet.
+The public frontend and backend are live. Hourly health-monitor run #39 initially recorded 502 responses before the backend redeploy. Its post-deploy rerun completed successfully at 07:59 UTC on 22 December: homepage, ecosystem, contact and AIVora routes, direct database-backed `/ready`, and direct `/health` all returned HTTP 200. The same-origin `/api/ventures` endpoint also returned HTTP 200 with venture records. Incident [#89](https://github.com/rayyan-anwar/r-alpha-global-website/issues/89) remains open pending one additional independent scheduled health-monitor pass. The backend/CMS is **not yet launch-approved**: the live database was last recorded at migration `0012_seed_cace_venture`; no production administrator has been created, and the last recorded production snapshot had no CMS pages or editorial records.
 
 See the [full feature and production audit](docs/feature-audit-2026-12-13.md) and [master pending work](docs/master-pending-work.md) before making release claims.
 
@@ -42,7 +42,7 @@ The source includes a private role-aware admin workspace with:
 - Media inventory. Production uploads intentionally fail closed until private persistent storage and malware scanning are configured.
 - A private builder preview for content and section order. It is not yet a pixel-identical visual rendering of each public page template.
 
-**Production admin is not initialized.** The database currently has zero user accounts and zero CMS page records. Bootstrap the first owner-controlled administrator through the protected Render shell using `backend/scripts/bootstrap_admin.py`, enroll TOTP MFA immediately, and never put credentials in Git, frontend variables or chat. The current user module does not yet provide a complete invitation/self-service account provisioning workflow.
+**Production admin is not initialized.** The last verified database snapshot (14 December) had zero user accounts and zero CMS page records; refresh this snapshot after owner bootstrap. Bootstrap the first owner-controlled administrator through the protected Render shell using `backend/scripts/bootstrap_admin.py`, enroll TOTP MFA immediately, and never put credentials in Git, frontend variables or chat. The current user module does not yet provide a complete invitation/self-service account provisioning workflow.
 
 ## Frontend/API connection
 
@@ -64,7 +64,7 @@ Do not expose `API_PROXY_TARGET` through a `NEXT_PUBLIC_*` variable. Server-rend
 - Page revision snapshots and restore workflow.
 - Docker Compose for local development.
 
-A read-only production database query on 14 December confirmed migration head `0012_seed_cace_venture`, seven role definitions, nine venture rows (including CACE), zero user accounts, zero CMS pages, zero editorial entries, one contact inquiry and zero media assets. The `content_entries.source_url` column is present. Render auto-deploy remains disabled; the provider health-check path is blank and should be set to `/ready` after live readiness verification.
+A read-only production database query on 14 December confirmed migration head `0012_seed_cace_venture`, seven role definitions, nine venture rows (including CACE), zero user accounts, zero CMS pages, zero editorial entries, one contact inquiry and zero media assets. This is a dated snapshot, not a claim about current counts. The `content_entries.source_url` column is present. Render auto-deploy remains disabled; the provider health-check path is blank and should be set to `/ready` after live readiness verification.
 
 ## Contact, notifications and media
 
@@ -83,13 +83,18 @@ Production media uploads remain disabled until private persistent object storage
 
 ## Release gates still open
 
-- Verify live `/health`, database-backed `/ready`, and the Vercel same-origin API proxy; then configure Render's health-check path to `/ready`.
+- Obtain one additional independent scheduled health-monitor pass after the successful post-deploy rerun; then close incident #89 if it passes. Configure Render's provider health-check path to `/ready` in the Dashboard.
 - Bootstrap the first Super Admin and enroll MFA.
 - Verify live health/readiness, CORS, cookies, CSRF, login/logout, session expiry and role permissions through the Vercel proxy.
 - Verify contact submission and inbox triage; configure SMTP only if notifications are required.
 - Configure private persistent media storage and malware scanning before enabling uploads.
 - Configure off-site backups, alerting and a successful isolated restore drill.
-- Resolve active health-monitor issue #89; verify sustained `/health` and `/ready` availability and incident alert delivery before closing it.
+- Verify sustained `/health` and `/ready` availability and incident alert delivery before closing issue #89.
 - Complete physical-device QA, manual accessibility review, Core Web Vitals, privacy/legal review and independent security assessment.
 
 The website is live, but do not call the CMS or full platform fully production-ready until these gates are evidenced.
+
+
+## Dependency maintenance
+
+Nine dependency update PRs remain open (#16 and #90–#97). Their heads currently report non-mergeable, and the available status checks are not the full frontend/backend/browser release matrix. Do not merge until each update is reconciled against current `main`, lockfiles are regenerated where required, and full CI passes.
