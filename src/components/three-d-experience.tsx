@@ -59,6 +59,9 @@ export default function ThreeDExperience() {
     let cleanup: (() => void) | undefined;
     const host = hostRef.current;
     if (!host) return;
+    // Keep the scene input-transparent until WebGL initialization succeeds.
+    // This inline guard also covers WebKit while dynamic imports are pending.
+    host.style.pointerEvents = "none";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
     if (reducedMotion || saveData) {
@@ -437,6 +440,7 @@ export default function ThreeDExperience() {
       // Mark WebGL as active once the renderer exists so the CSS loading fallback
       // is removed and the real canvas becomes the visible scene.
       host.dataset.webgl = "active";
+      host.style.pointerEvents = window.matchMedia("(min-width: 821px)").matches ? "auto" : "none";
       const world = new THREE.Group();
       scene.add(world);
       scene.add(new THREE.AmbientLight(0x9dbce8, .82));
