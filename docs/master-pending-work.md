@@ -129,3 +129,19 @@ This section supersedes earlier status statements in this document where they co
 - Current production API status is **recovered and verified by the successful monitor rerun**, but sustained recovery is not yet established. Do not close issue #89 or describe the whole CMS as launch-approved.
 - The nine dependency PRs (#16 and #90–#97) remain unmerged and require individual conflict resolution, compatibility review and full CI. No dependency PR was merged as part of this check.
 - Owner-only release gates remain: Super Admin bootstrap/MFA, production security review, real contact and abuse-control test, private media storage/scanning, off-site backup and restore drill, CMS content, manual accessibility/performance review, privacy/legal review and independent security assessment.
+
+
+## Latest execution reconciliation — 22 December 2026, 12:36 UTC
+
+This section supersedes earlier main-commit, CI, deployment and dependency-PR status statements where they conflict.
+
+- Main now points to `d880f576729eca5f6ae2b4fd15b69aff1fafd227`. The E2E suite was hardened after actual Dependabot-branch failures: the two-viewport appearance-controls test now has a 60-second timeout, and the large route matrix retries interrupted full-page navigations up to three times before failing.
+- Production Vercel deployment `dpl_BUcJdBXhiTAygm7T3J4tEDWDTkbe` is **READY** and is attached to `https://r-alpha-global-website.vercel.app`.
+- CI run #1248 (`51058520352`) is in progress. Backend tests/migration verification, frontend typecheck/build and Firefox browser tests have passed; Chromium desktop/mobile and WebKit are still running. Do not claim this run is green until all jobs finish successfully.
+- Previous main CI run #1247 on commit `9a82124ed3ab7bfdc1aeacccdcb73141606ac9cc` passed all six jobs.
+- The old dependency PR runs exposed test instability: PR #90 failed the Chromium mobile appearance-controls test after the 30-second timeout; PR #92 failed the Chromium desktop route test after navigation was interrupted; PR #93 was cancelled. The main-branch E2E patch addresses both failure modes.
+- A Dependabot rebase was requested for all nine open PRs (#16, #90–#97). At this reconciliation, PRs #90, #91, #93 and #96 have new heads and report mergeable; their CI runs #1250, #1252, #1249 and #1251 are respectively in progress/queued. The other PRs have not yet completed a rebase. No dependency PR has been merged. Merge only after fresh full CI passes and mergeability is confirmed.
+- Render API `r-alpha-api` remains live on deployment `dep-dcl2qmnavr4c73eaodd0`; auto-deploy is disabled and `healthCheckPath` remains blank. The successful rerun of scheduled health-monitor run #39 is still the only post-recovery verification. A repository-wide scheduled-run query found no later scheduled monitor run after 07:31 UTC on 22 December. Keep incident #89 open.
+- The Vercel production runtime error query for the preceding 50 minutes returned no error/fatal records. This is not a substitute for endpoint health verification.
+- Owner/provider gates remain: protected Super Admin bootstrap and TOTP MFA; Render Dashboard health-check path `/ready`; real contact submission plus abuse/rate-limit checks; private persistent media storage and malware scanning; off-site backup and isolated restore drill; manual device/accessibility/performance/privacy/legal/security acceptance.
+
