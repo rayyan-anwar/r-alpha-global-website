@@ -4043,3 +4043,31 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
     transform: none !important;
   }
 }
+
+
+/* Keep the Style Studio header, scroll region and footer in separate flex rows. */
+.theme-picker-panel.theme-editor-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: min(82dvh, 780px) !important;
+  overflow: hidden !important;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-heading {
+  flex: 0 0 auto !important;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-scroll-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding-bottom: 18px !important;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 18px;
+}
+.theme-picker-panel.theme-editor-panel .theme-picker-footer {
+  position: relative !important;
+  z-index: 14 !important;
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+}
