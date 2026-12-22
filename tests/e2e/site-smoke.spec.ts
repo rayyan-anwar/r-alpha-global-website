@@ -276,6 +276,8 @@ test("Style studio exposes and activates all seven cinematic reveal presets", as
 test("every Style motion preset has a distinct branded preview and remains responsive", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.mouse.wheel(0, 100);
+  await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
   await page.getByRole("button", { name: "Choose website style" }).click();
   const panel = page.getByRole("dialog", { name: "Website appearance settings" });
   await expect(panel).toBeVisible();
