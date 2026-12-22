@@ -145,3 +145,13 @@ This section supersedes earlier main-commit, CI, deployment and dependency-PR st
 - The Vercel production runtime error query for the preceding 50 minutes returned no error/fatal records. This is not a substitute for endpoint health verification.
 - Owner/provider gates remain: protected Super Admin bootstrap and TOTP MFA; Render Dashboard health-check path `/ready`; real contact submission plus abuse/rate-limit checks; private persistent media storage and malware scanning; off-site backup and isolated restore drill; manual device/accessibility/performance/privacy/legal/security acceptance.
 
+
+
+## Latest execution reconciliation — 22 December 2026, 13:42 UTC
+
+- Main commit: `a95c6a1ba7ecba20a2a59c08e5c5e750937a2026` (`fix: disable pointer input during universe loading`). The previous pointer-event correction had omitted the explicit `loading` WebGL state; this commit adds it to the high-specificity hero scene selector. Loading, lightweight and unavailable scene states cannot intercept input; active desktop/tablet WebGL remains interactive, while touch layouts remain non-interactive.
+- Full CI run #1270 (`51071378132`) completed **SUCCESS** on main. Backend tests/migration verification and frontend typecheck/build passed. Browser suites passed: Chromium desktop 39, Chromium mobile 35, Firefox desktop 38, WebKit desktop 38. No browser job failures.
+- Production Vercel deployment `dpl_D4GfEKJW2rQXhbVDK7dkPFCxhAae` is **READY**, attached to `https://r-alpha-global-website.vercel.app`, built from commit `a95c6a1`.
+- The Universe pointer-interception regression is fixed, merged directly to main and verified in all four browser projects. This does not close unrelated owner/provider release gates.
+- Dependency PRs #16, #93, #96 and #97 remain open and unmerged; do not merge them without fresh rebased full CI and compatibility review.
+- API incident #89 remains OPEN. The Render Dashboard `healthCheckPath=/ready` setting and a new independent scheduled health-monitor pass are still outstanding. Owner-only Super Admin bootstrap/MFA, security review, real contact/abuse test, private media storage/scanning, off-site backup/restore, content, manual accessibility/performance and legal/security acceptance also remain release gates.
