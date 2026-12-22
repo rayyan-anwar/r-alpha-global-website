@@ -24,7 +24,7 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "^15.5.31",
     "typescript": "^5.7.0",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@axe-core/playwright": "^4.10.2",
     "@types/three": "^0.187.0"
   },
