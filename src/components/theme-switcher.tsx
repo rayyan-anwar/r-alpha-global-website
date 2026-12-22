@@ -192,6 +192,7 @@ export default function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>("midnight");
   const [open, setOpen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(false);
+  const [controlsReady, setControlsReady] = useState(false);
   const [activeSection, setActiveSection] = useState<StyleSection>("themes");
   const [depth, setDepth] = useState(false);
   const [globe, setGlobe] = useState<GlobeSettings>(defaultGlobeSettings);
@@ -288,7 +289,7 @@ export default function ThemeSwitcher() {
     const revealControls = () => {
       setControlsVisible(true);
       if (hideTimer) clearTimeout(hideTimer);
-      if (!open) hideTimer = setTimeout(() => setControlsVisible(false), 3200);
+      if (!open) hideTimer = setTimeout(() => setControlsVisible(false), 10_000);
     };
     const onTouchStart = (event: TouchEvent) => {
       const touch = event.touches[0];
@@ -310,6 +311,7 @@ export default function ThemeSwitcher() {
     window.addEventListener("scroll", revealControls, { passive: true });
     window.addEventListener("keydown", revealControls);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    setControlsReady(true);
     return () => {
       if (hideTimer) clearTimeout(hideTimer);
       window.removeEventListener("touchstart", onTouchStart);
@@ -452,7 +454,7 @@ export default function ThemeSwitcher() {
   const rgb = hexToRgb(palette[activeColour]);
 
   return (
-    <div className={controlsVisible || open ? "theme-picker controls-visible" : "theme-picker"} data-controls-visible={controlsVisible || open}>
+    <div className={controlsVisible || open ? "theme-picker controls-visible" : "theme-picker"} data-controls-visible={controlsVisible || open} data-controls-ready={controlsReady}>
       <button className={depth ? "global-depth-toggle active" : "global-depth-toggle"} type="button" aria-label="Toggle 3D effects" aria-pressed={depth} onClick={toggleDepth}>
         <Box size={15} /> <span>3D</span>
       </button>
