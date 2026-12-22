@@ -47,14 +47,18 @@ if (!existsSync(ventureContentFile)) {
   // Accept both identifier keys (aivora) and quoted hyphenated keys ("r-trade").
   const profiles = readFileSync(ventureContentFile, "utf8");
   const slugs = [...profiles.matchAll(/^  "?([a-z0-9-]+)"?: \{$/gm)].map((match) => match[1]);
-  const expectedSlugs = ["aivora", "fortis", "cace", "botforge", "fortisni", "cooksy", "vayro", "r-trade", "r-alpha-ayurveda"];
+  const directoryFile = path.join(root, "src", "lib", "ventures.ts");
+  const directory = existsSync(directoryFile) ? readFileSync(directoryFile, "utf8") : "";
+  const expectedSlugs = [...directory.matchAll(/slug:\s*"([a-z0-9-]+)"/g)].map((match) => match[1]);
   const actual = new Set(slugs);
+  const expected = new Set(expectedSlugs);
   const absent = expectedSlugs.filter((slug) => !actual.has(slug));
-  const unexpected = slugs.filter((slug) => !expectedSlugs.includes(slug));
-  if (slugs.length !== expectedSlugs.length || absent.length || unexpected.length) {
+  const unexpected = slugs.filter((slug) => !expected.has(slug));
+  const duplicateDirectorySlugs = expectedSlugs.filter((slug, index) => expectedSlugs.indexOf(slug) !== index);
+  if (!expectedSlugs.length || duplicateDirectorySlugs.length || slugs.length !== expectedSlugs.length || absent.length || unexpected.length) {
     missing.push({
       file: path.relative(root, ventureContentFile),
-      href: `expected 9 venture profiles; found ${slugs.length}. Missing: ${absent.join(", ") || "none"}. Unexpected: ${unexpected.join(", ") || "none"}.`,
+      href: `directory lists ${expectedSlugs.length} ventures; profiles contain ${slugs.length}. Missing: ${absent.join(", ") || "none"}. Unexpected: ${unexpected.join(", ") || "none"}. Duplicate directory slugs: ${duplicateDirectorySlugs.join(", ") || "none"}.`,
     });
   }
   for (const section of ["overview", "capabilities", "roadmap"]) {
@@ -62,7 +66,7 @@ if (!existsSync(ventureContentFile)) {
     if (count !== expectedSlugs.length) {
       missing.push({
         file: path.relative(root, ventureContentFile),
-        href: `expected 9 ${section} pages, found ${count}`,
+        href: `expected ${expectedSlugs.length} ${section} pages, found ${count}`,
       });
     }
   }
@@ -73,4 +77,4 @@ if (missing.length) {
   for (const item of missing) console.error(`- ${item.file}: ${item.href}`);
   process.exit(1);
 }
-console.log(`Verified ${routes.size} app routes, internal literal links and 9 venture profiles.`);
+console.log(`Verified ${routes.size} app routes, internal literal links and ${[...readFileSync(path.join(root, "src", "lib", "ventures.ts"), "utf8").matchAll(/slug:\\s*"([a-z0-9-]+)"/g)].length} venture profiles.`);
