@@ -1,16 +1,16 @@
 # R-Alpha Website — Master Pending Work & Release Gate
 
-**Last reconciled:** 20 December 2026, after PR #88 production release  
+**Last reconciled:** 22 December 2026, after Style Studio interaction fixes and production health-monitor investigation  
 **Repository:** `rayyan-anwar/r-alpha-global-website`  
 **Production frontend:** https://r-alpha-global-website.vercel.app  
 **API:** https://r-alpha-api.onrender.com
 
 ## Verified current release
 
-- Main commit: `6c380869fc06ad040a09b4377ec4f047545f646d` (PR #88, Premium Obsidian redesign and Experience Studio).
+- Latest main commit: `87180b7847725dec8cfce3dfea40ec7ad96cbd63` (Style Studio palette/footer interaction regression fix).
 - Vercel production deployment for commit `6c380869fc06ad040a09b4377ec4f047545f646d` is **READY**. Production alias: https://r-alpha-global-website.vercel.app.
 - Latest main-branch GitHub Actions run #1183 passed. The PR #88 release matrix passed frontend lint/typecheck/build, backend tests/migration verification, and Chromium desktop/mobile, Firefox and WebKit browser smoke suites.
-- A fresh production health-monitor rerun `50590155136` passed all six monitored endpoints with HTTP 200: homepage, ecosystem, contact, AIVora, API `/ready` (database readiness) and API `/health` (liveness). Incident issue #76 was closed on this evidence. Continue hourly monitoring.
+- Latest hourly health monitor run #39 (`51000948200`, 22 Dec 2026 07:31 UTC) **FAILED**: website homepage, ecosystem, contact and AIVora returned HTTP 200; API `/ready` and `/health` both returned HTTP 502. Incident issue #89 remains OPEN. Render logs show the API process completed a normal shutdown at 07:05 UTC after successful application requests; the service is on the Free plan and may have been idle/sleeping. This is not yet proven to be a transient cold-start issue: verify a fresh wake-up and sustained readiness before closing the incident.
 - Production Vercel route checks returned HTTP 200 for `/`, `/pulse`, `/projects`, `/technology-radar`, `/motion-lab`, `/updates`, `/contact` and `/admin`.
 - Vercel reported no production runtime error clusters in the checked 24-hour window.
 - PR #81 reconciled the earlier release-gate tracker; PR #82 published the verified Motion Lab/typography release note in `/updates`; PR #83 optimized Pulse thumbnails. PR #88 is now merged and deployed: Obsidian Titanium is the default palette, the Experience Studio is live at `/experience`, and the new hub is linked from navigation and homepage. Its Vercel build has no Next.js raw-image or Autoprefixer warnings; only the platform-level npm `cache-dir` configuration warning remains.
@@ -19,7 +19,7 @@
 - R-Alpha Pulse includes mood/category/search filters, a featured thumbnail carousel with previous/next controls, source-linked story cards, a 15-minute feed refresh and a rotating infinity core. RSS sanitization and reduced-motion safeguards remain in place.
 - The Projects / “Ideas in motion” cards contain venture descriptions, development details and profile links. Technology Radar / “Signals worth understanding” cards contain domain notes, “What to watch” and “Why it matters” content, with animated icon marks.
 - PR #80 is merged. It consolidated Motion Lab, premium typography, WebKit universe fallback sizing and mobile CI corrections. PR #81 and #82 are merged documentation/content reconciliation. PR #83 is merged and optimizes Pulse newsroom thumbnails. PRs #77 and #78 were closed as superseded after their relevant behavior was confirmed on main; neither stale branch was merged.
-- Render API service `r-alpha-api` (`srv-dca42tjrjlhs738o9lv0`) is live on backend commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`; auto-deploy remains disabled. The production health check confirmed `/ready` and `/health` return 200.
+- Render API service `r-alpha-api` (`srv-dca42tjrjlhs738o9lv0`) last reported deploy `dep-dcg0miom7kps73fsf1bg` as live on backend commit `8e3e1913368b0e2c6e89eacc164179b6f2988fcd`; plan is Free, auto-deploy is disabled and provider `healthCheckPath` is blank. Logs show normal process shutdown at 07:05 UTC on 22 Dec. Latest external monitor then received 502 on both health endpoints. Render service tools available here do not expose an update-service health-check setting.
 - Production database migration head `0012_seed_cace_venture`, the CACE venture row and editorial `source_url` column were independently recorded as verified on 14 December. Do not rerun migrations merely to close stale tracking text.
 - The frontend is deployed and automated CI is green. The overall website/CMS is **not yet fully launch-approved**; see the owner/provider and final-acceptance gates below.
 
@@ -43,6 +43,8 @@
 These are real release requirements, not unfinished frontend styling tasks. Some require owner credentials, provider-dashboard access, real submissions, or physical-device review. Do not fabricate completion evidence or create default credentials.
 
 ### P0 — Owner/provider operations
+
+**New active incident (22 Dec):** Resolve issue #89. Investigate the API Free-plan sleep/wake behavior or service availability behind the two 502 responses. Verify `/health` and database-backed `/ready` from an independent client after wake-up, then observe at least two scheduled monitor passes before closing the incident. Keep the frontend live while API health is investigated.
 
 1. **First Super Admin:** Bootstrap through the protected Render shell using `backend/scripts/bootstrap_admin.py`. The owner must supply the intended email, display name and unique password directly in the protected environment. Never put credentials in Git, issues or chat.
 2. **MFA and account acceptance:** Enroll TOTP MFA, store recovery codes offline, and verify sign-in/out, session expiry/revocation, CSRF protection and role boundaries.
@@ -72,6 +74,8 @@ These are real release requirements, not unfinished frontend styling tasks. Some
 
 ## Open pull request reconciliation
 
+- Current GitHub query on 22 December returned **zero open pull requests**. The previously listed Dependabot PRs #90–#97 are not currently open; do not treat them as pending. Recheck dependency alerts separately in GitHub Security/Dependabot.
+
 - PR #88 is merged to `main` (commit `6c380869fc06ad040a09b4377ec4f047545f646d`) and its production deployment is READY. It replaces the default brown/champagne treatment with Obsidian Titanium and adds the Experience Studio hub.
 - PR #80 is merged and is the current Motion Lab / typography / WebKit / mobile CI delivery.
 - PR #77 and #78 are closed as superseded. Their relevant menu, Pulse, universe and Motion Lab work is already represented by later approved commits on main. Their divergent branches were not force-merged.
@@ -89,4 +93,13 @@ These are real release requirements, not unfinished frontend styling tasks. Some
 
 ## Release decision
 
-The public frontend is deployed, the latest main-branch CI matrix is green, the requested typography/content/motion updates are present, and the production health check currently passes. The overall website/CMS must not be described as fully production-ready until the owner-controlled Super Admin/MFA setup, production security acceptance, contact abuse controls, secure media operations, verified backups and restore, sustained monitoring, manual accessibility/performance review, privacy/legal review and independent security assessment are complete.
+The public frontend is deployed and latest main-branch CI matrix is green; the requested typography/content/motion updates are present. However, the latest production API health monitor failed with 502 on both API health endpoints, so API availability is an active release blocker. The overall website/CMS must not be described as fully production-ready until the owner-controlled Super Admin/MFA setup, production security acceptance, contact abuse controls, secure media operations, verified backups and restore, sustained monitoring, manual accessibility/performance review, privacy/legal review and independent security assessment are complete.
+
+
+## Reconciliation note — 22 December 2026
+
+- Latest frontend main commit: `87180b7847725dec8cfce3dfea40ec7ad96cbd63`; previous conversation verification reports GitHub Actions CI run #1237 passed all browser/build/backend checks and Vercel deployment READY.
+- Style Studio section content, responsive scroll behavior, footer overlap, palette click/touch interactions and section scroll reset were fixed and covered by desktop/mobile browser tests.
+- Latest scheduled API monitor run #39 is a failure, not a pass. Four frontend routes returned 200; `/ready` and `/health` returned 502. Issue #89 remains open.
+- Render `r-alpha-api` is Free plan, auto-deploy disabled, blank provider health-check path. The app process logged a normal shutdown at 07:05 UTC after successful API requests. Do not claim the API is healthy based on earlier successful checks.
+- Current open-PR listing returned zero. Review dependency alerts directly in GitHub; no open Dependabot PRs were found by the repository PR query.
