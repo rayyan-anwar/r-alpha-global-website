@@ -74,7 +74,7 @@ These are real release requirements, not unfinished frontend styling tasks. Some
 
 ## Open pull request reconciliation
 
-- Current GitHub query on 22 December returned **zero open pull requests**. The previously listed Dependabot PRs #90–#97 are not currently open; do not treat them as pending. Recheck dependency alerts separately in GitHub Security/Dependabot.
+- Full GitHub REST query on 22 December found **nine open PRs**: #90 Next.js, #91 FastAPI, #92 Playwright, #93 cryptography, #94 Pydantic Settings, #95 python-multipart, #96 React types, #97 PyOTP and #16 lucide-react. All nine PR heads report `mergeable: false`; each currently shows a Vercel success status, but that alone is not a full frontend/backend/browser CI matrix. Review diffs, resolve mergeability/conflicts and run the required checks individually before merging. Do not bulk-merge.
 
 - PR #88 is merged to `main` (commit `6c380869fc06ad040a09b4377ec4f047545f646d`) and its production deployment is READY. It replaces the default brown/champagne treatment with Obsidian Titanium and adds the Experience Studio hub.
 - PR #80 is merged and is the current Motion Lab / typography / WebKit / mobile CI delivery.
