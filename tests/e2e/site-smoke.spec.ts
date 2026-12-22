@@ -249,7 +249,8 @@ test("Style editor stays centred in the viewport when opened from footer control
 test("Style studio exposes and activates all seven cinematic reveal presets", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  await page.evaluate(() => window.dispatchEvent(new WheelEvent("wheel", { bubbles: true })));
+  await page.mouse.wheel(0, 100);
+  await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
   await page.getByRole("button", { name: "Choose website style" }).click();
   const panel = page.getByRole("dialog", { name: "Website appearance settings" });
   await expect(panel).toBeVisible();
@@ -331,7 +332,8 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    await page.evaluate(() => window.dispatchEvent(new WheelEvent("wheel", { bubbles: true })));
+    await page.mouse.wheel(0, 100);
+  await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
     const controls = page.locator(".theme-picker");
     const feedback = page.locator(".feedback-float");
     await expect(controls).toBeVisible();
