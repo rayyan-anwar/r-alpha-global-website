@@ -400,10 +400,13 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await expect(oceanOption).toBeVisible();
     const oceanBounds = await oceanOption.boundingBox();
     const activePanelBounds = await panel.boundingBox();
+    const footerBounds = await panel.locator(".theme-picker-footer").boundingBox();
     expect(oceanBounds).not.toBeNull();
     expect(activePanelBounds).not.toBeNull();
+    expect(footerBounds).not.toBeNull();
     expect(oceanBounds!.y).toBeGreaterThanOrEqual(activePanelBounds!.y);
     expect(oceanBounds!.y + oceanBounds!.height).toBeLessThanOrEqual(activePanelBounds!.y + activePanelBounds!.height);
+    expect(oceanBounds!.y + oceanBounds!.height).toBeLessThanOrEqual(footerBounds!.y);
     if (testInfo.project.name === "chromium-mobile") {
       const bounds = await oceanOption.boundingBox();
       expect(bounds).not.toBeNull();
