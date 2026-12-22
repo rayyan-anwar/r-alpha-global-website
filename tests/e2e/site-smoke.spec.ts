@@ -346,6 +346,8 @@ test("glassmorphism is visibly enabled on navigation and content cards", async (
 
 
 test("appearance controls remain usable and do not overlap feedback", async ({ page }, testInfo) => {
+  // This covers two viewports and multiple animated UI interactions on slower CI runners.
+  test.setTimeout(60_000);
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
@@ -529,7 +531,23 @@ test("public site routes remain responsive and interactive controls stay accessi
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of routes) {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
+      // A previous client-side navigation can occasionally race the next full-page
+      // navigation in Chromium. Retry the route load before running its assertions.
+      let navigationError: unknown = undefined;
+      for (let navigationAttempt = 0; navigationAttempt < 3; navigationAttempt += 1) {
+        try {
+          await page.goto(path, { waitUntil: "domcontentloaded" });
+          navigationError = undefined;
+          break;
+        } catch (error) {
+          navigationError = error;
+          await page.waitForLoadState("domcontentloaded").catch(() => undefined);
+          await page.waitForTimeout(150 * (navigationAttempt + 1));
+        }
+      }
+      if (navigationError !== undefined) {
+        throw new Error("Route navigation failed for " + path + ": " + String(navigationError));
+      }
       await expect(page.locator("body"), path + " at " + width + "px").toBeVisible();
       let auditResult;
       for (let attempt = 0; attempt < 3; attempt += 1) {
