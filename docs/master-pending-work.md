@@ -115,3 +115,17 @@ The public frontend is deployed and the backend has been redeployed. A database-
 - All nine Dependabot PRs (#16, #90–#97) remain open and non-mergeable. Each head only has a Vercel success status, not the full CI suite. They were deliberately not merged without conflict resolution and full validation.
 
 - Post-recovery health verification: run #39 rerun passed at 07:59 UTC on 22 December 2026; all six monitor checks were HTTP 200. A second independent scheduled run is still required before closing incident #89.
+
+
+## Authoritative live-state reconciliation — 22 December 2026, 09:50 UTC
+
+This section supersedes earlier status statements in this document where they conflict.
+
+- Vercel production deployment `dpl_ABEPsjUxJzCqY1izs1gnpmj1zcTc` is **READY** and is attached to the production alias `https://r-alpha-global-website.vercel.app`. It contains documentation commit `0cc5c1a86a401eefc489315c748a38e7b19b340e`. The frontend code commit previously covered by the full browser matrix remains `87180b7847725dec8cfce3dfea40ec7ad96cbd63`.
+- Render service `r-alpha-api` is `not_suspended`; deployment `dep-dcl2qmnavr4c73eaodd0` is `live`, build and deploy events both succeeded, and it runs main commit `62a90369690ee3e00032f8d8b6e94f7f43123ee8`.
+- Health-monitor run `51000948200` (run #39) now has a completed successful rerun. Its job `Check website, API and database readiness` completed with conclusion `success`; the run's six checks were previously recorded as HTTP 200, including direct `/health` and database-backed `/ready`. The Vercel same-origin `/api/ventures` check also returned HTTP 200.
+- A query of scheduled workflow runs for the health-monitor code commit `87180b7847725dec8cfce3dfea40ec7ad96cbd63` still returns only run #39. No new independent scheduled run after the recovery has been recorded yet. Therefore issue #89 stays OPEN until one new scheduled monitor run completes successfully after recovery. Do not count a rerun of run #39 as a separate scheduled run.
+- Render provider `healthCheckPath` remains blank and auto-deploy remains disabled. The connected Render controls cannot update this service setting; owner must set `/ready` in the Render Dashboard.
+- Current production API status is **recovered and verified by the successful monitor rerun**, but sustained recovery is not yet established. Do not close issue #89 or describe the whole CMS as launch-approved.
+- The nine dependency PRs (#16 and #90–#97) remain unmerged and require individual conflict resolution, compatibility review and full CI. No dependency PR was merged as part of this check.
+- Owner-only release gates remain: Super Admin bootstrap/MFA, production security review, real contact and abuse-control test, private media storage/scanning, off-site backup and restore drill, CMS content, manual accessibility/performance review, privacy/legal review and independent security assessment.
