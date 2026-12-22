@@ -246,15 +246,22 @@ test("Style editor stays centred in the viewport when opened from footer control
   await expect(panel).toBeHidden();
 });
 
-test("Style studio exposes and activates all seven cinematic reveal presets", async ({ page }) => {
+test("Style studio exposes and activates all seven cinematic reveal presets", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const controls = page.locator(".theme-picker");
   await expect(controls).toHaveAttribute("data-controls-ready", "true");
   await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
   await expect(controls).toHaveClass(/controls-visible/);
-  await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
-  await page.getByRole("button", { name: "Choose website style" }).click();
+  const styleButton = page.getByRole("button", { name: "Choose website style" });
+  await expect(styleButton).toBeVisible();
+  if (testInfo.project.name === "chromium-mobile") {
+    const bounds = await styleButton.boundingBox();
+    expect(bounds).not.toBeNull();
+    await page.touchscreen.tap(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+  } else {
+    await styleButton.click();
+  }
   const panel = page.getByRole("dialog", { name: "Website appearance settings" });
   await expect(panel).toBeVisible();
   await expect(panel.getByText("Style Studio", { exact: true })).toBeVisible();
@@ -338,7 +345,7 @@ test("glassmorphism is visibly enabled on navigation and content cards", async (
 });
 
 
-test("appearance controls remain usable and do not overlap feedback", async ({ page }) => {
+test("appearance controls remain usable and do not overlap feedback", async ({ page }, testInfo) => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
@@ -360,7 +367,14 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
       expect(controlsBox!.x + controlsBox!.width).toBeLessThanOrEqual(viewport.width + 1);
     }
 
-    await page.getByRole("button", { name: "Choose website style" }).click();
+    const styleButton = page.getByRole("button", { name: "Choose website style" });
+    if (testInfo.project.name === "chromium-mobile" && viewport.width <= 760) {
+      const bounds = await styleButton.boundingBox();
+      expect(bounds).not.toBeNull();
+      await page.touchscreen.tap(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+    } else {
+      await styleButton.click();
+    }
     const panel = page.getByRole("dialog", { name: "Website appearance settings" });
     await expect(panel).toBeVisible();
     await expect(panel.locator(".theme-option")).toHaveCount(21);
@@ -379,7 +393,15 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     // Force only the test interaction; the following assertions still verify the real theme state update.
     await panel.locator(".theme-section-index").getByRole("button", { name: /01 Themes/ }).click();
     await expect(panel.locator(".theme-option")).toHaveCount(21);
-    await panel.getByRole("button", { name: "Ocean" }).click({ force: true });
+    const oceanOption = panel.getByRole("button", { name: "Ocean" });
+    await oceanOption.scrollIntoViewIfNeeded();
+    if (testInfo.project.name === "chromium-mobile" && viewport.width <= 760) {
+      const bounds = await oceanOption.boundingBox();
+      expect(bounds).not.toBeNull();
+      await page.touchscreen.tap(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+    } else {
+      await oceanOption.click({ force: true });
+    }
     await expect(page.locator("html")).toHaveAttribute("data-theme", "ocean");
     await expect(panel).toBeVisible();
     await panel.getByRole("button", { name: "Done" }).click({ force: true });
