@@ -1583,3 +1583,69 @@
 @keyframes radar-mark-float { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-4px) rotate(4deg); } }
 @keyframes radar-mark-orbit { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .radar-icon-mark svg,.radar-icon-mark span { animation:none!important; } }
+
+
+/* R-Alpha signature: the infinity mark is a living brand element, not a static icon. */
+.infinity-brand-glyph[data-brand-mark="r-alpha-infinity"] {
+  position: relative;
+  isolation: isolate;
+  transform-origin: 50% 50%;
+  animation: ralpha-infinity-breathe 5.8s ease-in-out infinite;
+  filter:
+    grayscale(.72)
+    sepia(.72)
+    saturate(1.55)
+    hue-rotate(350deg)
+    drop-shadow(0 0 7px rgba(200,169,106,.28));
+  will-change: transform, filter;
+}
+.infinity-brand-glyph[data-brand-mark="r-alpha-infinity"]::before,
+.infinity-brand-glyph[data-brand-mark="r-alpha-infinity"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid rgba(200,169,106,.34);
+  border-radius: 50%;
+}
+.infinity-brand-glyph[data-brand-mark="r-alpha-infinity"]::before {
+  inset: 17% 9%;
+  border-color: rgba(125,181,255,.38);
+  transform: rotate(-13deg) scaleY(.62);
+  animation: ralpha-infinity-orbit 13s linear infinite;
+}
+.infinity-brand-glyph[data-brand-mark="r-alpha-infinity"]::after {
+  inset: -8% 1%;
+  opacity: 0;
+  animation: ralpha-infinity-ripple 4.8s ease-out infinite;
+}
+@keyframes ralpha-infinity-breathe {
+  0%, 100% {
+    transform: scale(.96);
+    filter: grayscale(.72) sepia(.72) saturate(1.55) hue-rotate(350deg) drop-shadow(0 0 7px rgba(200,169,106,.24));
+  }
+  50% {
+    transform: scale(1.055);
+    filter: grayscale(.72) sepia(.72) saturate(1.55) hue-rotate(350deg) drop-shadow(0 0 16px rgba(125,181,255,.42)) drop-shadow(0 0 22px rgba(200,169,106,.22));
+  }
+}
+@keyframes ralpha-infinity-orbit {
+  to { transform: rotate(347deg) scaleY(.62); }
+}
+@keyframes ralpha-infinity-ripple {
+  0% { transform: scale(.78); opacity: 0; }
+  18% { opacity: .42; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .infinity-brand-glyph[data-brand-mark="r-alpha-infinity"],
+  .infinity-brand-glyph[data-brand-mark="r-alpha-infinity"]::before,
+  .infinity-brand-glyph[data-brand-mark="r-alpha-infinity"]::after {
+    animation: none !important;
+    will-change: auto;
+  }
+  .infinity-brand-glyph[data-brand-mark="r-alpha-infinity"] {
+    transform: none;
+    filter: drop-shadow(0 0 5px rgba(200,169,106,.2));
+  }
+}
