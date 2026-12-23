@@ -445,3 +445,50 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
 :root[data-theme="midnight"] .admin-inline-check input { accent-color:#8ebcff; }
 :root[data-theme="midnight"] .orb-core .brand-monogram { color:#a9caff; }
 :root[data-theme="midnight"] .brand:hover .brandmark { box-shadow:0 0 24px rgba(142,188,255,.22); }
+
+
+/* Homepage uses the same single three-bar destination menu as every interior page. */
+.home-page > .nav .home-main-nav,
+.home-page > .nav .nav-cta {
+  display: none !important;
+}
+.home-page > .nav .home-menu-button {
+  display: inline-flex !important;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+}
+.home-page > .nav .home-site-menu {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(76dvh, 720px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  padding: 16px;
+}
+.home-page > .nav .home-site-menu a {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.home-page > .nav .home-site-menu a:hover,
+.home-page > .nav .home-site-menu a:focus-visible {
+  border-color: rgba(200,169,106,.28);
+  background: rgba(200,169,106,.08);
+}
+@media (max-width: 760px) {
+  .home-page > .nav .home-site-menu {
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-height: min(76dvh, 680px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 12px;
+  }
+  .home-page > .nav .home-site-menu a {
+    min-height: 44px;
+    font-size: 13px;
+  }
+}
