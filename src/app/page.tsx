@@ -60,7 +60,6 @@ export default function Home() {
         <Link className="brand" href="/"><InfinityMark /><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
         {menuOpen && <button className="home-menu-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />}
         <div className="nav-actions">
-          <Link className="nav-cta" href="/contact">Connect <ArrowUpRight size={14} /></Link>
           <button className="menubtn home-menu-button" type="button" aria-label={menuOpen ? "Close site menu" : "Open site menu"} aria-expanded={menuOpen} aria-controls="home-site-menu" data-hydrated={hydrated ? "true" : "false"} onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         </div>
         <nav id="home-site-menu" className={menuOpen ? "home-site-menu expanded" : "home-site-menu"} aria-label="All R-Alpha pages">
