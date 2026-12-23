@@ -829,7 +829,7 @@ export default function ThreeDExperience() {
   }, []);
 
   return (
-    <div ref={hostRef} className="hero-3d-scene" data-webgl="loading">
+    <div ref={hostRef} className="hero-3d-scene" data-webgl="loading" style={{ pointerEvents: "none" }}>
       {selectedVenture && (
         <section className="orbital-info-panel" role="dialog" aria-label={selectedVenture.name + " venture details"}>
           <button type="button" className="orbital-panel-close" aria-label="Close venture details" onClick={() => setSelectedVenture(null)}>×</button>
