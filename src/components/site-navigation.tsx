@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import InfinityMark from "@/components/infinity-mark";
 
-const links = [["Home", "/"], ["Search", "/search"], ["Intelligence", "/intelligence"], ["Technology Radar", "/technology-radar"], ["Projects", "/projects"], ["Opportunities", "/opportunities"], ["About", "/about"], ["Ventures", "/ventures"], ["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Software", "/software"], ["Technology", "/technology"], ["Innovation", "/innovation-labs"], ["Research", "/research"], ["R-Alpha Pulse", "/pulse"], ["Motion Lab", "/motion-lab"], ["Experience Studio", "/experience"], ["Tech Briefing", "/technology-news"], ["News & Media", "/news"], ["Business", "/business"], ["Careers", "/careers"], ["Partnerships", "/partnerships"], ["Investors", "/investors"], ["Updates", "/updates"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Terms", "/terms"], ["Accessibility", "/accessibility"], ["Security", "/security"], ["Contact", "/contact"]];
+const links = [["Home", "/"], ["Search", "/search"], ["Intelligence", "/intelligence"], ["Technology Radar", "/technology-radar"], ["Projects", "/projects"], ["Opportunities", "/opportunities"], ["About", "/about"], ["Ventures", "/ventures"], ["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Software", "/software"], ["Technology", "/technology"], ["Innovation", "/innovation-labs"], ["Research", "/research"], ["R-Alpha Pulse", "/pulse"], ["Motion Lab", "/motion-lab"], ["Experience Studio", "/experience"], ["Technical Newsroom", "/technology-news"], ["News & Media", "/news"], ["Business", "/business"], ["Careers", "/careers"], ["Partnerships", "/partnerships"], ["Investors", "/investors"], ["Updates", "/updates"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Terms", "/terms"], ["Accessibility", "/accessibility"], ["Security", "/security"], ["Contact", "/contact"]];
 const socials = [["GitHub", "https://github.com/rayyan-anwar"], ["LinkedIn", "https://www.linkedin.com/in/rayyananwar21/"], ["Instagram", "https://www.instagram.com/rayyananwar03/"], ["X", "https://x.com/rayyananwar03"], ["YouTube", "https://www.youtube.com/@rayyananwar03"], ["Portfolio", "https://rayyan-anwar.github.io/Portfolio/"]];
 
 export function SiteNavigation() {
