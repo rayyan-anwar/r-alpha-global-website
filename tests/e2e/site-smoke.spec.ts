@@ -156,7 +156,7 @@ test("homepage uses the same single hamburger menu on desktop and mobile", async
     await page.goto("/");
     await expect(page.locator(".home-main-nav")).toHaveCount(0);
     await expect(page.locator(".home-page .nav-cta")).toHaveCount(0);
-    const trigger = page.getByRole("button", { name: "Open site menu" });
+    const trigger = page.getByRole("button", { name: "Site menu" });
     await expect(trigger).toBeVisible();
     await trigger.click();
     const menu = page.locator("#home-site-menu");
@@ -172,7 +172,7 @@ test("homepage uses the same single hamburger menu on desktop and mobile", async
 test("homepage hamburger menu dismisses on outside tap and Escape", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const trigger = page.getByRole("button", { name: "Open site menu" });
+  const trigger = page.getByRole("button", { name: "Site menu" });
   const menu = page.locator("#home-site-menu");
   await trigger.click();
   await expect(menu).toBeVisible();
@@ -181,11 +181,11 @@ test("homepage hamburger menu dismisses on outside tap and Escape", async ({ pag
   await expect(newsroomLink).toHaveCSS("pointer-events", "auto");
   await page.getByRole("button", { name: "Close navigation menu" }).click({ position: { x: 4, y: 4 } });
   await expect(menu).toBeHidden();
-  await page.getByRole("button", { name: "Open site menu" }).click();
+  await page.getByRole("button", { name: "Site menu" }).click();
   await expect(menu).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
-  await page.getByRole("button", { name: "Open site menu" }).click();
+  await page.getByRole("button", { name: "Site menu" }).click();
   await menu.getByRole("link", { name: "Technical Newsroom" }).click();
   await expect(page).toHaveURL(/\/technology-news$/);
   await expect(page.locator("#home-site-menu")).toBeHidden();
@@ -201,7 +201,7 @@ test("the inner-page three-bar menu opens and closes after navigation", async ({
   await expect(page.locator("#global-navigation")).toBeVisible();
   await page.locator("#global-navigation").getByRole("link", { name: "Ventures" }).click();
   await expect(page).toHaveURL(/\/ventures$/);
-  await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: "Site menu" })).toHaveAttribute("aria-expanded", "false");
 });
 
 
@@ -209,7 +209,7 @@ test("the inner-page three-bar menu opens and closes after navigation", async ({
 test("inner-page navigation dismisses on outside tap and Escape", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/technology");
-  const trigger = page.getByRole("button", { name: "Open site menu" });
+  const trigger = page.getByRole("button", { name: "Site menu" });
   const menu = page.locator("#global-navigation");
   await trigger.click();
   await expect(menu).toBeVisible();
@@ -217,18 +217,18 @@ test("inner-page navigation dismisses on outside tap and Escape", async ({ page 
   await expect(menu.getByRole("link", { name: "Ventures" })).toHaveCSS("pointer-events", "auto");
   await page.getByRole("button", { name: "Close navigation menu" }).click({ position: { x: 4, y: 4 } });
   await expect(menu).toBeHidden();
-  await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
-  await page.getByRole("button", { name: "Open site menu" }).click();
+  await expect(page.getByRole("button", { name: "Site menu" })).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Site menu" }).click();
   await expect(menu).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
-  await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: "Site menu" })).toHaveAttribute("aria-expanded", "false");
 });
 test("one hamburger menu contains every public destination without a separate overflow menu", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/technology");
   await expect(page.getByRole("button", { name: /More R-Alpha destinations/ })).toHaveCount(0);
-  const trigger = page.getByRole("button", { name: "Open site menu" });
+  const trigger = page.getByRole("button", { name: "Site menu" });
   await expect(trigger).toBeVisible();
   await trigger.click();
   const menu = page.locator("#global-navigation");
@@ -493,7 +493,7 @@ test("homepage responsive preview keeps navigation, hero copy and controls withi
     expect(dimensions.content, "homepage horizontal overflow at " + width + "px")
       .toBeLessThanOrEqual(dimensions.viewport + 1);
 
-    const trigger = page.getByRole("button", { name: "Open site menu" });
+    const trigger = page.getByRole("button", { name: "Site menu" });
     await expect(trigger, "single hamburger trigger at " + width + "px").toBeVisible();
     await expect(trigger, "hydrated hamburger trigger at " + width + "px").toHaveAttribute("data-hydrated", "true");
     await expect(page.locator(".home-main-nav")).toHaveCount(0);
@@ -800,7 +800,7 @@ test("all-page destination links stay hidden until the hamburger is opened", asy
   await expect(panel).toBeHidden();
   await expect(panel.locator('a[href="/technology"]')).toHaveCount(1);
   await expect(panel.getByRole("link", { name: "Technology" })).toBeHidden();
-  await page.getByRole("button", { name: "Open site menu" }).click();
+  await page.getByRole("button", { name: "Site menu" }).click();
   await expect(panel).toBeVisible();
   await expect(panel.locator('a[href="/technology"]')).toBeVisible();
   await expect(panel.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
@@ -904,7 +904,7 @@ test("one three-bar navigation contains destinations on desktop and mobile", asy
     await page.setViewportSize(viewport);
     await page.goto("/technology-news");
     await expect(page.getByRole("button", { name: /More R-Alpha destinations/ })).toHaveCount(0);
-    const trigger = page.getByRole("button", { name: "Open site menu" });
+    const trigger = page.getByRole("button", { name: "Site menu" });
     await expect(trigger).toBeVisible();
     await trigger.click();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
