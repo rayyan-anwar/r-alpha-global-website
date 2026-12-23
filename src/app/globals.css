@@ -4235,3 +4235,14 @@ svg[data-infinity-hovered="true"] {
 @media (prefers-reduced-motion: reduce) {
   .global-nav > .global-links a { transition: none; }
 }
+
+
+/* Use the mathematical infinity glyph, not the emoji presentation variant. */
+.icon-infinity-overlay {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 30px;
+  color: #a9caff;
+  text-shadow: 0 0 9px rgba(169,202,255,.78), 0 0 24px rgba(91,151,225,.5);
+}
