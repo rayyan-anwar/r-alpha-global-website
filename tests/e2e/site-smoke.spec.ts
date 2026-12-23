@@ -493,29 +493,24 @@ test("homepage responsive preview keeps navigation, hero copy and controls withi
     expect(dimensions.content, "homepage horizontal overflow at " + width + "px")
       .toBeLessThanOrEqual(dimensions.viewport + 1);
 
-    if (width <= 1100) {
-      const trigger = page.locator(".home-menu-button");
-      await expect(trigger, "mobile menu trigger at " + width + "px").toBeVisible();
-      await expect(trigger, "hydrated mobile menu trigger at " + width + "px").toHaveAttribute("data-hydrated", "true");
-      await expect(page.locator(".home-main-nav")).toBeHidden();
-      await trigger.click();
-      await expect(trigger).toHaveAttribute("aria-expanded", "true");
-      const menu = page.locator("#home-site-menu");
-      await expect(menu, "expanded home menu at " + width + "px").toBeVisible();
-      const bounds = await menu.evaluate((element) => {
-        const rect = element.getBoundingClientRect();
-        return { x: rect.x, right: rect.right, width: rect.width };
-      });
-      expect(bounds.width).toBeGreaterThan(0);
-      expect(bounds.x).toBeGreaterThanOrEqual(0);
-      expect(bounds.right).toBeLessThanOrEqual(width + 1);
-      await expect(menu.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(menu).toBeHidden();
-    } else {
-      await expect(page.locator(".home-main-nav")).toBeVisible();
-      await expect(page.locator(".home-menu-button")).toBeVisible();
-    }
+    const trigger = page.getByRole("button", { name: "Open site menu" });
+    await expect(trigger, "single hamburger trigger at " + width + "px").toBeVisible();
+    await expect(trigger, "hydrated hamburger trigger at " + width + "px").toHaveAttribute("data-hydrated", "true");
+    await expect(page.locator(".home-main-nav")).toHaveCount(0);
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const menu = page.locator("#home-site-menu");
+    await expect(menu, "expanded home menu at " + width + "px").toBeVisible();
+    const bounds = await menu.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return { x: rect.x, right: rect.right, width: rect.width };
+    });
+    expect(bounds.width).toBeGreaterThan(0);
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.right).toBeLessThanOrEqual(width + 1);
+    await expect(menu.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
 
     const heroCopy = await page.locator(".home-hero .hero-copy").evaluate((element) => {
       const rect = element.getBoundingClientRect();
@@ -750,16 +745,13 @@ test("homepage desktop header stays on one stable row at common desktop widths",
     const primary = page.locator(".home-page > .nav > .home-main-nav");
     const actions = page.locator(".home-page > .nav > .nav-actions");
     await expect(header).toBeVisible();
-    await expect(primary).toBeVisible();
-    await expect(primary).toHaveCSS("flex-wrap", "nowrap");
-    await expect(page.locator(".home-page > .nav > .home-main-nav > a:nth-child(n+6)").first()).toBeHidden();
-    await expect(page.locator(".home-page > .nav > .home-main-nav > a:last-child")).toBeHidden();
-    await expect(actions.locator(".nav-cta")).toBeVisible();
+    await expect(primary).toHaveCount(0);
     await expect(actions.locator(".home-menu-button")).toBeVisible();
-    const positions = await primary.locator("a:visible").evaluateAll((links) =>
-      links.map((link) => Math.round(link.getBoundingClientRect().top))
-    );
-    expect(new Set(positions).size, "desktop navigation wrapped at " + width + "px").toBeLessThanOrEqual(1);
+    await expect(actions.locator(".nav-cta")).toHaveCount(0);
+    await actions.locator(".home-menu-button").click();
+    const menu = page.locator("#home-site-menu");
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
   }
 });
 
@@ -907,15 +899,18 @@ test("R-Alpha Pulse API returns attributed stories and feed health metadata", as
 });
 
 
-test("the three-dot destination menu opens above page layers and its links navigate", async ({ page }) => {
+test("one three-bar navigation contains destinations on desktop and mobile", async ({ page }) => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/technology-news");
-    const trigger = page.getByRole("button", { name: "More R-Alpha destinations" });
+    await expect(page.getByRole("button", { name: /More R-Alpha destinations/ })).toHaveCount(0);
+    const trigger = page.getByRole("button", { name: "Open site menu" });
     await expect(trigger).toBeVisible();
     await trigger.click();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const pulseLink = page.getByRole("link", { name: "R-Alpha Pulse · Live News" });
+    const menu = page.locator("#global-navigation");
+    await expect(menu).toBeVisible();
+    const pulseLink = menu.getByRole("link", { name: "R-Alpha Pulse" });
     await expect(pulseLink).toBeVisible();
     await pulseLink.click();
     await expect(page).toHaveURL(/\/pulse$/);
