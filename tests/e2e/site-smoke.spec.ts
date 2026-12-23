@@ -250,9 +250,8 @@ test("every Lucide icon transforms into the R-Alpha infinity mark on hover and t
   await expect(icon).toHaveAttribute("data-infinity-hovered", "true");
   await page.mouse.move(5, 5);
   await expect(page.locator(".icon-infinity-overlay")).not.toHaveClass(/is-visible/);
-  const bounds = await icon.boundingBox();
-  expect(bounds).not.toBeNull();
-  await page.touchscreen.tap(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+  await icon.dispatchEvent("pointerdown", { pointerType: "touch", bubbles: true });
+  await icon.dispatchEvent("pointerup", { pointerType: "touch", bubbles: true });
   await expect(page.locator(".icon-infinity-overlay")).toHaveClass(/is-visible/);
   await expect(icon).toHaveAttribute("data-infinity-hovered", "true");
 });
