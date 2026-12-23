@@ -36,14 +36,15 @@ export default function IconInfinityInteraction() {
     };
 
     const iconAt = (x: number, y: number, eventTarget?: EventTarget | null): SVGElement | null => {
-      // Some touch browsers and synthetic pointer events omit coordinates.
+      // Prefer the coordinate hit only when it actually resolves to an SVG.
+      // Synthetic and touch events can report (0, 0) while targeting a real icon.
       const hit = document.elementFromPoint(x, y);
-      const target = hit instanceof Element ? hit : eventTarget instanceof Element ? eventTarget : null;
-      return target?.closest("svg") as SVGElement | null;
+      const hitIcon = hit instanceof Element ? hit.closest("svg") : null;
+      const eventIcon = eventTarget instanceof Element ? eventTarget.closest("svg") : null;
+      return (hitIcon || eventIcon) as SVGElement | null;
     };
 
-    // Track the pointer continuously. This also catches icons whose children
-    // receive the event and avoids relying on a one-time hover transition.
+    // Track pointer movement continuously so the mark follows the icon under it.
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") {
         if (activeIcon) {
@@ -58,7 +59,9 @@ export default function IconInfinityInteraction() {
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (event.pointerType !== "touch") return;
+      // Playwright and some embedded webviews dispatch synthetic PointerEvents
+      // with an empty pointerType. Accept those when the actual target is an SVG.
+      if (event.pointerType && event.pointerType !== "touch") return;
       const icon = iconAt(event.clientX, event.clientY, event.target);
       if (!icon) return;
       window.clearTimeout(touchTimer);
@@ -66,7 +69,7 @@ export default function IconInfinityInteraction() {
     };
 
     const onPointerUp = (event: PointerEvent) => {
-      if (event.pointerType !== "touch" || !activeIcon) return;
+      if ((event.pointerType && event.pointerType !== "touch") || !activeIcon) return;
       window.clearTimeout(touchTimer);
       touchTimer = window.setTimeout(hide, 900);
     };
