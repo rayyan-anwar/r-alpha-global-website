@@ -6,7 +6,7 @@ export default function IconInfinityInteraction() {
   useEffect(() => {
     const overlay = document.createElement("span");
     overlay.className = "icon-infinity-overlay";
-    overlay.textContent = "♾️";
+    overlay.textContent = "∞";
     overlay.setAttribute("aria-hidden", "true");
     document.body.appendChild(overlay);
 
@@ -20,7 +20,8 @@ export default function IconInfinityInteraction() {
     };
 
     const show = (icon: SVGElement) => {
-      if (icon.closest("[aria-hidden='true'][width='0']")) return;
+      const rect = icon.getBoundingClientRect();
+      if (!rect.width || !rect.height || icon.closest("[aria-hidden='true'][width='0']")) return;
       if (activeIcon && activeIcon !== icon) activeIcon.removeAttribute("data-infinity-hovered");
       activeIcon = icon;
       icon.setAttribute("data-infinity-hovered", "true");
@@ -34,55 +35,66 @@ export default function IconInfinityInteraction() {
       overlay.classList.remove("is-visible");
     };
 
-    const iconFrom = (target: EventTarget | null) =>
-      target instanceof Element ? target.closest("svg") as SVGElement | null : null;
+    const iconAt = (x: number, y: number): SVGElement | null => {
+      const target = document.elementFromPoint(x, y);
+      return target instanceof Element ? target.closest("svg") as SVGElement | null : null;
+    };
 
-    const onPointerOver = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      const icon = iconFrom(event.target);
-      if (icon) show(icon);
-    };
-    const onPointerOut = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      const icon = iconFrom(event.target);
-      if (icon && icon === activeIcon && (!event.relatedTarget || !icon.contains(event.relatedTarget as Node))) hide();
-    };
+    // Track the pointer continuously. This also catches icons whose children
+    // receive the event and avoids relying on a one-time hover transition.
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      if (activeIcon) place(activeIcon);
+      if (event.pointerType === "touch") {
+        if (activeIcon) {
+          const icon = iconAt(event.clientX, event.clientY);
+          if (icon) show(icon);
+        }
+        return;
+      }
+      const icon = iconAt(event.clientX, event.clientY);
+      if (icon) show(icon);
+      else if (activeIcon) hide();
     };
+
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType !== "touch") return;
-      const icon = iconFrom(event.target);
+      const icon = iconAt(event.clientX, event.clientY);
       if (!icon) return;
       window.clearTimeout(touchTimer);
       show(icon);
     };
+
     const onPointerUp = (event: PointerEvent) => {
       if (event.pointerType !== "touch" || !activeIcon) return;
       window.clearTimeout(touchTimer);
-      touchTimer = window.setTimeout(hide, 520);
+      touchTimer = window.setTimeout(hide, 900);
     };
+
     const onPointerCancel = () => {
       window.clearTimeout(touchTimer);
       hide();
     };
 
-    document.addEventListener("pointerover", onPointerOver, true);
-    document.addEventListener("pointerout", onPointerOut, true);
+    const onScrollOrResize = () => {
+      if (activeIcon?.isConnected) place(activeIcon);
+      else hide();
+    };
+
     document.addEventListener("pointermove", onPointerMove, true);
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("pointerup", onPointerUp, true);
     document.addEventListener("pointercancel", onPointerCancel, true);
+    window.addEventListener("scroll", onScrollOrResize, true);
+    window.addEventListener("resize", onScrollOrResize);
 
     return () => {
       window.clearTimeout(touchTimer);
-      document.removeEventListener("pointerover", onPointerOver, true);
-      document.removeEventListener("pointerout", onPointerOut, true);
       document.removeEventListener("pointermove", onPointerMove, true);
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("pointerup", onPointerUp, true);
       document.removeEventListener("pointercancel", onPointerCancel, true);
+      window.removeEventListener("scroll", onScrollOrResize, true);
+      window.removeEventListener("resize", onScrollOrResize);
+      if (activeIcon) activeIcon.removeAttribute("data-infinity-hovered");
       overlay.remove();
     };
   }, []);
