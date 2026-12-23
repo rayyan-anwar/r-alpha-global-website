@@ -9,6 +9,7 @@ import LiquidGlassMotion from "@/components/liquid-glass-motion";
 import CursorStudio from "@/components/cursor-studio";
 import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
 import UniverseToggle from "@/components/universe-toggle";
+import IconInfinityInteraction from "@/components/icon-infinity-interaction";
 import "./globals.css";
 import "./mobile-polish.css";
 import "./premium-design.css";
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </filter>
         </svg>
         <CursorStudio />
+        <IconInfinityInteraction />
         <SiteNavigation />
         <ScrollMotion />
         <LiquidGlassMotion />

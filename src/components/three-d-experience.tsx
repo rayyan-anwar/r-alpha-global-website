@@ -61,7 +61,7 @@ export default function ThreeDExperience() {
     if (!host) return;
     // Keep the scene input-transparent until WebGL initialization succeeds.
     // This inline guard also covers WebKit while dynamic imports are pending.
-    host.style.pointerEvents = "none";
+    host.style.setProperty("pointer-events", "none", "important");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
     if (reducedMotion || saveData) {
@@ -440,7 +440,7 @@ export default function ThreeDExperience() {
       // Mark WebGL as active once the renderer exists so the CSS loading fallback
       // is removed and the real canvas becomes the visible scene.
       host.dataset.webgl = "active";
-      host.style.pointerEvents = window.matchMedia("(min-width: 821px)").matches ? "auto" : "none";
+      host.style.setProperty("pointer-events", window.matchMedia("(min-width: 821px)").matches ? "auto" : "none", "important");
       const world = new THREE.Group();
       scene.add(world);
       scene.add(new THREE.AmbientLight(0x9dbce8, .82));
@@ -829,7 +829,7 @@ export default function ThreeDExperience() {
   }, []);
 
   return (
-    <div ref={hostRef} className="hero-3d-scene" data-webgl="loading">
+    <div ref={hostRef} className="hero-3d-scene" data-webgl="loading" style={{ pointerEvents: "none" }}>
       {selectedVenture && (
         <section className="orbital-info-panel" role="dialog" aria-label={selectedVenture.name + " venture details"}>
           <button type="button" className="orbital-panel-close" aria-label="Close venture details" onClick={() => setSelectedVenture(null)}>×</button>

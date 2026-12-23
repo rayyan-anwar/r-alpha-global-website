@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import ThreeDExperience from "@/components/three-d-experience";
 import InfinityMark from "@/components/infinity-mark";
-import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search, Menu, X, Newspaper, Sparkles } from "lucide-react";
+import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Menu, X, Newspaper, Sparkles } from "lucide-react";
 
 const heroMessages = [
   { first: "Engineering", second: "Tomorrow." },
@@ -59,19 +59,27 @@ export default function Home() {
       <header className="nav">
         <Link className="brand" href="/"><InfinityMark /><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
         {menuOpen && <button className="home-menu-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />}
-        <nav className={menuOpen ? "home-main-nav expanded" : "home-main-nav"} aria-label="Main navigation">
-          {destinations.slice(0, 5).map((item) => <Link key={item.href} href={item.href}>{item.title === "Innovation Labs" ? "Innovation" : item.title}</Link>)}
-          <Link href="/careers">Careers</Link>
-          <Link href="/search" aria-label="Search website"><Search size={15}/></Link>
-          <Link href="/contact">Contact</Link>
-        </nav>
         <div className="nav-actions">
-          <Link className="nav-cta" href="/contact">Connect <ArrowUpRight size={14} /></Link>
-          <button className="menubtn home-menu-button" type="button" aria-label={menuOpen ? "Close site menu" : "Open site menu"} aria-expanded={menuOpen} aria-controls="home-site-menu" data-hydrated={hydrated ? "true" : "false"} onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
+          <button className="menubtn home-menu-button" type="button" aria-label="Site menu" aria-expanded={menuOpen} aria-controls="home-site-menu" data-hydrated={hydrated ? "true" : "false"} onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         </div>
         <nav id="home-site-menu" className={menuOpen ? "home-site-menu expanded" : "home-site-menu"} aria-label="All R-Alpha pages">
           {destinations.map((item) => <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.title}</Link>)}
-          <Link href="/careers" onClick={() => setMenuOpen(false)}>Careers</Link><Link href="/updates" onClick={() => setMenuOpen(false)}>Verified Updates</Link><Link href="/technology-news" onClick={() => setMenuOpen(false)}>Technical Newsroom</Link><Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
+          <Link href="/careers" onClick={() => setMenuOpen(false)}>Careers</Link>
+          <Link href="/search" onClick={() => setMenuOpen(false)}>Search</Link>
+          <Link href="/about" onClick={() => setMenuOpen(false)}>About R-Alpha</Link>
+          <Link href="/ventures/cace" onClick={() => setMenuOpen(false)}>CACE · Compute Analysis</Link>
+          <Link href="/device-health" onClick={() => setMenuOpen(false)}>Device Health</Link>
+          <Link href="/motion-lab" onClick={() => setMenuOpen(false)}>Motion Lab</Link>
+          <Link href="/technology-news" onClick={() => setMenuOpen(false)}>Technical Newsroom</Link>
+          <Link href="/news" onClick={() => setMenuOpen(false)}>News &amp; Media</Link>
+          <Link href="/partnerships" onClick={() => setMenuOpen(false)}>Partnerships</Link>
+          <Link href="/investors" onClick={() => setMenuOpen(false)}>Investors</Link>
+          <Link href="/support" onClick={() => setMenuOpen(false)}>Help &amp; Support</Link>
+          <Link href="/privacy" onClick={() => setMenuOpen(false)}>Privacy</Link>
+          <Link href="/terms" onClick={() => setMenuOpen(false)}>Terms</Link>
+          <Link href="/accessibility" onClick={() => setMenuOpen(false)}>Accessibility</Link>
+          <Link href="/security" onClick={() => setMenuOpen(false)}>Security</Link>
+          <Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
         </nav>
       </header>
 
