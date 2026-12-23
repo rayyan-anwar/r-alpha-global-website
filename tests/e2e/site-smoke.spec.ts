@@ -205,18 +205,37 @@ test("inner-page navigation dismisses on outside tap and Escape", async ({ page 
   await expect(menu).toBeHidden();
   await expect(page.getByRole("button", { name: "Open site menu" })).toHaveAttribute("aria-expanded", "false");
 });
-test("the three-dot destinations menu opens and its links navigate", async ({ page }) => {
+test("one hamburger menu contains every public destination without a separate overflow menu", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/technology");
-  const trigger = page.getByRole("button", { name: "More R-Alpha destinations" });
+  await expect(page.getByRole("button", { name: /More R-Alpha destinations/ })).toHaveCount(0);
+  const trigger = page.getByRole("button", { name: "Open site menu" });
   await expect(trigger).toBeVisible();
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.click();
-  await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  const menu = page.locator("#global-quick-menu-panel");
+  const menu = page.locator("#global-navigation");
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole("link", { name: "Technical Newsroom" })).toHaveAttribute("href", "/technology-news");
+  for (const [label, href] of [["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Security", "/security"], ["Technical Newsroom", "/technology-news"]]) {
+    await expect(menu.getByRole("link", { name: label })).toHaveAttribute("href", href);
+  }
   await menu.getByRole("link", { name: "Technical Newsroom" }).click();
   await expect(page).toHaveURL(/\/technology-news$/);
+});
+
+test("every Lucide icon transforms into the R-Alpha infinity mark on hover and touch", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/technology");
+  const icon = page.locator(".global-menu svg");
+  await expect(icon).toBeVisible();
+  await icon.hover();
+  await expect(page.locator(".icon-infinity-overlay")).toHaveClass(/is-visible/);
+  await expect(icon).toHaveAttribute("data-infinity-hovered", "true");
+  await page.mouse.move(5, 5);
+  await expect(page.locator(".icon-infinity-overlay")).not.toHaveClass(/is-visible/);
+  const bounds = await icon.boundingBox();
+  expect(bounds).not.toBeNull();
+  await page.touchscreen.tap(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+  await expect(page.locator(".icon-infinity-overlay")).toHaveClass(/is-visible/);
+  await expect(icon).toHaveAttribute("data-infinity-hovered", "true");
 });
 
 test("Style editor stays centred in the viewport when opened from footer controls", async ({ page }) => {
