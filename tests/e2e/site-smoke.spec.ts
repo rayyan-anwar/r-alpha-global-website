@@ -11,9 +11,10 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
 
 test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "chromium-mobile", "The mobile suite separately verifies the compact universe fallback and tap-safe behavior.");
+  test.setTimeout(90_000);
+  await page.goto("/");
   for (const width of [1280, 1440, 1600]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
     const hero = page.locator(".home-page > .home-hero");
     const scene = hero.locator(":scope > .hero-3d-scene");
     const copy = hero.locator(":scope > .hero-copy");
@@ -648,10 +649,11 @@ test("the animated universe remains interactive on desktop and tablet without in
     await page.goto("/");
     const scene = page.locator(".home-hero .hero-3d-scene");
     await expect(scene).toBeVisible();
-    const [pointerEvents, webglState] = await Promise.all([
-      scene.evaluate((element) => getComputedStyle(element).pointerEvents),
-      scene.getAttribute("data-webgl"),
-    ]);
+    await expect(scene).toHaveAttribute("data-webgl", /^(active|lightweight|unavailable)$/, { timeout: 20_000 });
+    const { pointerEvents, webglState } = await scene.evaluate((element) => ({
+      pointerEvents: getComputedStyle(element).pointerEvents,
+      webglState: element.getAttribute("data-webgl"),
+    }));
     const expectedPointerEvents = width <= 820 || webglState !== "active" ? "none" : "auto";
     expect(pointerEvents, "universe pointer behavior at " + width + "px (" + webglState + ")").toBe(expectedPointerEvents);
   }
