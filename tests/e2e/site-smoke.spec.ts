@@ -150,6 +150,25 @@ test("the three-bar home menu opens and navigates on mobile", async ({ page }) =
   await expect(page).toHaveURL(/\/technology-news$/);
 });
 
+test("homepage uses the same single hamburger menu on desktop and mobile", async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(page.locator(".home-main-nav")).toHaveCount(0);
+    await expect(page.locator(".home-page .nav-cta")).toHaveCount(0);
+    const trigger = page.getByRole("button", { name: "Open site menu" });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    const menu = page.locator("#home-site-menu");
+    await expect(menu).toBeVisible();
+    for (const [label, href] of [["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Technical Newsroom", "/technology-news"]]) {
+      await expect(menu.getByRole("link", { name: label })).toHaveAttribute("href", href);
+    }
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+  }
+});
+
 test("homepage hamburger menu dismisses on outside tap and Escape", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
