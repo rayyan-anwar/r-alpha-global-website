@@ -52,7 +52,7 @@ export function SiteNavigation() {
         ))}
       </nav>
       <div className="global-actions">
-        <button className="global-menu" type="button" aria-label={open ? "Close site menu" : "Open site menu"} title={open ? "Close menu" : "Open all pages"} aria-expanded={open} aria-controls="global-navigation" onClick={() => setOpen((value) => !value)}>{open ? <X /> : <Menu />}</button>
+        <button className="global-menu" type="button" aria-label="Site menu" title={open ? "Close menu" : "Open all pages"} aria-expanded={open} aria-controls="global-navigation" onClick={() => setOpen((value) => !value)}>{open ? <X /> : <Menu />}</button>
       </div>
     </header>
   );
