@@ -4096,3 +4096,46 @@ body.motion-curtain-reveal-active::after { inset: auto 0 0; height: 50%; backgro
     pointer-events: none !important;
   }
 }
+
+
+/* Universal R-Alpha icon interaction: icon glyphs briefly resolve into the infinity mark. */
+.icon-infinity-overlay {
+  position: fixed;
+  z-index: 2147483646;
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0;
+  color: #d7b66f;
+  font: 26px/30px system-ui, sans-serif;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(215,182,111,.62), 0 0 24px rgba(215,182,111,.3);
+  transform: translate(-50%, -50%) scale(.58) rotate(-12deg);
+  transition: opacity 110ms ease, transform 150ms cubic-bezier(.2,.8,.2,1);
+  will-change: left, top, opacity, transform;
+}
+.icon-infinity-overlay.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1) rotate(0);
+}
+svg[data-infinity-hovered="true"] {
+  opacity: 0 !important;
+  transition: opacity 90ms ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-infinity-overlay { transition: none; }
+}
+
+/* All destination links live in the single three-bar navigation. */
+.global-links.expanded {
+  max-height: min(76dvh, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(215,182,111,.55) transparent;
+}
+.global-links.expanded a {
+  min-height: 40px;
+}
