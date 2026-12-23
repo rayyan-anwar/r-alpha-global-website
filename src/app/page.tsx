@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import ThreeDExperience from "@/components/three-d-experience";
 import InfinityMark from "@/components/infinity-mark";
-import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Search, Menu, X, Newspaper, Sparkles } from "lucide-react";
+import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Menu, X, Newspaper, Sparkles } from "lucide-react";
 
 const heroMessages = [
   { first: "Engineering", second: "Tomorrow." },
@@ -66,6 +66,7 @@ export default function Home() {
           {destinations.map((item) => <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.title}</Link>)}
           <Link href="/careers" onClick={() => setMenuOpen(false)}>Careers</Link>
           <Link href="/search" onClick={() => setMenuOpen(false)}>Search</Link>
+          <Link href="/about" onClick={() => setMenuOpen(false)}>About R-Alpha</Link>
           <Link href="/ventures/cace" onClick={() => setMenuOpen(false)}>CACE · Compute Analysis</Link>
           <Link href="/device-health" onClick={() => setMenuOpen(false)}>Device Health</Link>
           <Link href="/motion-lab" onClick={() => setMenuOpen(false)}>Motion Lab</Link>
