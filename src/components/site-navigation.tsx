@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight, Search } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import InfinityMark from "@/components/infinity-mark";
 
 const links = [["Home", "/"], ["Search", "/search"], ["Intelligence", "/intelligence"], ["Technology Radar", "/technology-radar"], ["Projects", "/projects"], ["Opportunities", "/opportunities"], ["About", "/about"], ["Ventures", "/ventures"], ["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Software", "/software"], ["Technology", "/technology"], ["Innovation", "/innovation-labs"], ["Research", "/research"], ["R-Alpha Pulse", "/pulse"], ["Motion Lab", "/motion-lab"], ["Experience Studio", "/experience"], ["Tech Briefing", "/technology-news"], ["News & Media", "/news"], ["Business", "/business"], ["Careers", "/careers"], ["Partnerships", "/partnerships"], ["Investors", "/investors"], ["Updates", "/updates"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Terms", "/terms"], ["Accessibility", "/accessibility"], ["Security", "/security"], ["Contact", "/contact"]];
@@ -52,8 +52,6 @@ export function SiteNavigation() {
         ))}
       </nav>
       <div className="global-actions">
-        <Link href="/search" className="global-cta" aria-label="Search website"><Search size={15} /></Link>
-        <Link href="/contact" className="global-cta">Connect <ArrowUpRight size={15} /></Link>
         <button className="global-menu" type="button" aria-label={open ? "Close site menu" : "Open site menu"} title={open ? "Close menu" : "Open all pages"} aria-expanded={open} aria-controls="global-navigation" onClick={() => setOpen((value) => !value)}>{open ? <X /> : <Menu />}</button>
       </div>
     </header>
