@@ -35,9 +35,11 @@ export default function IconInfinityInteraction() {
       overlay.classList.remove("is-visible");
     };
 
-    const iconAt = (x: number, y: number): SVGElement | null => {
-      const target = document.elementFromPoint(x, y);
-      return target instanceof Element ? target.closest("svg") as SVGElement | null : null;
+    const iconAt = (x: number, y: number, eventTarget?: EventTarget | null): SVGElement | null => {
+      // Some touch browsers and synthetic pointer events omit coordinates.
+      const hit = document.elementFromPoint(x, y);
+      const target = hit instanceof Element ? hit : eventTarget instanceof Element ? eventTarget : null;
+      return target?.closest("svg") as SVGElement | null;
     };
 
     // Track the pointer continuously. This also catches icons whose children
@@ -45,19 +47,19 @@ export default function IconInfinityInteraction() {
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") {
         if (activeIcon) {
-          const icon = iconAt(event.clientX, event.clientY);
+          const icon = iconAt(event.clientX, event.clientY, event.target);
           if (icon) show(icon);
         }
         return;
       }
-      const icon = iconAt(event.clientX, event.clientY);
+      const icon = iconAt(event.clientX, event.clientY, event.target);
       if (icon) show(icon);
       else if (activeIcon) hide();
     };
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType !== "touch") return;
-      const icon = iconAt(event.clientX, event.clientY);
+      const icon = iconAt(event.clientX, event.clientY, event.target);
       if (!icon) return;
       window.clearTimeout(touchTimer);
       show(icon);
