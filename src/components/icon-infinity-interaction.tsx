@@ -41,7 +41,10 @@ export default function IconInfinityInteraction() {
       const hit = document.elementFromPoint(x, y);
       const hitIcon = hit instanceof Element ? hit.closest("svg") : null;
       const eventIcon = eventTarget instanceof Element ? eventTarget.closest("svg") : null;
-      return (hitIcon || eventIcon) as SVGElement | null;
+      const candidate = (hitIcon || eventIcon) as SVGElement | null;
+      // Homepage destination cards render their own in-place infinity transition.
+      // Keep the global floating overlay away from these marks so it cannot hide them.
+      return candidate?.closest(".home-destination-mark") ? null : candidate;
     };
 
     // Track pointer movement continuously so the mark follows the icon under it.

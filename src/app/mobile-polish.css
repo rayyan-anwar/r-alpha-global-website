@@ -1649,3 +1649,124 @@
     filter: drop-shadow(0 0 5px rgba(200,169,106,.2));
   }
 }
+
+
+/* Homepage brand and destination marks: subtle, always-visible motion. */
+.infinity-brand-glyph {
+  animation: infinity-brand-breathe 3.8s ease-in-out infinite;
+  transform-origin: 50% 50%;
+  will-change: transform, filter;
+}
+@keyframes infinity-brand-breathe {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 25%, transparent)); }
+  50% { transform: translateY(-2px) scale(1.075); filter: drop-shadow(0 0 13px color-mix(in srgb, currentColor 55%, transparent)); }
+}
+@keyframes home-mark-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(2deg); }
+}
+@keyframes home-mark-orbit {
+  from { transform: rotate(0deg) scale(.92); }
+  to { transform: rotate(360deg) scale(.92); }
+}
+@keyframes home-mark-draw {
+  0% { stroke-dashoffset: 72; opacity: .3; }
+  72% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .infinity-brand-glyph,
+  .home-destination-mark,
+  .home-destination-mark::before,
+  .home-destination-mark > svg path,
+  .home-destination-mark > svg circle,
+  .home-destination-mark > svg line,
+  .home-destination-mark > svg polyline,
+  .home-destination-mark > svg rect {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+}
+
+
+/* Homepage destination interaction: keep the infinity mark inside its own card. */
+.home-destination {
+  -webkit-tap-highlight-color: transparent;
+}
+.home-destination:hover,
+.home-destination:focus,
+.home-destination:focus-visible,
+.home-destination:active {
+  --card-edge: rgba(215, 182, 111, .78);
+  border-color: var(--card-edge) !important;
+  background:
+    radial-gradient(ellipse at 86% 8%, rgba(200,169,106,.24), transparent 48%),
+    linear-gradient(145deg, rgba(35,51,75,.96), rgba(13,22,37,.96)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 24px 58px rgba(0,0,0,.3), 0 0 34px rgba(200,169,106,.16) !important;
+}
+.home-destination:hover h3,
+.home-destination:focus h3,
+.home-destination:focus-visible h3,
+.home-destination:active h3 { color: #f2d99f !important; }
+.home-destination:hover p,
+.home-destination:focus p,
+.home-destination:focus-visible p,
+.home-destination:active p { color: #d2dced !important; }
+.home-destination-mark { isolation: isolate; }
+.home-destination-mark::after {
+  content: "∞";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: #f1d28b;
+  font: 500 35px/1 Georgia, serif;
+  text-shadow: 0 0 9px rgba(215,182,111,.72), 0 0 22px rgba(125,181,255,.38);
+  opacity: 0;
+  transform: scale(.62) rotate(-14deg);
+  transition: opacity .16s ease, transform .24s cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.home-destination:hover .home-destination-mark::after,
+.home-destination:focus .home-destination-mark::after,
+.home-destination:focus-visible .home-destination-mark::after,
+.home-destination:active .home-destination-mark::after {
+  opacity: 1;
+  transform: scale(1) rotate(0);
+}
+.home-destination:hover .home-destination-mark > svg,
+.home-destination:focus .home-destination-mark > svg,
+.home-destination:focus-visible .home-destination-mark > svg,
+.home-destination:active .home-destination-mark > svg { opacity: 0; }
+.home-destination-mark > svg { transition: opacity .16s ease, color .2s ease; }
+.home-destination:hover .home-destination-mark,
+.home-destination:focus .home-destination-mark,
+.home-destination:focus-visible .home-destination-mark,
+.home-destination:active .home-destination-mark {
+  color: #f1d28b;
+  background: linear-gradient(145deg, rgba(200,169,106,.28), rgba(109,153,222,.18));
+  border-color: rgba(241,210,139,.88);
+}
+/* The floating feedback control is fixed to the right on every viewport.
+   The shared button system sets position:relative, so override it here. */
+.feedback-float {
+  position: fixed !important;
+  z-index: 1000 !important;
+  top: auto !important;
+  bottom: calc(128px + env(safe-area-inset-bottom)) !important;
+  left: auto !important;
+  right: max(14px, env(safe-area-inset-right)) !important;
+}
+@media (max-width: 760px) {
+  .feedback-float {
+    position: fixed !important;
+    bottom: calc(118px + env(safe-area-inset-bottom)) !important;
+    left: auto !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-destination-mark::after { transition: none; }
+}

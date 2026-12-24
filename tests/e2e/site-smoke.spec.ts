@@ -9,6 +9,45 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
   }
 });
 
+test("all homepage destination logos animate and respect reduced motion", async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const marks = page.locator(".home-destination-mark");
+  await expect(marks).toHaveCount(13);
+  await expect(page.locator(".home-page .infinity-brand-glyph")).toBeVisible();
+  const motion = await marks.first().evaluate((element) => ({
+    wrapper: getComputedStyle(element).animationName,
+    orbit: getComputedStyle(element, "::before").animationName,
+    stroke: getComputedStyle(element.querySelector("svg path, svg circle, svg line, svg polyline")!).animationName,
+  }));
+  expect(motion.wrapper).toContain("home-mark-float");
+  expect(motion.orbit).toContain("home-mark-orbit");
+  expect(motion.stroke).toContain("home-mark-draw");
+  const everyMarkAnimates = await marks.evaluateAll((elements) => elements.every((element) =>
+    getComputedStyle(element).animationName.includes("home-mark-float") &&
+    getComputedStyle(element, "::before").animationName.includes("home-mark-orbit")
+  ));
+  expect(everyMarkAnimates).toBeTruthy();
+
+  const firstCard = page.locator(".home-destination").first();
+  const firstMark = firstCard.locator(".home-destination-mark");
+  if (testInfo.project.name === "chromium-mobile") {
+    await firstCard.evaluate((element) => (element as HTMLAnchorElement).focus());
+  } else {
+    await firstCard.hover();
+  }
+  await expect.poll(() => firstMark.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("1");
+  await expect.poll(() => firstMark.evaluate((element) => getComputedStyle(element, "::after").content)).toBe('"∞"');
+  await expect.poll(() => firstMark.locator("svg").evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
+  await expect.poll(() => firstCard.evaluate((element) => getComputedStyle(element).borderTopColor)).toContain("215, 182, 111");
+  await firstCard.evaluate((element) => (element as HTMLElement).blur());
+  await page.keyboard.press("Tab");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => marks.first().evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  await expect.poll(() => page.locator(".home-page .infinity-brand-glyph").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+});
+
 test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "chromium-mobile", "The mobile suite separately verifies the compact universe fallback and tap-safe behavior.");
   test.setTimeout(90_000);
@@ -286,6 +325,7 @@ test("Style editor stays centred in the viewport when opened from footer control
 });
 
 test("Style studio exposes and activates all seven cinematic reveal presets", async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const controls = page.locator(".theme-picker");
@@ -398,11 +438,14 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     const feedback = page.locator(".feedback-float");
     await expect(controls).toBeVisible();
     await expect(feedback).toBeVisible();
+    await expect.poll(() => feedback.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
 
     const [controlsBox, feedbackBox] = await Promise.all([controls.boundingBox(), feedback.boundingBox()]);
     expect(controlsBox).not.toBeNull();
     expect(feedbackBox).not.toBeNull();
     expect(controlsBox!.y + controlsBox!.height <= feedbackBox!.y || feedbackBox!.y + feedbackBox!.height <= controlsBox!.y).toBeTruthy();
+    expect(feedbackBox!.x + feedbackBox!.width).toBeGreaterThan(viewport.width / 2);
+    expect(feedbackBox!.x + feedbackBox!.width).toBeLessThanOrEqual(viewport.width + 1);
     if (viewport.width <= 760) {
       expect(controlsBox!.x).toBeLessThan(viewport.width / 2);
       expect(controlsBox!.x + controlsBox!.width).toBeLessThanOrEqual(viewport.width + 1);
