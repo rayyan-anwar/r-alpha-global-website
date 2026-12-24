@@ -9,6 +9,24 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
   }
 });
 
+test("all homepage destination logos animate and respect reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const marks = page.locator(".home-destination-mark");
+  await expect(marks).toHaveCount(13);
+  await expect(page.locator(".home-page .infinity-brand-glyph")).toBeVisible();
+  const motion = await marks.first().evaluate((element) => ({
+    wrapper: getComputedStyle(element).animationName,
+    orbit: getComputedStyle(element, "::before").animationName,
+    glyph: getComputedStyle(element.querySelector("svg")!).animationName,
+  }));
+  expect(motion.wrapper).toContain("home-mark-float");
+  expect(motion.orbit).toContain("home-mark-orbit");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => marks.first().evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  await expect.poll(() => page.locator(".home-page .infinity-brand-glyph").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+});
+
 test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "chromium-mobile", "The mobile suite separately verifies the compact universe fallback and tap-safe behavior.");
   test.setTimeout(90_000);
