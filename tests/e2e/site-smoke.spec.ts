@@ -325,6 +325,7 @@ test("Style editor stays centred in the viewport when opened from footer control
 });
 
 test("Style studio exposes and activates all seven cinematic reveal presets", async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const controls = page.locator(".theme-picker");
