@@ -437,6 +437,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     const feedback = page.locator(".feedback-float");
     await expect(controls).toBeVisible();
     await expect(feedback).toBeVisible();
+    await expect.poll(() => feedback.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
 
     const [controlsBox, feedbackBox] = await Promise.all([controls.boundingBox(), feedback.boundingBox()]);
     expect(controlsBox).not.toBeNull();
