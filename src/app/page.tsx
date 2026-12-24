@@ -112,11 +112,11 @@ export default function Home() {
         <div className="home-destination-grid">
           {destinations.map(({ title, description, href, icon: Icon, index }) => (
             <Link className="home-destination" href={href} key={href}>
-              <span className="home-destination-index">{index}</span><Icon size={22} strokeWidth={1.5} />
+              <span className="home-destination-index">{index}</span><span className="home-destination-mark" aria-hidden="true" data-mark-index={index} style={{ animationDelay: `${Number(index) * 75}ms` }}><Icon size={22} strokeWidth={1.5} /></span>
               <h3>{title}</h3><p>{description}</p><span className="home-destination-link">Explore <ArrowUpRight size={15} /></span>
             </Link>
           ))}
-          <Link className="home-destination home-contact-card" href="/contact"><span className="home-destination-index">12</span><ArrowUpRight size={22} /><h3>Contact</h3><p>Questions, feedback, collaboration and enquiries.</p><span className="home-destination-link">Get in touch <ArrowUpRight size={15} /></span></Link>
+          <Link className="home-destination home-contact-card" href="/contact"><span className="home-destination-index">13</span><span className="home-destination-mark" aria-hidden="true" data-mark-index="13" style={{ animationDelay: "975ms" }}><ArrowUpRight size={22} /></span><h3>Contact</h3><p>Questions, feedback, collaboration and enquiries.</p><span className="home-destination-link">Get in touch <ArrowUpRight size={15} /></span></Link>
         </div>
       </section>
     </main>
