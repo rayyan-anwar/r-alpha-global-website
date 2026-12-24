@@ -9,7 +9,7 @@ test("homepage links to its dedicated section pages", async ({ page }) => {
   }
 });
 
-test("all homepage destination logos animate and respect reduced motion", async ({ page }) => {
+test("all homepage destination logos animate and respect reduced motion", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const marks = page.locator(".home-destination-mark");
