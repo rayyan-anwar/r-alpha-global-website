@@ -18,10 +18,11 @@ test("all homepage destination logos animate and respect reduced motion", async 
   const motion = await marks.first().evaluate((element) => ({
     wrapper: getComputedStyle(element).animationName,
     orbit: getComputedStyle(element, "::before").animationName,
-    glyph: getComputedStyle(element.querySelector("svg")!).animationName,
+    stroke: getComputedStyle(element.querySelector("svg path, svg circle, svg line, svg polyline")!).animationName,
   }));
   expect(motion.wrapper).toContain("home-mark-float");
   expect(motion.orbit).toContain("home-mark-orbit");
+  expect(motion.stroke).toContain("home-mark-draw");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => marks.first().evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
   await expect.poll(() => page.locator(".home-page .infinity-brand-glyph").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
