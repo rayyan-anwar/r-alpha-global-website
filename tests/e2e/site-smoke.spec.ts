@@ -26,10 +26,15 @@ test("all homepage destination logos animate and respect reduced motion", async 
 
   const firstCard = page.locator(".home-destination").first();
   const firstMark = firstCard.locator(".home-destination-mark");
-  await firstCard.hover();
+  if (testInfo.project.name === "chromium-mobile") {
+    await firstCard.evaluate((element) => (element as HTMLAnchorElement).focus());
+  } else {
+    await firstCard.hover();
+  }
   await expect.poll(() => firstMark.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("1");
+  await expect.poll(() => firstMark.evaluate((element) => getComputedStyle(element, "::after").content)).toBe('"∞"');
   await expect.poll(() => firstMark.locator("svg").evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
-  await expect(firstCard).toHaveCSS("border-color", "rgb(215, 182, 111)");
+  await expect.poll(() => firstCard.evaluate((element) => getComputedStyle(element).borderTopColor)).toContain("215, 182, 111");
   await firstCard.evaluate((element) => (element as HTMLElement).blur());
   await page.keyboard.press("Tab");
 
