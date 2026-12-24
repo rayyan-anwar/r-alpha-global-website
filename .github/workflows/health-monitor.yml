@@ -17,10 +17,12 @@ jobs:
   health-check:
     name: Check website, API and database readiness
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Validate health monitor shell syntax
+        run: bash -n scripts/health-monitor.sh
       - name: Run production health checks
         id: health
         continue-on-error: true
