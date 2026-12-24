@@ -23,6 +23,16 @@ test("all homepage destination logos animate and respect reduced motion", async 
   expect(motion.wrapper).toContain("home-mark-float");
   expect(motion.orbit).toContain("home-mark-orbit");
   expect(motion.stroke).toContain("home-mark-draw");
+
+  const firstCard = page.locator(".home-destination").first();
+  const firstMark = firstCard.locator(".home-destination-mark");
+  await firstCard.hover();
+  await expect.poll(() => firstMark.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("1");
+  await expect.poll(() => firstMark.locator("svg").evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
+  await expect(firstCard).toHaveCSS("border-color", "rgb(215, 182, 111)");
+  await firstCard.evaluate((element) => (element as HTMLElement).blur());
+  await page.keyboard.press("Tab");
+
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => marks.first().evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
   await expect.poll(() => page.locator(".home-page .infinity-brand-glyph").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
@@ -422,6 +432,8 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     expect(controlsBox).not.toBeNull();
     expect(feedbackBox).not.toBeNull();
     expect(controlsBox!.y + controlsBox!.height <= feedbackBox!.y || feedbackBox!.y + feedbackBox!.height <= controlsBox!.y).toBeTruthy();
+    expect(feedbackBox!.x + feedbackBox!.width).toBeGreaterThan(viewport.width / 2);
+    expect(feedbackBox!.x + feedbackBox!.width).toBeLessThanOrEqual(viewport.width + 1);
     if (viewport.width <= 760) {
       expect(controlsBox!.x).toBeLessThan(viewport.width / 2);
       expect(controlsBox!.x + controlsBox!.width).toBeLessThanOrEqual(viewport.width + 1);
