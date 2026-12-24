@@ -1649,3 +1649,42 @@
     filter: drop-shadow(0 0 5px rgba(200,169,106,.2));
   }
 }
+
+
+/* Homepage brand and destination marks: subtle, always-visible motion. */
+.infinity-brand-glyph {
+  animation: infinity-brand-breathe 3.8s ease-in-out infinite;
+  transform-origin: 50% 50%;
+  will-change: transform, filter;
+}
+@keyframes infinity-brand-breathe {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 25%, transparent)); }
+  50% { transform: translateY(-2px) scale(1.075); filter: drop-shadow(0 0 13px color-mix(in srgb, currentColor 55%, transparent)); }
+}
+@keyframes home-mark-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(2deg); }
+}
+@keyframes home-mark-orbit {
+  from { transform: rotate(0deg) scale(.92); }
+  to { transform: rotate(360deg) scale(.92); }
+}
+@keyframes home-mark-draw {
+  0% { stroke-dashoffset: 72; opacity: .3; }
+  72% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .infinity-brand-glyph,
+  .home-destination-mark,
+  .home-destination-mark::before,
+  .home-destination-mark > svg path,
+  .home-destination-mark > svg circle,
+  .home-destination-mark > svg line,
+  .home-destination-mark > svg polyline,
+  .home-destination-mark > svg rect {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+}
