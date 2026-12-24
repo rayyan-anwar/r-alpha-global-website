@@ -1749,13 +1749,20 @@
   background: linear-gradient(145deg, rgba(200,169,106,.28), rgba(109,153,222,.18));
   border-color: rgba(241,210,139,.88);
 }
-/* The floating feedback control is anchored to the right on every viewport. */
+/* The floating feedback control is fixed to the right on every viewport.
+   The shared button system sets position:relative, so override it here. */
 .feedback-float {
+  position: fixed !important;
+  z-index: 1000 !important;
+  top: auto !important;
+  bottom: calc(82px + env(safe-area-inset-bottom)) !important;
   left: auto !important;
   right: max(14px, env(safe-area-inset-right)) !important;
 }
 @media (max-width: 760px) {
   .feedback-float {
+    position: fixed !important;
+    bottom: calc(76px + env(safe-area-inset-bottom)) !important;
     left: auto !important;
     right: max(12px, env(safe-area-inset-right)) !important;
   }
