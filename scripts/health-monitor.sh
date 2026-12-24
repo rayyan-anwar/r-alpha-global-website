@@ -22,16 +22,31 @@ check_url() {
   local url="$2"
   local expected="$3"
   local timeout="${4:-20}"
-  local code
+  local max_attempts="${5:-1}"
+  local retry_delay="${6:-0}"
+  local code=""
   local error
+  local attempt=1
   error="$(mktemp)"
-  code="$(curl --silent --show-error --location --connect-timeout 10 --max-time "$timeout" --output /dev/null --write-out '%{http_code}' "$url" 2>"$error" || true)"
+  while (( attempt <= max_attempts )); do
+    : > "$error"
+    code="$(curl --silent --show-error --location --connect-timeout 10 --max-time "$timeout" --output /dev/null --write-out '%{http_code}' "$url" 2>"$error" || true)"
+    [[ "$code" == "$expected" ]] && break
+    # Render Free services can return a fast 502/503 while waking from sleep.
+    # Retry transient server/transport failures, but do not hide persistent 4xx
+    # responses such as a missing route or a broken configuration.
+    if (( attempt >= max_attempts )) || [[ ! "$code" =~ ^(5[0-9]{2}|000)?$ ]]; then
+      break
+    fi
+    sleep "$retry_delay"
+    ((attempt += 1))
+  done
   if [[ "$code" == "$expected" ]]; then
-    echo "| $label | $code | PASS |" >> "$REPORT"
+    echo "| $label | $code | PASS (attempt $attempt/$max_attempts) |" >> "$REPORT"
   else
     local detail
     detail="$(tr '\n|' '  ' < "$error" | cut -c1-180)"
-    echo "| $label | ${code:-no response} | FAIL (expected $expected)${detail:+: $detail} |" >> "$REPORT"
+    echo "| $label | ${code:-no response} | FAIL after $attempt attempt(s) (expected $expected)${detail:+: $detail} |" >> "$REPORT"
     FAILED=1
   fi
   rm -f "$error"
@@ -44,8 +59,8 @@ check_url "AIVora venture page" "$SITE_URL/ventures/aivora" "200"
 
 # Readiness is checked first: Render's free service may be asleep and need
 # time to cold-start before it can answer. Readiness also verifies the DB.
-check_url "API readiness + database" "$API_URL/ready" "200" 120
-check_url "API liveness" "$API_URL/health" "200"
+check_url "API readiness + database" "$API_URL/ready" "200" 25 6 10
+check_url "API liveness" "$API_URL/health" "200" 15 3 5
 
 if [[ "$FAILED" -eq 0 ]]; then
   echo >> "$REPORT"
