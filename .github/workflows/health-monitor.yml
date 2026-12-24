@@ -43,7 +43,7 @@ jobs:
               "Review the latest **R-Alpha hourly health monitor** workflow run for the endpoint report:",
               `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`,
               "",
-              "The API readiness check allows time for a free Render service to cold-start. This monitor does not change production code, secrets, or database schemas automatically."
+              "The API readiness and liveness checks retry transient 5xx/connection failures to allow a free Render service to cold-start. Persistent failures remain incidents. This monitor does not change production code, secrets, or database schemas automatically."
             ].join("\n");
             if (existing) {
               await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
