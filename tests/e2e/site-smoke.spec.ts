@@ -23,6 +23,11 @@ test("all homepage destination logos animate and respect reduced motion", async 
   expect(motion.wrapper).toContain("home-mark-float");
   expect(motion.orbit).toContain("home-mark-orbit");
   expect(motion.stroke).toContain("home-mark-draw");
+  const everyMarkAnimates = await marks.evaluateAll((elements) => elements.every((element) =>
+    getComputedStyle(element).animationName.includes("home-mark-float") &&
+    getComputedStyle(element, "::before").animationName.includes("home-mark-orbit")
+  ));
+  expect(everyMarkAnimates).toBeTruthy();
 
   const firstCard = page.locator(".home-destination").first();
   const firstMark = firstCard.locator(".home-destination-mark");
