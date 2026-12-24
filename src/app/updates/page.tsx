@@ -3,6 +3,21 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "24 December 2026",
+    dateTime: "2026-12-24",
+    label: "Venture directory and brand identity journal update",
+    title: "CampusPulse and R-Alpha Education profiles documented; infinity signature refined",
+    details: [
+      "The 21 December main-branch change adds dedicated CampusPulse and R-Alpha Education venture profiles. Both are explicitly labelled In Development. Their descriptions distinguish intended workflows from features that still require provider configuration, security review or end-to-end verification.",
+      "CampusPulse content describes its planned college attendance and academic-administration direction, including role-specific workflows, student and teacher records, timetables and reporting. It does not present fingerprint sign-in or messaging integrations as available.",
+      "R-Alpha Education content describes its learning and exam-preparation direction, including educator-led learning, practice, exam information and opportunities. Course availability, external content and question-bank partnerships remain conditional on verified sources and permissions.",
+      "The 22 December main-branch commits refine the R-Alpha infinity brand mark and add a restrained breathing, orbital and ripple treatment. The CSS includes a prefers-reduced-motion fallback.",
+      "The latest main-branch commit 9a82124ed3ab7bfdc1aeacccdcb73141606ac9cc has Website CI run #1247 completed successfully. All six jobs passed, including frontend audit, lint, route and venture verification, type checking, production build, backend tests and migration verification, plus Chromium desktop, Chromium mobile, Firefox desktop and WebKit desktop browser checks.",
+      "GitHub reports a successful Vercel status check for the same commit. This is deployment status evidence; it does not replace physical-device acceptance or owner-controlled CMS activation."
+    ],
+  },
+
+  {
     date: "22 December 2026",
     dateTime: "2026-12-22",
     label: "Responsive Style Studio regression coverage",
