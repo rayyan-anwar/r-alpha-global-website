@@ -29,7 +29,7 @@
 - [x] Add the Project Explorer and Opportunities directory without inventing vacancies or capabilities.
 - [x] Add a lightweight client-side search across public destinations and API-published content.
 - [x] Keep roadmap and progress statements evidence-based; planned work must never be presented as completed.
-- [ ] Connect public Ecosystem/Projects cards to admin-managed venture records. Current public cards remain frontend-authored.
+- [x] Connect the public Ventures directory, Ecosystem redirect and Project Explorer to the same admin-managed venture records, retaining conservative frontend fallback copy when the API is unavailable.
 
 ## Phase 3 — Private admin workspace
 

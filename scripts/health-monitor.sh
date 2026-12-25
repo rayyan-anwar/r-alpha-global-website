@@ -59,8 +59,8 @@ check_url "AIVora venture page" "$SITE_URL/ventures/aivora" "200"
 
 # Readiness is checked first: Render's free service may be asleep and need
 # time to cold-start before it can answer. Readiness also verifies the DB.
-check_url "API readiness + database" "$API_URL/ready" "200" 25 6 10
-check_url "API liveness" "$API_URL/health" "200" 15 3 5
+check_url "API readiness + database" "$API_URL/ready" "200" 25 10 10
+check_url "API liveness" "$API_URL/health" "200" 15 4 5
 
 if [[ "$FAILED" -eq 0 ]]; then
   echo >> "$REPORT"

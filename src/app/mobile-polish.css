@@ -1749,23 +1749,41 @@
   background: linear-gradient(145deg, rgba(200,169,106,.28), rgba(109,153,222,.18));
   border-color: rgba(241,210,139,.88);
 }
-/* The floating feedback control is fixed to the right on every viewport.
-   The shared button system sets position:relative, so override it here. */
-.feedback-float {
+/* Feedback is portalled to body and pinned to the viewport, independent
+   of page transforms, sticky sections, scroll containers or route layouts. */
+.feedback-dock {
   position: fixed !important;
-  z-index: 1000 !important;
-  top: auto !important;
+  z-index: 9990 !important;
+  right: max(18px, env(safe-area-inset-right)) !important;
   bottom: calc(128px + env(safe-area-inset-bottom)) !important;
+  top: auto !important;
   left: auto !important;
-  right: max(14px, env(safe-area-inset-right)) !important;
+  width: max-content !important;
+  height: max-content !important;
+  transform: none !important;
+  pointer-events: none !important;
+  isolation: isolate;
+}
+.feedback-dock .feedback-float {
+  position: relative !important;
+  inset: auto !important;
+  display: inline-flex !important;
+  min-height: 44px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0,0,0,.28), 0 0 0 1px rgba(215,182,111,.24);
 }
 @media (max-width: 760px) {
-  .feedback-float {
-    position: fixed !important;
-    bottom: calc(118px + env(safe-area-inset-bottom)) !important;
-    left: auto !important;
+  .feedback-dock {
     right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: calc(118px + env(safe-area-inset-bottom)) !important;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedback-dock, .feedback-dock .feedback-float { transition: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-destination-mark::after { transition: none; }

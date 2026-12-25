@@ -2,6 +2,8 @@ name: Scheduled database backup
 
 on:
   push:
+    branches:
+      - main
     paths:
       - .github/workflows/scheduled-database-backup.yml
   workflow_dispatch:
@@ -35,13 +37,21 @@ jobs:
         run: |
           set -Eeuo pipefail
           missing=()
-          for name in DATABASE_URL AWS_REGION AWS_S3_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
-            if [[ -z "${!name}" ]]; then missing+=("$name"); fi
-          done
+          [[ -z "$DATABASE_URL" ]] && missing+=("BACKUP_DATABASE_URL")
+          [[ -z "$AWS_REGION" ]] && missing+=("BACKUP_AWS_REGION")
+          [[ -z "$AWS_S3_BUCKET" ]] && missing+=("BACKUP_S3_BUCKET")
+          [[ -z "$AWS_ACCESS_KEY_ID" ]] && missing+=("BACKUP_AWS_ACCESS_KEY_ID")
+          [[ -z "$AWS_SECRET_ACCESS_KEY" ]] && missing+=("BACKUP_AWS_SECRET_ACCESS_KEY")
           if (( ${#missing[@]} > 0 )); then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Database backup is not configured. Missing GitHub secrets: ${missing[*]}. No backup was created."
-            exit 0
+            echo "::error::No database backup was created. Configure these repository Actions secrets: ${missing[*]}."
+            {
+              echo "## Database backup NOT created"
+              echo
+              echo "Required repository Actions secrets are missing: ${missing[*]}."
+              echo "This job is intentionally failing so an unconfigured backup cannot appear green."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
           if [[ ! "$AWS_S3_BUCKET" =~ ^[A-Za-z0-9.-]{3,63}$ ]]; then
             echo "::error::BACKUP_S3_BUCKET must be a bucket name, not a URI."

@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { ventures } from "@/lib/ventures";
+import { getDirectoryVentures } from "@/lib/public-ventures";
 
 export const metadata = {
   title: "Project Explorer",
   description: "Explore R-Alpha ventures, their focus and their published development stages.",
 };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const ventures = await getDirectoryVentures();
   return <main className="profile-shell projects-page">
     <Link href="/ventures" className="profile-back">← All ventures</Link>
     <div className="profile-kicker">R-ALPHA · PROJECT EXPLORER</div>

@@ -48,6 +48,27 @@ test("all homepage destination logos animate and respect reduced motion", async 
   await expect.poll(() => page.locator(".home-page .infinity-brand-glyph").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
 });
 
+test("feedback dock stays pinned to the viewport while the page scrolls", async ({ page }, testInfo) => {
+  await page.setViewportSize(testInfo.project.name === "chromium-mobile" ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  await page.goto("/");
+  const dock = page.getByTestId("feedback-dock");
+  const feedback = page.getByRole("link", { name: "Send website feedback" });
+  await expect(dock).toBeVisible();
+  await expect(feedback).toBeVisible();
+  const before = await dock.boundingBox();
+  expect(before).not.toBeNull();
+  await page.evaluate(() => window.scrollTo(0, Math.max(800, document.documentElement.scrollHeight - window.innerHeight)));
+  await expect.poll(async () => {
+    const after = await dock.boundingBox();
+    return after ? Math.round(after.y) : -1;
+  }).toBe(Math.round(before!.y));
+  const after = await dock.boundingBox();
+  expect(after).not.toBeNull();
+  expect(Math.abs(after!.x - before!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1);
+  await expect(feedback).toHaveAttribute("href", "/contact?topic=Website%20feedback");
+});
+
 test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "chromium-mobile", "The mobile suite separately verifies the compact universe fallback and tap-safe behavior.");
   test.setTimeout(90_000);
@@ -435,10 +456,13 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
     await expect(controls).toHaveClass(/controls-visible/);
     await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
+    const feedbackDock = page.locator(".feedback-dock");
     const feedback = page.locator(".feedback-float");
     await expect(controls).toBeVisible();
+    await expect(feedbackDock).toBeVisible();
     await expect(feedback).toBeVisible();
-    await expect.poll(() => feedback.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
+    await expect.poll(() => feedbackDock.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
+    await expect.poll(() => feedback.evaluate((element) => getComputedStyle(element).position)).toBe("relative");
 
     const [controlsBox, feedbackBox] = await Promise.all([controls.boundingBox(), feedback.boundingBox()]);
     expect(controlsBox).not.toBeNull();
