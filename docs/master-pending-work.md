@@ -6,7 +6,7 @@ Last reconciled: 24 December 2026 (UTC)
 
 - Production website: https://r-alpha-global-website.vercel.app/
 - Latest verified production deployment after homepage animation work: Vercel READY, HTTP 200.
-- Homepage: 13 destination marks present; in-card infinity hover/focus state, card colour response, reduced-motion support and right-side Feedback placement verified in production.
+- Homepage: 13 destination marks present; in-card infinity hover/focus state, card colour response and reduced-motion support verified in production. Feedback is placed at the right in production, but the permanent viewport-pinning correction is in PR #105 and is not deployed yet.
 - Public API: `/api/ventures` returns HTTP 200 with 9 venture records. All 9 currently have `website_url: null`.
 - Public CMS content: `/api/content?limit=100` returns HTTP 200 with an empty list (`[]`).
 - API health incident #89: latest scheduled run #51 (25 Dec) failed. The homepage, Ecosystem, Contact and AIVora pages returned HTTP 200, but API `/ready` and `/health` returned HTTP 502 after retries. Render app logs show normal shutdown and later restart, consistent with Free-plan idle sleep/cold-start behaviour; this remains a likely explanation, not a confirmed provider diagnosis. PR #102 retry handling is merged. This branch extends readiness retry coverage to 10 attempts (10-second intervals) and liveness to 4 attempts. A later independent scheduled pass is still required.
