@@ -3,6 +3,11 @@ import Link from "next/link";
 import VentureDirectory from "@/components/venture-directory";
 import { getDirectoryVentures } from "@/lib/public-ventures";
 
+export const metadata: Metadata = {
+  title: "Explore Ventures",
+  description: "Explore R-Alpha ventures, their focus areas and their current published development stages.",
+};
+
 export default async function VenturesPage() {
   const items = await getDirectoryVentures();
   return <main className="profile-shell ventures-index-page">
