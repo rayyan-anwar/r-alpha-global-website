@@ -64,11 +64,11 @@ There are currently zero user accounts in the production database. No default ad
 
 - [x] Production media uploads fail closed while secure storage is unavailable.
 - [ ] Provision private persistent object storage, malware scanning/quarantine, retention and access logging before enabling uploads.
-- [ ] Configure automated database backups, off-site retention and alerting.
+- [ ] Configure automated database backups, off-site retention and alerting. Latest scheduled workflow run #41 skipped the actual backup because all five required secrets were absent; no dump was created.
 - [ ] Complete an isolated restore drill and record evidence.
 - [ ] Configure uptime/error/security monitoring, log retention and incident response.
 - [x] Production readiness/liveness monitor succeeded in run [#50009836763](https://github.com/rayyan-anwar/r-alpha-global-website/actions/runs/50009836763); incident #20 closed based on this evidence.
-- [ ] Configure Render provider health-check path to `/ready`; current Render service setting is blank.
+- [ ] Configure Render provider health-check path to `/ready`; current Render service setting is blank. Latest scheduled monitor run #51 returned HTTP 502 for both API `/ready` and `/health` after retries.
 - [ ] Verify hourly monitor cadence; latest listed run at review time was #50009836763 (08:25 UTC).
 - [ ] Configure actual backup credentials and destination. Run #49950785171 passed only the configuration-check step; PostgreSQL client install, AWS credentials, dump validation and upload were skipped, so no backup is evidenced.
 - [ ] Complete the remaining release gates tracked in [issue #70](https://github.com/rayyan-anwar/r-alpha-global-website/issues/70).
