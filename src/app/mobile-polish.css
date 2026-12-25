@@ -1753,7 +1753,7 @@
    of page transforms, sticky sections, scroll containers or route layouts. */
 .feedback-dock {
   position: fixed !important;
-  z-index: 10020 !important;
+  z-index: 9990 !important;
   right: max(18px, env(safe-area-inset-right)) !important;
   bottom: calc(20px + env(safe-area-inset-bottom)) !important;
   top: auto !important;
