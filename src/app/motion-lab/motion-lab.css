@@ -27,3 +27,38 @@
 .motion-lab-art[data-effect="counter-preloader"] .motion-lab-art-caption::after{animation:ml-counter-load-steps 3.2s steps(1,end) infinite}
 @keyframes ml-counter-steps{0%{content:"00"}20%{content:"24"}40%{content:"51"}60%{content:"76"}80%,100%{content:"98"}}
 @keyframes ml-counter-load-steps{0%{content:"00%"}20%{content:"18%"}40%{content:"42%"}60%{content:"67%"}80%{content:"91%"}100%{content:"100%"}}
+
+
+/* New practical microinteraction studies (38–47). These are isolated previews,
+   not commerce, booking, or form backends. */
+.motion-lab-art[data-effect="button-squeeze"] .motion-lab-art-play{animation:ml-button-squeeze 1.8s cubic-bezier(.2,.8,.2,1) infinite}
+.motion-lab-art[data-effect="loading-shimmer"] .motion-lab-art-panel{width:62%;height:48px;right:19%;border-color:#ffffff18;background:linear-gradient(100deg,#142236 20%,#3a4c63 38%,#142236 56%);background-size:220% 100%;animation:ml-loading-shimmer 1.45s linear infinite}
+.motion-lab-art[data-effect="basket-fly"] .motion-lab-art-orb{width:17px;height:17px;border-radius:4px;animation:ml-basket-fly 2.3s cubic-bezier(.22,.8,.3,1) infinite}
+.motion-lab-art[data-effect="basket-fly"] .motion-lab-art-panel{width:45px;height:35px;right:calc(50% - 22px);top:calc(50% - 17px);border:1px solid var(--art-accent);border-radius:4px 4px 9px 9px;animation:ml-basket-pop 2.3s ease-in-out infinite}
+.motion-lab-art[data-effect="basket-fly"] .motion-lab-art-panel::before{content:"";position:absolute;left:10px;right:10px;top:-10px;height:12px;border:2px solid var(--art-accent);border-bottom:0;border-radius:10px 10px 0 0}
+.motion-lab-art[data-effect="sticky-book-bar"] .motion-lab-art-panel{left:0;right:0;bottom:0;top:auto;height:42px;justify-content:center;border:0;border-top:1px solid #c8a96a88;border-radius:0;background:rgba(10,18,30,.94);animation:ml-book-dock 2.8s ease-in-out infinite}
+.motion-lab-art[data-effect="sticky-book-bar"] .motion-lab-art-panel::after{content:"BOOK A SESSION";color:#e8d6b1;font-size:8px;letter-spacing:1.5px}
+.motion-lab-art[data-effect="instant-form-trick"] .motion-lab-art-panel{width:58%;height:76px;right:21%;top:calc(50% - 38px);display:grid;gap:5px;align-content:center;animation:ml-form-focus 2.8s ease-in-out infinite}
+.motion-lab-art[data-effect="instant-form-trick"] .motion-lab-art-panel i{width:100%;height:8px;border:1px solid #8ba4c4;border-radius:3px;background:transparent}
+.motion-lab-art[data-effect="sliding-tabs"] .motion-lab-art-panel{left:22%;right:22%;width:56%;height:27px;justify-content:flex-start;gap:10px;animation:ml-tab-slide 2.5s ease-in-out infinite}
+.motion-lab-art[data-effect="sliding-tabs"] .motion-lab-art-panel i{width:22px;height:3px;align-self:flex-end}
+.motion-lab-art[data-effect="count-up-numbers"] .motion-lab-art-caption{font-size:0}
+.motion-lab-art[data-effect="count-up-numbers"] .motion-lab-art-caption::after{content:"048";font-size:24px;color:var(--art-accent);font-variant-numeric:tabular-nums;animation:ml-count-up 3s steps(1,end) infinite}
+.motion-lab-art[data-effect="scroll-reveal"] .motion-lab-art-word{animation:ml-scroll-reveal 2.8s cubic-bezier(.2,.75,.2,1) infinite}
+.motion-lab-art[data-effect="send-to-sent"] .motion-lab-art-play{animation:ml-send-sent 2.5s ease-in-out infinite}
+.motion-lab-art[data-effect="send-to-sent"] .motion-lab-art-play::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:#75d5a6;color:#06130e;font-size:16px;opacity:0;animation:ml-send-check 2.5s ease-in-out infinite}
+.motion-lab-art[data-effect="filling-heart"] .motion-lab-art-orb{width:42px;height:42px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.motion-lab-art[data-effect="filling-heart"] .motion-lab-art-orb::after{content:"♥";display:block;color:transparent;-webkit-text-stroke:1px #e58c9b;font-size:44px;line-height:1;animation:ml-heart-fill 2.2s ease-in-out infinite}
+
+@keyframes ml-button-squeeze{0%,100%{transform:scale(1)}18%{transform:scale(.82,.9)}34%{transform:scale(1.08,.96)}48%{transform:scale(1)}}
+@keyframes ml-loading-shimmer{to{background-position:220% 0}}
+@keyframes ml-basket-fly{0%{transform:translate(-75px,-38px) scale(.8);opacity:0}18%{opacity:1}72%{transform:translate(0,0) scale(.55);opacity:1}100%{transform:translate(0,0) scale(.2);opacity:0}}
+@keyframes ml-basket-pop{0%,65%,100%{transform:scale(1)}78%{transform:scale(1.13)}}
+@keyframes ml-book-dock{0%,100%{transform:translateY(5px);opacity:.65}50%{transform:translateY(0);opacity:1}}
+@keyframes ml-form-focus{0%,100%{border-color:#ffffff22;box-shadow:none}50%{border-color:#c8a96a;box-shadow:0 0 0 3px #c8a96a22}}
+@keyframes ml-tab-slide{0%,100%{transform:translateX(-8px)}50%{transform:translateX(9px)}}
+@keyframes ml-count-up{0%{content:"000"}20%{content:"012"}40%{content:"026"}60%{content:"037"}80%,100%{content:"048"}}
+@keyframes ml-scroll-reveal{0%,20%{opacity:0;transform:translateY(18px);filter:blur(3px)}55%,100%{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes ml-send-sent{0%,45%{transform:translateX(0) rotate(0)}65%{transform:translateX(9px) rotate(-12deg)}80%,100%{transform:translateX(0) rotate(0)}}
+@keyframes ml-send-check{0%,55%{opacity:0;transform:scale(.4)}70%,100%{opacity:1;transform:scale(1)}}
+@keyframes ml-heart-fill{0%,25%{color:transparent;transform:scale(.9)}48%{color:#e58c9b;transform:scale(1.18)}62%,100%{color:#e58c9b;transform:scale(1)}}

@@ -988,10 +988,13 @@ test("one three-bar navigation contains destinations on desktop and mobile", asy
 });
 
 
-test("Motion Lab presents all 37 original previews and applies a selected style", async ({ page }) => {
+test("Motion Lab presents all 47 original previews and applies a selected style", async ({ page }) => {
   await page.goto("/motion-lab");
   await expect(page.getByRole("heading", { name: /Motion, made visible/i })).toBeVisible();
-  await expect(page.locator(".motion-lab-card")).toHaveCount(37);
+  await expect(page.locator(".motion-lab-card")).toHaveCount(47);
+  for (const effect of ["button-squeeze", "loading-shimmer", "basket-fly", "sticky-book-bar", "instant-form-trick", "sliding-tabs", "count-up-numbers", "scroll-reveal", "send-to-sent", "filling-heart"]) {
+    await expect(page.locator(`.motion-lab-art[data-effect="${effect}"]`), effect + " preview").toHaveCount(1);
+  }
   await expect(page.locator('.motion-lab-art[data-effect="logo-cutout"]')).toHaveCount(1);
   await page.getByRole("button", { name: "Brand reveal" }).click();
   await expect(page.locator(".motion-lab-card")).toHaveCount(2);

@@ -45,9 +45,19 @@ const motions: Motion[] = [
   { id:"curtain-reveal",name:"Cinematic curtain",group:"Transition",note:"Twin curtains part to expose the scene behind them.",mark:"35" },
   { id:"cinematic-video",name:"Cinematic video reveal",group:"Video",note:"A widescreen frame opens with a cinematic lens-like reveal.",mark:"36" },
   { id:"micro",name:"Microinteractions",group:"Interface",note:"Small feedback details make controls feel responsive.",mark:"37" },
+  { id:"button-squeeze",name:"Button squeeze",group:"Microinteraction",note:"A tactile press compresses the control and releases with a spring-soft return.",mark:"38" },
+  { id:"loading-shimmer",name:"Loading shimmer",group:"Microinteraction",note:"A restrained light sweep communicates loading without shifting the layout.",mark:"39" },
+  { id:"basket-fly",name:"Basket fly",group:"Commerce",note:"A product token arcs into a basket with a compact confirmation pulse. Demo only, no live cart.",mark:"40" },
+  { id:"sticky-book-bar",name:"Sticky book bar",group:"Commerce",note:"A persistent booking action docks to the viewport while content scrolls. Demo only, no booking service.",mark:"41" },
+  { id:"instant-form-trick",name:"Instant form trick",group:"Forms",note:"A focused field expands inline guidance and validates without a disruptive page jump.",mark:"42" },
+  { id:"sliding-tabs",name:"Sliding tabs",group:"Interface",note:"An active indicator glides between tab positions while the selected state stays clear.",mark:"43" },
+  { id:"count-up-numbers",name:"Count-up numbers",group:"Interface",note:"A numeric metric rises to its final value when it enters the scene.",mark:"44" },
+  { id:"scroll-reveal",name:"Scroll reveal",group:"Scroll",note:"Content reveals once as it enters the viewport, with reduced-motion support.",mark:"45" },
+  { id:"send-to-sent",name:"Send to sent",group:"Forms",note:"A send action transitions into a clear sent confirmation after successful submission.",mark:"46" },
+  { id:"filling-heart",name:"Filling heart",group:"Microinteraction",note:"A save control fills smoothly and announces its selected state accessibly.",mark:"47" },
 ];
 
-const groups = ["All", "Scroll", "Reveal", "Typography", "Interface", "Transition", "Graphic", "Surface", "Brand reveal", "Portfolio", "Video"];
+const groups = ["All", "Scroll", "Reveal", "Typography", "Interface", "Microinteraction", "Commerce", "Forms", "Transition", "Graphic", "Surface", "Brand reveal", "Portfolio", "Video"];
 
 export default function MotionLabPage() {
   const [activeGroup, setActiveGroup] = useState("All");
@@ -70,16 +80,16 @@ export default function MotionLabPage() {
     <div className="motion-lab-shell">
       <Link href="/" className="motion-lab-back"><ArrowLeft size={15}/> R-Alpha home</Link>
       <header className="motion-lab-hero">
-        <div className="motion-lab-kicker"><span/><Sparkles size={13}/> R-ALPHA MOTION LAB · 37 LIVE STUDIES</div>
+        <div className="motion-lab-kicker"><span/><Sparkles size={13}/> R-ALPHA MOTION LAB · 47 LIVE STUDIES</div>
         <h1>Motion, made<br/><em>visible.</em></h1>
         <p>Explore original motion studies, inspect each treatment in motion, then apply a style to supported R-Alpha pages. Every preview is built in CSS and remains responsive across desktop, tablet and mobile.</p>
-        <div className="motion-lab-hero-meta"><span>37 MOTION STUDIES</span><span>LIVE CSS PREVIEWS</span><span>REDUCED-MOTION AWARE</span></div>
+        <div className="motion-lab-hero-meta"><span>47 MOTION STUDIES</span><span>LIVE CSS PREVIEWS</span><span>REDUCED-MOTION AWARE</span></div>
       </header>
 
       <section className="motion-lab-library" aria-label="Motion effect library">
         <div className="motion-lab-section-head">
           <div><span className="motion-lab-overline">THE LIBRARY</span><h2>Choose a movement language.</h2></div>
-          <span className="motion-lab-count">{visible.length.toString().padStart(2,"0")} / 37</span>
+          <span className="motion-lab-count">{visible.length.toString().padStart(2,"0")} / 47</span>
         </div>
         <div className="motion-lab-filters" role="group" aria-label="Filter motion previews">
           {groups.map((group) => <button key={group} type="button" className={activeGroup===group ? "active" : ""} aria-pressed={activeGroup===group} onClick={() => setActiveGroup(group)}>{group}</button>)}
