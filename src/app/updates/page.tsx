@@ -3,6 +3,20 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "26 December 2026",
+    dateTime: "2026-12-26",
+    label: "Venture directory integration and production operations safeguards",
+    title: "Public venture listings use managed records; feedback stays viewport-pinned",
+    details: [
+      "Main-branch commit 25fae1b998ad6a1b8aaeac0af230640e0e7eb53f connects the public Ventures directory, Ecosystem destination and Project Explorer to the shared admin-managed venture records. Conservative frontend fallback descriptions remain available if the public API cannot be reached.",
+      "The same commit portals the Feedback control to document.body and pins its dock independently of transformed page sections and scroll containers. It adds a browser regression check for stable viewport position while scrolling, retaining separate desktop and mobile spacing.",
+      "The production health monitor now allows a longer retry window for API readiness and liveness checks to accommodate transient cold starts. The scheduled database-backup workflow now fails visibly when required backup configuration is missing instead of reporting a green run after skipping the backup.",
+      "Website CI run #1319 completed successfully for this commit. The frontend dependency audit, lint, route and venture verification, TypeScript check, production build, backend tests and migration verification, Chromium desktop, Chromium mobile, Firefox desktop and WebKit desktop browser checks all passed.",
+      "The Vercel status check for this commit reports failure with a build-rate-limit upgrade link. The latest READY production deployment currently available in the deployment history is still for commit 0fbbe3fd993bd107ea55acb93730c4ef9faaffa4, not this commit.",
+      "The scheduled database-backup run #43 failed because required backup secrets are not configured; no successful backup is evidenced. The latest documented API health-monitor run #51 returned HTTP 502 for /ready and /health after retries. These remain production operations blockers."
+    ],
+  },
+  {
     date: "24 December 2026",
     dateTime: "2026-12-24",
     label: "Venture directory and brand identity journal update",
