@@ -1776,6 +1776,13 @@
   white-space: nowrap;
   box-shadow: 0 10px 30px rgba(0,0,0,.28), 0 0 0 1px rgba(215,182,111,.24);
 }
+/* Keep the desktop Style / 3D utility stack clear of the bottom-pinned feedback action. */
+@media (min-width: 761px) {
+  .theme-picker {
+    bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
 @media (max-width: 760px) {
   .feedback-dock {
     right: max(12px, env(safe-area-inset-right)) !important;
