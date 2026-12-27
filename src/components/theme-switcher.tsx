@@ -234,7 +234,7 @@ export default function ThemeSwitcher() {
     setFont(initialFont);
     document.documentElement.dataset.font = initialFont;
     const savedGlass = window.localStorage.getItem("ralpha-glass") as GlassMode | null;
-    const initialGlass: GlassMode = ["off", "frosted", "glass", "liquid"].includes(savedGlass || "") ? savedGlass! : "liquid";
+    const initialGlass: GlassMode = "liquid";
     setGlassMode(initialGlass);
     document.documentElement.dataset.glass = initialGlass;
     const savedMotion = window.localStorage.getItem("ralpha-motion-mode") as MotionMode | null;
@@ -345,9 +345,9 @@ export default function ThemeSwitcher() {
   function applyElementStyle(next: ElementStyle) { const root = document.documentElement; root.dataset.editorTarget = next.target; root.style.setProperty("--editor-card-radius", `${next.cardRadius}px`); root.style.setProperty("--editor-button-radius", `${next.buttonRadius}px`); root.style.setProperty("--editor-shadow-strength", String(next.shadow / 100)); root.style.setProperty("--editor-heading-scale", String(next.headingScale / 100)); }
   function updateElementStyle(next: ElementStyle) { remember(); setElementStyle(next); applyElementStyle(next); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next)); }
   function applySnapshot(next: EditorSnapshot) {
-    setTheme(next.theme); setCustomMode(next.customMode); setPalette(next.palette); setBackgroundGradient(next.gradient); setFont(next.font); setGlassMode(next.glass); setEffectMode(next.effect); setEffectColour(next.effectColour); setEffectGradient(Boolean(next.effectGradient)); setEffectGradientEnd(next.effectGradientEnd || "#7c9cff"); setEffectSize(next.effectSize); setDepth(next.depth); setElementStyle(next.elementStyle); setGlobe(next.globe || defaultGlobeSettings); setMotionMode(next.motion || "off");
-    const root = document.documentElement; root.dataset.theme = next.theme; root.dataset.font = next.font; root.dataset.glass = next.glass; root.dataset.depth = next.depth ? "on" : "off"; root.dataset.motion = next.motion || "off"; if (next.customMode) { applyPalette(next.palette); applyBackgroundGradient(next.gradient, next.palette.background); } else { root.dataset.customTheme = "off"; ["--theme-bg", "--theme-panel", "--theme-text", "--theme-muted", "--theme-line", "--theme-accent", "--theme-accent-contrast", "--bg", "--panel", "--text", "--muted", "--line"].forEach((key) => root.style.removeProperty(key)); root.style.colorScheme = ""; } applyElementStyle(next.elementStyle);
-    window.localStorage.setItem("ralpha-motion-mode", next.motion || "off"); window.dispatchEvent(new CustomEvent("ralpha-motion-change", { detail: next.motion || "off" })); window.localStorage.setItem("ralpha-theme", next.theme); window.localStorage.setItem("ralpha-font", next.font); window.localStorage.setItem("ralpha-glass", next.glass); window.localStorage.setItem("ralpha-3d", next.depth ? "on" : "off"); window.localStorage.setItem("ralpha-page-effect", next.effect); window.localStorage.setItem("ralpha-effect-colour", next.effectColour); window.localStorage.setItem("ralpha-effect-gradient", next.effectGradient ? "on" : "off"); window.localStorage.setItem("ralpha-effect-gradient-end", next.effectGradientEnd || "#7c9cff"); window.localStorage.setItem("ralpha-effect-size", String(next.effectSize)); window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next.palette)); window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next.gradient)); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next.elementStyle)); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next.globe || defaultGlobeSettings)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next.globe || defaultGlobeSettings }));
+    setTheme(next.theme); setCustomMode(next.customMode); setPalette(next.palette); setBackgroundGradient(next.gradient); setFont(next.font); setGlassMode("liquid"); setEffectMode(next.effect); setEffectColour(next.effectColour); setEffectGradient(Boolean(next.effectGradient)); setEffectGradientEnd(next.effectGradientEnd || "#7c9cff"); setEffectSize(next.effectSize); setDepth(next.depth); setElementStyle(next.elementStyle); setGlobe(next.globe || defaultGlobeSettings); setMotionMode(next.motion || "off");
+    const root = document.documentElement; root.dataset.theme = next.theme; root.dataset.font = next.font; root.dataset.glass = "liquid"; root.dataset.depth = next.depth ? "on" : "off"; root.dataset.motion = next.motion || "off"; if (next.customMode) { applyPalette(next.palette); applyBackgroundGradient(next.gradient, next.palette.background); } else { root.dataset.customTheme = "off"; ["--theme-bg", "--theme-panel", "--theme-text", "--theme-muted", "--theme-line", "--theme-accent", "--theme-accent-contrast", "--bg", "--panel", "--text", "--muted", "--line"].forEach((key) => root.style.removeProperty(key)); root.style.colorScheme = ""; } applyElementStyle(next.elementStyle);
+    window.localStorage.setItem("ralpha-motion-mode", next.motion || "off"); window.dispatchEvent(new CustomEvent("ralpha-motion-change", { detail: next.motion || "off" })); window.localStorage.setItem("ralpha-theme", next.theme); window.localStorage.setItem("ralpha-font", next.font); window.localStorage.setItem("ralpha-glass", "liquid"); window.localStorage.setItem("ralpha-3d", next.depth ? "on" : "off"); window.localStorage.setItem("ralpha-page-effect", next.effect); window.localStorage.setItem("ralpha-effect-colour", next.effectColour); window.localStorage.setItem("ralpha-effect-gradient", next.effectGradient ? "on" : "off"); window.localStorage.setItem("ralpha-effect-gradient-end", next.effectGradientEnd || "#7c9cff"); window.localStorage.setItem("ralpha-effect-size", String(next.effectSize)); window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next.palette)); window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next.gradient)); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next.elementStyle)); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next.globe || defaultGlobeSettings)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next.globe || defaultGlobeSettings }));
     window.dispatchEvent(new CustomEvent("ralpha-effect-change", { detail: next.effect })); window.dispatchEvent(new CustomEvent("ralpha-effect-settings-change", { detail: { colour: next.effectColour, gradient: Boolean(next.effectGradient), gradientEnd: next.effectGradientEnd || "#7c9cff", size: next.effectSize } }));
   }
   function undo() { if (!history.length) return; const previous = history[history.length - 1]; setFuture((items) => [currentSnapshot(), ...items]); setHistory((items) => items.slice(0, -1)); applySnapshot(previous); }
@@ -450,10 +450,10 @@ export default function ThemeSwitcher() {
     window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
   }
   function updateGlobe(next: GlobeSettings) { remember(); setGlobe(next); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next })); }
-  function chooseGlass(next: GlassMode) {
-    remember(); setGlassMode(next);
-    document.documentElement.dataset.glass = next;
-    window.localStorage.setItem("ralpha-glass", next);
+  function chooseGlass(_next: GlassMode) {
+    setGlassMode("liquid");
+    document.documentElement.dataset.glass = "liquid";
+    window.localStorage.setItem("ralpha-glass", "liquid");
   }
   function chooseFont(next: FontId) {
     remember(); setFont(next); document.documentElement.dataset.font = next;
@@ -622,9 +622,9 @@ export default function ThemeSwitcher() {
           {activeSection === "glass" && <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">
             <label className="theme-picker-section-title" id="theme-picker-glass" htmlFor="ralpha-glass-select"><WandSparkles size={14} /> Glassmorphism</label>
             <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={(event) => chooseGlass(event.target.value as GlassMode)}>
-              <option value="off">Solid surfaces</option><option value="frosted">Frosted glass</option><option value="glass">Crystal glass</option><option value="liquid">Liquid glass</option>
+              <option value="liquid">Liquid glass · Always on</option>
             </select>
-            <p className="theme-effect-hint">Sets the surface treatment on supported cards, panels and navigation. Choose Off for solid surfaces and clearer reading.</p>
+            <p className="theme-effect-hint">Liquid glass is the permanent site-wide surface treatment for supported navigation, cards and panels.</p>
           </section>}
           {activeSection === "typography" && <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
             <label className="theme-picker-section-title" id="theme-picker-font" htmlFor="ralpha-font-select"><Type size={14} /> Typeface</label>
