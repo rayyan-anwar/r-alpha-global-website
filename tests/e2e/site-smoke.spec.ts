@@ -1080,3 +1080,15 @@ test("Cursor Studio renders the selected custom pointer and interactive hover st
   await page.getByRole("link", { name: "Discover R-Alpha" }).hover();
   await expect(cursor).toHaveAttribute("data-hovering", "true");
 });
+
+test("touch devices receive selected cursor feedback without replacing native gestures", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "This regression is specific to coarse-pointer touch devices.");
+  await page.addInitScript(() => window.localStorage.setItem("ralpha-cursor-style", "infinity"));
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.cursor)).toBe("infinity");
+  await page.touchscreen.tap(140, 180);
+  const tapCursor = page.locator(".ralpha-touch-cursor");
+  await expect(tapCursor).toHaveAttribute("data-style", "infinity");
+  await expect(tapCursor).toHaveClass(/is-active/);
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).cursor)).not.toBe("none");
+});
