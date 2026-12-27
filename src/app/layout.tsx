@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteNavigation, SiteFooter } from "@/components/site-navigation";
 import ScrollMotion from "@/components/scroll-motion";
-import FeedbackButton from "@/components/feedback-button";
 import ThemeSwitcher from "@/components/theme-switcher";
 import InteractionSprinkles from "@/components/interaction-sprinkles";
 import LiquidGlassMotion from "@/components/liquid-glass-motion";
@@ -87,7 +86,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div id="main-content" tabIndex={-1}>{children}<InteractionSprinkles /></div>
         <SiteFooter />
         <ThemeSwitcher />
-        <FeedbackButton />
         <UniverseToggle />
       </body>
     </html>
