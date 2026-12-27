@@ -28,15 +28,14 @@ export function SiteNavigation() {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [open]);
 
-  if (pathname === "/") return null;
-
   const closeMenus = () => {
     setOpen(false);
   };
 
   return (
     <header className="global-nav">
-      <Link href="/" className="global-brand"><InfinityMark /><span>R-ALPHA<small>GLOBAL ECOSYSTEM</small></span></Link>
+      <Link href="/" className="global-brand"><InfinityMark /><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
+      <div className="global-nav-context" aria-label="R-Alpha focus areas"><span className="global-nav-context-label">INDEPENDENT ECOSYSTEM</span><span className="global-nav-context-separator" /><span>TECHNOLOGY</span><span>RESEARCH</span><span>VENTURES</span><span className="global-nav-context-origin">INDIA · GLOBAL</span></div>
       {open && (
         <button
           className="global-menu-backdrop"
