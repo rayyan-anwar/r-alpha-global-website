@@ -451,12 +451,18 @@ test("every Style motion preset has a distinct branded preview and remains respo
 
 test("glassmorphism is visibly enabled on navigation and content cards", async ({ page }) => {
   await page.goto("/");
+  await expect.poll(() => page.locator("html").getAttribute("data-glass")).toBe("liquid");
   const nav = await page.locator(".nav").first().evaluate((element) => {
     const style = getComputedStyle(element);
-    return { blur: style.backdropFilter || style.getPropertyValue("-webkit-backdrop-filter"), background: style.backgroundColor };
+    return {
+      blur: style.backdropFilter || style.getPropertyValue("-webkit-backdrop-filter"),
+      background: style.backgroundColor,
+      highlight: style.backgroundImage,
+    };
   });
   expect(nav.blur).toContain("blur(");
   expect(nav.background).not.toBe("rgba(0, 0, 0, 0)");
+  expect(nav.highlight).toContain("radial-gradient");
   const card = await page.locator(".home-destination").first().evaluate((element) => {
     const style = getComputedStyle(element);
     return style.backdropFilter || style.getPropertyValue("-webkit-backdrop-filter");
