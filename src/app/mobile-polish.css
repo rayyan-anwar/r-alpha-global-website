@@ -2162,3 +2162,24 @@
     transition: none !important;
   }
 }
+
+
+/* Permanent R-Alpha liquid-glass treatment across the site's content surfaces. */
+:root[data-glass="liquid"] main :is(article, .card, [data-card], .panel, [data-panel], .surface, [data-surface]) {
+  background-color: color-mix(in srgb, var(--panel, #101827) 80%, transparent);
+  background-image:
+    radial-gradient(ellipse at var(--liquid-x, 50%) var(--liquid-y, 0%), rgba(255,255,255,.14), transparent 48%),
+    linear-gradient(145deg, rgba(255,255,255,.07), transparent 55%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border-color: color-mix(in srgb, var(--line, #8292a8) 42%, rgba(255,255,255,.16));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 14px 34px rgba(0,0,0,.14);
+}
+:root[data-glass="liquid"] .daily-notification {
+  background-color: rgba(16,24,39,.68);
+  background-image:
+    radial-gradient(ellipse at var(--liquid-x, 50%) var(--liquid-y, 0%), rgba(255,255,255,.17), transparent 48%),
+    linear-gradient(110deg, rgba(200,169,106,.13), rgba(16,24,39,.72));
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: blur(26px) saturate(175%);
+}
