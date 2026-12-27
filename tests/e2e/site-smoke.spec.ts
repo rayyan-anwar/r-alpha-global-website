@@ -350,7 +350,7 @@ test("Style editor stays centred in the viewport when opened from footer control
   const controls = page.locator(".theme-picker");
   await expect(controls).toBeVisible();
   const depthButton = page.getByRole("button", { name: "Toggle 3D effects" });
-  const styleButton = page.getByRole("button", { name: "Choose website style" });
+  const styleButton = page.getByRole("button", { name: "Open R-Alpha Style Studio" });
   await expect(depthButton).toBeHidden();
   await expect(styleButton).toBeHidden();
   await expect(controls).toHaveCSS("position", "fixed");
@@ -380,7 +380,7 @@ test("Style studio exposes and activates all seven cinematic reveal presets", as
   await expect(controls).toHaveAttribute("data-controls-ready", "true");
   await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
   await expect(controls).toHaveClass(/controls-visible/);
-  const styleButton = page.getByRole("button", { name: "Choose website style" });
+  const styleButton = page.getByRole("button", { name: "Open R-Alpha Style Studio" });
   await expect(styleButton).toBeVisible();
   if (testInfo.project.name === "chromium-mobile") {
     const bounds = await styleButton.boundingBox();
@@ -419,8 +419,8 @@ test("every Style motion preset has a distinct branded preview and remains respo
   await expect(controls).toHaveAttribute("data-controls-ready", "true");
   await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
   await expect(controls).toHaveClass(/controls-visible/);
-  await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
-  await page.getByRole("button", { name: "Choose website style" }).click();
+  await expect(page.getByRole("button", { name: "Open R-Alpha Style Studio" })).toBeVisible();
+  await page.getByRole("button", { name: "Open R-Alpha Style Studio" }).click();
   const panel = page.getByRole("dialog", { name: "Website appearance settings" });
   await expect(panel).toBeVisible();
   await panel.locator(".theme-section-index").getByRole("button", { name: /03 Motion/ }).click();
@@ -488,7 +488,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await expect(controls).toHaveAttribute("data-controls-ready", "true", { timeout: 15_000 });
     await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
     await expect(controls).toHaveClass(/controls-visible/);
-    await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open R-Alpha Style Studio" })).toBeVisible();
     const feedback = page.locator(".global-footer .footer-feedback-link");
     await expect(controls).toBeVisible();
     await expect(feedback).toHaveCount(1);
@@ -503,7 +503,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
       expect(controlsBox!.x + controlsBox!.width).toBeLessThanOrEqual(viewport.width + 1);
     }
 
-    const styleButton = page.getByRole("button", { name: "Choose website style" });
+    const styleButton = page.getByRole("button", { name: "Open R-Alpha Style Studio" });
     if (testInfo.project.name === "chromium-mobile") {
       const bounds = await styleButton.boundingBox();
       expect(bounds).not.toBeNull();
