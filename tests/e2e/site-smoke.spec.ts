@@ -1064,7 +1064,8 @@ test("Cursor Studio renders the selected custom pointer and interactive hover st
   test.skip(test.info().project.name === "chromium-mobile", "Custom pointer styles are for fine-pointer devices; touch interactions remain native.");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await page.mouse.move(80, 120);
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(page.locator(".theme-picker")).toHaveClass(/controls-visible/);
   const styleTrigger = page.getByRole("button", { name: "Open R-Alpha Style Studio" });
   await expect(styleTrigger).toBeVisible();
   await styleTrigger.click();
