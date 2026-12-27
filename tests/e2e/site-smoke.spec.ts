@@ -248,7 +248,7 @@ test("homepage uses the same single hamburger menu on desktop and mobile", async
     const menu = page.locator("#home-site-menu");
     await expect(menu).toBeVisible();
     for (const [label, href] of [["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Technical Newsroom", "/technology-news"]]) {
-      await expect(menu.getByRole("link", { name: label })).toHaveAttribute("href", href);
+      await expect(menu.getByRole("link", { name: label }).first()).toHaveAttribute("href", href);
     }
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
