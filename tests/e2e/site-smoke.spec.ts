@@ -66,6 +66,8 @@ test("feedback dock stays pinned to the viewport while the page scrolls", async 
   expect(after).not.toBeNull();
   expect(Math.abs(after!.x - before!.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1);
+  const viewportHeight = testInfo.project.name === "chromium-mobile" ? 844 : 900;
+  expect(Math.abs(viewportHeight - (after!.y + after!.height) - 12)).toBeLessThanOrEqual(2);
   await expect(feedback).toHaveAttribute("href", "/contact?topic=Website%20feedback");
 });
 
