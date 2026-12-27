@@ -2194,3 +2194,35 @@
   -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
   backdrop-filter: blur(24px) saturate(175%) !important;
 }
+
+
+/* Website feedback is a normal, permanent footer action, not a floating viewport control. */
+.footer-feedback-link {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 22px 0 18px;
+  padding: 0 16px;
+  border: 1px solid rgba(215,182,111,.62);
+  border-radius: 999px;
+  color: #f0d69a;
+  background: linear-gradient(135deg, rgba(200,169,106,.16), rgba(200,169,106,.06));
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .02em;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.footer-feedback-link:hover {
+  border-color: #d7b66f;
+  background: rgba(200,169,106,.2);
+  transform: translateY(-1px);
+}
+.footer-feedback-link:focus-visible { outline: 2px solid #f0d69a; outline-offset: 4px; }
+@media (max-width: 760px) {
+  .footer-feedback-link { min-height: 46px; margin: 18px 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .footer-feedback-link { transition: none; } }
