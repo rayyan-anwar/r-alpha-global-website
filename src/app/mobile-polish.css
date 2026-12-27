@@ -2183,3 +2183,14 @@
   -webkit-backdrop-filter: blur(26px) saturate(175%);
   backdrop-filter: blur(26px) saturate(175%);
 }
+
+
+/* Ensure the home header receives the same visible liquid highlight as inner-page surfaces. */
+:root[data-glass="liquid"] .home-page > .nav,
+:root[data-glass="liquid"] .home-page .nav {
+  background-image:
+    radial-gradient(ellipse at var(--liquid-x, 50%) var(--liquid-y, 0%), rgba(255,255,255,.16), transparent 46%),
+    linear-gradient(145deg, rgba(255,255,255,.075), transparent 52%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+  backdrop-filter: blur(24px) saturate(175%) !important;
+}
