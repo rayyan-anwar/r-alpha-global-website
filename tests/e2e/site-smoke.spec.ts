@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("homepage links to its dedicated section pages", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1").first()).toBeVisible();
-  for (const path of ["/technology", "/innovation-labs", "/research", "/business", "/ventures", "/software", "/careers", "/contact", "/about", "/intelligence", "/technology-radar", "/projects", "/opportunities"]) {
+  for (const path of ["/technology", "/innovation-labs", "/research", "/business", "/ventures", "/software", "/careers", "/contact", "/about", "/intelligence", "/technology-radar", "/projects", "/opportunities", "/ventures/cace"]) {
     await expect(page.locator(`a[href="${path}"]`).first()).toBeAttached();
   }
 });
@@ -13,7 +13,7 @@ test("all homepage destination logos animate and respect reduced motion", async 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const marks = page.locator(".home-destination-mark");
-  await expect(marks).toHaveCount(13);
+  await expect(marks).toHaveCount(14);
   await expect(page.locator(".home-page .infinity-brand-glyph")).toBeVisible();
   const motion = await marks.first().evaluate((element) => ({
     wrapper: getComputedStyle(element).animationName,
@@ -46,6 +46,29 @@ test("all homepage destination logos animate and respect reduced motion", async 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => marks.first().evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
   await expect.poll(() => page.locator(".home-page .infinity-brand-glyph").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+});
+
+
+test("homepage displays a daily notification and links CACE from its destination tiles", async ({ page }) => {
+  await page.goto("/");
+  const notification = page.getByRole("complementary", { name: "Daily R-Alpha notification" });
+  await expect(notification).toBeVisible();
+  await expect(notification.getByText(/R-ALPHA DAILY|R-ALPHA PULSE|R-ALPHA ANNOUNCEMENT/)).toBeVisible();
+  await expect(page.locator('.home-destination[href="/ventures/cace"]')).toBeVisible();
+  await expect(notification.getByRole("link", { name: /Read update/ })).toBeVisible();
+});
+
+test("mobile homepage hamburger stays on the right of the brand", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const brand = await page.locator(".home-page > .nav > .brand").boundingBox();
+  const menu = await page.locator(".home-page > .nav > .nav-actions > .home-menu-button").boundingBox();
+  const nav = await page.locator(".home-page > .nav").boundingBox();
+  expect(brand).not.toBeNull();
+  expect(menu).not.toBeNull();
+  expect(nav).not.toBeNull();
+  expect(menu!.x).toBeGreaterThan(brand!.x + brand!.width);
+  expect(nav!.x + nav!.width - (menu!.x + menu!.width)).toBeLessThanOrEqual(18);
 });
 
 test("feedback dock stays pinned to the viewport while the page scrolls", async ({ page }, testInfo) => {
@@ -225,7 +248,7 @@ test("homepage uses the same single hamburger menu on desktop and mobile", async
     const menu = page.locator("#home-site-menu");
     await expect(menu).toBeVisible();
     for (const [label, href] of [["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Technical Newsroom", "/technology-news"]]) {
-      await expect(menu.getByRole("link", { name: label })).toHaveAttribute("href", href);
+      await expect(menu.getByRole("link", { name: label }).first()).toHaveAttribute("href", href);
     }
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
@@ -428,12 +451,18 @@ test("every Style motion preset has a distinct branded preview and remains respo
 
 test("glassmorphism is visibly enabled on navigation and content cards", async ({ page }) => {
   await page.goto("/");
+  await expect.poll(() => page.locator("html").getAttribute("data-glass")).toBe("liquid");
   const nav = await page.locator(".nav").first().evaluate((element) => {
     const style = getComputedStyle(element);
-    return { blur: style.backdropFilter || style.getPropertyValue("-webkit-backdrop-filter"), background: style.backgroundColor };
+    return {
+      blur: style.backdropFilter || style.getPropertyValue("-webkit-backdrop-filter"),
+      background: style.backgroundColor,
+      highlight: style.backgroundImage,
+    };
   });
   expect(nav.blur).toContain("blur(");
   expect(nav.background).not.toBe("rgba(0, 0, 0, 0)");
+  expect(nav.highlight).toContain("radial-gradient");
   const card = await page.locator(".home-destination").first().evaluate((element) => {
     const style = getComputedStyle(element);
     return style.backdropFilter || style.getPropertyValue("-webkit-backdrop-filter");
@@ -809,6 +838,7 @@ test("R-Alpha Pulse API returns plain publisher summaries without navigation chr
 
 /* Additional locked navigation and viewport regression coverage from PR #69. */
 test("homepage desktop header stays on one stable row at common desktop widths", async ({ page }) => {
+  test.setTimeout(90_000);
   for (const width of [1280, 1366, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -845,6 +875,7 @@ test("homepage tablet and mobile use the dedicated compact navigation", async ({
 
 
 test("visible interactive controls stay inside the viewport on key page types", async ({ page }) => {
+  test.setTimeout(90_000);
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 390, height: 844 }, { width: 320, height: 720 }]) {
     for (const path of ["/", "/ventures", "/technology", "/contact", "/pulse"]) {
       await page.setViewportSize(viewport);

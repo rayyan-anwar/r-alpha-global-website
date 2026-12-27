@@ -1795,3 +1795,402 @@
 @media (prefers-reduced-motion: reduce) {
   .home-destination-mark::after { transition: none; }
 }
+
+
+/* Homepage header context: purposeful wayfinding without adding a second navigation. */
+.home-page > .nav {
+  isolation: isolate;
+}
+.home-nav-context {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 26px);
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.7px;
+  white-space: nowrap;
+}
+.home-nav-context-label {
+  color: var(--theme-accent, #c8a96a);
+  letter-spacing: 2px;
+}
+.home-nav-context-separator {
+  width: 1px;
+  height: 18px;
+  background: linear-gradient(transparent, #c8a96a, transparent);
+}
+.home-nav-context-origin {
+  margin-left: 8px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, #c8a96a 35%, transparent);
+  border-radius: 999px;
+  color: var(--theme-text, var(--text));
+  background: color-mix(in srgb, #c8a96a 7%, transparent);
+  font-size: 8px;
+  letter-spacing: 1.5px;
+}
+@media (max-width: 760px) {
+  .home-page > .nav {
+    min-height: 86px;
+    row-gap: 0;
+    flex-wrap: wrap;
+    align-content: center;
+  }
+  .home-page > .nav .home-nav-context {
+    order: 3;
+    flex: 0 0 100%;
+    justify-content: flex-start;
+    gap: 13px;
+    padding: 2px 0 0 52px;
+    font-size: 7px;
+    letter-spacing: 1.25px;
+  }
+  .home-nav-context-label,
+  .home-nav-context-separator,
+  .home-nav-context-origin {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .home-page > .nav { min-height: 82px; }
+  .home-page > .nav .home-nav-context { gap: 9px; padding-left: 45px; font-size: 6px; letter-spacing: 1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-nav-context * { transition: none !important; }
+}
+
+
+/* Final header alignment: keep the three-bar menu anchored to the right edge
+   on every route and give the homepage context line its own mobile row. */
+.global-nav > .global-actions {
+  margin-left: auto !important;
+  flex: 0 0 auto !important;
+  justify-self: end !important;
+}
+.global-nav > .global-actions > .global-menu {
+  margin-left: auto !important;
+}
+@media (max-width: 760px) {
+  .home-page > .nav {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 44px !important;
+    grid-template-areas:
+      "brand actions"
+      "context context" !important;
+    align-items: center !important;
+    column-gap: 12px !important;
+    row-gap: 3px !important;
+    min-height: 92px !important;
+    padding: 10px 16px 9px !important;
+  }
+  .home-page > .nav > .brand {
+    grid-area: brand !important;
+    justify-self: start;
+    width: 100%;
+  }
+  .home-page > .nav > .home-nav-context {
+    grid-area: context !important;
+    order: initial !important;
+    width: 100%;
+    min-width: 0;
+    padding: 2px 0 0 52px !important;
+    margin: 0 !important;
+    justify-content: flex-start !important;
+  }
+  .home-page > .nav > .nav-actions {
+    grid-area: actions !important;
+    justify-self: end !important;
+    align-self: center !important;
+    margin: 0 !important;
+  }
+  .home-page > .nav > .nav-actions > .home-menu-button {
+    display: inline-flex !important;
+    width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+  }
+  .home-page > .nav > .home-site-menu.expanded {
+    right: 10px !important;
+    left: 10px !important;
+  }
+}
+@media (max-width: 380px) {
+  .home-page > .nav {
+    grid-template-columns: minmax(0, 1fr) 42px !important;
+    min-height: 88px !important;
+    padding-inline: 12px !important;
+  }
+  .home-page > .nav > .home-nav-context {
+    padding-left: 46px !important;
+    gap: 9px !important;
+  }
+}
+
+/* Feedback remains a true viewport dock, with a clear tap target above the
+   phone safe area and above page-level floating controls. */
+.feedback-dock {
+  position: fixed !important;
+  right: max(14px, env(safe-area-inset-right)) !important;
+  bottom: max(14px, env(safe-area-inset-bottom)) !important;
+  z-index: 2147483000 !important;
+  width: max-content !important;
+  max-width: calc(100vw - 28px) !important;
+  pointer-events: none !important;
+}
+.feedback-dock .feedback-float {
+  min-height: 46px !important;
+  padding: 0 17px !important;
+  gap: 9px !important;
+  border: 1px solid rgba(215,182,111,.72) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #e2c27d, #b89451) !important;
+  color: #101827 !important;
+  box-shadow: 0 9px 28px rgba(0,0,0,.38), 0 0 0 3px rgba(215,182,111,.12) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: .01em;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+.feedback-dock .feedback-float svg {
+  flex: 0 0 auto;
+  color: currentColor !important;
+}
+.feedback-dock .feedback-float:focus-visible {
+  outline: 3px solid #fff !important;
+  outline-offset: 4px !important;
+}
+@media (max-width: 760px) {
+  .feedback-dock {
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  }
+  .feedback-dock .feedback-float {
+    min-height: 46px !important;
+    padding-inline: 16px !important;
+  }
+}
+
+/* Daily homepage notification: editorial signal above the hero, never an overlay. */
+.daily-notification {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto 32px;
+  align-items: center;
+  gap: 15px;
+  width: min(1180px, calc(100% - 13%));
+  margin: 22px auto 0;
+  padding: 16px 18px;
+  border: 1px solid rgba(200,169,106,.32);
+  border-radius: 14px;
+  background: linear-gradient(110deg, rgba(200,169,106,.11), rgba(16,24,39,.92) 38%, rgba(16,24,39,.72));
+  box-shadow: 0 12px 34px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.daily-notification-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgba(200,169,106,.45);
+  border-radius: 12px;
+  color: #d8b875;
+  background: rgba(200,169,106,.1);
+}
+.daily-notification-copy { min-width: 0; }
+.daily-notification-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 5px;
+  color: #d4b778;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.daily-notification-meta i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .7; }
+.daily-notification-meta time { color: var(--muted); font-weight: 500; letter-spacing: .5px; }
+.daily-notification-copy strong {
+  display: block;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+}
+.daily-notification-copy p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.daily-notification-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid rgba(200,169,106,.45);
+  border-radius: 999px;
+  color: #e3c786;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .2s ease, border-color .2s ease;
+}
+.daily-notification-link:hover { background: rgba(200,169,106,.12); border-color: #c8a96a; }
+.daily-notification-dismiss {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.daily-notification-dismiss:hover { background: rgba(255,255,255,.07); color: var(--text); }
+.daily-notification :where(a,button):focus-visible { outline: 2px solid #e3c786; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .daily-notification {
+    grid-template-columns: 34px minmax(0,1fr) 28px;
+    gap: 10px;
+    width: calc(100% - 28px);
+    margin: 14px auto 0;
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .daily-notification-icon { width: 34px; height: 34px; border-radius: 10px; }
+  .daily-notification-copy strong { font-size: 12px; }
+  .daily-notification-copy p { font-size: 10px; -webkit-line-clamp: 2; }
+  .daily-notification-link { grid-column: 2; justify-self: start; min-height: 34px; padding-inline: 11px; font-size: 10px; }
+  .daily-notification-dismiss { grid-column: 3; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daily-notification-link { transition: none; }
+}
+
+
+/* Functional glass modes. The liquid highlight follows the pointer values
+   supplied by LiquidGlassMotion; all modes retain readable solid fallbacks. */
+:root[data-glass="frosted"] .global-nav,
+:root[data-glass="frosted"] .nav,
+:root[data-glass="frosted"] .theme-picker-panel,
+:root[data-glass="frosted"] .venture,
+:root[data-glass="frosted"] .software-grid article,
+:root[data-glass="frosted"] .signal-grid article,
+:root[data-glass="frosted"] .admin-card,
+:root[data-glass="frosted"] .contact-form {
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
+}
+:root[data-glass="glass"] .global-nav,
+:root[data-glass="glass"] .nav,
+:root[data-glass="glass"] .theme-picker-panel,
+:root[data-glass="glass"] .venture,
+:root[data-glass="glass"] .software-grid article,
+:root[data-glass="glass"] .signal-grid article,
+:root[data-glass="glass"] .admin-card,
+:root[data-glass="glass"] .contact-form {
+  -webkit-backdrop-filter: blur(24px) saturate(165%) brightness(1.06);
+  backdrop-filter: blur(24px) saturate(165%) brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 14px 36px rgba(0,0,0,.14);
+}
+:root[data-glass="liquid"] .global-nav,
+:root[data-glass="liquid"] .nav,
+:root[data-glass="liquid"] .theme-picker-panel,
+:root[data-glass="liquid"] .venture,
+:root[data-glass="liquid"] .home-destination,
+:root[data-glass="liquid"] .software-grid article,
+:root[data-glass="liquid"] .signal-grid article,
+:root[data-glass="liquid"] .admin-card,
+:root[data-glass="liquid"] .contact-form,
+:root[data-glass="liquid"] .contact-method,
+:root[data-glass="liquid"] .profile-focus-grid article,
+:root[data-glass="liquid"] .research-card,
+:root[data-glass="liquid"] .business-card,
+:root[data-glass="liquid"] .career-card,
+:root[data-glass="liquid"] .technology-card,
+:root[data-glass="liquid"] .innovation-card {
+  background-color: color-mix(in srgb, var(--panel, #101827) 78%, transparent);
+  background-image:
+    radial-gradient(ellipse at var(--liquid-x, 50%) var(--liquid-y, 0%), rgba(255,255,255,.16), transparent 46%),
+    linear-gradient(145deg, rgba(255,255,255,.075), transparent 52%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  backdrop-filter: blur(24px) saturate(175%);
+  border-color: rgba(210,224,245,.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(255,255,255,.035), 0 16px 38px rgba(0,0,0,.16);
+}
+:root[data-glass="off"] .global-nav,
+:root[data-glass="off"] .nav,
+:root[data-glass="off"] .theme-picker-panel,
+:root[data-glass="off"] .venture,
+:root[data-glass="off"] .software-grid article,
+:root[data-glass="off"] .signal-grid article,
+:root[data-glass="off"] .admin-card,
+:root[data-glass="off"] .contact-form {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-image: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-glass="liquid"] .global-nav,
+  :root[data-glass="liquid"] .nav,
+  :root[data-glass="liquid"] .theme-picker-panel,
+  :root[data-glass="liquid"] .venture,
+  :root[data-glass="liquid"] .software-grid article,
+  :root[data-glass="liquid"] .signal-grid article,
+  :root[data-glass="liquid"] .admin-card,
+  :root[data-glass="liquid"] .contact-form {
+    transition: none !important;
+  }
+}
+
+
+/* Permanent R-Alpha liquid-glass treatment across the site's content surfaces. */
+:root[data-glass="liquid"] main :is(article, .card, [data-card], .panel, [data-panel], .surface, [data-surface]) {
+  background-color: color-mix(in srgb, var(--panel, #101827) 80%, transparent);
+  background-image:
+    radial-gradient(ellipse at var(--liquid-x, 50%) var(--liquid-y, 0%), rgba(255,255,255,.14), transparent 48%),
+    linear-gradient(145deg, rgba(255,255,255,.07), transparent 55%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border-color: color-mix(in srgb, var(--line, #8292a8) 42%, rgba(255,255,255,.16));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 14px 34px rgba(0,0,0,.14);
+}
+:root[data-glass="liquid"] .daily-notification {
+  background-color: rgba(16,24,39,.68);
+  background-image:
+    radial-gradient(ellipse at var(--liquid-x, 50%) var(--liquid-y, 0%), rgba(255,255,255,.17), transparent 48%),
+    linear-gradient(110deg, rgba(200,169,106,.13), rgba(16,24,39,.72));
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: blur(26px) saturate(175%);
+}
+
+
+/* Ensure the home header receives the same visible liquid highlight as inner-page surfaces. */
+:root[data-glass="liquid"] .home-page > .nav,
+:root[data-glass="liquid"] .home-page .nav {
+  background-image:
+    radial-gradient(ellipse at var(--liquid-x, 50%) var(--liquid-y, 0%), rgba(255,255,255,.16), transparent 46%),
+    linear-gradient(145deg, rgba(255,255,255,.075), transparent 52%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+  backdrop-filter: blur(24px) saturate(175%) !important;
+}

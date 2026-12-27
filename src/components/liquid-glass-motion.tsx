@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 const surfaces = [
   ".global-nav", ".nav", ".global-footer", ".theme-picker-panel",
-  ".venture", ".software-grid article", ".software-page-grid article",
+  ".venture", ".home-destination", ".profile-focus-grid article", ".software-grid article", ".software-page-grid article",
   ".profile-focus-grid article", ".updates-roadmap-grid article",
   ".signal-grid article", ".contact-form", ".contact-method",
   ".admin-card", ".admin-panel", ".research-card", ".business-card",
