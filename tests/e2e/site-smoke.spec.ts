@@ -80,12 +80,15 @@ test("website feedback action is permanently placed inside the site footer", asy
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(feedback).toBeVisible();
   await expect(feedback).toHaveAttribute("href", "/contact?topic=Website%20feedback");
-  const footerBox = await footer.boundingBox();
-  const feedbackBox = await feedback.boundingBox();
-  expect(footerBox).not.toBeNull();
-  expect(feedbackBox).not.toBeNull();
-  expect(feedbackBox!.y).toBeGreaterThanOrEqual(footerBox!.y);
-  expect(feedbackBox!.y + feedbackBox!.height).toBeLessThanOrEqual(footerBox!.y + footerBox!.height + 1);
+  const placement = await feedback.evaluate((element) => ({
+    insideFooter: Boolean(element.closest(".global-footer")),
+    position: getComputedStyle(element).position,
+    parentTag: element.parentElement?.tagName ?? "",
+  }));
+  expect(placement.insideFooter).toBeTruthy();
+  expect(placement.parentTag).toBe("FOOTER");
+  expect(placement.position).not.toBe("fixed");
+  expect(placement.position).not.toBe("sticky");
 });
 
 test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }, testInfo) => {
