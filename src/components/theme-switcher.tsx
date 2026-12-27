@@ -450,7 +450,7 @@ export default function ThemeSwitcher() {
     window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
   }
   function updateGlobe(next: GlobeSettings) { remember(); setGlobe(next); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next })); }
-  function chooseGlass(_next: GlassMode) {
+  function chooseGlass() {
     setGlassMode("liquid");
     document.documentElement.dataset.glass = "liquid";
     window.localStorage.setItem("ralpha-glass", "liquid");
@@ -621,7 +621,7 @@ export default function ThemeSwitcher() {
           </section>}
           {activeSection === "glass" && <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">
             <label className="theme-picker-section-title" id="theme-picker-glass" htmlFor="ralpha-glass-select"><WandSparkles size={14} /> Glassmorphism</label>
-            <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={(event) => chooseGlass(event.target.value as GlassMode)}>
+            <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={() => chooseGlass()}>
               <option value="liquid">Liquid glass · Always on</option>
             </select>
             <p className="theme-effect-hint">Liquid glass is the permanent site-wide surface treatment for supported navigation, cards and panels.</p>
