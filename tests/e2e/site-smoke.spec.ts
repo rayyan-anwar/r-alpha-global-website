@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("homepage links to its dedicated section pages", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1").first()).toBeVisible();
-  for (const path of ["/technology", "/innovation-labs", "/research", "/business", "/ventures", "/software", "/careers", "/contact", "/about", "/intelligence", "/technology-radar", "/projects", "/opportunities"]) {
+  for (const path of ["/technology", "/innovation-labs", "/research", "/business", "/ventures", "/software", "/careers", "/contact", "/about", "/intelligence", "/technology-radar", "/projects", "/opportunities", "/ventures/cace"]) {
     await expect(page.locator(`a[href="${path}"]`).first()).toBeAttached();
   }
 });
@@ -13,7 +13,7 @@ test("all homepage destination logos animate and respect reduced motion", async 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const marks = page.locator(".home-destination-mark");
-  await expect(marks).toHaveCount(13);
+  await expect(marks).toHaveCount(14);
   await expect(page.locator(".home-page .infinity-brand-glyph")).toBeVisible();
   const motion = await marks.first().evaluate((element) => ({
     wrapper: getComputedStyle(element).animationName,
@@ -46,6 +46,29 @@ test("all homepage destination logos animate and respect reduced motion", async 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => marks.first().evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
   await expect.poll(() => page.locator(".home-page .infinity-brand-glyph").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+});
+
+
+test("homepage displays a daily notification and links CACE from its destination tiles", async ({ page }) => {
+  await page.goto("/");
+  const notification = page.getByRole("complementary", { name: "Daily R-Alpha notification" });
+  await expect(notification).toBeVisible();
+  await expect(notification.getByText(/R-ALPHA DAILY|R-ALPHA PULSE|R-ALPHA ANNOUNCEMENT/)).toBeVisible();
+  await expect(page.locator('.home-destination[href="/ventures/cace"]')).toBeVisible();
+  await expect(notification.getByRole("link", { name: /Read update/ })).toBeVisible();
+});
+
+test("mobile homepage hamburger stays on the right of the brand", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const brand = await page.locator(".home-page > .nav > .brand").boundingBox();
+  const menu = await page.locator(".home-page > .nav > .nav-actions > .home-menu-button").boundingBox();
+  const nav = await page.locator(".home-page > .nav").boundingBox();
+  expect(brand).not.toBeNull();
+  expect(menu).not.toBeNull();
+  expect(nav).not.toBeNull();
+  expect(menu!.x).toBeGreaterThan(brand!.x + brand!.width);
+  expect(nav!.x + nav!.width - (menu!.x + menu!.width)).toBeLessThanOrEqual(18);
 });
 
 test("feedback dock stays pinned to the viewport while the page scrolls", async ({ page }, testInfo) => {
