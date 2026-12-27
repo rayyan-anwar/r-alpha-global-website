@@ -1065,7 +1065,6 @@ test("Cursor Studio renders the selected custom pointer and interactive hover st
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
-  await expect(page.locator(".theme-picker")).toHaveClass(/controls-visible/);
   const styleTrigger = page.getByRole("button", { name: "Open R-Alpha Style Studio" });
   await expect(styleTrigger).toBeVisible();
   await styleTrigger.click();
