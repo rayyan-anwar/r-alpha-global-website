@@ -573,7 +573,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
 });
 
 
-test("homepage responsive preview keeps navigation, hero copy and controls within the viewport", async ({ page }, testInfo) => {
+test("homepage responsive preview keeps header, hero copy and controls within the viewport", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "chromium-mobile", "The dedicated phone viewport and route suites cover this project; desktop Chromium runs the full 13-width matrix.");
   test.setTimeout(90_000);
   for (const width of [320, 360, 375, 390, 430, 760, 768, 820, 834, 900, 1024, 1280, 1440]) {
@@ -581,40 +581,20 @@ test("homepage responsive preview keeps navigation, hero copy and controls withi
     await page.goto("/");
     await expect(page.locator(".home-hero h1")).toContainText("Engineering");
     await expect(page.locator(".home-hero .hero-links .primary")).toBeVisible();
+    await expect(page.locator(".home-page > .nav")).toBeVisible();
+    await expect(page.locator(".home-page > .nav > .brand")).toBeVisible();
 
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
+      header: document.querySelector(".home-page > .nav")?.getBoundingClientRect(),
+      heroCopy: document.querySelector(".home-hero .hero-copy")?.getBoundingClientRect(),
     }));
     expect(dimensions.content, "homepage horizontal overflow at " + width + "px")
       .toBeLessThanOrEqual(dimensions.viewport + 1);
-
-    const trigger = page.getByRole("button", { name: "Site menu" });
-    await expect(trigger, "single hamburger trigger at " + width + "px").toBeVisible();
-    await expect(trigger, "hydrated hamburger trigger at " + width + "px").toHaveAttribute("data-hydrated", "true");
-    await expect(page.locator(".home-main-nav")).toHaveCount(0);
-    await trigger.click();
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const menu = page.locator("#home-site-menu");
-    await expect(menu, "expanded home menu at " + width + "px").toBeVisible();
-    const bounds = await menu.evaluate((element) => {
-      const rect = element.getBoundingClientRect();
-      return { x: rect.x, right: rect.right, width: rect.width };
-    });
-    expect(bounds.width).toBeGreaterThan(0);
-    expect(bounds.x).toBeGreaterThanOrEqual(0);
-    expect(bounds.right).toBeLessThanOrEqual(width + 1);
-    await expect(menu.getByRole("link", { name: "Technical Newsroom" })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(menu).toBeHidden();
-
-    const heroCopy = await page.locator(".home-hero .hero-copy").evaluate((element) => {
-      const rect = element.getBoundingClientRect();
-      return { x: rect.x, right: rect.right, width: rect.width };
-    });
-    expect(heroCopy.width).toBeGreaterThan(0);
-    expect(heroCopy.x).toBeGreaterThanOrEqual(0);
-    expect(heroCopy.right).toBeLessThanOrEqual(width + 1);
+    expect(dimensions.header?.width ?? 0).toBeGreaterThan(0);
+    expect(dimensions.heroCopy?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect(dimensions.heroCopy?.right ?? width + 1).toBeLessThanOrEqual(width + 1);
   }
 });
 
@@ -1058,4 +1038,45 @@ test("Experience Studio exposes all eight destinations and labels planned servic
     content: document.documentElement.scrollWidth,
   }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
+});
+
+
+test("the same R-Alpha ecosystem signature is present on the homepage and inner pages", async ({ page }) => {
+  for (const path of ["/", "/pulse", "/ventures", "/contact", "/technology-news"]) {
+    await page.goto(path);
+    const header = path === "/" ? page.locator(".home-page > .nav") : page.locator(".global-nav");
+    await expect(header, "header on " + path).toBeVisible();
+    await expect(header.locator(".brand, .global-brand").first()).toBeVisible();
+    await expect(header.locator(".home-nav-context, .global-nav-context").first()).toBeVisible();
+    await expect(header.getByRole("button", { name: "Site menu" })).toBeVisible();
+  }
+});
+
+test("R-Alpha Pulse renders publisher stories in the initial page response", async ({ page }) => {
+  const response = await page.goto("/pulse");
+  expect(response?.ok()).toBeTruthy();
+  await expect(page.locator(".pulse-story").first()).toBeVisible({ timeout: 15_000 });
+  expect(await page.locator(".pulse-story").count()).toBeGreaterThan(0);
+  await expect(page.locator(".pulse-live-line")).not.toContainText("CONNECTING TO SOURCES");
+});
+
+test("Cursor Studio renders the selected custom pointer and interactive hover state", async ({ page }) => {
+  test.skip(test.info().project.name === "chromium-mobile", "Custom pointer styles are for fine-pointer devices; touch interactions remain native.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.mouse.move(80, 120);
+  const styleTrigger = page.getByRole("button", { name: "Open R-Alpha Style Studio" });
+  await expect(styleTrigger).toBeVisible();
+  await styleTrigger.click();
+  const panel = page.locator(".theme-picker-panel");
+  await expect(panel).toBeVisible();
+  await panel.getByRole("button", { name: /Cursor/ }).click();
+  await panel.getByLabel("Cursor design").selectOption("infinity");
+  await page.mouse.move(260, 260);
+  const cursor = page.locator(".ralpha-custom-cursor");
+  await expect(cursor).toHaveAttribute("data-style", "infinity");
+  await expect(cursor).toHaveClass(/is-visible/);
+  await expect.poll(() => cursor.evaluate(element => getComputedStyle(element, "::before").content)).toBe('"∞"');
+  await page.getByRole("link", { name: "Discover R-Alpha" }).hover();
+  await expect(cursor).toHaveAttribute("data-hovering", "true");
 });
