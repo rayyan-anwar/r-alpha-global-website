@@ -3,6 +3,19 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "27 December 2026",
+    dateTime: "2026-12-27",
+    label: "Feedback dock placement and responsive utility spacing",
+    title: "Feedback action is pinned to the viewport edge without covering desktop style controls",
+    details: [
+      "Main-branch commit 9d92b71f6743f3500c6e0280d41aeac493ea6971 moves the Feedback dock to a 12px bottom offset, respecting the device safe-area inset. This replaces the earlier elevated placement on both desktop and mobile.",
+      "The same change raises the desktop Style utility stack to preserve separation from the bottom-pinned Feedback action. Existing Feedback destination and navigation behavior are retained.",
+      "Website CI run #1327 completed successfully across all six jobs: frontend dependency audit, lint, route and venture verification, TypeScript check and production build; backend tests and migration verification; and Chromium desktop, Chromium mobile, Firefox desktop and WebKit desktop browser and accessibility checks.",
+      "The matching Vercel production status check succeeded. The deployment record identifies commit 9d92b71f6743f3500c6e0280d41aeac493ea6971 on main and reports READY for the production environment.",
+      "This automated verification does not replace physical-device acceptance or the remaining owner-controlled CMS and production security setup."
+    ],
+  },
+  {
     date: "26 December 2026",
     dateTime: "2026-12-26",
     label: "Venture directory integration and production operations safeguards",
@@ -322,7 +335,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 24 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 27 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
