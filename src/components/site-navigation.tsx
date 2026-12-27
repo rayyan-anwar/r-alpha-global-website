@@ -28,6 +28,8 @@ export function SiteNavigation() {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [open]);
 
+  if (pathname === "/") return null;
+
   const closeMenus = () => {
     setOpen(false);
   };
