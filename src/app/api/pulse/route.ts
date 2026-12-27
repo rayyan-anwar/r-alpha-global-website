@@ -77,6 +77,7 @@ function parseFeed(xml: string, feed: typeof FEEDS[number]): Story[] {
 
 export async function GET() {
   let communityGames: Array<{ slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null }> = [];
+  let announcements: Array<{ slug: string; title: string; summary?: string; source_url?: string | null; published_at?: string | null }> = [];
   const results = await Promise.allSettled(FEEDS.map(async feed => {
     const response = await fetch(feed.url, {
       headers: { "User-Agent": "R-Alpha-Pulse/1.0 (+https://r-alpha-global-website.vercel.app)" },
@@ -100,6 +101,10 @@ export async function GET() {
       }
     } catch { /* Publisher RSS remains available when the optional editorial API is offline. */ }
     try {
+      const response = await fetch(`${apiBase}/api/content?content_type=announcement&limit=10`, { next: { revalidate: 900 }, signal: AbortSignal.timeout(5000) });
+      if (response.ok) announcements = await response.json() as typeof announcements;
+    } catch { /* Daily signal falls back to the public Pulse feed when no CMS announcement is available. */ }
+    try {
       const response = await fetch(`${apiBase}/api/content?content_type=community_game&limit=40`, { next: { revalidate: 900 }, signal: AbortSignal.timeout(5000) });
       if (response.ok) {
         communityGames = await response.json() as typeof communityGames;
@@ -111,6 +116,7 @@ export async function GET() {
     .sort((a, b) => (b.publishedAt ? Date.parse(b.publishedAt) : 0) - (a.publishedAt ? Date.parse(a.publishedAt) : 0)).slice(0, 80);
   return NextResponse.json({
     stories: unique,
+    announcements,
     games: communityGames,
     updatedAt: new Date().toISOString(),
     sourcesAvailable: results.filter(result => result.status === "fulfilled").length,
