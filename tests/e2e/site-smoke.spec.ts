@@ -61,9 +61,14 @@ test("homepage displays a daily notification and links CACE from its destination
 test("mobile homepage hamburger stays on the right of the brand", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const brand = await page.locator(".home-page > .nav > .brand").boundingBox();
-  const menu = await page.locator(".home-page > .nav > .nav-actions > .home-menu-button").boundingBox();
-  const nav = await page.locator(".home-page > .nav").boundingBox();
+  const brandLocator = page.locator(".home-page > .nav > .brand");
+  const menuLocator = page.locator(".home-page > .nav > .nav-actions > .home-menu-button");
+  const navLocator = page.locator(".home-page > .nav");
+  await expect(brandLocator).toBeVisible();
+  await expect(menuLocator).toBeVisible();
+  const brand = await brandLocator.boundingBox();
+  const menu = await menuLocator.boundingBox();
+  const nav = await navLocator.boundingBox();
   expect(brand).not.toBeNull();
   expect(menu).not.toBeNull();
   expect(nav).not.toBeNull();
