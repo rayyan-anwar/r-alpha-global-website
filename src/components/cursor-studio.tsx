@@ -52,21 +52,32 @@ export default function CursorStudio() {
       x = event.clientX;
       y = event.clientY;
       document.documentElement.dataset.cursorActive = "true";
+      cursor.classList.add("is-visible");
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         cursor.style.transform = "translate3d(" + x + "px, " + y + "px, 0) translate(-50%, -50%)";
         frame = 0;
       });
     };
+    const updateHover = (target: EventTarget | null) => {
+      const interactive = target instanceof Element && Boolean(target.closest("a, button, input, select, textarea, summary, [role=button], [data-cursor-hover]"));
+      cursor.dataset.hovering = interactive ? "true" : "false";
+    };
+    const onPointerOver = (event: PointerEvent) => updateHover(event.target);
+    const onPointerOut = (event: PointerEvent) => updateHover(event.relatedTarget);
     const hide = () => { cursor.classList.add("is-hidden"); delete document.documentElement.dataset.cursorActive; };
     const show = () => cursor.classList.remove("is-hidden");
 
     document.addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("pointerover", onPointerOver, { passive: true });
+    document.addEventListener("pointerout", onPointerOut, { passive: true });
     window.addEventListener("blur", hide);
     window.addEventListener("focus", show);
 
     return () => {
       document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerover", onPointerOver);
+      document.removeEventListener("pointerout", onPointerOut);
       window.removeEventListener("blur", hide);
       window.removeEventListener("focus", show);
       if (frame) window.cancelAnimationFrame(frame);
