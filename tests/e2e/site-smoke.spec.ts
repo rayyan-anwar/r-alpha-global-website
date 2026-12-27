@@ -1086,6 +1086,7 @@ test("touch devices receive selected cursor feedback without replacing native ge
   await page.addInitScript(() => window.localStorage.setItem("ralpha-cursor-style", "infinity"));
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.cursor)).toBe("infinity");
+  await expect(page.locator(".ralpha-touch-cursor")).toHaveCount(1);
   await page.touchscreen.tap(140, 180);
   const tapCursor = page.locator(".ralpha-touch-cursor");
   await expect(tapCursor).toHaveAttribute("data-style", "infinity");
