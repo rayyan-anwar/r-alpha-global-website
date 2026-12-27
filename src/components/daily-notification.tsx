@@ -64,7 +64,7 @@ export default function DailyNotification() {
             title: story.title,
             summary: story.summary || "Open the latest story in R-Alpha Pulse.",
             href: safeHref(story.url, "/pulse"),
-            source: story.source || "R-ALPHA PULSE",
+            source: story.source ? `R-ALPHA PULSE · ${story.source}` : "R-ALPHA PULSE",
             publishedAt: story.publishedAt || null,
           });
         }
