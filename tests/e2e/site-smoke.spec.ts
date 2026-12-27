@@ -71,27 +71,21 @@ test("mobile homepage hamburger stays on the right of the brand", async ({ page 
   expect(nav!.x + nav!.width - (menu!.x + menu!.width)).toBeLessThanOrEqual(18);
 });
 
-test("feedback dock stays pinned to the viewport while the page scrolls", async ({ page }, testInfo) => {
+test("website feedback action is permanently placed inside the site footer", async ({ page }, testInfo) => {
   await page.setViewportSize(testInfo.project.name === "chromium-mobile" ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto("/");
-  const dock = page.getByTestId("feedback-dock");
-  const feedback = page.getByRole("link", { name: "Send website feedback" });
-  await expect(dock).toBeVisible();
+  const footer = page.locator(".global-footer");
+  const feedback = footer.getByRole("link", { name: "Send website feedback" });
+  await expect(footer).toBeAttached();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(feedback).toBeVisible();
-  const before = await dock.boundingBox();
-  expect(before).not.toBeNull();
-  await page.evaluate(() => window.scrollTo(0, Math.max(800, document.documentElement.scrollHeight - window.innerHeight)));
-  await expect.poll(async () => {
-    const after = await dock.boundingBox();
-    return after ? Math.round(after.y) : -1;
-  }).toBe(Math.round(before!.y));
-  const after = await dock.boundingBox();
-  expect(after).not.toBeNull();
-  expect(Math.abs(after!.x - before!.x)).toBeLessThanOrEqual(1);
-  expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1);
-  const viewportHeight = testInfo.project.name === "chromium-mobile" ? 844 : 900;
-  expect(Math.abs(viewportHeight - (after!.y + after!.height) - 12)).toBeLessThanOrEqual(2);
   await expect(feedback).toHaveAttribute("href", "/contact?topic=Website%20feedback");
+  const footerBox = await footer.boundingBox();
+  const feedbackBox = await feedback.boundingBox();
+  expect(footerBox).not.toBeNull();
+  expect(feedbackBox).not.toBeNull();
+  expect(feedbackBox!.y).toBeGreaterThanOrEqual(footerBox!.y);
+  expect(feedbackBox!.y + feedbackBox!.height).toBeLessThanOrEqual(footerBox!.y + footerBox!.height + 1);
 });
 
 test("homepage universe stays in a dedicated right-side visual column without floating controls", async ({ page }, testInfo) => {
