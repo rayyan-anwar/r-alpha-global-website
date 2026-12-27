@@ -233,7 +233,6 @@ export default function ThemeSwitcher() {
     const initialFont = fonts.some((item) => item.id === savedFont) ? savedFont! : "dm-sans";
     setFont(initialFont);
     document.documentElement.dataset.font = initialFont;
-    const savedGlass = window.localStorage.getItem("ralpha-glass") as GlassMode | null;
     const initialGlass: GlassMode = "liquid";
     setGlassMode(initialGlass);
     document.documentElement.dataset.glass = initialGlass;
