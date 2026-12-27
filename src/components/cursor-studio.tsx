@@ -26,7 +26,31 @@ export default function CursorStudio() {
 
     const finePointer = window.matchMedia("(pointer: fine)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!finePointer.matches || reducedMotion.matches) return;
+    if (reducedMotion.matches) return;
+
+    if (!finePointer.matches) {
+      const tapCursor = document.createElement("div");
+      tapCursor.className = "ralpha-touch-cursor";
+      tapCursor.dataset.style = style;
+      tapCursor.setAttribute("aria-hidden", "true");
+      document.body.append(tapCursor);
+      let hideTimer = 0;
+      const showTap = (event: PointerEvent) => {
+        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+        tapCursor.style.transform = "translate3d(" + event.clientX + "px, " + event.clientY + "px, 0) translate(-50%, -50%)";
+        tapCursor.classList.remove("is-active");
+        void tapCursor.offsetWidth;
+        tapCursor.classList.add("is-active");
+        if (hideTimer) window.clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(() => tapCursor.classList.remove("is-active"), 520);
+      };
+      document.addEventListener("pointerdown", showTap, { passive: true });
+      return () => {
+        document.removeEventListener("pointerdown", showTap);
+        if (hideTimer) window.clearTimeout(hideTimer);
+        tapCursor.remove();
+      };
+    }
 
     const cursor = document.createElement("div");
     cursor.className = "ralpha-custom-cursor";
