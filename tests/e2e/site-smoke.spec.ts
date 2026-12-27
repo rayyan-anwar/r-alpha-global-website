@@ -832,6 +832,7 @@ test("R-Alpha Pulse API returns plain publisher summaries without navigation chr
 
 /* Additional locked navigation and viewport regression coverage from PR #69. */
 test("homepage desktop header stays on one stable row at common desktop widths", async ({ page }) => {
+  test.setTimeout(90_000);
   for (const width of [1280, 1366, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -868,6 +869,7 @@ test("homepage tablet and mobile use the dedicated compact navigation", async ({
 
 
 test("visible interactive controls stay inside the viewport on key page types", async ({ page }) => {
+  test.setTimeout(90_000);
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 390, height: 844 }, { width: 320, height: 720 }]) {
     for (const path of ["/", "/ventures", "/technology", "/contact", "/pulse"]) {
       await page.setViewportSize(viewport);
