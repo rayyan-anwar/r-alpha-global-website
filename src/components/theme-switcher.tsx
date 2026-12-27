@@ -465,13 +465,13 @@ export default function ThemeSwitcher() {
       <button className={depth ? "global-depth-toggle active" : "global-depth-toggle"} type="button" aria-label="Toggle 3D effects" aria-pressed={depth} onClick={toggleDepth}>
         <Box size={15} /> <span>3D</span>
       </button>
-      <button className="global-theme theme-picker-trigger" type="button" aria-label="Choose website style" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((value) => !value)}>
-        <Palette size={15} /> <span>Style</span>
+      <button className="global-theme theme-picker-trigger" type="button" aria-label="Open R-Alpha Style Studio" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((value) => !value)}>
+        <Palette size={16} /> <span>Style</span><small className="theme-trigger-subtitle">STUDIO</small>
       </button>
       {open && typeof document !== "undefined" && createPortal(
         <>
         <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-modal="false" aria-label="Website appearance settings">
-          <div className="theme-picker-heading"><span>Style Studio</span><small>A considered set of controls for colour, motion, surfaces and type. Changes preview on this device.</small><div className="theme-history-actions"><button type="button" onClick={undo} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={redo} disabled={!future.length} aria-label="Redo style change"><Redo2 size={14}/> Redo</button></div></div>
+          <div className="theme-picker-heading"><div className="theme-picker-heading-copy"><small className="theme-picker-kicker">R-ALPHA / EXPERIENCE CONTROLS</small><span>Style Studio</span><small className="theme-picker-heading-description">Shape the visual language, motion, glass and pointer response of this experience.</small></div><div className="theme-picker-heading-tools"><span className="theme-picker-live">LIVE PREVIEW</span><div className="theme-history-actions"><button type="button" onClick={undo} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={redo} disabled={!future.length} aria-label="Redo last style change"><Redo2 size={14}/> Redo</button></div></div></div>
           <div className="theme-picker-scroll-content">
           <nav className="theme-section-index" aria-label="Style Studio sections">
             {styleSections.map((item) => <button key={item.id} type="button" className={activeSection === item.id ? "active" : ""} aria-current={activeSection === item.id ? "page" : undefined} onClick={() => selectStyleSection(item.id)}><span>{item.number}</span><b>{item.label}</b></button>)}
