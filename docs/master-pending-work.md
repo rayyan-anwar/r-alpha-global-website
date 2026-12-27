@@ -1,68 +1,72 @@
 # R-Alpha Global: Master Pending Work
 
-**Last reconciled:** 26 December 2026 (UTC)
+**Last reconciled:** 27 December 2026 (UTC)  
+**Repository:** `rayyan-anwar/r-alpha-global-website`  
+**Production:** https://r-alpha-global-website.vercel.app/
 
-## Production state
+## Locked product and design decisions
 
-- Public website: https://r-alpha-global-website.vercel.app/
-- Latest observed Vercel production deployment: READY on main commit `66587b4af74a4eaf1d4826bd7839d611f5dd53f8`; production homepage and Contact route returned HTTP 200.
-- PR #105 is merged into main. Its viewport-pinned Feedback dock is included in the deployed main history. The dock is portalled to `document.body`, stays fixed while scrolling, and preserves separation from the appearance controls.
-- PR #105 main-push CI run #1319 (ID `51819524669`) passed all six jobs: frontend lint/typecheck/build, backend tests/migration verification, Chromium desktop/mobile, Firefox and WebKit. The later docs-only main run #1320 also passed.
-- Production API proxy: `/api/ventures` returned HTTP 200 with 9 records. All 9 records currently have `website_url: null`.
-- Public CMS endpoint `/api/content?limit=100` returned HTTP 200 with an empty array. There are no published editorial records.
-- Health incident #89 is **closed** after two independent scheduled post-fix passes:
-  - Run #54, ID `51887139564`, 26 Dec 02:57 UTC: all six monitored endpoints returned HTTP 200.
-  - Run #55, ID `51930948269`, 26 Dec 09:53 UTC: all six monitored endpoints returned HTTP 200. Database-backed readiness recovered on attempt 3/10 after Render cold start.
-- Render service `r-alpha-api` is live on the Free plan. Its provider `healthCheckPath` is still blank; set it to `/ready` in the Render Dashboard. The connected Render tools do not expose this service-settings update.
-- Render request logs on 26 Dec show successful `/ready`, `/health`, `/api/ventures` and content requests. This is request-level evidence, not a substitute for owner security acceptance.
+These are approved baseline decisions. Do not redesign, remove, or replace them without an explicit request:
 
-## Recently completed
+- Preserve the existing black/midnight and gold cinematic identity, homepage composition, typography system and responsive layouts.
+- Preserve the homepage infinity mark/reveal, Universe/globe experience, orbital effects, pointer/touch behavior and accessible CSS fallback.
+- Preserve the single three-bar site navigation and its current open/close behavior.
+- Preserve the existing Style/appearance and 3D controls and their mobile positioning.
+- Keep the feedback action as a normal, permanent child of the global footer. It must not become a fixed/sticky floating viewport dock.
+- Keep the Updates journal limited to work that is actually verified.
+- Prefer additive, narrowly scoped changes. Re-run desktop, tablet and mobile regression coverage before merging.
 
-- Homepage destination marks animate; infinity hover/focus/touch state stays inside each card; reduced-motion behavior is respected.
-- One three-bar navigation menu is used for page navigation. Existing homepage theme, layout and universe animation remain preserved.
-- Feedback dock is portal-rendered and viewport-pinned; desktop/mobile placement remains clear of the appearance controls.
-- Ventures and Project Explorer use the shared admin-managed venture data source with conservative fallback copy.
-- Health monitor retries transient 5xx/transport failures, validates shell syntax and passed two independent scheduled runs after the latest fix.
-- PR #103 dependency refresh and PR #105 changes are merged; main CI passed across frontend, backend and four browser projects.
+## Verified current release
 
-## P0 — Owner/provider production operations
+- Main commit: `83d8734d274a24c04e6af93ec589b43fc1196708`.
+- Vercel production deployment: `dpl_GEc5iH8MULhQJ5svvNXkVTCry7P1`, state **READY**, deployed from the same main commit.
+- Production aliases include https://r-alpha-global-website.vercel.app/.
+- GitHub Actions CI run `52076583611` completed **SUCCESS** on the current main SHA. All six jobs passed: Chromium desktop, Chromium mobile, Firefox desktop, WebKit desktop, backend tests/migration verification, and frontend typecheck/production build.
+- The feedback CTA is in the actual footer, points to `/contact?topic=Website%20feedback`, and is not fixed or sticky. Regression coverage verifies semantic footer placement and its accessible name.
+- Production health incident #107 is closed after two consecutive successful health-monitor runs on 27 December: `52033233638` and `52073307386`. Both health-check jobs passed. Incident #89 was previously closed after its own post-recovery passes.
+- Render API service `r-alpha-api` is live on deploy `dep-dcl2qmnavr4c73eaodd0`. The service is on the Free plan, auto-deploy is off, and the provider `healthCheckPath` remains blank. The Render integration can read this setting but does not expose a supported update action for it.
+- The source route verifier reports 49 app route files in the current route tree; automated browser coverage exercises responsive layouts, navigation, core destinations and interactions. This is not a claim of manual visual QA on physical devices.
 
-1. Set Render `healthCheckPath` to `/ready` in the provider dashboard.
-2. Bootstrap the first production Super Admin through the protected Render shell using the repository bootstrap script. No default credentials should be created.
-3. Enroll and verify TOTP MFA for the Super Admin; verify role boundaries.
-4. Review actual production secrets and rotation, Secure/SameSite cookie settings, CSRF, CORS/origin allowlist, trusted proxy and session expiry/revocation. Secret values must not be pasted into chat or committed.
-5. Complete a controlled contact-form submission and confirm the saved inquiry is visible in the admin inbox.
-6. Implement and verify robust contact abuse/rate limiting. The current contact route has a honeypot, but no durable public-submission rate limit has been evidenced.
-7. Configure private durable object storage, upload access controls, malware quarantine/scanning, retention and access logs before enabling uploads.
-8. Configure off-site database backups, encryption, retention, missed-run alerting and a successful isolated restore drill. Scheduled backup workflow runs currently fail visibly because the required repository secrets are absent; no verified off-site dump or restore exists.
+## Completed in source / automated coverage
 
-## P1 — CMS, content and product operations
+- Responsive corporate and venture pages, global navigation, search, footer and feedback action.
+- Nine venture profiles and the 3D globe/orbit experience, with a non-WebGL fallback and reduced-motion handling.
+- Style/appearance controls and 21 appearance themes.
+- Motion Lab includes the ten requested interaction previews: button squeeze, loading shimmer, basket fly, sticky book bar, instant form trick, sliding tabs, count-up numbers, scroll reveal, send-to-sent and filling heart. The browser test verifies these previews and an applied motion preset.
+- R-Alpha Pulse controls, story carousel and API response tests.
+- Admin/CMS source includes page/section editing, editorial workflows, venture management, contact inbox, users/roles, audit logs and media inventory. Production operation is gated separately below.
+- Health monitor retries transient connection/5xx failures and opens/updates an incident when checks persistently fail.
 
-1. Publish reviewed, genuinely sourced technical-news/editorial records through the authenticated CMS.
-2. Create and publish reviewed CMS pages. The public content endpoint is currently empty.
-3. Add approved destination URLs for the 9 venture records. All current `website_url` fields are null; do not invent destinations.
-4. Decide whether a complete user invitation/provisioning workflow is required.
-5. Improve the private page-builder preview only if pixel-identical public-template preview is a launch requirement.
-6. Configure SMTP only if email notifications are in scope. Current contact notifications are not verified as delivered; do not claim an email was sent.
-7. Consider multilingual support and a grounded R-Alpha assistant only after editorial review, approved knowledge sources, privacy/abuse controls and operating budget are in place.
+## P0 — owner/provider actions still required
 
-## UI request — Aceternity Liquid Glass
+These cannot be truthfully completed from a repository commit alone:
 
-- Requested component: `npx shadcn@latest add @aceternity/liquid-glass`.
-- Not installed yet. Repository currently has no `components.json`, no Tailwind config and uses a custom CSS design system. React 19 and Next.js 15 are present.
-- Official Aceternity installation requires shadcn initialization, the `@aceternity` registry entry and Tailwind CSS v4 compatibility. Do not run the component add command against the current repository without first setting up and validating those prerequisites; Tailwind preflight must not unexpectedly reset the existing design.
-- Existing `LiquidGlassMotion` and SVG refraction filter are custom effects, not the Aceternity component. Keep the existing effect until the official component is installed, integrated and regression-tested.
-- Integration target after setup: navigation drawer/header, selected destination/venture cards, selected panels and feedback/appearance controls. Do not apply heavy glass indiscriminately to every surface.
+1. **Render health-check setting:** set the service health-check path to `/ready` in the Render Dashboard, then verify the provider reports it.
+2. **Production administrator:** owner must bootstrap the first Super Admin through protected Render shell using `backend/scripts/bootstrap_admin.py`. Supply unique credentials directly in the protected host environment, never Git or chat.
+3. **MFA and security acceptance:** enroll TOTP MFA, securely store recovery codes offline, and test login/logout, CSRF, cookie flags, session expiry/revocation and role boundaries. Review actual secret rotation, CORS/origin allowlist and trusted-proxy settings without exposing secret values.
+4. **Contact operations:** perform a controlled live submission and verify it appears in the admin inbox. Add and verify durable abuse/rate limiting. SMTP is not configured; do not claim email delivery.
+5. **Media safety:** configure private persistent object storage, access controls, malware scanning/quarantine, retention and access logs before enabling production uploads. Current fail-closed behavior must remain until then.
+6. **Backups:** configure the missing GitHub Actions backup secrets and off-site destination, run a real encrypted backup, validate it, configure missed-run alerts, and complete an isolated restore drill. The scheduled workflow intentionally fails when secrets are missing; do not weaken it to produce a misleading green result.
+7. **Branch protection:** verify/enable main-branch protection requiring successful CI and pull-request review. The current GitHub integration cannot read the branch-protection endpoint (403), so its live state remains unverified.
+8. **Manual release acceptance:** physical desktop/tablet/mobile review, keyboard-only and screen-reader review, focus/contrast assessment, constrained-mobile performance/Core Web Vitals, WebGL fallback and reduced-motion review, privacy/legal review and an independent security assessment.
 
-## Final acceptance
+## P1 — content and product decisions
 
-- Manual visual QA on physical desktop, tablet/iPad and mobile devices.
-- Keyboard-only navigation, screen-reader labels, visible focus and WCAG contrast review.
-- Core Web Vitals and constrained-mobile performance review.
-- Verify WebGL fallback and reduced-motion behavior on physical devices.
-- Test public links, navigation, CTAs, contact flow and interactive controls.
-- Complete privacy/legal review and independent security assessment.
+1. Publish reviewed, genuinely sourced editorial records through the authenticated CMS. Do not fabricate articles or publisher attribution.
+2. Create and publish reviewed CMS pages. The public content API was last recorded empty; refresh its state after admin bootstrap.
+3. Add approved destination URLs to the nine venture records. The last recorded production API snapshot had `website_url: null` for all nine. Do not invent destinations.
+4. Decide whether the user-management module needs a full invitation/provisioning workflow.
+5. Decide whether page-builder preview must become pixel-identical to each public page template.
+6. Configure SMTP only if email notifications are required.
+7. Consider multilingual UI or a public R-Alpha assistant only after editorial review, approved knowledge sources, privacy/abuse controls and an operating budget.
 
-## Current release decision
+## Aceternity Liquid Glass integration
 
-The public frontend is live and the feedback viewport-pinning fix is deployed. The latest two scheduled health-monitor passes succeeded and incident #89 is closed. The site is **not fully production-ready** while Super Admin/MFA bootstrap, provider health-check configuration, contact abuse controls, private media storage, backup/restore, CMS content, approved venture links and final acceptance remain incomplete. The Aceternity Liquid Glass component is also still pending a compatible shadcn/Tailwind setup and verified installation.
+- Requested package command: `npx shadcn@latest add @aceternity/liquid-glass`.
+- It is **not installed**. This repository currently uses a custom CSS design system and does not have a shadcn/Tailwind configuration.
+- The existing `LiquidGlassMotion` and SVG refraction treatment are custom effects; they are not the Aceternity component.
+- Do not run the add command blindly or introduce Tailwind preflight that resets the current UI. First establish a compatible shadcn registry/configuration and Tailwind v4 setup in an isolated branch, integrate only selected surfaces, then verify that all locked styling and responsive tests remain unchanged. The existing glass treatment stays in place until that work passes.
+
+## Release decision
+
+The public frontend is live and the current main CI matrix is green. The health-monitor incident is resolved. **The full website/CMS is not yet production-launch-approved** while the owner/provider operations, security, backup/restore, content and manual acceptance gates above remain open. Do not mark those gates complete without their corresponding live evidence.
