@@ -58,6 +58,7 @@ export default function Home() {
     <main className="site home-page">
       <header className="nav">
         <Link className="brand" href="/"><InfinityMark /><span>R-ALPHA<small>INNOVATE · BUILD · GROW</small></span></Link>
+        <div className="home-nav-context" aria-label="R-Alpha focus areas"><span className="home-nav-context-label">INDEPENDENT ECOSYSTEM</span><span className="home-nav-context-separator" /><span>TECHNOLOGY</span><span>RESEARCH</span><span>VENTURES</span><span className="home-nav-context-origin">INDIA · GLOBAL</span></div>
         {menuOpen && <button className="home-menu-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />}
         <div className="nav-actions">
           <button className="menubtn home-menu-button" type="button" aria-label="Site menu" aria-expanded={menuOpen} aria-controls="home-site-menu" data-hydrated={hydrated ? "true" : "false"} onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
