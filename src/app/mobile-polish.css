@@ -1862,3 +1862,118 @@
 @media (prefers-reduced-motion: reduce) {
   .home-nav-context * { transition: none !important; }
 }
+
+
+/* Final header alignment: keep the three-bar menu anchored to the right edge
+   on every route and give the homepage context line its own mobile row. */
+.global-nav > .global-actions {
+  margin-left: auto !important;
+  flex: 0 0 auto !important;
+  justify-self: end !important;
+}
+.global-nav > .global-actions > .global-menu {
+  margin-left: auto !important;
+}
+@media (max-width: 760px) {
+  .home-page > .nav {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 44px !important;
+    grid-template-areas:
+      "brand actions"
+      "context context" !important;
+    align-items: center !important;
+    column-gap: 12px !important;
+    row-gap: 3px !important;
+    min-height: 92px !important;
+    padding: 10px 16px 9px !important;
+  }
+  .home-page > .nav > .brand {
+    grid-area: brand !important;
+    justify-self: start;
+    width: 100%;
+  }
+  .home-page > .nav > .home-nav-context {
+    grid-area: context !important;
+    order: initial !important;
+    width: 100%;
+    min-width: 0;
+    padding: 2px 0 0 52px !important;
+    margin: 0 !important;
+    justify-content: flex-start !important;
+  }
+  .home-page > .nav > .nav-actions {
+    grid-area: actions !important;
+    justify-self: end !important;
+    align-self: center !important;
+    margin: 0 !important;
+  }
+  .home-page > .nav > .nav-actions > .home-menu-button {
+    display: inline-flex !important;
+    width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+  }
+  .home-page > .nav > .home-site-menu.expanded {
+    right: 10px !important;
+    left: 10px !important;
+  }
+}
+@media (max-width: 380px) {
+  .home-page > .nav {
+    grid-template-columns: minmax(0, 1fr) 42px !important;
+    min-height: 88px !important;
+    padding-inline: 12px !important;
+  }
+  .home-page > .nav > .home-nav-context {
+    padding-left: 46px !important;
+    gap: 9px !important;
+  }
+}
+
+/* Feedback remains a true viewport dock, with a clear tap target above the
+   phone safe area and above page-level floating controls. */
+.feedback-dock {
+  position: fixed !important;
+  right: max(14px, env(safe-area-inset-right)) !important;
+  bottom: max(14px, env(safe-area-inset-bottom)) !important;
+  z-index: 2147483000 !important;
+  width: max-content !important;
+  max-width: calc(100vw - 28px) !important;
+  pointer-events: none !important;
+}
+.feedback-dock .feedback-float {
+  min-height: 46px !important;
+  padding: 0 17px !important;
+  gap: 9px !important;
+  border: 1px solid rgba(215,182,111,.72) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #e2c27d, #b89451) !important;
+  color: #101827 !important;
+  box-shadow: 0 9px 28px rgba(0,0,0,.38), 0 0 0 3px rgba(215,182,111,.12) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: .01em;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+.feedback-dock .feedback-float svg {
+  flex: 0 0 auto;
+  color: currentColor !important;
+}
+.feedback-dock .feedback-float:focus-visible {
+  outline: 3px solid #fff !important;
+  outline-offset: 4px !important;
+}
+@media (max-width: 760px) {
+  .feedback-dock {
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  }
+  .feedback-dock .feedback-float {
+    min-height: 46px !important;
+    padding-inline: 16px !important;
+  }
+}
