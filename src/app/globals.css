@@ -4413,3 +4413,58 @@ svg[data-infinity-hovered="true"] {
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .ralpha-custom-cursor { display: none !important; }
 }
+
+
+/* Touch counterpart to Cursor Studio: brief tap feedback without replacing native gestures. */
+.ralpha-touch-cursor {
+  position: fixed;
+  z-index: 2147483647;
+  left: 0;
+  top: 0;
+  width: 42px;
+  height: 42px;
+  opacity: 0;
+  pointer-events: none;
+}
+.ralpha-touch-cursor.is-active { opacity: 1; }
+.ralpha-touch-cursor::before {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  content: "";
+  border: 1px solid var(--theme-accent, #8ebcff);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--theme-accent, #8ebcff) 13%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--theme-accent, #8ebcff) 40%, transparent);
+  animation: ralpha-touch-cursor-pulse .48s cubic-bezier(.2,.8,.2,1) both;
+}
+.ralpha-touch-cursor[data-style="infinity"]::before {
+  content: "∞";
+  border: 0;
+  background: transparent;
+  color: var(--theme-accent, #8ebcff);
+  font: 700 42px/1 Georgia, serif;
+  text-shadow: 0 0 12px var(--theme-accent, #8ebcff), 0 0 26px color-mix(in srgb, var(--theme-accent, #8ebcff) 50%, transparent);
+}
+.ralpha-touch-cursor[data-style="dot"]::before {
+  inset: 14px;
+  border: 0;
+  background: var(--theme-accent, #8ebcff);
+}
+.ralpha-touch-cursor[data-style="glow"]::before {
+  border: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--theme-accent, #8ebcff) 44%, transparent), transparent 72%);
+}
+.ralpha-touch-cursor[data-style="crosshair"]::before {
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent 49%, var(--theme-accent, #8ebcff) 50%, transparent 51%), linear-gradient(0deg, transparent 49%, var(--theme-accent, #8ebcff) 50%, transparent 51%);
+}
+@keyframes ralpha-touch-cursor-pulse {
+  0% { opacity: .95; transform: scale(.45); }
+  65% { opacity: .72; }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ralpha-touch-cursor { display: none !important; }
+}
