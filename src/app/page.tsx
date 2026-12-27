@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import ThreeDExperience from "@/components/three-d-experience";
 import InfinityMark from "@/components/infinity-mark";
+import DailyNotification from "@/components/daily-notification";
 import { ArrowUpRight, Cpu, Lightbulb, FlaskConical, BriefcaseBusiness, Layers3, Code2, Users, Menu, X, Newspaper, Sparkles } from "lucide-react";
 
 const heroMessages = [
@@ -28,6 +29,7 @@ const destinations = [
   { title: "Opportunities", description: "Explore careers, partnerships and collaboration pathways.", href: "/opportunities", icon: Users, index: "10" },
   { title: "Experience Studio", description: "Explore the interactive R-Alpha ecosystem, live destinations and planned premium experiences.", href: "/experience", icon: Sparkles, index: "11" },
   { title: "R-Alpha Pulse", description: "A continuously refreshed newsroom for technology, AI, science and space.", href: "/pulse", icon: Newspaper, index: "12" },
+  { title: "CACE · Compute Analysis", description: "Analyze device capabilities, benchmark CPU performance and explore local computing readiness.", href: "/ventures/cace", icon: Cpu, index: "13" },
 ];
 
 export default function Home() {
@@ -84,6 +86,8 @@ export default function Home() {
         </nav>
       </header>
 
+      <DailyNotification />
+
       <section className="hero home-hero" id="top">
         <div className="hero-grid" aria-hidden="true" />
         <ThreeDExperience />
@@ -117,7 +121,7 @@ export default function Home() {
               <h3>{title}</h3><p>{description}</p><span className="home-destination-link">Explore <ArrowUpRight size={15} /></span>
             </Link>
           ))}
-          <Link className="home-destination home-contact-card" href="/contact"><span className="home-destination-index">13</span><span className="home-destination-mark" aria-hidden="true" data-mark-index="13" style={{ animationDelay: "975ms" }}><ArrowUpRight size={22} /></span><h3>Contact</h3><p>Questions, feedback, collaboration and enquiries.</p><span className="home-destination-link">Get in touch <ArrowUpRight size={15} /></span></Link>
+          <Link className="home-destination home-contact-card" href="/contact"><span className="home-destination-index">14</span><span className="home-destination-mark" aria-hidden="true" data-mark-index="14" style={{ animationDelay: "1050ms" }}><ArrowUpRight size={22} /></span><h3>Contact</h3><p>Questions, feedback, collaboration and enquiries.</p><span className="home-destination-link">Get in touch <ArrowUpRight size={15} /></span></Link>
         </div>
       </section>
     </main>
