@@ -75,7 +75,7 @@ test("website feedback action is permanently placed inside the site footer", asy
   await page.setViewportSize(testInfo.project.name === "chromium-mobile" ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto("/");
   const footer = page.locator(".global-footer");
-  const feedback = footer.getByRole("link", { name: "Send website feedback" });
+  const feedback = footer.getByRole("link", { name: "Share website feedback" });
   await expect(footer).toBeAttached();
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(feedback).toBeVisible();
@@ -481,20 +481,15 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
     await expect(controls).toHaveClass(/controls-visible/);
     await expect(page.getByRole("button", { name: "Choose website style" })).toBeVisible();
-    const feedbackDock = page.locator(".feedback-dock");
-    const feedback = page.locator(".feedback-float");
+    const feedback = page.locator(".global-footer .footer-feedback-link");
     await expect(controls).toBeVisible();
-    await expect(feedbackDock).toBeVisible();
-    await expect(feedback).toBeVisible();
-    await expect.poll(() => feedbackDock.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
-    await expect.poll(() => feedback.evaluate((element) => getComputedStyle(element).position)).toBe("relative");
+    await expect(feedback).toHaveCount(1);
+    await expect(feedback).toHaveAttribute("href", "/contact?topic=Website%20feedback");
+    await expect(feedback).not.toHaveCSS("position", "fixed");
+    await expect(page.locator(".feedback-dock, .feedback-float")).toHaveCount(0);
 
-    const [controlsBox, feedbackBox] = await Promise.all([controls.boundingBox(), feedback.boundingBox()]);
+    const controlsBox = await controls.boundingBox();
     expect(controlsBox).not.toBeNull();
-    expect(feedbackBox).not.toBeNull();
-    expect(controlsBox!.y + controlsBox!.height <= feedbackBox!.y || feedbackBox!.y + feedbackBox!.height <= controlsBox!.y).toBeTruthy();
-    expect(feedbackBox!.x + feedbackBox!.width).toBeGreaterThan(viewport.width / 2);
-    expect(feedbackBox!.x + feedbackBox!.width).toBeLessThanOrEqual(viewport.width + 1);
     if (viewport.width <= 760) {
       expect(controlsBox!.x).toBeLessThan(viewport.width / 2);
       expect(controlsBox!.x + controlsBox!.width).toBeLessThanOrEqual(viewport.width + 1);
