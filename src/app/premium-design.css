@@ -883,3 +883,25 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
   .theme-picker-panel.theme-editor-panel .theme-section-index button,
   .theme-picker-panel.theme-editor-panel .theme-option { transition: none !important; }
 }
+
+
+/* Keep the shared identity strip present on phones in a compact form. */
+@media (max-width: 760px) {
+  .global-nav-context {
+    display: flex !important;
+    justify-content: flex-end;
+    gap: 5px;
+    min-width: 0;
+    font-size: 6px;
+    letter-spacing: .035em;
+  }
+  .global-nav-context-label,
+  .global-nav-context-separator,
+  .global-nav-context-origin { display: none !important; }
+  .global-nav-context > span:not(.global-nav-context-label):not(.global-nav-context-separator):not(.global-nav-context-origin) {
+    display: inline;
+  }
+}
+@media (max-width: 380px) {
+  .global-nav-context { gap: 3px; font-size: 5.5px; letter-spacing: 0; }
+}
