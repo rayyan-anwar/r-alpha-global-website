@@ -3,6 +3,20 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "28 December 2026",
+    dateTime: "2026-12-28",
+    label: "Light and Dark palettes and Style Studio menu access",
+    title: "Explicit Light and Dark themes added; all nine Style Studio sections linked from the site menus",
+    details: [
+      "Main-branch commit 5962b5e9d75f5428ef2f52f97fd64be9e320b92a adds dedicated Light and Dark appearance palettes alongside the existing theme choices. The appearance selector now identifies 23 palettes.",
+      "Both the homepage menu and shared site menu expose quick-access buttons for the nine existing Style Studio sections: Themes, Effects, Motion, Elements, Cursor, Accessibility, 3D Globe, Glass and Typography. The shortcuts dispatch the existing section-open event; they do not create a separate settings implementation.",
+      "Removed the extra CACE destination from the homepage menu so that it is not duplicated. Existing venture routing remains available through the shared navigation and venture directory.",
+      "Website CI run #1376 completed successfully. Its six jobs passed: frontend dependency audit, lint, route and venture verification, TypeScript and production build; backend tests and migration verification; and Chromium desktop, Chromium mobile, Firefox desktop and WebKit desktop browser and accessibility checks.",
+      "GitHub's Vercel status check for this commit reports success. This is deployment status evidence; physical-device acceptance and owner-controlled CMS and production security setup remain separate release gates."
+    ],
+  },
+
+  {
     date: "27 December 2026",
     dateTime: "2026-12-27",
     label: "Feedback dock placement and responsive utility spacing",
@@ -335,7 +349,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 27 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 28 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
