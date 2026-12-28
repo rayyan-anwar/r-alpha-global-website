@@ -249,7 +249,7 @@ test("homepage uses the same single hamburger menu on desktop and mobile", async
     await trigger.click();
     const menu = page.locator("#home-site-menu");
     await expect(menu).toBeVisible();
-    await expect(menu.locator(".home-style-shortcuts button")).toHaveCount(9);
+    await expect(menu.locator(".home-style-shortcuts")).toHaveCount(0);
     await expect(menu.getByRole("link", { name: "CACE · Compute Analysis" })).toHaveCount(1);
     for (const [label, href] of [["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Technical Newsroom", "/technology-news"]]) {
       await expect(menu.getByRole("link", { name: label }).first()).toHaveAttribute("href", href);
@@ -323,16 +323,8 @@ test("one hamburger menu contains every public destination without a separate ov
   await trigger.click();
   const menu = page.locator("#global-navigation");
   await expect(menu).toBeVisible();
-  await expect(menu.locator(".global-style-shortcuts button")).toHaveCount(9);
+  await expect(menu.locator(".global-style-shortcuts")).toHaveCount(0);
   await expect(menu.getByRole("link", { name: "CACE · Compute Analysis" })).toHaveCount(1);
-  await menu.locator(".global-style-shortcuts").getByRole("button", { name: "05 · Cursor" }).click();
-  const stylePanel = page.getByRole("dialog", { name: "Website appearance settings" });
-  await expect(stylePanel).toBeVisible();
-  await expect(stylePanel.getByText("Cursor Studio")).toBeVisible();
-  await stylePanel.getByRole("button", { name: "Done" }).click();
-  await expect(stylePanel).toBeHidden();
-  await trigger.click();
-  await expect(menu).toBeVisible();
   for (const [label, href] of [["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Security", "/security"], ["Technical Newsroom", "/technology-news"]]) {
     await expect(menu.getByRole("link", { name: label })).toHaveAttribute("href", href);
   }
