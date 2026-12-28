@@ -249,6 +249,8 @@ test("homepage uses the same single hamburger menu on desktop and mobile", async
     await trigger.click();
     const menu = page.locator("#home-site-menu");
     await expect(menu).toBeVisible();
+    await expect(menu.locator(".home-style-shortcuts button")).toHaveCount(9);
+    await expect(menu.getByRole("link", { name: "CACE · Compute Analysis" })).toHaveCount(1);
     for (const [label, href] of [["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Technical Newsroom", "/technology-news"]]) {
       await expect(menu.getByRole("link", { name: label }).first()).toHaveAttribute("href", href);
     }
@@ -320,6 +322,16 @@ test("one hamburger menu contains every public destination without a separate ov
   await expect(trigger).toBeVisible();
   await trigger.click();
   const menu = page.locator("#global-navigation");
+  await expect(menu).toBeVisible();
+  await expect(menu.locator(".global-style-shortcuts button")).toHaveCount(9);
+  await expect(menu.getByRole("link", { name: "CACE · Compute Analysis" })).toHaveCount(1);
+  await menu.locator(".global-style-shortcuts").getByRole("button", { name: "05 · Cursor" }).click();
+  const stylePanel = page.getByRole("dialog", { name: "Website appearance settings" });
+  await expect(stylePanel).toBeVisible();
+  await expect(stylePanel.getByText("Cursor Studio")).toBeVisible();
+  await stylePanel.getByRole("button", { name: "Done" }).click();
+  await expect(stylePanel).toBeHidden();
+  await trigger.click();
   await expect(menu).toBeVisible();
   for (const [label, href] of [["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Security", "/security"], ["Technical Newsroom", "/technology-news"]]) {
     await expect(menu.getByRole("link", { name: label })).toHaveAttribute("href", href);
@@ -513,7 +525,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     }
     const panel = page.getByRole("dialog", { name: "Website appearance settings" });
     await expect(panel).toBeVisible();
-    await expect(panel.locator(".theme-option")).toHaveCount(21);
+    await expect(panel.locator(".theme-option")).toHaveCount(23);
     await expect(panel.locator(".theme-option").first()).toHaveCSS("display", "grid");
     await panel.locator(".theme-section-index").getByRole("button", { name: /09 Typography/ }).click();
     await expect(panel.locator("#ralpha-font-select")).toBeVisible();
@@ -529,8 +541,16 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     // WebKit can report the animated settings surface as intercepting this target even after the panel is visible.
     // Force only the test interaction; the following assertions still verify the real theme state update.
     await panel.locator(".theme-section-index").getByRole("button", { name: /01 Themes/ }).click();
-    await expect(panel.locator(".theme-option")).toHaveCount(21);
+    await expect(panel.locator(".theme-option")).toHaveCount(23);
     await expect(panel.locator(".theme-option").first()).toHaveCSS("display", "grid");
+    const lightOption = panel.getByRole("button", { name: "Light" });
+    await lightOption.scrollIntoViewIfNeeded();
+    await lightOption.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    const darkOption = panel.getByRole("button", { name: "Dark" });
+    await darkOption.scrollIntoViewIfNeeded();
+    await darkOption.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const oceanOption = panel.getByRole("button", { name: "Ocean" });
     await oceanOption.scrollIntoViewIfNeeded();
     await expect(oceanOption).toBeVisible();
