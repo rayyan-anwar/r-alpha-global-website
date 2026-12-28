@@ -45,7 +45,7 @@ const styleSections: { id: StyleSection; number: string; label: string }[] = [
   { id: "typography", number: "09", label: "Typography" },
 ];
 const styleSectionGuides: Record<StyleSection, { description: string; count: string }> = {
-  themes: { description: "Choose a ready-made colour system or build, save and export your own palette. Changes preview on this device.", count: "21 palettes" },
+  themes: { description: "Choose a ready-made colour system or build, save and export your own palette. Changes preview on this device.", count: "23 palettes" },
   effects: { description: "Optional decorative particles and interaction feedback. These effects are separate from page transitions and content motion.", count: "14 effects" },
   motion: { description: "Compare motion presets, preview the selected treatment and apply it to compatible page elements. Choose Off to keep motion still.", count: "37 presets + Off" },
   elements: { description: "Adjust corner shape, shadow depth and heading scale for all supported elements or one selected group.", count: "4 controls" },
