@@ -16,8 +16,6 @@ const heroMessages = [
   { first: "Designing", second: "A Smarter Future." },
 ];
 
-const styleSections = [["themes", "01 · Themes"], ["effects", "02 · Effects"], ["motion", "03 · Motion"], ["elements", "04 · Elements"], ["cursor", "05 · Cursor"], ["accessibility", "06 · Accessibility"], ["globe", "07 · 3D Globe"], ["glass", "08 · Glass"], ["typography", "09 · Typography"]];
-
 const destinations = [
   { title: "Technology", description: "Software, artificial intelligence, developer platforms and product engineering.", href: "/technology", icon: Cpu, index: "01" },
   { title: "Innovation Labs", description: "Experiments, emerging concepts and new product experiences.", href: "/innovation-labs", icon: Lightbulb, index: "02" },
@@ -84,7 +82,6 @@ export default function Home() {
           <Link href="/accessibility" onClick={() => setMenuOpen(false)}>Accessibility</Link>
           <Link href="/security" onClick={() => setMenuOpen(false)}>Security</Link>
           <Link href="/contact" onClick={() => setMenuOpen(false)}>Contact</Link>
-          <div className="home-style-shortcuts" aria-label="Style Studio sections"><span>STYLE STUDIO · QUICK ACCESS</span>{styleSections.map(([section, label]) => <button key={section} type="button" onClick={() => { window.dispatchEvent(new CustomEvent("ralpha-open-style-section", { detail: section })); setMenuOpen(false); }}>{label}</button>)}</div>
         </nav>
       </header>
 
