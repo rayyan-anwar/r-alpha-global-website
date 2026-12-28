@@ -8,6 +8,8 @@ import { Box, Check, Palette, Type, RotateCcw, Save, Sparkles, WandSparkles, Und
 
 const themes = [
   { id: "midnight", label: "Obsidian Titanium", colors: ["#080d16", "#8ebcff"] },
+  { id: "light", label: "Light", colors: ["#f4f7fb", "#2869b2"] },
+  { id: "dark", label: "Dark", colors: ["#080d16", "#8ebcff"] },
   { id: "arctic", label: "Arctic", colors: ["#edf5fb", "#2875b9"] },
   { id: "silver", label: "Silver", colors: ["#e8ebf0", "#52657c"] },
   { id: "ocean", label: "Ocean", colors: ["#071b2c", "#42b9d5"] },
@@ -43,7 +45,7 @@ const styleSections: { id: StyleSection; number: string; label: string }[] = [
   { id: "typography", number: "09", label: "Typography" },
 ];
 const styleSectionGuides: Record<StyleSection, { description: string; count: string }> = {
-  themes: { description: "Choose a ready-made colour system or build, save and export your own palette. Changes preview on this device.", count: "21 palettes" },
+  themes: { description: "Choose a ready-made colour system or build, save and export your own palette. Changes preview on this device.", count: "23 palettes" },
   effects: { description: "Optional decorative particles and interaction feedback. These effects are separate from page transitions and content motion.", count: "14 effects" },
   motion: { description: "Compare motion presets, preview the selected treatment and apply it to compatible page elements. Choose Off to keep motion still.", count: "37 presets + Off" },
   elements: { description: "Adjust corner shape, shadow depth and heading scale for all supported elements or one selected group.", count: "4 controls" },
@@ -321,6 +323,21 @@ export default function ThemeSwitcher() {
       window.removeEventListener("pointermove", onPointerMove);
     };
   }, [open]);
+
+  useEffect(() => {
+    function onOpenStyleSection(event: Event) {
+      const section = (event as CustomEvent<string>).detail;
+      if (!styleSections.some((item) => item.id === section)) return;
+      setActiveSection(section as StyleSection);
+      setOpen(true);
+      requestAnimationFrame(() => {
+        const content = document.querySelector<HTMLElement>(".theme-picker-scroll-content");
+        if (content) content.scrollTop = 0;
+      });
+    }
+    window.addEventListener("ralpha-open-style-section", onOpenStyleSection);
+    return () => window.removeEventListener("ralpha-open-style-section", onOpenStyleSection);
+  }, []);
 
   useEffect(() => {
     if (!open) return;

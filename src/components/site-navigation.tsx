@@ -7,6 +7,7 @@ import InfinityMark from "@/components/infinity-mark";
 import { MessageSquareText } from "lucide-react";
 
 const links = [["Home", "/"], ["Search", "/search"], ["Intelligence", "/intelligence"], ["Technology Radar", "/technology-radar"], ["Projects", "/projects"], ["Opportunities", "/opportunities"], ["About", "/about"], ["Ventures", "/ventures"], ["CACE · Compute Analysis", "/ventures/cace"], ["Device Health", "/device-health"], ["Software", "/software"], ["Technology", "/technology"], ["Innovation", "/innovation-labs"], ["Research", "/research"], ["R-Alpha Pulse", "/pulse"], ["Motion Lab", "/motion-lab"], ["Experience Studio", "/experience"], ["Technical Newsroom", "/technology-news"], ["News & Media", "/news"], ["Business", "/business"], ["Careers", "/careers"], ["Partnerships", "/partnerships"], ["Investors", "/investors"], ["Updates", "/updates"], ["Help & Support", "/support"], ["Privacy", "/privacy"], ["Terms", "/terms"], ["Accessibility", "/accessibility"], ["Security", "/security"], ["Contact", "/contact"]];
+const styleSections = [["themes", "01 · Themes"], ["effects", "02 · Effects"], ["motion", "03 · Motion"], ["elements", "04 · Elements"], ["cursor", "05 · Cursor"], ["accessibility", "06 · Accessibility"], ["globe", "07 · 3D Globe"], ["glass", "08 · Glass"], ["typography", "09 · Typography"]];
 const socials = [["GitHub", "https://github.com/rayyan-anwar"], ["LinkedIn", "https://www.linkedin.com/in/rayyananwar21/"], ["Instagram", "https://www.instagram.com/rayyananwar03/"], ["X", "https://x.com/rayyananwar03"], ["YouTube", "https://www.youtube.com/@rayyananwar03"], ["Portfolio", "https://rayyan-anwar.github.io/Portfolio/"]];
 
 export function SiteNavigation() {
@@ -52,6 +53,10 @@ export function SiteNavigation() {
             {label}
           </Link>
         ))}
+        <div className="global-style-shortcuts" aria-label="Style Studio sections">
+          <span>STYLE STUDIO · QUICK ACCESS</span>
+          {styleSections.map(([section, label]) => <button key={section} type="button" onClick={() => { window.dispatchEvent(new CustomEvent("ralpha-open-style-section", { detail: section })); closeMenus(); }}>{label}</button>)}
+        </div>
       </nav>
       <div className="global-actions">
         <button className="global-menu" type="button" aria-label="Site menu" title={open ? "Close menu" : "Open all pages"} aria-expanded={open} aria-controls="global-navigation" onClick={() => setOpen((value) => !value)}>{open ? <X /> : <Menu />}</button>
