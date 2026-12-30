@@ -4437,7 +4437,7 @@ svg[data-infinity-hovered="true"] {
   border-radius: 50%;
   background: color-mix(in srgb, var(--theme-accent, #8ebcff) 13%, transparent);
   box-shadow: 0 0 22px color-mix(in srgb, var(--theme-accent, #8ebcff) 40%, transparent);
-  animation: ralpha-touch-cursor-pulse .48s cubic-bezier(.2,.8,.2,1) both;
+  animation: ralpha-touch-cursor-pulse .72s cubic-bezier(.2,.8,.2,1) both;
 }
 .ralpha-touch-cursor[data-style="infinity"]::before {
   content: "∞";

@@ -1107,3 +1107,39 @@ test("touch devices receive selected cursor feedback without replacing native ge
   await expect(tapCursor).toHaveClass(/is-active/, { timeout: 1500 });
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).cursor)).not.toBe("none");
 });
+
+
+test("Style Studio theme changes unfold slowly from the exact selected control", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const controls = page.locator(".theme-picker");
+  await expect(controls).toHaveAttribute("data-controls-ready", "true");
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  const trigger = page.getByRole("button", { name: "Open R-Alpha Style Studio" });
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+  const panel = page.getByRole("dialog", { name: "Website appearance settings" });
+  await expect(panel).toBeVisible();
+  const light = panel.getByRole("button", { name: "Light" });
+  const bounds = await light.boundingBox();
+  expect(bounds).not.toBeNull();
+  await light.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const origin = await page.evaluate(() => ({
+    active: document.documentElement.dataset.styleFlow,
+    x: document.documentElement.style.getPropertyValue("--style-origin-x"),
+    y: document.documentElement.style.getPropertyValue("--style-origin-y"),
+    duration: getComputedStyle(document.documentElement, "::before").animationDuration,
+    pointerEvents: getComputedStyle(document.documentElement, "::before").pointerEvents,
+  }));
+  expect(origin.active).toBe("on");
+  expect(origin.duration).toBe("1.65s");
+  expect(origin.pointerEvents).toBe("none");
+  expect(Number.parseFloat(origin.x)).toBeGreaterThan(bounds!.x - 2);
+  expect(Number.parseFloat(origin.x)).toBeLessThan(bounds!.x + bounds!.width + 2);
+  expect(Number.parseFloat(origin.y)).toBeGreaterThan(bounds!.y - 2);
+  expect(Number.parseFloat(origin.y)).toBeLessThan(bounds!.y + bounds!.height + 2);
+  await expect.poll(() => page.locator("html").getAttribute("data-style-flow"), { timeout: 500 }).toBe("on");
+  await expect.poll(() => page.locator("html").getAttribute("data-style-flow"), { timeout: 4_000 }).toBeNull();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});

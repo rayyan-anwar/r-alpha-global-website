@@ -184,6 +184,37 @@ function readableText(hex: string) {
   return .2126 * r + .7152 * g + .0722 * b > .42 ? "#111827" : "#ffffff";
 }
 
+function animateStyleChange(source: Element | null, apply: () => void) {
+  const root = document.documentElement;
+  const rect = source?.getBoundingClientRect();
+  const originX = rect ? rect.left + rect.width / 2 : window.innerWidth * 0.82;
+  const originY = rect ? rect.top + rect.height / 2 : 48;
+  const oldSurface = getComputedStyle(root).getPropertyValue("--theme-bg").trim() || getComputedStyle(document.body).backgroundColor;
+  root.style.setProperty("--style-origin-x", `${Math.round(originX)}px`);
+  root.style.setProperty("--style-origin-y", `${Math.round(originY)}px`);
+  root.style.setProperty("--style-transition-cover", oldSurface);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion) {
+    apply();
+    root.style.removeProperty("--style-origin-x");
+    root.style.removeProperty("--style-origin-y");
+    root.style.removeProperty("--style-transition-cover");
+    return;
+  }
+  if (root.dataset.styleFlow === "on") {
+    apply();
+    return;
+  }
+  root.dataset.styleFlow = "on";
+  apply();
+  window.setTimeout(() => {
+    delete root.dataset.styleFlow;
+    root.style.removeProperty("--style-origin-x");
+    root.style.removeProperty("--style-origin-y");
+    root.style.removeProperty("--style-transition-cover");
+  }, 1850);
+}
+
 function applyBackgroundGradient(gradient: BackgroundGradient, baseBackground: string) {
   const value = gradient.enabled ? `linear-gradient(${gradient.angle}deg, ${gradient.start}, ${gradient.end})` : baseBackground;
   document.documentElement.style.setProperty("--theme-bg", value);
@@ -359,7 +390,12 @@ export default function ThemeSwitcher() {
   function currentSnapshot(): EditorSnapshot { return { theme, customMode, palette, gradient: backgroundGradient, font, glass: glassMode, effect: effectMode, effectColour, effectGradient, effectGradientEnd, effectSize, depth, elementStyle, globe, motion: motionMode }; }
   function remember() { setHistory((items) => [...items.slice(-19), currentSnapshot()]); setFuture([]); }
   function applyElementStyle(next: ElementStyle) { const root = document.documentElement; root.dataset.editorTarget = next.target; root.style.setProperty("--editor-card-radius", `${next.cardRadius}px`); root.style.setProperty("--editor-button-radius", `${next.buttonRadius}px`); root.style.setProperty("--editor-shadow-strength", String(next.shadow / 100)); root.style.setProperty("--editor-heading-scale", String(next.headingScale / 100)); }
-  function updateElementStyle(next: ElementStyle) { remember(); setElementStyle(next); applyElementStyle(next); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next)); }
+  function updateElementStyle(next: ElementStyle, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setElementStyle(next); applyElementStyle(next);
+      window.localStorage.setItem("ralpha-element-style", JSON.stringify(next));
+    });
+  }
   function applySnapshot(next: EditorSnapshot) {
     setTheme(next.theme); setCustomMode(next.customMode); setPalette(next.palette); setBackgroundGradient(next.gradient); setFont(next.font); setGlassMode("liquid"); setEffectMode(next.effect); setEffectColour(next.effectColour); setEffectGradient(Boolean(next.effectGradient)); setEffectGradientEnd(next.effectGradientEnd || "#7c9cff"); setEffectSize(next.effectSize); setDepth(next.depth); setElementStyle(next.elementStyle); setGlobe(next.globe || defaultGlobeSettings); setMotionMode(next.motion || "off");
     const root = document.documentElement; root.dataset.theme = next.theme; root.dataset.font = next.font; root.dataset.glass = "liquid"; root.dataset.depth = next.depth ? "on" : "off"; root.dataset.motion = next.motion || "off"; if (next.customMode) { applyPalette(next.palette); applyBackgroundGradient(next.gradient, next.palette.background); } else { root.dataset.customTheme = "off"; ["--theme-bg", "--theme-panel", "--theme-text", "--theme-muted", "--theme-line", "--theme-accent", "--theme-accent-contrast", "--bg", "--panel", "--text", "--muted", "--line"].forEach((key) => root.style.removeProperty(key)); root.style.colorScheme = ""; } applyElementStyle(next.elementStyle);
@@ -388,10 +424,12 @@ export default function ThemeSwitcher() {
     root.style.setProperty("--line", next.accent + "55");
     root.style.colorScheme = readableText(next.background) === "#ffffff" ? "dark" : "light";
   }
-  function updateBackgroundGradient(next: BackgroundGradient) {
-    remember(); setBackgroundGradient(next);
-    window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next));
-    applyBackgroundGradient(next, palette.background);
+  function updateBackgroundGradient(next: BackgroundGradient, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setBackgroundGradient(next);
+      window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next));
+      applyBackgroundGradient(next, palette.background);
+    });
   }
   function selectStyleSection(section: StyleSection) {
     setActiveSection(section);
@@ -401,25 +439,29 @@ export default function ThemeSwitcher() {
     if (panel) panel.scrollTop = 0;
   }
 
-  function chooseTheme(next: ThemeId) {
-    remember(); setTheme(next); setCustomMode(false);
-    document.documentElement.dataset.customTheme = "off";
-    setBackgroundGradient(defaultGradient);
-    window.localStorage.removeItem("ralpha-background-gradient");
-    document.documentElement.dataset.theme = next;
-    ["--theme-bg", "--theme-panel", "--theme-text", "--theme-muted", "--theme-line", "--theme-accent", "--theme-accent-contrast", "--bg", "--panel", "--text", "--muted", "--line"].forEach((key) => document.documentElement.style.removeProperty(key));
-    window.localStorage.setItem("ralpha-theme", next);
-    window.localStorage.removeItem("ralpha-custom-palette");
+  function chooseTheme(next: ThemeId, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setTheme(next); setCustomMode(false);
+      document.documentElement.dataset.customTheme = "off";
+      setBackgroundGradient(defaultGradient);
+      window.localStorage.removeItem("ralpha-background-gradient");
+      document.documentElement.dataset.theme = next;
+      ["--theme-bg", "--theme-panel", "--theme-text", "--theme-muted", "--theme-line", "--theme-accent", "--theme-accent-contrast", "--bg", "--panel", "--text", "--muted", "--line"].forEach((key) => document.documentElement.style.removeProperty(key));
+      window.localStorage.setItem("ralpha-theme", next);
+      window.localStorage.removeItem("ralpha-custom-palette");
+    });
   }
-  function updateColour(key: ColourKey, value: string) {
-    remember(); const next = { ...palette, [key]: value };
-    setPalette(next); setCustomMode(true); applyPalette(next);
-    window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
+  function updateColour(key: ColourKey, value: string, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); const next = { ...palette, [key]: value };
+      setPalette(next); setCustomMode(true); applyPalette(next);
+      window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
+    });
   }
-  function changeRgb(channel: number, value: number) {
+  function changeRgb(channel: number, value: number, source: Element | null = null) {
     const rgb = hexToRgb(palette[activeColour]);
     rgb[channel] = value;
-    updateColour(activeColour, rgbToHex(rgb));
+    updateColour(activeColour, rgbToHex(rgb), source);
   }
   function savePalette() {
     const next = [...savedPalettes.filter((item) => item.name !== themeName.trim()), { name: themeName.trim() || "My custom theme", palette }];
@@ -428,58 +470,78 @@ export default function ThemeSwitcher() {
     window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(palette));
     setCustomMode(true);
   }
-  function loadPalette(next: CustomPalette) {
-    setPalette(next); setCustomMode(true); applyPalette(next);
-    applyBackgroundGradient(backgroundGradient, next.background);
-    window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
+  function loadPalette(next: CustomPalette, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      setPalette(next); setCustomMode(true); applyPalette(next);
+      applyBackgroundGradient(backgroundGradient, next.background);
+      window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
+    });
   }
-  function resetPalette() {
-    setPalette(defaultPalette); loadPalette(defaultPalette);
+  function resetPalette(source: Element | null = null) {
+    loadPalette(defaultPalette, source);
   }
-  function chooseMotion(next: MotionMode) {
-    remember(); setMotionMode(next);
-    document.documentElement.dataset.motion = next;
-    window.localStorage.setItem("ralpha-motion-mode", next);
-    window.dispatchEvent(new CustomEvent<MotionMode>("ralpha-motion-change", { detail: next }));
+  function chooseMotion(next: MotionMode, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setMotionMode(next);
+      document.documentElement.dataset.motion = next;
+      window.localStorage.setItem("ralpha-motion-mode", next);
+      window.dispatchEvent(new CustomEvent<MotionMode>("ralpha-motion-change", { detail: next }));
+    });
   }
-  function chooseEffect(next: EffectMode) {
-    remember(); setEffectMode(next);
-    window.localStorage.setItem("ralpha-page-effect", next);
-    window.dispatchEvent(new CustomEvent<EffectMode>("ralpha-effect-change", { detail: next }));
+  function chooseEffect(next: EffectMode, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setEffectMode(next);
+      window.localStorage.setItem("ralpha-page-effect", next);
+      window.dispatchEvent(new CustomEvent<EffectMode>("ralpha-effect-change", { detail: next }));
+    });
   }
-  function updateEffectAppearance(next: { colour?: string; gradient?: boolean; gradientEnd?: string; size?: number }) {
-    remember();
-    const colour = next.colour ?? effectColour;
-    const gradient = next.gradient ?? effectGradient;
-    const gradientEnd = next.gradientEnd ?? effectGradientEnd;
-    const size = next.size ?? effectSize;
-    setEffectColour(colour); setEffectGradient(gradient); setEffectGradientEnd(gradientEnd); setEffectSize(size);
-    window.localStorage.setItem("ralpha-effect-colour", colour);
-    window.localStorage.setItem("ralpha-effect-gradient", gradient ? "on" : "off");
-    window.localStorage.setItem("ralpha-effect-gradient-end", gradientEnd);
-    window.localStorage.setItem("ralpha-effect-size", String(size));
-    window.dispatchEvent(new CustomEvent("ralpha-effect-settings-change", { detail: { colour, gradient, gradientEnd, size } }));
+  function updateEffectAppearance(next: { colour?: string; gradient?: boolean; gradientEnd?: string; size?: number }, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember();
+      const colour = next.colour ?? effectColour;
+      const gradient = next.gradient ?? effectGradient;
+      const gradientEnd = next.gradientEnd ?? effectGradientEnd;
+      const size = next.size ?? effectSize;
+      setEffectColour(colour); setEffectGradient(gradient); setEffectGradientEnd(gradientEnd); setEffectSize(size);
+      window.localStorage.setItem("ralpha-effect-colour", colour);
+      window.localStorage.setItem("ralpha-effect-gradient", gradient ? "on" : "off");
+      window.localStorage.setItem("ralpha-effect-gradient-end", gradientEnd);
+      window.localStorage.setItem("ralpha-effect-size", String(size));
+      window.dispatchEvent(new CustomEvent("ralpha-effect-settings-change", { detail: { colour, gradient, gradientEnd, size } }));
+    });
   }
-  function toggleDepth() {
-    remember(); const next = !depth; setDepth(next);
-    document.documentElement.dataset.depth = next ? "on" : "off";
-    window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
+  function toggleDepth(source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); const next = !depth; setDepth(next);
+      document.documentElement.dataset.depth = next ? "on" : "off";
+      window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
+    });
   }
-  function updateGlobe(next: GlobeSettings) { remember(); setGlobe(next); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next })); }
-  function chooseGlass() {
-    setGlassMode("liquid");
-    document.documentElement.dataset.glass = "liquid";
-    window.localStorage.setItem("ralpha-glass", "liquid");
+  function updateGlobe(next: GlobeSettings, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setGlobe(next);
+      window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next));
+      window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next }));
+    });
   }
-  function chooseFont(next: FontId) {
-    remember(); setFont(next); document.documentElement.dataset.font = next;
-    window.localStorage.setItem("ralpha-font", next);
+  function chooseGlass(source: Element | null = null) {
+    animateStyleChange(source, () => {
+      setGlassMode("liquid");
+      document.documentElement.dataset.glass = "liquid";
+      window.localStorage.setItem("ralpha-glass", "liquid");
+    });
+  }
+  function chooseFont(next: FontId, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setFont(next); document.documentElement.dataset.font = next;
+      window.localStorage.setItem("ralpha-font", next);
+    });
   }
   const rgb = hexToRgb(palette[activeColour]);
 
   return (
     <div className={controlsVisible || open ? "theme-picker controls-visible" : "theme-picker"} data-controls-visible={controlsVisible || open} data-controls-ready={controlsReady}>
-      <button className={depth ? "global-depth-toggle active" : "global-depth-toggle"} type="button" aria-label="Toggle 3D effects" aria-pressed={depth} onClick={toggleDepth}>
+      <button className={depth ? "global-depth-toggle active" : "global-depth-toggle"} type="button" aria-label="Toggle 3D effects" aria-pressed={depth} onClick={(event) => toggleDepth(event.currentTarget)}>
         <Box size={15} /> <span>3D</span>
       </button>
       <button className="global-theme theme-picker-trigger" type="button" aria-label="Open R-Alpha Style Studio" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((value) => !value)}>
@@ -503,7 +565,7 @@ export default function ThemeSwitcher() {
             <div className="theme-picker-section-title" id="theme-picker-colours">Colour themes</div>
             <div className="theme-picker-grid">
               {themes.map((item) => (
-                <button key={item.id} type="button" className={!customMode && theme === item.id ? "theme-option selected" : "theme-option"} aria-label={item.label} title={item.label} aria-pressed={!customMode && theme === item.id} onClick={() => chooseTheme(item.id)}>
+                <button key={item.id} type="button" className={!customMode && theme === item.id ? "theme-option selected" : "theme-option"} aria-label={item.label} title={item.label} aria-pressed={!customMode && theme === item.id} onClick={(event) => chooseTheme(item.id, event.currentTarget)}>
                   <span className="theme-option-circle" aria-hidden="true"><span style={{ background: `conic-gradient(${item.colors[0]} 0 50%, ${item.colors[1]} 50% 100%)` }} /></span>
                   <span className="theme-option-label">{item.label}</span>
                   {("premium" in item && item.premium) ? <small className="theme-premium-tag">PREMIUM</small> : <small className="theme-category-tag">STANDARD</small>}
@@ -520,20 +582,20 @@ export default function ThemeSwitcher() {
             </div>
             <label className="theme-colour-spectrum-label">Colour spectrum</label>
             <div className="theme-native-picker-wrap">
-              <input className="theme-native-colour" aria-label={`${activeColour} colour spectrum picker`} type="color" value={palette[activeColour]} onChange={(event) => updateColour(activeColour, event.target.value)} />
+              <input className="theme-native-colour" aria-label={`${activeColour} colour spectrum picker`} type="color" value={palette[activeColour]} onChange={(event) => updateColour(activeColour, event.target.value, event.currentTarget)} />
               <span>Tap the colour field to open the full colour spectrum</span>
             </div>
             <label className="theme-hex-label" htmlFor="theme-hex-value">HEX colour</label>
-            <div className="theme-hex-row"><input id="theme-hex-value" value={palette[activeColour]} maxLength={7} onChange={(event) => { const value = event.target.value; if (/^#[0-9a-fA-F]{6}$/.test(value)) updateColour(activeColour, value); }} /><span className="theme-rgb-readout">RGB {rgb.join(" / ")}</span></div>
+            <div className="theme-hex-row"><input id="theme-hex-value" value={palette[activeColour]} maxLength={7} onChange={(event) => { const value = event.target.value; if (/^#[0-9a-fA-F]{6}$/.test(value)) updateColour(activeColour, value, event.currentTarget); }} /><span className="theme-rgb-readout">RGB {rgb.join(" / ")}</span></div>
             <div className="theme-rgb-controls">
-              {(["R", "G", "B"] as const).map((channel, index) => <label key={channel}><span>{channel}<b>{rgb[index]}</b></span><input aria-label={`${channel} value`} type="range" min="0" max="255" value={rgb[index]} onChange={(event) => changeRgb(index, Number(event.target.value))} /></label>)}
+              {(["R", "G", "B"] as const).map((channel, index) => <label key={channel}><span>{channel}<b>{rgb[index]}</b></span><input aria-label={`${channel} value`} type="range" min="0" max="255" value={rgb[index]} onChange={(event) => changeRgb(index, Number(event.target.value), event.currentTarget)} /></label>)}
             </div>
             <div className="theme-gradient-editor">
-              <div className="theme-gradient-heading"><strong>Background gradient</strong><label><input type="checkbox" checked={backgroundGradient.enabled} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, enabled: event.target.checked })} /> Enable gradient</label></div>
+              <div className="theme-gradient-heading"><strong>Background gradient</strong><label><input type="checkbox" checked={backgroundGradient.enabled} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, enabled: event.target.checked }, event.currentTarget)} /> Enable gradient</label></div>
               <div className="theme-gradient-controls">
-                <label>Start <input type="color" value={backgroundGradient.start} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, start: event.target.value })} /></label>
-                <label>End <input type="color" value={backgroundGradient.end} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, end: event.target.value })} /></label>
-                <label className="theme-gradient-angle">Angle <b>{backgroundGradient.angle}°</b><input type="range" min="0" max="360" step="5" value={backgroundGradient.angle} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, angle: Number(event.target.value) })} /></label>
+                <label>Start <input type="color" value={backgroundGradient.start} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, start: event.target.value }, event.currentTarget)} /></label>
+                <label>End <input type="color" value={backgroundGradient.end} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, end: event.target.value }, event.currentTarget)} /></label>
+                <label className="theme-gradient-angle">Angle <b>{backgroundGradient.angle}°</b><input type="range" min="0" max="360" step="5" value={backgroundGradient.angle} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, angle: Number(event.target.value) }, event.currentTarget)} /></label>
               </div>
               <div className="theme-gradient-preview" style={{ background: `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` }}>Gradient preview</div>
               <div className="theme-live-page-status"><span className="theme-live-dot" /> LIVE PAGE PREVIEW <small>Changes are applied directly to the page behind this editor.</small></div>
@@ -552,9 +614,9 @@ export default function ThemeSwitcher() {
               </div>
             </div>
             <div className="theme-custom-preview-card" style={{ background: backgroundGradient.enabled ? `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` : palette.background, color: palette.text, borderColor: palette.accent }}><strong>Live theme preview</strong><span>Text and surface preview</span><button type="button" style={{ background: palette.accent, color: readableText(palette.accent) }}>Accent button</button></div>
-            <div className="theme-save-row"><input aria-label="Custom theme name" value={themeName} onChange={(event) => setThemeName(event.target.value)} maxLength={28} /><button type="button" onClick={savePalette}><Save size={13} /> Save</button><button type="button" title="Reset custom colours" onClick={resetPalette}><RotateCcw size={13} /></button></div>
+            <div className="theme-save-row"><input aria-label="Custom theme name" value={themeName} onChange={(event) => setThemeName(event.target.value)} maxLength={28} /><button type="button" onClick={savePalette}><Save size={13} /> Save</button><button type="button" title="Reset custom colours" onClick={(event) => resetPalette(event.currentTarget)}><RotateCcw size={13} /></button></div>
             <div className="theme-transfer-row"><button type="button" onClick={exportTheme}><Download size={14}/> Export theme</button><label><Upload size={14}/> Import theme<input type="file" accept="application/json,.json" onChange={importTheme}/></label></div>{importMessage && <p className="theme-transfer-message" role="status">{importMessage}</p>}
-            {savedPalettes.length > 0 && <div className="theme-saved-list"><small>Saved custom themes</small>{savedPalettes.map((item) => <button key={item.name} type="button" onClick={() => { setThemeName(item.name); loadPalette(item.palette); }}><span style={{ background: `linear-gradient(135deg, ${item.palette.background}, ${item.palette.accent})` }} />{item.name}</button>)}</div>}
+            {savedPalettes.length > 0 && <div className="theme-saved-list"><small>Saved custom themes</small>{savedPalettes.map((item) => <button key={item.name} type="button" onClick={(event) => { setThemeName(item.name); loadPalette(item.palette, event.currentTarget); }}><span style={{ background: `linear-gradient(135deg, ${item.palette.background}, ${item.palette.accent})` }} />{item.name}</button>)}</div>}
           </section>
 
           </>}
@@ -567,16 +629,16 @@ export default function ThemeSwitcher() {
             </div>
             <label className="theme-effect-label" htmlFor="ralpha-effect-select">Choose an effect</label>
             <div className="theme-select-wrap">
-              <select id="ralpha-effect-select" className="theme-picker-font-select theme-effect-select" value={effectMode} onChange={(event) => chooseEffect(event.target.value as EffectMode)}>
+              <select id="ralpha-effect-select" className="theme-picker-font-select theme-effect-select" value={effectMode} onChange={(event) => chooseEffect(event.target.value as EffectMode, event.currentTarget)}>
                 {effectModes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
               <span className="theme-select-chevron" aria-hidden="true">⌄</span>
             </div>
             <p className="theme-effect-hint">Particles provide optional pointer, click and touch feedback. They are decorative only; reduced-motion preferences are respected.</p>
             <div className="theme-effect-appearance">
-              <div className="theme-effect-colour-control"><span>Particle colour</span><div className="theme-effect-colour-input"><button type="button" className={!effectGradient ? "active" : ""} aria-pressed={!effectGradient} onClick={() => updateEffectAppearance({ gradient: false })}>Solid</button><button type="button" className={effectGradient ? "active" : ""} aria-pressed={effectGradient} onClick={() => updateEffectAppearance({ gradient: true })}>Gradient</button></div></div>
-              <div className="theme-effect-colour-pickers"><label htmlFor="ralpha-effect-colour"> {effectGradient ? "Start colour" : "Colour"} <input id="ralpha-effect-colour" type="color" value={effectColour} onChange={(event) => updateEffectAppearance({ colour: event.target.value })} /></label>{effectGradient && <label htmlFor="ralpha-effect-gradient-end">End colour <input id="ralpha-effect-gradient-end" type="color" value={effectGradientEnd} onChange={(event) => updateEffectAppearance({ gradientEnd: event.target.value })} /></label>}</div>
-              <label className="theme-effect-size-control" htmlFor="ralpha-effect-size"><span>Particle size <b>{effectSize}%</b></span><input id="ralpha-effect-size" type="range" min="50" max="200" step="10" value={effectSize} onChange={(event) => updateEffectAppearance({ size: Number(event.target.value) })} /></label>
+              <div className="theme-effect-colour-control"><span>Particle colour</span><div className="theme-effect-colour-input"><button type="button" className={!effectGradient ? "active" : ""} aria-pressed={!effectGradient} onClick={(event) => updateEffectAppearance({ gradient: false }, event.currentTarget)}>Solid</button><button type="button" className={effectGradient ? "active" : ""} aria-pressed={effectGradient} onClick={(event) => updateEffectAppearance({ gradient: true }, event.currentTarget)}>Gradient</button></div></div>
+              <div className="theme-effect-colour-pickers"><label htmlFor="ralpha-effect-colour"> {effectGradient ? "Start colour" : "Colour"} <input id="ralpha-effect-colour" type="color" value={effectColour} onChange={(event) => updateEffectAppearance({ colour: event.target.value }, event.currentTarget)} /></label>{effectGradient && <label htmlFor="ralpha-effect-gradient-end">End colour <input id="ralpha-effect-gradient-end" type="color" value={effectGradientEnd} onChange={(event) => updateEffectAppearance({ gradientEnd: event.target.value }, event.currentTarget)} /></label>}</div>
+              <label className="theme-effect-size-control" htmlFor="ralpha-effect-size"><span>Particle size <b>{effectSize}%</b></span><input id="ralpha-effect-size" type="range" min="50" max="200" step="10" value={effectSize} onChange={(event) => updateEffectAppearance({ size: Number(event.target.value) }, event.currentTarget)} /></label>
             </div>
           </section>}
 
@@ -591,7 +653,7 @@ export default function ThemeSwitcher() {
               <small className="motion-preview-responsive"><span className="motion-preview-brand">R</span> R-ALPHA · RESPONSIVE PREVIEW</small>
             </div>
             <div className="motion-style-grid">
-              {motionModes.map((item) => <button key={item.value} type="button" className={motionMode === item.value ? "motion-style-option active" : "motion-style-option"} aria-pressed={motionMode === item.value} onClick={() => chooseMotion(item.value)}>
+              {motionModes.map((item) => <button key={item.value} type="button" className={motionMode === item.value ? "motion-style-option active" : "motion-style-option"} aria-pressed={motionMode === item.value} onClick={(event) => chooseMotion(item.value, event.currentTarget)}>
                 <span className="motion-style-demo" data-motion-preview={item.value} aria-hidden="true"><i/><b/><em/><span className="motion-style-mark">R</span></span>
                 <span className="motion-style-name">{item.label}</span>
                 {motionMode === item.value && <Check size={13} className="motion-style-check" aria-label="Selected"/>}
@@ -602,11 +664,11 @@ export default function ThemeSwitcher() {
           {activeSection === "elements" && <section className="theme-picker-section theme-element-section" aria-labelledby="theme-picker-elements">
             <div className="theme-picker-section-title" id="theme-picker-elements"><Box size={14}/> Element-level design controls</div>
             <p className="theme-effect-hint">Choose which element group receives the controls below.</p>
-            <label className="theme-range-control"><span>Apply settings to</span><select aria-label="Element group to customise" value={elementStyle.target} onChange={(event) => updateElementStyle({ ...elementStyle, target: event.target.value as ElementStyle["target"] })}><option value="all">All supported elements</option><option value="cards">Cards & panels</option><option value="buttons">Buttons & actions</option><option value="headings">Headings</option><option value="navigation">Navigation</option></select></label>
-            <label className="theme-range-control"><span>Card corner radius <b>{elementStyle.cardRadius}px</b></span><input type="range" min="0" max="36" value={elementStyle.cardRadius} onChange={(event) => updateElementStyle({ ...elementStyle, cardRadius: Number(event.target.value) })}/></label>
-            <label className="theme-range-control"><span>Button corner radius <b>{elementStyle.buttonRadius}px</b></span><input type="range" min="0" max="30" value={elementStyle.buttonRadius} onChange={(event) => updateElementStyle({ ...elementStyle, buttonRadius: Number(event.target.value) })}/></label>
-            <label className="theme-range-control"><span>Shadow depth <b>{elementStyle.shadow}%</b></span><input type="range" min="0" max="100" step="5" value={elementStyle.shadow} onChange={(event) => updateElementStyle({ ...elementStyle, shadow: Number(event.target.value) })}/></label>
-            <label className="theme-range-control"><span>Heading scale <b>{elementStyle.headingScale}%</b></span><input type="range" min="80" max="120" step="5" value={elementStyle.headingScale} onChange={(event) => updateElementStyle({ ...elementStyle, headingScale: Number(event.target.value) })}/></label>
+            <label className="theme-range-control"><span>Apply settings to</span><select aria-label="Element group to customise" value={elementStyle.target} onChange={(event) => updateElementStyle({ ...elementStyle, target: event.target.value as ElementStyle["target"] }, event.currentTarget)}><option value="all">All supported elements</option><option value="cards">Cards & panels</option><option value="buttons">Buttons & actions</option><option value="headings">Headings</option><option value="navigation">Navigation</option></select></label>
+            <label className="theme-range-control"><span>Card corner radius <b>{elementStyle.cardRadius}px</b></span><input type="range" min="0" max="36" value={elementStyle.cardRadius} onChange={(event) => updateElementStyle({ ...elementStyle, cardRadius: Number(event.target.value) }, event.currentTarget)}/></label>
+            <label className="theme-range-control"><span>Button corner radius <b>{elementStyle.buttonRadius}px</b></span><input type="range" min="0" max="30" value={elementStyle.buttonRadius} onChange={(event) => updateElementStyle({ ...elementStyle, buttonRadius: Number(event.target.value) }, event.currentTarget)}/></label>
+            <label className="theme-range-control"><span>Shadow depth <b>{elementStyle.shadow}%</b></span><input type="range" min="0" max="100" step="5" value={elementStyle.shadow} onChange={(event) => updateElementStyle({ ...elementStyle, shadow: Number(event.target.value) }, event.currentTarget)}/></label>
+            <label className="theme-range-control"><span>Heading scale <b>{elementStyle.headingScale}%</b></span><input type="range" min="80" max="120" step="5" value={elementStyle.headingScale} onChange={(event) => updateElementStyle({ ...elementStyle, headingScale: Number(event.target.value) }, event.currentTarget)}/></label>
           </section>}
           {activeSection === "cursor" && <section className="theme-picker-section" aria-labelledby="theme-picker-cursor">
             <div className="theme-picker-section-title" id="theme-picker-cursor">Cursor Studio</div>
@@ -623,28 +685,28 @@ export default function ThemeSwitcher() {
           {activeSection === "globe" && <section className="theme-picker-section theme-globe-section" aria-labelledby="theme-picker-globe">
             <div className="theme-picker-section-title" id="theme-picker-globe"><Box size={15}/> 3D Globe Studio</div>
             <p className="theme-effect-hint">Tune the home-page 3D globe style, scale, orbit, particles and pointer response. Changes apply live and are saved on this device.</p>
-            <label className="theme-range-control"><span>Globe style</span><select value={globe.style} onChange={(event) => updateGlobe({ ...globe, style: event.target.value as GlobeStyle })}>{globeStyles.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+            <label className="theme-range-control"><span>Globe style</span><select value={globe.style} onChange={(event) => updateGlobe({ ...globe, style: event.target.value as GlobeStyle }, event.currentTarget)}>{globeStyles.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
             <p className="theme-effect-hint">{globeStyles.find((item) => item.value === globe.style)?.detail}</p>
-            <label className="theme-range-control"><span>Animation speed <b>{globe.speed}%</b></span><input type="range" min="25" max="250" step="5" value={globe.speed} onChange={(event) => updateGlobe({ ...globe, speed: Number(event.target.value) })}/></label>
-            <label className="theme-range-control"><span>Globe size <b>{globe.scale}%</b></span><input type="range" min="70" max="140" step="5" value={globe.scale} onChange={(event) => updateGlobe({ ...globe, scale: Number(event.target.value) })}/></label>
-            <label className="theme-range-control"><span>Orbit speed <b>{globe.orbit}%</b></span><input type="range" min="0" max="250" step="5" value={globe.orbit} onChange={(event) => updateGlobe({ ...globe, orbit: Number(event.target.value) })}/></label>
+            <label className="theme-range-control"><span>Animation speed <b>{globe.speed}%</b></span><input type="range" min="25" max="250" step="5" value={globe.speed} onChange={(event) => updateGlobe({ ...globe, speed: Number(event.target.value) }, event.currentTarget)}/></label>
+            <label className="theme-range-control"><span>Globe size <b>{globe.scale}%</b></span><input type="range" min="70" max="140" step="5" value={globe.scale} onChange={(event) => updateGlobe({ ...globe, scale: Number(event.target.value) }, event.currentTarget)}/></label>
+            <label className="theme-range-control"><span>Orbit speed <b>{globe.orbit}%</b></span><input type="range" min="0" max="250" step="5" value={globe.orbit} onChange={(event) => updateGlobe({ ...globe, orbit: Number(event.target.value) }, event.currentTarget)}/></label>
             <div className="theme-globe-toggles">
-              <label><input type="checkbox" checked={globe.gravity} onChange={(event) => updateGlobe({ ...globe, gravity: event.target.checked })}/> Gravity motion</label>
-              <label><input type="checkbox" checked={globe.particles} onChange={(event) => updateGlobe({ ...globe, particles: event.target.checked })}/> Ambient particles</label>
-              <label><input type="checkbox" checked={globe.pointer} onChange={(event) => updateGlobe({ ...globe, pointer: event.target.checked })}/> Pointer interaction</label>
+              <label><input type="checkbox" checked={globe.gravity} onChange={(event) => updateGlobe({ ...globe, gravity: event.target.checked }, event.currentTarget)}/> Gravity motion</label>
+              <label><input type="checkbox" checked={globe.particles} onChange={(event) => updateGlobe({ ...globe, particles: event.target.checked }, event.currentTarget)}/> Ambient particles</label>
+              <label><input type="checkbox" checked={globe.pointer} onChange={(event) => updateGlobe({ ...globe, pointer: event.target.checked }, event.currentTarget)}/> Pointer interaction</label>
             </div>
-            <button className="theme-globe-reset" type="button" onClick={() => updateGlobe(defaultGlobeSettings)}>Reset globe settings</button>
+            <button className="theme-globe-reset" type="button" onClick={(event) => updateGlobe(defaultGlobeSettings, event.currentTarget)}>Reset globe settings</button>
           </section>}
           {activeSection === "glass" && <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">
             <label className="theme-picker-section-title" id="theme-picker-glass" htmlFor="ralpha-glass-select"><WandSparkles size={14} /> Glassmorphism</label>
-            <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={() => chooseGlass()}>
+            <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={(event) => chooseGlass(event.currentTarget)}>
               <option value="liquid">Liquid glass · Always on</option>
             </select>
             <p className="theme-effect-hint">Liquid glass is the permanent site-wide surface treatment for supported navigation, cards and panels.</p>
           </section>}
           {activeSection === "typography" && <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
             <label className="theme-picker-section-title" id="theme-picker-font" htmlFor="ralpha-font-select"><Type size={14} /> Typeface</label>
-            <select id="ralpha-font-select" className="theme-picker-font-select" value={font} onChange={(event) => chooseFont(event.target.value as FontId)}>
+            <select id="ralpha-font-select" className="theme-picker-font-select" value={font} onChange={(event) => chooseFont(event.target.value as FontId, event.currentTarget)}>
               {fonts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
             <p className="theme-effect-hint">32 typefaces are available, from neutral sans-serif families to editorial serif and monospaced styles. The selected family is stored locally on this device.</p>
