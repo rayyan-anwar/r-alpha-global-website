@@ -1132,6 +1132,8 @@ test("Style Studio theme changes unfold slowly from the exact selected control",
     duration: getComputedStyle(document.documentElement, "::view-transition-new(root)").animationDuration,
   }));
   expect(origin.active).toBe("on");
+  expect(origin.duration).toBe("1.65s");
+  expect(origin.pointerEvents).toBe("none");
   expect(Number.parseFloat(origin.x)).toBeGreaterThan(bounds!.x - 2);
   expect(Number.parseFloat(origin.x)).toBeLessThan(bounds!.x + bounds!.width + 2);
   expect(Number.parseFloat(origin.y)).toBeGreaterThan(bounds!.y - 2);

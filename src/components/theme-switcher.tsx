@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ChangeEvent } from "react";
-import { createPortal, flushSync } from "react-dom";
+import { createPortal } from "react-dom";
 import { Box, Check, Palette, Type, RotateCcw, Save, Sparkles, WandSparkles, Undo2, Redo2, Download, Upload } from "lucide-react";
 
 const themes = [
@@ -189,35 +189,29 @@ function animateStyleChange(source: Element | null, apply: () => void) {
   const rect = source?.getBoundingClientRect();
   const originX = rect ? rect.left + rect.width / 2 : window.innerWidth * 0.82;
   const originY = rect ? rect.top + rect.height / 2 : 48;
+  const oldSurface = getComputedStyle(root).getPropertyValue("--theme-bg").trim() || getComputedStyle(document.body).backgroundColor;
   root.style.setProperty("--style-origin-x", `${Math.round(originX)}px`);
   root.style.setProperty("--style-origin-y", `${Math.round(originY)}px`);
+  root.style.setProperty("--style-transition-cover", oldSurface);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reducedMotion || root.dataset.styleFlow === "on") {
+  if (reducedMotion) {
+    apply();
+    root.style.removeProperty("--style-origin-x");
+    root.style.removeProperty("--style-origin-y");
+    root.style.removeProperty("--style-transition-cover");
+    return;
+  }
+  if (root.dataset.styleFlow === "on") {
     apply();
     return;
   }
   root.dataset.styleFlow = "on";
-  const transitionDocument = document as Document & {
-    startViewTransition?: (callback: () => void) => { finished: Promise<unknown> };
-  };
-  if (transitionDocument.startViewTransition) {
-    const transition = transitionDocument.startViewTransition(() => flushSync(apply));
-    void transition.finished.then(() => {
-      delete root.dataset.styleFlow;
-      root.style.removeProperty("--style-origin-x");
-      root.style.removeProperty("--style-origin-y");
-    }, () => {
-      delete root.dataset.styleFlow;
-      root.style.removeProperty("--style-origin-x");
-      root.style.removeProperty("--style-origin-y");
-    });
-    return;
-  }
   apply();
   window.setTimeout(() => {
     delete root.dataset.styleFlow;
     root.style.removeProperty("--style-origin-x");
     root.style.removeProperty("--style-origin-y");
+    root.style.removeProperty("--style-transition-cover");
   }, 1850);
 }
 

@@ -925,29 +925,20 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
 .global-style-shortcuts>button:hover,.home-style-shortcuts>button:hover { border-color:var(--theme-accent); background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-panel)); }
 
 
-/* Deliberate origin-led theme transitions: the selected control becomes the visual source. */
-html[data-style-flow="on"] {
-  view-transition-name: root;
-}
-::view-transition-old(root) {
-  animation: style-flow-old 1.65s ease both;
-}
-::view-transition-new(root) {
-  animation: style-flow-reveal 1.65s cubic-bezier(.18,.72,.18,1) both;
-}
-::view-transition,
-::view-transition-group(root),
-::view-transition-image-pair(root),
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Deliberate origin-led theme transitions: reveal the new design from the pressed control. */
+html[data-style-flow="on"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 99997;
   pointer-events: none;
+  background: var(--style-transition-cover, #080d18);
+  clip-path: circle(155vmax at var(--style-origin-x, 82vw) var(--style-origin-y, 48px));
+  animation: style-flow-uncover 1.65s cubic-bezier(.18,.72,.18,1) both;
 }
-@keyframes style-flow-reveal {
-  from { clip-path: circle(0 at var(--style-origin-x, 82vw) var(--style-origin-y, 48px)); }
-  to { clip-path: circle(155vmax at var(--style-origin-x, 82vw) var(--style-origin-y, 48px)); }
-}
-@keyframes style-flow-old {
-  to { opacity: .22; filter: saturate(.72); }
+@keyframes style-flow-uncover {
+  from { clip-path: circle(155vmax at var(--style-origin-x, 82vw) var(--style-origin-y, 48px)); }
+  to { clip-path: circle(0 at var(--style-origin-x, 82vw) var(--style-origin-y, 48px)); }
 }
 html[data-style-flow="on"] *,
 html[data-style-flow="on"] *::before,
@@ -993,8 +984,6 @@ html[data-style-flow="on"] :is(article, .venture-card, .feature-card, .experienc
   100% { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root),
   html[data-style-flow="on"]::after,
   html[data-style-flow="on"] :is(.global-brand, .global-mark, .brand, .brandmark, .home-brand, .site-logo),
   html[data-style-flow="on"] :is(article, .venture-card, .feature-card, .experience-card, .pulse-story, .innovation-card, .home-feature-card) {
