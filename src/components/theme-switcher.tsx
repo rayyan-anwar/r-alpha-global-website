@@ -192,7 +192,7 @@ function animateStyleChange(source: Element | null, apply: () => void) {
   root.style.setProperty("--style-origin-x", `${Math.round(originX)}px`);
   root.style.setProperty("--style-origin-y", `${Math.round(originY)}px`);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reducedMotion) {
+  if (reducedMotion || root.dataset.styleFlow === "on") {
     apply();
     return;
   }
