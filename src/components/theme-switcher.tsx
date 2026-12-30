@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ChangeEvent } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { Box, Check, Palette, Type, RotateCcw, Save, Sparkles, WandSparkles, Undo2, Redo2, Download, Upload } from "lucide-react";
 
 const themes = [
@@ -182,6 +182,39 @@ function readableText(hex: string) {
     return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
   });
   return .2126 * r + .7152 * g + .0722 * b > .42 ? "#111827" : "#ffffff";
+}
+
+function animateStyleChange(source: Element | null, apply: () => void) {
+  const root = document.documentElement;
+  const rect = source?.getBoundingClientRect();
+  const originX = rect ? rect.left + rect.width / 2 : window.innerWidth * 0.82;
+  const originY = rect ? rect.top + rect.height / 2 : 48;
+  root.style.setProperty("--style-origin-x", `${Math.round(originX)}px`);
+  root.style.setProperty("--style-origin-y", `${Math.round(originY)}px`);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion) {
+    apply();
+    return;
+  }
+  root.dataset.styleFlow = "on";
+  const transitionDocument = document as Document & {
+    startViewTransition?: (callback: () => void) => { finished: Promise<unknown> };
+  };
+  if (transitionDocument.startViewTransition) {
+    const transition = transitionDocument.startViewTransition(() => flushSync(apply));
+    void transition.finished.finally(() => {
+      delete root.dataset.styleFlow;
+      root.style.removeProperty("--style-origin-x");
+      root.style.removeProperty("--style-origin-y");
+    });
+    return;
+  }
+  apply();
+  window.setTimeout(() => {
+    delete root.dataset.styleFlow;
+    root.style.removeProperty("--style-origin-x");
+    root.style.removeProperty("--style-origin-y");
+  }, 1850);
 }
 
 function applyBackgroundGradient(gradient: BackgroundGradient, baseBackground: string) {
@@ -479,7 +512,7 @@ export default function ThemeSwitcher() {
 
   return (
     <div className={controlsVisible || open ? "theme-picker controls-visible" : "theme-picker"} data-controls-visible={controlsVisible || open} data-controls-ready={controlsReady}>
-      <button className={depth ? "global-depth-toggle active" : "global-depth-toggle"} type="button" aria-label="Toggle 3D effects" aria-pressed={depth} onClick={toggleDepth}>
+      <button className={depth ? "global-depth-toggle active" : "global-depth-toggle"} type="button" aria-label="Toggle 3D effects" aria-pressed={depth} onClick={(event) => toggleDepth(event.currentTarget)}>
         <Box size={15} /> <span>3D</span>
       </button>
       <button className="global-theme theme-picker-trigger" type="button" aria-label="Open R-Alpha Style Studio" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((value) => !value)}>
@@ -503,7 +536,7 @@ export default function ThemeSwitcher() {
             <div className="theme-picker-section-title" id="theme-picker-colours">Colour themes</div>
             <div className="theme-picker-grid">
               {themes.map((item) => (
-                <button key={item.id} type="button" className={!customMode && theme === item.id ? "theme-option selected" : "theme-option"} aria-label={item.label} title={item.label} aria-pressed={!customMode && theme === item.id} onClick={() => chooseTheme(item.id)}>
+                <button key={item.id} type="button" className={!customMode && theme === item.id ? "theme-option selected" : "theme-option"} aria-label={item.label} title={item.label} aria-pressed={!customMode && theme === item.id} onClick={(event) => chooseTheme(item.id, event.currentTarget)}>
                   <span className="theme-option-circle" aria-hidden="true"><span style={{ background: `conic-gradient(${item.colors[0]} 0 50%, ${item.colors[1]} 50% 100%)` }} /></span>
                   <span className="theme-option-label">{item.label}</span>
                   {("premium" in item && item.premium) ? <small className="theme-premium-tag">PREMIUM</small> : <small className="theme-category-tag">STANDARD</small>}
@@ -520,20 +553,20 @@ export default function ThemeSwitcher() {
             </div>
             <label className="theme-colour-spectrum-label">Colour spectrum</label>
             <div className="theme-native-picker-wrap">
-              <input className="theme-native-colour" aria-label={`${activeColour} colour spectrum picker`} type="color" value={palette[activeColour]} onChange={(event) => updateColour(activeColour, event.target.value)} />
+              <input className="theme-native-colour" aria-label={`${activeColour} colour spectrum picker`} type="color" value={palette[activeColour]} onChange={(event) => updateColour(activeColour, event.target.value, event.currentTarget)} />
               <span>Tap the colour field to open the full colour spectrum</span>
             </div>
             <label className="theme-hex-label" htmlFor="theme-hex-value">HEX colour</label>
-            <div className="theme-hex-row"><input id="theme-hex-value" value={palette[activeColour]} maxLength={7} onChange={(event) => { const value = event.target.value; if (/^#[0-9a-fA-F]{6}$/.test(value)) updateColour(activeColour, value); }} /><span className="theme-rgb-readout">RGB {rgb.join(" / ")}</span></div>
+            <div className="theme-hex-row"><input id="theme-hex-value" value={palette[activeColour]} maxLength={7} onChange={(event) => { const value = event.target.value; if (/^#[0-9a-fA-F]{6}$/.test(value)) updateColour(activeColour, value, event.currentTarget); }} /><span className="theme-rgb-readout">RGB {rgb.join(" / ")}</span></div>
             <div className="theme-rgb-controls">
-              {(["R", "G", "B"] as const).map((channel, index) => <label key={channel}><span>{channel}<b>{rgb[index]}</b></span><input aria-label={`${channel} value`} type="range" min="0" max="255" value={rgb[index]} onChange={(event) => changeRgb(index, Number(event.target.value))} /></label>)}
+              {(["R", "G", "B"] as const).map((channel, index) => <label key={channel}><span>{channel}<b>{rgb[index]}</b></span><input aria-label={`${channel} value`} type="range" min="0" max="255" value={rgb[index]} onChange={(event) => changeRgb(index, Number(event.target.value), event.currentTarget)} /></label>)}
             </div>
             <div className="theme-gradient-editor">
-              <div className="theme-gradient-heading"><strong>Background gradient</strong><label><input type="checkbox" checked={backgroundGradient.enabled} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, enabled: event.target.checked })} /> Enable gradient</label></div>
+              <div className="theme-gradient-heading"><strong>Background gradient</strong><label><input type="checkbox" checked={backgroundGradient.enabled} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, enabled: event.target.checked }, event.currentTarget)} /> Enable gradient</label></div>
               <div className="theme-gradient-controls">
-                <label>Start <input type="color" value={backgroundGradient.start} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, start: event.target.value })} /></label>
-                <label>End <input type="color" value={backgroundGradient.end} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, end: event.target.value })} /></label>
-                <label className="theme-gradient-angle">Angle <b>{backgroundGradient.angle}°</b><input type="range" min="0" max="360" step="5" value={backgroundGradient.angle} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, angle: Number(event.target.value) })} /></label>
+                <label>Start <input type="color" value={backgroundGradient.start} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, start: event.target.value }, event.currentTarget)} /></label>
+                <label>End <input type="color" value={backgroundGradient.end} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, end: event.target.value }, event.currentTarget)} /></label>
+                <label className="theme-gradient-angle">Angle <b>{backgroundGradient.angle}°</b><input type="range" min="0" max="360" step="5" value={backgroundGradient.angle} onChange={(event) => updateBackgroundGradient({ ...backgroundGradient, angle: Number(event.target.value) }, event.currentTarget)} /></label>
               </div>
               <div className="theme-gradient-preview" style={{ background: `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` }}>Gradient preview</div>
               <div className="theme-live-page-status"><span className="theme-live-dot" /> LIVE PAGE PREVIEW <small>Changes are applied directly to the page behind this editor.</small></div>
@@ -552,9 +585,9 @@ export default function ThemeSwitcher() {
               </div>
             </div>
             <div className="theme-custom-preview-card" style={{ background: backgroundGradient.enabled ? `linear-gradient(${backgroundGradient.angle}deg, ${backgroundGradient.start}, ${backgroundGradient.end})` : palette.background, color: palette.text, borderColor: palette.accent }}><strong>Live theme preview</strong><span>Text and surface preview</span><button type="button" style={{ background: palette.accent, color: readableText(palette.accent) }}>Accent button</button></div>
-            <div className="theme-save-row"><input aria-label="Custom theme name" value={themeName} onChange={(event) => setThemeName(event.target.value)} maxLength={28} /><button type="button" onClick={savePalette}><Save size={13} /> Save</button><button type="button" title="Reset custom colours" onClick={resetPalette}><RotateCcw size={13} /></button></div>
+            <div className="theme-save-row"><input aria-label="Custom theme name" value={themeName} onChange={(event) => setThemeName(event.target.value)} maxLength={28} /><button type="button" onClick={savePalette}><Save size={13} /> Save</button><button type="button" title="Reset custom colours" onClick={(event) => resetPalette(event.currentTarget)}><RotateCcw size={13} /></button></div>
             <div className="theme-transfer-row"><button type="button" onClick={exportTheme}><Download size={14}/> Export theme</button><label><Upload size={14}/> Import theme<input type="file" accept="application/json,.json" onChange={importTheme}/></label></div>{importMessage && <p className="theme-transfer-message" role="status">{importMessage}</p>}
-            {savedPalettes.length > 0 && <div className="theme-saved-list"><small>Saved custom themes</small>{savedPalettes.map((item) => <button key={item.name} type="button" onClick={() => { setThemeName(item.name); loadPalette(item.palette); }}><span style={{ background: `linear-gradient(135deg, ${item.palette.background}, ${item.palette.accent})` }} />{item.name}</button>)}</div>}
+            {savedPalettes.length > 0 && <div className="theme-saved-list"><small>Saved custom themes</small>{savedPalettes.map((item) => <button key={item.name} type="button" onClick={(event) => { setThemeName(item.name); loadPalette(item.palette, event.currentTarget); }}><span style={{ background: `linear-gradient(135deg, ${item.palette.background}, ${item.palette.accent})` }} />{item.name}</button>)}</div>}
           </section>
 
           </>}
@@ -567,7 +600,7 @@ export default function ThemeSwitcher() {
             </div>
             <label className="theme-effect-label" htmlFor="ralpha-effect-select">Choose an effect</label>
             <div className="theme-select-wrap">
-              <select id="ralpha-effect-select" className="theme-picker-font-select theme-effect-select" value={effectMode} onChange={(event) => chooseEffect(event.target.value as EffectMode)}>
+              <select id="ralpha-effect-select" className="theme-picker-font-select theme-effect-select" value={effectMode} onChange={(event) => chooseEffect(event.target.value as EffectMode, event.currentTarget)}>
                 {effectModes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
               <span className="theme-select-chevron" aria-hidden="true">⌄</span>
@@ -591,7 +624,7 @@ export default function ThemeSwitcher() {
               <small className="motion-preview-responsive"><span className="motion-preview-brand">R</span> R-ALPHA · RESPONSIVE PREVIEW</small>
             </div>
             <div className="motion-style-grid">
-              {motionModes.map((item) => <button key={item.value} type="button" className={motionMode === item.value ? "motion-style-option active" : "motion-style-option"} aria-pressed={motionMode === item.value} onClick={() => chooseMotion(item.value)}>
+              {motionModes.map((item) => <button key={item.value} type="button" className={motionMode === item.value ? "motion-style-option active" : "motion-style-option"} aria-pressed={motionMode === item.value} onClick={(event) => chooseMotion(item.value, event.currentTarget)}>
                 <span className="motion-style-demo" data-motion-preview={item.value} aria-hidden="true"><i/><b/><em/><span className="motion-style-mark">R</span></span>
                 <span className="motion-style-name">{item.label}</span>
                 {motionMode === item.value && <Check size={13} className="motion-style-check" aria-label="Selected"/>}
@@ -637,14 +670,14 @@ export default function ThemeSwitcher() {
           </section>}
           {activeSection === "glass" && <section className="theme-picker-section theme-glass-section" aria-labelledby="theme-picker-glass">
             <label className="theme-picker-section-title" id="theme-picker-glass" htmlFor="ralpha-glass-select"><WandSparkles size={14} /> Glassmorphism</label>
-            <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={() => chooseGlass()}>
+            <select id="ralpha-glass-select" className="theme-picker-font-select" value={glassMode} onChange={(event) => chooseGlass(event.currentTarget)}>
               <option value="liquid">Liquid glass · Always on</option>
             </select>
             <p className="theme-effect-hint">Liquid glass is the permanent site-wide surface treatment for supported navigation, cards and panels.</p>
           </section>}
           {activeSection === "typography" && <section className="theme-picker-section theme-picker-font-section" aria-labelledby="theme-picker-font">
             <label className="theme-picker-section-title" id="theme-picker-font" htmlFor="ralpha-font-select"><Type size={14} /> Typeface</label>
-            <select id="ralpha-font-select" className="theme-picker-font-select" value={font} onChange={(event) => chooseFont(event.target.value as FontId)}>
+            <select id="ralpha-font-select" className="theme-picker-font-select" value={font} onChange={(event) => chooseFont(event.target.value as FontId, event.currentTarget)}>
               {fonts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
             <p className="theme-effect-hint">32 typefaces are available, from neutral sans-serif families to editorial serif and monospaced styles. The selected family is stored locally on this device.</p>
