@@ -935,6 +935,13 @@ html[data-style-flow="on"] {
 ::view-transition-new(root) {
   animation: style-flow-reveal 1.65s cubic-bezier(.18,.72,.18,1) both;
 }
+::view-transition,
+::view-transition-group(root),
+::view-transition-image-pair(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  pointer-events: none;
+}
 @keyframes style-flow-reveal {
   from { clip-path: circle(0 at var(--style-origin-x, 82vw) var(--style-origin-y, 48px)); }
   to { clip-path: circle(155vmax at var(--style-origin-x, 82vw) var(--style-origin-y, 48px)); }
