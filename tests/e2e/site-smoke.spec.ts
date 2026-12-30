@@ -1100,9 +1100,10 @@ test("touch devices receive selected cursor feedback without replacing native ge
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.cursor)).toBe("infinity");
   await expect(page.locator(".ralpha-touch-cursor")).toHaveCount(1);
-  await page.touchscreen.tap(140, 180);
   const tapCursor = page.locator(".ralpha-touch-cursor");
+  await page.touchscreen.tap(140, 180);
   await expect(tapCursor).toHaveAttribute("data-style", "infinity");
-  await expect(tapCursor).toHaveClass(/is-active/);
+  await expect.poll(() => tapCursor.evaluate(element => element.style.transform)).toContain("140px");
+  await expect(tapCursor).toHaveClass(/is-active/, { timeout: 1500 });
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).cursor)).not.toBe("none");
 });
