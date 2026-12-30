@@ -1129,7 +1129,8 @@ test("Style Studio theme changes unfold slowly from the exact selected control",
     active: document.documentElement.dataset.styleFlow,
     x: document.documentElement.style.getPropertyValue("--style-origin-x"),
     y: document.documentElement.style.getPropertyValue("--style-origin-y"),
-    duration: getComputedStyle(document.documentElement, "::view-transition-new(root)").animationDuration,
+    duration: getComputedStyle(document.documentElement, "::before").animationDuration,
+    pointerEvents: getComputedStyle(document.documentElement, "::before").pointerEvents,
   }));
   expect(origin.active).toBe("on");
   expect(origin.duration).toBe("1.65s");
