@@ -142,3 +142,32 @@ def test_technical_news_requires_valid_http_source_urls():
         ContentCreate(slug="bad-source", title="Bad source", content_type="technology_news", source_url="javascript:alert(1)")
     with pytest.raises(ValidationError):
         ContentUpdate(source_url="not-a-url")
+
+
+@pytest.mark.parametrize("url", ["https://example.com", "http://example.com/path"])
+def test_venture_website_url_accepts_http_and_https(url):
+    payload = VentureCreate(slug="example", name="Example", website_url=url)
+    assert payload.website_url == url
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "javascript:alert(1)",
+        "ftp://example.com",
+        "//example.com",
+        "https://user:password@example.com",
+        "https://example.com:99999",
+        "https://example.com/with space",
+    ],
+)
+def test_venture_website_url_rejects_unsafe_destinations(url):
+    with pytest.raises(ValidationError):
+        VentureCreate(slug="example", name="Example", website_url=url)
+
+
+def test_venture_website_url_can_be_left_blank_or_cleared():
+    assert VentureCreate(slug="example", name="Example", website_url="").website_url is None
+    assert VentureUpdate(website_url="").website_url is None
+    assert VentureUpdate(website_url=None).website_url is None
+
