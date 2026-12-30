@@ -42,7 +42,7 @@ export default function CursorStudio() {
         void tapCursor.offsetWidth;
         tapCursor.classList.add("is-active");
         if (hideTimer) window.clearTimeout(hideTimer);
-        hideTimer = window.setTimeout(() => tapCursor.classList.remove("is-active"), 1000);
+        hideTimer = window.setTimeout(() => tapCursor.classList.remove("is-active"), 1800);
       };
       document.addEventListener("pointerdown", showTap, { passive: true, capture: true });
       return () => {
