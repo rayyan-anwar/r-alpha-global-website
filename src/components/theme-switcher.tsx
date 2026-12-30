@@ -202,7 +202,11 @@ function animateStyleChange(source: Element | null, apply: () => void) {
   };
   if (transitionDocument.startViewTransition) {
     const transition = transitionDocument.startViewTransition(() => flushSync(apply));
-    void transition.finished.finally(() => {
+    void transition.finished.then(() => {
+      delete root.dataset.styleFlow;
+      root.style.removeProperty("--style-origin-x");
+      root.style.removeProperty("--style-origin-y");
+    }, () => {
       delete root.dataset.styleFlow;
       root.style.removeProperty("--style-origin-x");
       root.style.removeProperty("--style-origin-y");
@@ -421,10 +425,12 @@ export default function ThemeSwitcher() {
     root.style.setProperty("--line", next.accent + "55");
     root.style.colorScheme = readableText(next.background) === "#ffffff" ? "dark" : "light";
   }
-  function updateBackgroundGradient(next: BackgroundGradient) {
-    remember(); setBackgroundGradient(next);
-    window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next));
-    applyBackgroundGradient(next, palette.background);
+  function updateBackgroundGradient(next: BackgroundGradient, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setBackgroundGradient(next);
+      window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next));
+      applyBackgroundGradient(next, palette.background);
+    });
   }
   function selectStyleSection(section: StyleSection) {
     setActiveSection(section);
@@ -434,25 +440,29 @@ export default function ThemeSwitcher() {
     if (panel) panel.scrollTop = 0;
   }
 
-  function chooseTheme(next: ThemeId) {
-    remember(); setTheme(next); setCustomMode(false);
-    document.documentElement.dataset.customTheme = "off";
-    setBackgroundGradient(defaultGradient);
-    window.localStorage.removeItem("ralpha-background-gradient");
-    document.documentElement.dataset.theme = next;
-    ["--theme-bg", "--theme-panel", "--theme-text", "--theme-muted", "--theme-line", "--theme-accent", "--theme-accent-contrast", "--bg", "--panel", "--text", "--muted", "--line"].forEach((key) => document.documentElement.style.removeProperty(key));
-    window.localStorage.setItem("ralpha-theme", next);
-    window.localStorage.removeItem("ralpha-custom-palette");
+  function chooseTheme(next: ThemeId, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setTheme(next); setCustomMode(false);
+      document.documentElement.dataset.customTheme = "off";
+      setBackgroundGradient(defaultGradient);
+      window.localStorage.removeItem("ralpha-background-gradient");
+      document.documentElement.dataset.theme = next;
+      ["--theme-bg", "--theme-panel", "--theme-text", "--theme-muted", "--theme-line", "--theme-accent", "--theme-accent-contrast", "--bg", "--panel", "--text", "--muted", "--line"].forEach((key) => document.documentElement.style.removeProperty(key));
+      window.localStorage.setItem("ralpha-theme", next);
+      window.localStorage.removeItem("ralpha-custom-palette");
+    });
   }
-  function updateColour(key: ColourKey, value: string) {
-    remember(); const next = { ...palette, [key]: value };
-    setPalette(next); setCustomMode(true); applyPalette(next);
-    window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
+  function updateColour(key: ColourKey, value: string, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); const next = { ...palette, [key]: value };
+      setPalette(next); setCustomMode(true); applyPalette(next);
+      window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
+    });
   }
-  function changeRgb(channel: number, value: number) {
+  function changeRgb(channel: number, value: number, source: Element | null = null) {
     const rgb = hexToRgb(palette[activeColour]);
     rgb[channel] = value;
-    updateColour(activeColour, rgbToHex(rgb));
+    updateColour(activeColour, rgbToHex(rgb), source);
   }
   function savePalette() {
     const next = [...savedPalettes.filter((item) => item.name !== themeName.trim()), { name: themeName.trim() || "My custom theme", palette }];
@@ -461,24 +471,30 @@ export default function ThemeSwitcher() {
     window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(palette));
     setCustomMode(true);
   }
-  function loadPalette(next: CustomPalette) {
-    setPalette(next); setCustomMode(true); applyPalette(next);
-    applyBackgroundGradient(backgroundGradient, next.background);
-    window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
+  function loadPalette(next: CustomPalette, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      setPalette(next); setCustomMode(true); applyPalette(next);
+      applyBackgroundGradient(backgroundGradient, next.background);
+      window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next));
+    });
   }
-  function resetPalette() {
-    setPalette(defaultPalette); loadPalette(defaultPalette);
+  function resetPalette(source: Element | null = null) {
+    loadPalette(defaultPalette, source);
   }
-  function chooseMotion(next: MotionMode) {
-    remember(); setMotionMode(next);
-    document.documentElement.dataset.motion = next;
-    window.localStorage.setItem("ralpha-motion-mode", next);
-    window.dispatchEvent(new CustomEvent<MotionMode>("ralpha-motion-change", { detail: next }));
+  function chooseMotion(next: MotionMode, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setMotionMode(next);
+      document.documentElement.dataset.motion = next;
+      window.localStorage.setItem("ralpha-motion-mode", next);
+      window.dispatchEvent(new CustomEvent<MotionMode>("ralpha-motion-change", { detail: next }));
+    });
   }
-  function chooseEffect(next: EffectMode) {
-    remember(); setEffectMode(next);
-    window.localStorage.setItem("ralpha-page-effect", next);
-    window.dispatchEvent(new CustomEvent<EffectMode>("ralpha-effect-change", { detail: next }));
+  function chooseEffect(next: EffectMode, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setEffectMode(next);
+      window.localStorage.setItem("ralpha-page-effect", next);
+      window.dispatchEvent(new CustomEvent<EffectMode>("ralpha-effect-change", { detail: next }));
+    });
   }
   function updateEffectAppearance(next: { colour?: string; gradient?: boolean; gradientEnd?: string; size?: number }) {
     remember();
@@ -493,20 +509,26 @@ export default function ThemeSwitcher() {
     window.localStorage.setItem("ralpha-effect-size", String(size));
     window.dispatchEvent(new CustomEvent("ralpha-effect-settings-change", { detail: { colour, gradient, gradientEnd, size } }));
   }
-  function toggleDepth() {
-    remember(); const next = !depth; setDepth(next);
-    document.documentElement.dataset.depth = next ? "on" : "off";
-    window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
+  function toggleDepth(source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); const next = !depth; setDepth(next);
+      document.documentElement.dataset.depth = next ? "on" : "off";
+      window.localStorage.setItem("ralpha-3d", next ? "on" : "off");
+    });
   }
   function updateGlobe(next: GlobeSettings) { remember(); setGlobe(next); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next })); }
-  function chooseGlass() {
-    setGlassMode("liquid");
-    document.documentElement.dataset.glass = "liquid";
-    window.localStorage.setItem("ralpha-glass", "liquid");
+  function chooseGlass(source: Element | null = null) {
+    animateStyleChange(source, () => {
+      setGlassMode("liquid");
+      document.documentElement.dataset.glass = "liquid";
+      window.localStorage.setItem("ralpha-glass", "liquid");
+    });
   }
-  function chooseFont(next: FontId) {
-    remember(); setFont(next); document.documentElement.dataset.font = next;
-    window.localStorage.setItem("ralpha-font", next);
+  function chooseFont(next: FontId, source: Element | null = null) {
+    animateStyleChange(source, () => {
+      remember(); setFont(next); document.documentElement.dataset.font = next;
+      window.localStorage.setItem("ralpha-font", next);
+    });
   }
   const rgb = hexToRgb(palette[activeColour]);
 
