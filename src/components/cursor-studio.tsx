@@ -71,10 +71,15 @@ export default function CursorStudio() {
     let x = -100;
     let y = -100;
     let frame = 0;
+    const updateHover = (target: EventTarget | null) => {
+      const interactive = target instanceof Element && Boolean(target.closest("a, button, input, select, textarea, summary, [role=button], [data-cursor-hover]"));
+      cursor.dataset.hovering = interactive ? "true" : "false";
+    };
     const move = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
       x = event.clientX;
       y = event.clientY;
+      updateHover(event.target);
       document.documentElement.dataset.cursorActive = "true";
       cursor.classList.add("is-visible");
       if (frame) return;
@@ -82,10 +87,6 @@ export default function CursorStudio() {
         cursor.style.transform = "translate3d(" + x + "px, " + y + "px, 0) translate(-50%, -50%)";
         frame = 0;
       });
-    };
-    const updateHover = (target: EventTarget | null) => {
-      const interactive = target instanceof Element && Boolean(target.closest("a, button, input, select, textarea, summary, [role=button], [data-cursor-hover]"));
-      cursor.dataset.hovering = interactive ? "true" : "false";
     };
     const onPointerOver = (event: PointerEvent) => updateHover(event.target);
     const onPointerOut = (event: PointerEvent) => updateHover(event.relatedTarget);
