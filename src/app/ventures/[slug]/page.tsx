@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ArrowRight } from "lucide-react";
 import { ventureContent, ventureSections } from "@/lib/venture-content";
 import { getServerApiBaseUrl } from "@/lib/server-api";
+import { safeWebsiteUrl } from "@/lib/website-url";
 
 type PublicVenture = { slug: string; name: string; summary: string; category: string; stage: string; website_url?: string | null };
 
@@ -22,9 +23,10 @@ async function getPublicVenture(slug: string): Promise<PublicVenture | null> {
 export default async function VentureProfile({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const venture = ventureContent[slug];
+  const record = await getPublicVenture(slug);
+  const officialWebsite = safeWebsiteUrl(record?.website_url);
 
   if (!venture) {
-    const record = await getPublicVenture(slug);
     if (!record) notFound();
     return <main className="profile-shell">
       <Link href="/ventures" className="profile-back"><ArrowLeft size={16}/> All ventures</Link>
@@ -34,7 +36,7 @@ export default async function VentureProfile({ params }: { params: Promise<{ slu
       <p className="profile-type">{record.category}</p>
       <p className="profile-intro">{record.summary || "An initiative in the R-Alpha ecosystem."}</p>
       <div className="profile-note">This venture record is managed through the R-Alpha admin workspace. Additional overview, capabilities and roadmap content will appear when published.</div>
-      {record.website_url && <a className="profile-cta" href={record.website_url} target="_blank" rel="noopener noreferrer">Official website <ArrowUpRight size={16}/></a>}
+      {officialWebsite && <a className="profile-cta" href={officialWebsite} target="_blank" rel="noopener noreferrer">Official website <ArrowUpRight size={16}/></a>}
     </main>;
   }
 
@@ -59,6 +61,7 @@ export default async function VentureProfile({ params }: { params: Promise<{ slu
         </div>
       </section>
       <div className="profile-note">This venture is part of the R-Alpha ecosystem. Its status reflects the current stage; planned capabilities may change as research and validation progress.</div>
+      {officialWebsite && <a className="profile-cta" href={officialWebsite} target="_blank" rel="noopener noreferrer">Official website <ArrowUpRight size={16}/></a>}
       <Link href={`/ventures/${slug}/overview`} className="profile-cta">Read the full profile <ArrowRight size={16} /></Link>
     </main>
   );
