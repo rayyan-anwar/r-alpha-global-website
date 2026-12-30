@@ -358,7 +358,7 @@ test("Style editor stays centred in the viewport when opened from footer control
   await expect(depthButton).toBeHidden();
   await expect(styleButton).toBeHidden();
   await expect(controls).toHaveCSS("position", "fixed");
-  await page.evaluate(() => window.dispatchEvent(new PointerEvent("pointermove", { pointerType: "mouse", clientX: 180, clientY: 420 })));
+  await page.mouse.move(180, 420);
   await expect(depthButton).toBeVisible();
   await expect(styleButton).toBeVisible();
   await styleButton.click();
