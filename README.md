@@ -4,97 +4,78 @@ Corporate website, venture ecosystem and private CMS foundation for R-Alpha Glob
 
 **Brand:** Engineering Tomorrow. Creating Possibilities.
 
-## Current release
+## Current production snapshot — 30 December 2026
 
 - Public website: https://r-alpha-global-website.vercel.app
 - API: https://r-alpha-api.onrender.com
-- Frontend hosting: Vercel
-- Backend hosting: Render
-- Database: Neon PostgreSQL
-- Latest frontend code commit previously browser-verified: `87180b7847725dec8cfce3dfea40ec7ad96cbd63` (Style Studio interaction fixes)
-- Latest production Vercel deployment: `dpl_CaTZFyFZFSDJ3Axep5ctiWwyWadU` (`READY`), including the latest release-gate documentation commit `93faebcb7cb2adbdd35a2fda2e22c74d61a80d56`
-- Latest backend Render deployment: `dep-dcl2qmnavr4c73eaodd0`, live from main commit `62a90369690ee3e00032f8d8b6e94f7f43123ee8`.
+- Latest main commit: `f559d9e893a88a093c5a2b5741e60f3d2e2071f2`
+- Vercel production deployment: `dpl_9Peah4PfpEma4EUnGaScsguP7Xz2` — **READY**
+- Render API deployment: `dep-dcq6kq3l550s73ant6qg` — **LIVE**, deployed from the same main commit
+- Database: Neon PostgreSQL, migration head `0012_seed_cace_venture`
+- Latest backend rollout installed the current FastAPI, SQLAlchemy, Psycopg and Alembic constraints. Render logs show successful HTTP 200 responses from `/api/content` and `/api/ventures`; no application error-level logs were found during the rollout window.
+- The main branch is currently **not protected** (`protected=false`; no repository rulesets were found).
+- The backend service still has auto-deploy disabled and its Render provider health-check path is blank.
 
-The public frontend and backend are live. Hourly health-monitor run #39 initially recorded 502 responses before the backend redeploy. Its post-deploy rerun completed successfully at 07:59 UTC on 22 December: homepage, ecosystem, contact and AIVora routes, direct database-backed `/ready`, and direct `/health` all returned HTTP 200. The same-origin `/api/ventures` endpoint also returned HTTP 200 with venture records. Incident [#89](https://github.com/rayyan-anwar/r-alpha-global-website/issues/89) remains open pending one additional independent scheduled health-monitor pass. The backend/CMS is **not yet launch-approved**: the live database was last recorded at migration `0012_seed_cace_venture`; no production administrator has been created, and the last recorded production snapshot had no CMS pages or editorial records.
+The public frontend and API are live. The full CMS and platform are **not launch-approved**: the production database has zero administrator accounts, zero CMS pages and zero editorial entries. All nine venture rows currently have a blank `website_url`. The latest scheduled database-backup run failed because the required GitHub/AWS secrets are not configured.
 
-See the [full feature and production audit](docs/feature-audit-2026-12-13.md) and [master pending work](docs/master-pending-work.md) before making release claims.
+See [master pending work](docs/master-pending-work.md), [deployment readiness](docs/deployment-readiness.md), and [admin/CMS scope](docs/admin-cms-scope.md).
 
 ## Website experience
 
-- Next.js App Router, TypeScript and a custom CSS design system; Three.js is loaded progressively for the immersive experience.
-- Responsive corporate pages for About, Technology, Innovation Labs, Research, Business, Ecosystem, Software, Careers, Updates, Contact and more.
-- Nine public venture profiles: AIVora, FORTIS, CACE, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda.
-- Interactive 3D globe with nine venture orbits, drag-to-rotate, wheel zoom, hover labels, venture detail panel and an accessible venture directory.
-- Twenty-one appearance themes, including the premium Nebula palette, font choices, custom RGB/gradient controls, glass treatments, high-contrast default, cursor styles and optional motion/effects.
-- Natural document scrolling is the default. Reduced-motion and data-saving preferences are respected.
-- Dedicated Device Health dashboard at `/device-health`, with automatic refresh every 30 seconds.
-- Lightweight site search, SEO metadata, sitemap and crawler directives.
-- Technical Newsroom and Intelligence Hub use the configured server-side API target. The production database currently has no published editorial entries, so real reviewed content still needs to be added.
-- The exact Unicode infinity mark appears across the homepage, navigation and footer; there is no blocking welcome overlay.
+- Next.js App Router, TypeScript and a custom CSS design system; Three.js is progressively loaded for the immersive experience.
+- Responsive corporate pages and nine database-backed venture records: AIVora, FORTIS, CACE, BotForge, Fortisni, COOKSY, VAYRO, R-Trade and R-Alpha Ayurveda.
+- Interactive 3D globe with venture orbits, drag-to-rotate, zoom, hover labels, detail panels and an accessible directory.
+- Style Studio contains nine numbered sections and 23 theme choices, including explicit Light and Dark modes.
+- One three-bar site navigation. Style Studio shortcuts stay inside the Style Studio panel, not the site menu.
+- Cursor/touch effects, motion presets, reduced-motion handling, high-contrast support and responsive fallbacks.
+- R-Alpha Pulse, search, SEO metadata, sitemap and crawler directives.
+- Official venture website URLs are validated as HTTP/HTTPS and safely rendered on public profiles when an administrator supplies an approved URL. The production values are currently blank; no destination has been invented.
 
 ## Admin and CMS
 
-The source includes a private role-aware admin workspace with:
+The source includes role-aware admin workflows for:
 
 - Page and section editing, ordering, visibility, draft/publish/archive and revision restore.
 - Editorial draft/edit/publish/archive/scheduling/revision workflows.
 - Venture management, contact inbox, user/role management and audit logs.
-- Media inventory. Production uploads intentionally fail closed until private persistent storage and malware scanning are configured.
-- A private builder preview for content and section order. It is not yet a pixel-identical visual rendering of each public page template.
+- Media inventory and protected file retrieval.
 
-**Production admin is not initialized.** The last verified database snapshot (14 December) had zero user accounts and zero CMS page records; refresh this snapshot after owner bootstrap. Bootstrap the first owner-controlled administrator through the protected Render shell using `backend/scripts/bootstrap_admin.py`, enroll TOTP MFA immediately, and never put credentials in Git, frontend variables or chat. The current user module does not yet provide a complete invitation/self-service account provisioning workflow.
+**Production admin is not initialized.** A read-only production query on 30 December confirmed zero user accounts, zero CMS pages and zero editorial entries. Bootstrap the first owner-controlled administrator through the protected Render shell using `backend/scripts/bootstrap_admin.py`, enroll TOTP MFA immediately, and store recovery codes securely offline. Never place credentials in Git, frontend variables or chat.
+
+Production media uploads must remain fail-closed until private persistent object storage, malware scanning/quarantine, retention and access logging are configured. SMTP delivery is not verified as configured; do not claim email notifications are operational.
 
 ## Frontend/API connection
 
-Browser requests use the same-origin `/api/*` proxy. Vercel production configuration includes:
-
-- `NEXT_PUBLIC_SITE_URL`
-- `NEXT_PUBLIC_API_PROXY_ENABLED=true`
-- Server-only `API_PROXY_TARGET=https://r-alpha-api.onrender.com`
-
-Do not expose `API_PROXY_TARGET` through a `NEXT_PUBLIC_*` variable. Server-rendered News, Technology News, Intelligence Hub and sitemap requests use the shared server-only resolver in `src/lib/server-api.ts`.
+Browser requests use the same-origin `/api/*` proxy. Vercel production uses the server-only `API_PROXY_TARGET=https://r-alpha-api.onrender.com`. Do not expose this value through a `NEXT_PUBLIC_*` variable. Shared server-side requests use `src/lib/server-api.ts`.
 
 ## Backend and database
 
 - FastAPI, SQLAlchemy and PostgreSQL.
-- Alembic migrations; current source head is `0012_seed_cace_venture`.
+- Alembic migration head: `0012_seed_cace_venture`.
 - Argon2 password hashing, TOTP MFA with encrypted secrets and recovery codes, short-lived signed admin sessions.
-- HttpOnly cookie-based browser sessions, signed CSRF token checks, role-protected APIs and audit events.
+- HttpOnly cookie sessions, CSRF checks, role-protected APIs and audit events.
 - Atomic PostgreSQL login throttling.
 - Page revision snapshots and restore workflow.
 - Docker Compose for local development.
 
-A read-only production database query on 14 December confirmed migration head `0012_seed_cace_venture`, seven role definitions, nine venture rows (including CACE), zero user accounts, zero CMS pages, zero editorial entries, one contact inquiry and zero media assets. This is a dated snapshot, not a claim about current counts. The `content_entries.source_url` column is present. Render auto-deploy remains disabled; the provider health-check path is blank and should be set to `/ready` after live readiness verification.
-
-## Contact, notifications and media
-
-The contact API saves inquiries to PostgreSQL before optional SMTP notification. SMTP credentials are not configured, so email notification is unavailable. One contact inquiry is currently stored in production. Public contact submissions still require abuse/rate-limit review.
-
-Production media uploads remain disabled until private persistent object storage, malware scanning/quarantine, retention and access logging are configured.
-
 ## Local development
 
-1. Install Node.js 22 (or the supported current LTS).
-2. Install frontend dependencies with `npm ci`.
-3. Create `.env.local`; set `NEXT_PUBLIC_SITE_URL`. Set `NEXT_PUBLIC_API_PROXY_ENABLED` and server-only `API_PROXY_TARGET` only when using the API proxy.
-4. Start the frontend with `npm run dev`.
-5. For backend development, follow [backend/README.md](backend/README.md), configure `backend/.env`, start PostgreSQL and run `alembic upgrade head`.
-6. Before proposing changes, run `npm run lint`, `npm run verify:routes`, `npx tsc --noEmit`, `npm run build` and backend tests.
+1. Install Node.js 22 and run `npm ci`.
+2. Create `.env.local`; set `NEXT_PUBLIC_SITE_URL`. Configure the same-origin API proxy only when required.
+3. Start the frontend with `npm run dev`.
+4. For backend development, follow [backend/README.md](backend/README.md), configure `backend/.env`, start PostgreSQL and run `alembic upgrade head`.
+5. Before proposing changes, run `npm run lint`, `npm run verify:routes`, `npx tsc --noEmit`, `npm run build` and backend tests.
 
 ## Release gates still open
 
-- Obtain one additional independent scheduled health-monitor pass after the successful post-deploy rerun; then close incident #89 if it passes. Configure Render's provider health-check path to `/ready` in the Dashboard.
-- Bootstrap the first Super Admin and enroll MFA.
-- Verify live health/readiness, CORS, cookies, CSRF, login/logout, session expiry and role permissions through the Vercel proxy.
-- Verify contact submission and inbox triage; configure SMTP only if notifications are required.
-- Configure private persistent media storage and malware scanning before enabling uploads.
-- Configure off-site backups, alerting and a successful isolated restore drill.
-- Verify sustained `/health` and `/ready` availability and incident alert delivery before closing issue #89.
-- Complete physical-device QA, manual accessibility review, Core Web Vitals, privacy/legal review and independent security assessment.
+1. Set the Render provider health-check path to `/ready` and verify live `/health` and `/ready`.
+2. Bootstrap the first Super Admin, enroll MFA and test login/logout, CSRF, cookie flags, session expiry/revocation and role boundaries.
+3. Enable main-branch protection requiring PR review and successful CI checks.
+4. Configure the missing backup secrets and off-site destination, run an encrypted backup, validate it and complete an isolated restore drill.
+5. Add reviewed CMS pages and genuinely sourced editorial entries; do not fabricate content or attribution.
+6. Add approved website destinations to the nine venture records; do not invent URLs.
+7. Verify contact submission and inbox triage; configure SMTP only if email notifications are required.
+8. Configure private persistent media storage and malware scanning before enabling uploads.
+9. Complete physical-device, accessibility, Core Web Vitals, privacy/legal and independent security acceptance.
 
-The website is live, but do not call the CMS or full platform fully production-ready until these gates are evidenced.
-
-
-## Dependency maintenance
-
-Nine dependency update PRs remain open (#16 and #90–#97). Their heads currently report non-mergeable, and the available status checks are not the full frontend/backend/browser release matrix. Do not merge until each update is reconciled against current `main`, lockfiles are regenerated where required, and full CI passes.
+The public frontend and API are live, but do not call the CMS or full platform production-ready until these gates have live evidence.
