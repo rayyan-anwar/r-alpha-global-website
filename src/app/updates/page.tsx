@@ -3,6 +3,20 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "31 December 2026",
+    dateTime: "2026-12-31",
+    label: "Style Studio interaction release and operational verification",
+    title: "Origin-led theme transitions verified; backup configuration remains an open release blocker",
+    details: [
+      "The latest application change is main-branch commit 3826e6ec2c46936c5e4396518556ff3b6d45a866, merged on 30 December. It adds origin-led transitions from Style Studio controls, keeps controls interactive during the transition, avoids restarting an active transition while scrubbing, and synchronizes custom-cursor hover feedback. These changes refine existing behavior; they do not add new product capabilities.",
+      "Website CI run #1413 completed successfully for commit 3826e6ec2c46936c5e4396518556ff3b6d45a866. All six jobs passed: frontend dependency audit, lint, route and venture verification, TypeScript and production build; backend tests and migration verification; and Chromium desktop, Chromium mobile, Firefox desktop and WebKit desktop browser and accessibility checks.",
+      "The Vercel production deployment for the same commit reports READY. The deployment is dpl_2yTo15Heeh9DzuD3ZSnZH2Q1JauV.",
+      "The hourly production health monitor run on 31 December completed successfully after its endpoint checks. This is the latest available health-monitor result, not a guarantee of continuous availability.",
+      "Scheduled database backup run #49 failed at its backup-configuration check. The workflow reports that required repository Actions secrets are missing, so no database backup was created. The backup must not be considered operational until configuration is completed and a successful restore is verified.",
+      "The public CMS still requires owner-controlled production administrator activation, MFA enrollment, publishing-permission verification and real editorial records. These are release gates, not capabilities inferred from the source code."
+    ],
+  },
+  {
     date: "30 December 2026",
     dateTime: "2026-12-30",
     label: "Dependency maintenance and release verification",
@@ -372,7 +386,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 30 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 31 December 2026</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
