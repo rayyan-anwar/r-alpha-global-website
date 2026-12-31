@@ -189,30 +189,28 @@ function animateStyleChange(source: Element | null, apply: () => void) {
   const rect = source?.getBoundingClientRect();
   const originX = rect ? rect.left + rect.width / 2 : window.innerWidth * 0.82;
   const originY = rect ? rect.top + rect.height / 2 : 48;
-  const oldSurface = getComputedStyle(root).getPropertyValue("--theme-bg").trim() || getComputedStyle(document.body).backgroundColor;
-  root.style.setProperty("--style-origin-x", `${Math.round(originX)}px`);
-  root.style.setProperty("--style-origin-y", `${Math.round(originY)}px`);
-  root.style.setProperty("--style-transition-cover", oldSurface);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reducedMotion) {
     apply();
-    root.style.removeProperty("--style-origin-x");
-    root.style.removeProperty("--style-origin-y");
-    root.style.removeProperty("--style-transition-cover");
     return;
   }
+  root.style.setProperty("--style-origin-x", `${Math.round(originX)}px`);
+  root.style.setProperty("--style-origin-y", `${Math.round(originY)}px`);
   if (root.dataset.styleFlow === "on") {
     apply();
+    root.style.setProperty("--style-ripple-colour", getComputedStyle(root).getPropertyValue("--theme-accent").trim() || "#8ebcff");
     return;
   }
   root.dataset.styleFlow = "on";
   apply();
+  const accent = getComputedStyle(root).getPropertyValue("--theme-accent").trim() || "#8ebcff";
+  root.style.setProperty("--style-ripple-colour", accent);
   window.setTimeout(() => {
     delete root.dataset.styleFlow;
     root.style.removeProperty("--style-origin-x");
     root.style.removeProperty("--style-origin-y");
-    root.style.removeProperty("--style-transition-cover");
-  }, 1850);
+    root.style.removeProperty("--style-ripple-colour");
+  }, 1550);
 }
 
 function applyBackgroundGradient(gradient: BackgroundGradient, baseBackground: string) {
