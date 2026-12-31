@@ -430,14 +430,12 @@ export default function ThemeSwitcher() {
     window.addEventListener("pointerdown", down, { passive: true });
     window.addEventListener("pointerout", leave);
     window.addEventListener("ralpha-cursor-change", change);
-    finePointer.addEventListener?.("change", change as EventListener);
     if (root.dataset.cursor && root.dataset.cursor !== "system") ensureCursor();
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerout", leave);
       window.removeEventListener("ralpha-cursor-change", change);
-      finePointer.removeEventListener?.("change", change as EventListener);
       cancelAnimationFrame(raf);
       cursor?.remove();
     };
