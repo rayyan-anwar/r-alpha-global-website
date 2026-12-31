@@ -413,14 +413,14 @@ export default function ThemeSwitcher() {
     root.style.setProperty("--theme-bg", next.background);
     root.style.setProperty("--theme-panel", next.surface);
     root.style.setProperty("--theme-text", next.text);
-    root.style.setProperty("--theme-muted", next.text);
+    root.style.setProperty("--theme-muted", `color-mix(in srgb, ${next.text} 68%, ${next.background})`);
     root.style.setProperty("--theme-accent", next.accent);
     root.style.setProperty("--theme-accent-contrast", readableText(next.accent));
     root.style.setProperty("--theme-line", next.accent + "55");
     root.style.setProperty("--bg", next.background);
     root.style.setProperty("--panel", next.surface);
     root.style.setProperty("--text", next.text);
-    root.style.setProperty("--muted", next.text);
+    root.style.setProperty("--muted", `color-mix(in srgb, ${next.text} 68%, ${next.background})`);
     root.style.setProperty("--line", next.accent + "55");
     root.style.colorScheme = readableText(next.background) === "#ffffff" ? "dark" : "light";
   }
