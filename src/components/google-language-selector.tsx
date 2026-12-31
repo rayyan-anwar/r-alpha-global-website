@@ -7,11 +7,13 @@ declare global {
     googleTranslateElementInit?: () => void;
     google?: {
       translate?: {
-        TranslateElement: new (
-          options: { pageLanguage: string; includedLanguages: string; autoDisplay: boolean; layout: number },
-          elementId: string,
-        ) => unknown;
-        InlineLayout: { SIMPLE: number };
+        TranslateElement: {
+          new (
+            options: { pageLanguage: string; includedLanguages: string; autoDisplay: boolean; layout: number },
+            elementId: string,
+          ): unknown;
+          InlineLayout: { SIMPLE: number };
+        };
       };
     };
   }
@@ -31,7 +33,7 @@ export default function GoogleLanguageSelector() {
           pageLanguage: "en",
           includedLanguages: "en,hi,ur,bn,ta,te,mr,gu,pa,es,fr,de,ar,zh-CN,ja,ko,pt,ru",
           autoDisplay: false,
-          layout: api.InlineLayout.SIMPLE,
+          layout: api.TranslateElement.InlineLayout.SIMPLE,
         },
         "google_translate_element",
       );
