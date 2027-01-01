@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Atom, Bot, Cpu, FlaskConical, Gamepad2, Globe2, Heart, RefreshCw, Search, ShieldCheck, Sparkles, Send, Zap, ChevronLeft, ChevronRight } from "lucide-react";
+import { EmptyState } from "@/components/async-ui";
 
 type Story = { id: string; title: string; summary: string; url: string; imageUrl?: string | null; source: string; category: string; publishedAt: string | null };
 type Game = { slug: string; title: string; summary?: string; body?: string; source_url?: string | null; published_at?: string | null };
@@ -121,9 +122,9 @@ export default function PulseClient({ initialData }: { initialData: FeedResponse
         <label className="pulse-search"><Search size={16}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search the signal stream..." aria-label="Search news"/></label>
       </div>
       <div className="pulse-feed-meta"><span>{stories.length} RESULTS</span><span>{data ? data.sourcesAvailable + "/" + data.sourcesChecked + " PUBLISHER FEEDS REACHABLE" : "CHECKING PUBLISHERS"}</span></div>
-      {error && <div className="pulse-empty"><strong>News feeds are temporarily unavailable.</strong><p>Try refreshing in a moment. The newsroom will return as soon as publisher feeds respond.</p></div>}
-      {!error && loading && !data && <div className="pulse-empty">Connecting to publisher feeds…</div>}
-      {!loading && !error && stories.length === 0 && <div className="pulse-empty">No stories match this mood and filter yet. Try another mood or clear your search.</div>}
+      {error && <EmptyState title="News feeds are temporarily unavailable" description="Your current filters are preserved. Try refreshing in a moment; the newsroom will return when publisher feeds respond." action={<button type="button" className="ra-empty-link" onClick={() => void loadFeed()} disabled={loading}>Retry feed <RefreshCw size={14}/></button>} />}
+      {!error && loading && (!data || data.stories.length === 0) && <div className="pulse-loading-grid" aria-label="Loading stories" aria-busy="true">{Array.from({length:6},(_,index)=><div className="pulse-loading-card" key={index}><span/><span/><span/><span/></div>)}</div>}
+      {!loading && !error && stories.length === 0 && <EmptyState title="No stories match these filters" description="Change your mood or category, or clear the search to see more of the signal stream." action={<button type="button" className="ra-empty-link" onClick={() => { setMood("curious"); setCategory("All"); setQuery(""); }}>Clear filters <RefreshCw size={14}/></button>} />}
       {stories.length > 0 && <section className="pulse-featured-section" aria-label="Featured news thumbnails">
         <div className="pulse-featured-heading"><div><span className="pulse-overline">VISUAL BRIEFING</span><h3>Stories in focus</h3></div>
           <div className="pulse-featured-controls"><button type="button" aria-label="Previous featured stories" onClick={() => featuredTrackRef.current?.scrollBy({ left: -340, behavior: "smooth" })}><ChevronLeft size={17}/></button><button type="button" aria-label="Next featured stories" onClick={() => featuredTrackRef.current?.scrollBy({ left: 340, behavior: "smooth" })}><ChevronRight size={17}/></button></div>
@@ -143,7 +144,7 @@ export default function PulseClient({ initialData }: { initialData: FeedResponse
       <section className="pulse-games-section" id="community-games">
         <div className="pulse-section-heading"><div><span className="pulse-overline">MADE BY THE COMMUNITY</span><h2>Community games<span>.</span></h2><p>Discover games shared by creators. Every submission is reviewed before it appears here.</p></div></div>
         {games.length ? <div className="pulse-game-grid">{games.map(game => <article className="pulse-game-card" key={game.slug}><span className="pulse-game-tag">COMMUNITY GAME</span><h3>{game.title}</h3><p>{game.summary || game.body || "A game shared by the R-Alpha community."}</p>{game.source_url && <a href={game.source_url} target="_blank" rel="noopener noreferrer">Play / Open game <ArrowUpRight size={14}/></a>}</article>)}</div> : <div className="pulse-games-empty"><Gamepad2 size={24}/><strong>First games are waiting to be discovered.</strong><span>Submit your game below. Approved games will appear in this gallery.</span></div>}
-        <form className="pulse-game-form" onSubmit={submitGame}>
+        <form className="pulse-game-form" onSubmit={submitGame} aria-busy={gameSubmitState === "sending"}>
           <div><span className="pulse-overline">SUBMIT YOUR CREATION</span><h3>Have a game to share?</h3><p>Send the game link and a short description. The R-Alpha team will review it before publishing.</p></div>
           <div className="pulse-game-fields">
             <label>Your name<input required minLength={2} maxLength={100} value={gameName} onChange={e => setGameName(e.target.value)} placeholder="Creator name"/></label>
@@ -155,6 +156,7 @@ export default function PulseClient({ initialData }: { initialData: FeedResponse
             <label className="pulse-game-honeypot" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={gameWebsite} onChange={e => setGameWebsite(e.target.value)}/></label>
           </div>
           <button type="submit" disabled={gameSubmitState === "sending"}><Send size={15}/>{gameSubmitState === "sending" ? "Submitting…" : "Submit game for review"}</button>
+          {gameSubmitState === "sending" && <p className="pulse-game-notice pulse-pending-notice" role="status"><span className="pending-dot" /> Sending for review. The server will confirm receipt before this is marked complete.</p>}
           {gameSubmitState === "success" && <p className="pulse-game-notice" role="status">Submission received. It has been sent to the R-Alpha admin contact inbox for review.</p>}
           {gameSubmitState === "error" && <p className="pulse-game-notice" role="alert">Submission failed. Please try again later.</p>}
           {gameSubmitState === "unconfigured" && <p className="pulse-game-notice" role="alert">The submission service is not configured yet. Your game has not been sent.</p>}
