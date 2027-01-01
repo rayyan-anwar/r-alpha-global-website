@@ -53,10 +53,10 @@ const styleSectionGuides: Record<StyleSection, { description: string; count: str
   accessibility: { description: "Increase contrast where supported. Your operating system's reduced-motion preference always takes priority.", count: "Display settings" },
   globe: { description: "Tune the home-page 3D globe, including its visual style, scale, orbit, particles and pointer response. Settings stay on this device.", count: "10 globe styles" },
   glass: { description: "Set the treatment for supported panels and navigation. Solid surfaces remain available when transparency makes content harder to read.", count: "4 surface modes" },
-  typography: { description: "Choose from the available typefaces. Your selection is saved on this device and applied to supported site text.", count: "32 typefaces" },
+  typography: { description: "Choose from the available typefaces. Your selection is saved on this device and applied to supported site text.", count: "39 typefaces" },
 };
 type ThemeId = (typeof themes)[number]["id"];
-type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono" | "arial" | "trebuchet" | "verdana" | "garamond" | "palatino" | "rounded" | "georgia" | "inter" | "roboto" | "open-sans" | "lato" | "montserrat" | "poppins" | "nunito" | "raleway" | "playfair" | "merriweather" | "source-sans" | "work-sans" | "outfit" | "plus-jakarta" | "ibm-plex" | "fira-code" | "space-grotesk" | "oswald" | "libre-baskerville" | "cormorant";
+type FontId = "dm-sans" | "manrope" | "system" | "serif" | "mono" | "arial" | "trebuchet" | "verdana" | "garamond" | "palatino" | "rounded" | "georgia" | "inter" | "roboto" | "open-sans" | "lato" | "montserrat" | "poppins" | "nunito" | "raleway" | "playfair" | "merriweather" | "source-sans" | "work-sans" | "outfit" | "plus-jakarta" | "ibm-plex" | "fira-code" | "space-grotesk" | "oswald" | "libre-baskerville" | "cormorant" | "sora" | "urbanist" | "archivo" | "fraunces" | "jetbrains-mono" | "ibm-plex-mono" | "bricolage";
 type GlassMode = "off" | "frosted" | "glass" | "liquid";
 type ColourKey = "background" | "surface" | "text" | "accent";
 type CustomPalette = Record<ColourKey, string>;
@@ -166,6 +166,9 @@ const fonts: { id: FontId; label: string }[] = [
   { id: "ibm-plex", label: "IBM Plex Sans" }, { id: "fira-code", label: "Fira Code" },
   { id: "space-grotesk", label: "Space Grotesk" }, { id: "oswald", label: "Oswald" },
   { id: "libre-baskerville", label: "Libre Baskerville" }, { id: "cormorant", label: "Cormorant Garamond" },
+  { id: "sora", label: "Sora" }, { id: "urbanist", label: "Urbanist" }, { id: "archivo", label: "Archivo" },
+  { id: "fraunces", label: "Fraunces" }, { id: "jetbrains-mono", label: "JetBrains Mono" },
+  { id: "ibm-plex-mono", label: "IBM Plex Mono" }, { id: "bricolage", label: "Bricolage Grotesque" },
 ];
 function hexToRgb(hex: string) {
   const value = hex.replace("#", "");
@@ -189,30 +192,28 @@ function animateStyleChange(source: Element | null, apply: () => void) {
   const rect = source?.getBoundingClientRect();
   const originX = rect ? rect.left + rect.width / 2 : window.innerWidth * 0.82;
   const originY = rect ? rect.top + rect.height / 2 : 48;
-  const oldSurface = getComputedStyle(root).getPropertyValue("--theme-bg").trim() || getComputedStyle(document.body).backgroundColor;
-  root.style.setProperty("--style-origin-x", `${Math.round(originX)}px`);
-  root.style.setProperty("--style-origin-y", `${Math.round(originY)}px`);
-  root.style.setProperty("--style-transition-cover", oldSurface);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reducedMotion) {
     apply();
-    root.style.removeProperty("--style-origin-x");
-    root.style.removeProperty("--style-origin-y");
-    root.style.removeProperty("--style-transition-cover");
     return;
   }
+  root.style.setProperty("--style-origin-x", `${Math.round(originX)}px`);
+  root.style.setProperty("--style-origin-y", `${Math.round(originY)}px`);
   if (root.dataset.styleFlow === "on") {
     apply();
+    root.style.setProperty("--style-ripple-colour", getComputedStyle(root).getPropertyValue("--theme-accent").trim() || "#8ebcff");
     return;
   }
   root.dataset.styleFlow = "on";
   apply();
+  const accent = getComputedStyle(root).getPropertyValue("--theme-accent").trim() || "#8ebcff";
+  root.style.setProperty("--style-ripple-colour", accent);
   window.setTimeout(() => {
     delete root.dataset.styleFlow;
     root.style.removeProperty("--style-origin-x");
     root.style.removeProperty("--style-origin-y");
-    root.style.removeProperty("--style-transition-cover");
-  }, 1850);
+    root.style.removeProperty("--style-ripple-colour");
+  }, 1550);
 }
 
 function applyBackgroundGradient(gradient: BackgroundGradient, baseBackground: string) {
@@ -387,6 +388,59 @@ export default function ThemeSwitcher() {
     };
   }, [open]);
 
+
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    let cursor: HTMLDivElement | null = null;
+    let raf = 0;
+    let x = -100, y = -100;
+    const ensureCursor = () => {
+      if (!cursor) {
+        cursor = document.createElement("div");
+        cursor.className = "ralpha-live-cursor";
+        cursor.setAttribute("aria-hidden", "true");
+        document.body.appendChild(cursor);
+      }
+      cursor.dataset.style = root.dataset.cursor || "system";
+    };
+    const move = (event: PointerEvent) => {
+      if (!finePointer.matches || !root.dataset.cursor || root.dataset.cursor === "system") return;
+      x = event.clientX; y = event.clientY;
+      ensureCursor();
+      if (cursor) {
+        cursor.dataset.visible = "true";
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          if (cursor) cursor.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+        });
+      }
+    };
+    const down = () => { if (cursor) { cursor.dataset.pressed = "true"; window.setTimeout(() => { if (cursor) delete cursor.dataset.pressed; }, 180); } };
+    const change = (event: Event) => {
+      const value = (event as CustomEvent<string>).detail;
+      root.dataset.cursor = value;
+      if (value === "system" || !finePointer.matches) {
+        cursor?.remove(); cursor = null;
+      } else ensureCursor();
+    };
+    const leave = () => { if (cursor) cursor.dataset.visible = "false"; };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerdown", down, { passive: true });
+    window.addEventListener("pointerout", leave);
+    window.addEventListener("ralpha-cursor-change", change);
+    if (root.dataset.cursor && root.dataset.cursor !== "system") ensureCursor();
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerout", leave);
+      window.removeEventListener("ralpha-cursor-change", change);
+      cancelAnimationFrame(raf);
+      cursor?.remove();
+    };
+  }, []);
+
   function currentSnapshot(): EditorSnapshot { return { theme, customMode, palette, gradient: backgroundGradient, font, glass: glassMode, effect: effectMode, effectColour, effectGradient, effectGradientEnd, effectSize, depth, elementStyle, globe, motion: motionMode }; }
   function remember() { setHistory((items) => [...items.slice(-19), currentSnapshot()]); setFuture([]); }
   function applyElementStyle(next: ElementStyle) { const root = document.documentElement; root.dataset.editorTarget = next.target; root.style.setProperty("--editor-card-radius", `${next.cardRadius}px`); root.style.setProperty("--editor-button-radius", `${next.buttonRadius}px`); root.style.setProperty("--editor-shadow-strength", String(next.shadow / 100)); root.style.setProperty("--editor-heading-scale", String(next.headingScale / 100)); }
@@ -402,25 +456,25 @@ export default function ThemeSwitcher() {
     window.localStorage.setItem("ralpha-motion-mode", next.motion || "off"); window.dispatchEvent(new CustomEvent("ralpha-motion-change", { detail: next.motion || "off" })); window.localStorage.setItem("ralpha-theme", next.theme); window.localStorage.setItem("ralpha-font", next.font); window.localStorage.setItem("ralpha-glass", "liquid"); window.localStorage.setItem("ralpha-3d", next.depth ? "on" : "off"); window.localStorage.setItem("ralpha-page-effect", next.effect); window.localStorage.setItem("ralpha-effect-colour", next.effectColour); window.localStorage.setItem("ralpha-effect-gradient", next.effectGradient ? "on" : "off"); window.localStorage.setItem("ralpha-effect-gradient-end", next.effectGradientEnd || "#7c9cff"); window.localStorage.setItem("ralpha-effect-size", String(next.effectSize)); window.localStorage.setItem("ralpha-custom-palette", JSON.stringify(next.palette)); window.localStorage.setItem("ralpha-background-gradient", JSON.stringify(next.gradient)); window.localStorage.setItem("ralpha-element-style", JSON.stringify(next.elementStyle)); window.localStorage.setItem("ralpha-globe-settings", JSON.stringify(next.globe || defaultGlobeSettings)); window.dispatchEvent(new CustomEvent("ralpha-globe-settings-change", { detail: next.globe || defaultGlobeSettings }));
     window.dispatchEvent(new CustomEvent("ralpha-effect-change", { detail: next.effect })); window.dispatchEvent(new CustomEvent("ralpha-effect-settings-change", { detail: { colour: next.effectColour, gradient: Boolean(next.effectGradient), gradientEnd: next.effectGradientEnd || "#7c9cff", size: next.effectSize } }));
   }
-  function undo() { if (!history.length) return; const previous = history[history.length - 1]; setFuture((items) => [currentSnapshot(), ...items]); setHistory((items) => items.slice(0, -1)); applySnapshot(previous); }
-  function redo() { if (!future.length) return; const next = future[0]; setHistory((items) => [...items, currentSnapshot()]); setFuture((items) => items.slice(1)); applySnapshot(next); }
+  function undo(source: Element | null = null) { if (!history.length) return; const previous = history[history.length - 1]; setFuture((items) => [currentSnapshot(), ...items]); setHistory((items) => items.slice(0, -1)); animateStyleChange(source, () => applySnapshot(previous)); }
+  function redo(source: Element | null = null) { if (!future.length) return; const next = future[0]; setHistory((items) => [...items, currentSnapshot()]); setFuture((items) => items.slice(1)); animateStyleChange(source, () => applySnapshot(next)); }
   function exportTheme() { const data = { format: "r-alpha-theme", version: 1, name: themeName, ...currentSnapshot() }; const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${(themeName || "r-alpha-theme").trim().replace(/[^a-z0-9-_]+/gi, "-").toLowerCase()}.json`; anchor.click(); URL.revokeObjectURL(url); }
-  async function importTheme(event: ChangeEvent<HTMLInputElement>) { const file = event.target.files?.[0]; if (!file) return; try { const data = JSON.parse(await file.text()); const p = data.palette as CustomPalette; if (!p || !["background", "surface", "text", "accent"].every((key) => typeof p[key as ColourKey] === "string" && /^#[0-9a-fA-F]{6}$/.test(p[key as ColourKey]))) throw new Error("Invalid palette"); const next: EditorSnapshot = { theme: themes.some((item) => item.id === data.theme) ? data.theme : "midnight", customMode: true, palette: p, gradient: data.gradient && typeof data.gradient.enabled === "boolean" && /^#[0-9a-fA-F]{6}$/.test(data.gradient.start) && /^#[0-9a-fA-F]{6}$/.test(data.gradient.end) && Number.isFinite(data.gradient.angle) ? data.gradient : defaultGradient, font: fonts.some((item) => item.id === data.font) ? data.font : "dm-sans", glass: ["off", "frosted", "glass", "liquid"].includes(data.glass) ? data.glass : "liquid", effect: effectModes.some((item) => item.value === data.effect) ? data.effect : "sparkle", effectColour: /^#[0-9a-fA-F]{6}$/.test(data.effectColour) ? data.effectColour : "#c8a96a", effectGradient: Boolean(data.effectGradient), effectGradientEnd: /^#[0-9a-fA-F]{6}$/.test(data.effectGradientEnd) ? data.effectGradientEnd : "#7c9cff", effectSize: Number.isFinite(data.effectSize) ? Math.min(200, Math.max(50, data.effectSize)) : 100, depth: Boolean(data.depth), elementStyle: data.elementStyle && [data.elementStyle.cardRadius, data.elementStyle.buttonRadius, data.elementStyle.shadow, data.elementStyle.headingScale].every(Number.isFinite) ? { ...defaultElementStyle, ...data.elementStyle, target: ["all", "cards", "buttons", "headings", "navigation"].includes(data.elementStyle.target) ? data.elementStyle.target : "all" } : defaultElementStyle, globe: data.globe && globeStyles.some((item) => item.value === data.globe.style) ? { ...defaultGlobeSettings, ...data.globe, speed: Number.isFinite(data.globe.speed) ? Math.min(250, Math.max(25, data.globe.speed)) : 100, scale: Number.isFinite(data.globe.scale) ? Math.min(140, Math.max(70, data.globe.scale)) : 100, orbit: Number.isFinite(data.globe.orbit) ? Math.min(250, Math.max(0, data.globe.orbit)) : 100 } : defaultGlobeSettings, motion: motionModes.some((item) => item.value === data.motion) ? data.motion : "off" }; remember(); applySnapshot(next); setThemeName(typeof data.name === "string" ? data.name.slice(0, 28) : "Imported theme"); setImportMessage("Theme imported successfully."); } catch { setImportMessage("Could not import this file. Choose a valid R-Alpha theme JSON."); } finally { event.target.value = ""; } }
-  function toggleContrast() { const next = !highContrast; remember(); setHighContrast(next); document.documentElement.dataset.contrast = next ? "high" : "normal"; window.localStorage.setItem("ralpha-high-contrast", next ? "on" : "off"); }
+  async function importTheme(event: ChangeEvent<HTMLInputElement>) { const source = event.currentTarget; const file = event.target.files?.[0]; if (!file) return; try { const data = JSON.parse(await file.text()); const p = data.palette as CustomPalette; if (!p || !["background", "surface", "text", "accent"].every((key) => typeof p[key as ColourKey] === "string" && /^#[0-9a-fA-F]{6}$/.test(p[key as ColourKey]))) throw new Error("Invalid palette"); const next: EditorSnapshot = { theme: themes.some((item) => item.id === data.theme) ? data.theme : "midnight", customMode: true, palette: p, gradient: data.gradient && typeof data.gradient.enabled === "boolean" && /^#[0-9a-fA-F]{6}$/.test(data.gradient.start) && /^#[0-9a-fA-F]{6}$/.test(data.gradient.end) && Number.isFinite(data.gradient.angle) ? data.gradient : defaultGradient, font: fonts.some((item) => item.id === data.font) ? data.font : "dm-sans", glass: ["off", "frosted", "glass", "liquid"].includes(data.glass) ? data.glass : "liquid", effect: effectModes.some((item) => item.value === data.effect) ? data.effect : "sparkle", effectColour: /^#[0-9a-fA-F]{6}$/.test(data.effectColour) ? data.effectColour : "#c8a96a", effectGradient: Boolean(data.effectGradient), effectGradientEnd: /^#[0-9a-fA-F]{6}$/.test(data.effectGradientEnd) ? data.effectGradientEnd : "#7c9cff", effectSize: Number.isFinite(data.effectSize) ? Math.min(200, Math.max(50, data.effectSize)) : 100, depth: Boolean(data.depth), elementStyle: data.elementStyle && [data.elementStyle.cardRadius, data.elementStyle.buttonRadius, data.elementStyle.shadow, data.elementStyle.headingScale].every(Number.isFinite) ? { ...defaultElementStyle, ...data.elementStyle, target: ["all", "cards", "buttons", "headings", "navigation"].includes(data.elementStyle.target) ? data.elementStyle.target : "all" } : defaultElementStyle, globe: data.globe && globeStyles.some((item) => item.value === data.globe.style) ? { ...defaultGlobeSettings, ...data.globe, speed: Number.isFinite(data.globe.speed) ? Math.min(250, Math.max(25, data.globe.speed)) : 100, scale: Number.isFinite(data.globe.scale) ? Math.min(140, Math.max(70, data.globe.scale)) : 100, orbit: Number.isFinite(data.globe.orbit) ? Math.min(250, Math.max(0, data.globe.orbit)) : 100 } : defaultGlobeSettings, motion: motionModes.some((item) => item.value === data.motion) ? data.motion : "off" }; remember(); animateStyleChange(source, () => applySnapshot(next)); setThemeName(typeof data.name === "string" ? data.name.slice(0, 28) : "Imported theme"); setImportMessage("Theme imported successfully."); } catch { setImportMessage("Could not import this file. Choose a valid R-Alpha theme JSON."); } finally { event.target.value = ""; } }
+  function toggleContrast(event: ChangeEvent<HTMLInputElement>) { const source = event.currentTarget; animateStyleChange(source, () => { const next = !highContrast; remember(); setHighContrast(next); document.documentElement.dataset.contrast = next ? "high" : "normal"; window.localStorage.setItem("ralpha-high-contrast", next ? "on" : "off"); }); }
   function applyPalette(next: CustomPalette) {
     const root = document.documentElement;
     root.dataset.customTheme = "on";
     root.style.setProperty("--theme-bg", next.background);
     root.style.setProperty("--theme-panel", next.surface);
     root.style.setProperty("--theme-text", next.text);
-    root.style.setProperty("--theme-muted", next.text);
+    root.style.setProperty("--theme-muted", `color-mix(in srgb, ${next.text} 68%, ${next.background})`);
     root.style.setProperty("--theme-accent", next.accent);
     root.style.setProperty("--theme-accent-contrast", readableText(next.accent));
     root.style.setProperty("--theme-line", next.accent + "55");
     root.style.setProperty("--bg", next.background);
     root.style.setProperty("--panel", next.surface);
     root.style.setProperty("--text", next.text);
-    root.style.setProperty("--muted", next.text);
+    root.style.setProperty("--muted", `color-mix(in srgb, ${next.text} 68%, ${next.background})`);
     root.style.setProperty("--line", next.accent + "55");
     root.style.colorScheme = readableText(next.background) === "#ffffff" ? "dark" : "light";
   }
@@ -534,7 +588,9 @@ export default function ThemeSwitcher() {
   function chooseFont(next: FontId, source: Element | null = null) {
     animateStyleChange(source, () => {
       remember(); setFont(next); document.documentElement.dataset.font = next;
+      document.documentElement.dataset.fontFlow = "on";
       window.localStorage.setItem("ralpha-font", next);
+      window.setTimeout(() => { delete document.documentElement.dataset.fontFlow; }, 1600);
     });
   }
   const rgb = hexToRgb(palette[activeColour]);
@@ -550,7 +606,7 @@ export default function ThemeSwitcher() {
       {open && typeof document !== "undefined" && createPortal(
         <>
         <div className="theme-picker-panel theme-editor-panel" role="dialog" aria-modal="false" aria-label="Website appearance settings">
-          <div className="theme-picker-heading"><div className="theme-picker-heading-copy"><small className="theme-picker-kicker">R-ALPHA / EXPERIENCE CONTROLS</small><span>Style Studio</span><small className="theme-picker-heading-description">Shape the visual language, motion, glass and pointer response of this experience.</small></div><div className="theme-picker-heading-tools"><span className="theme-picker-live">LIVE PREVIEW</span><div className="theme-history-actions"><button type="button" onClick={undo} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={redo} disabled={!future.length} aria-label="Redo last style change"><Redo2 size={14}/> Redo</button></div></div></div>
+          <div className="theme-picker-heading"><div className="theme-picker-heading-copy"><small className="theme-picker-kicker">R-ALPHA / EXPERIENCE CONTROLS</small><span>Style Studio</span><small className="theme-picker-heading-description">Shape the visual language, motion, glass and pointer response of this experience.</small></div><div className="theme-picker-heading-tools"><span className="theme-picker-live">LIVE PREVIEW</span><div className="theme-history-actions"><button type="button" onClick={(event) => undo(event.currentTarget)} disabled={!history.length} aria-label="Undo last style change"><Undo2 size={14}/> Undo</button><button type="button" onClick={(event) => redo(event.currentTarget)} disabled={!future.length} aria-label="Redo last style change"><Redo2 size={14}/> Redo</button></div></div></div>
           <div className="theme-picker-scroll-content">
           <nav className="theme-section-index" aria-label="Style Studio sections">
             {styleSections.map((item) => <button key={item.id} type="button" className={activeSection === item.id ? "active" : ""} aria-current={activeSection === item.id ? "page" : undefined} onClick={() => selectStyleSection(item.id)}><span>{item.number}</span><b>{item.label}</b></button>)}
@@ -673,7 +729,7 @@ export default function ThemeSwitcher() {
           {activeSection === "cursor" && <section className="theme-picker-section" aria-labelledby="theme-picker-cursor">
             <div className="theme-picker-section-title" id="theme-picker-cursor">Cursor Studio</div>
             <p className="theme-effect-hint">Choose a pointer style for mouse and trackpad. Touch devices retain native gestures and controls; system default removes the custom pointer.</p>
-            <label className="theme-range-control"><span>Cursor design</span><select value={cursorStyle} onChange={(event) => { const value = event.target.value; setCursorStyle(value); window.localStorage.setItem("ralpha-cursor-style", value); document.documentElement.dataset.cursor = value; window.dispatchEvent(new CustomEvent("ralpha-cursor-change", { detail: value })); }}>
+            <label className="theme-range-control"><span>Cursor design</span><select value={cursorStyle} onChange={(event) => { const value = event.target.value; animateStyleChange(event.currentTarget, () => { setCursorStyle(value); window.localStorage.setItem("ralpha-cursor-style", value); document.documentElement.dataset.cursor = value; window.dispatchEvent(new CustomEvent("ralpha-cursor-change", { detail: value })); }); }}>
               <option value="system">System default</option><option value="infinity">Infinity</option><option value="dot">Dot</option><option value="ring">Ring</option><option value="glow">Glow</option><option value="magnetic">Magnetic halo</option><option value="crosshair">Crosshair</option><option value="trail">Soft trail</option>
             </select></label>
           </section>}
@@ -709,7 +765,7 @@ export default function ThemeSwitcher() {
             <select id="ralpha-font-select" className="theme-picker-font-select" value={font} onChange={(event) => chooseFont(event.target.value as FontId, event.currentTarget)}>
               {fonts.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
-            <p className="theme-effect-hint">32 typefaces are available, from neutral sans-serif families to editorial serif and monospaced styles. The selected family is stored locally on this device.</p>
+            <p className="theme-effect-hint">39 typefaces are available, including modern geometric, editorial serif, humanist and developer-focused monospace families. The selected family is stored locally on this device.</p>
           </section>}
           </div>
           <footer className="theme-picker-footer"><button className="theme-picker-done" type="button" onClick={() => setOpen(false)}>Done</button></footer>
