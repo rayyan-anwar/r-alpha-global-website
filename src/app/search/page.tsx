@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Search, X } from "lucide-react";
+import { EmptyState } from "@/components/async-ui";
 
 type SearchResult = {
   kind: "directory" | "page" | "article";
@@ -104,7 +105,7 @@ export default function SearchPage() {
           <h2>{item.title}</h2><p>{item.summary}</p><span className="home-destination-link">Open {item.kind === "article" ? "update" : "page"} <ArrowUpRight size={15}/></span>
         </Link>)}
       </div>
-      {!results.length && searchStatus !== "loading" && <div className="admin-warning" role="status">No matching pages. Try a broader topic or <Link href="/contact">contact R-Alpha</Link>.</div>}
+      {!results.length && searchStatus !== "loading" && <EmptyState title="No matching destinations" description="Try a broader search term, check the spelling, or contact R-Alpha if you cannot find what you need." action={<Link href="/contact" className="ra-empty-link">Contact R-Alpha <ArrowUpRight size={14}/></Link>} />}
     </main>
   );
 }
