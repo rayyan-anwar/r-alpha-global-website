@@ -3,6 +3,20 @@ import { ArrowUpRight, Activity, CalendarDays, CheckCircle2, CircleDashed, Layer
 
 const updates = [
   {
+    date: "1 January 2027",
+    dateTime: "2027-01-01",
+    label: "Production release verification and WebKit cursor regression",
+    title: "31 December release is deployed; one WebKit hover check remains failing",
+    details: [
+      "The current main-branch documentation commit is a385b79cbb1307f950d6a3feeaa70f71c6ca7caa. The matching Vercel production deployment dpl_CNgNdkrn8DDFwyZV8UdzApBEUu9M reports READY and is associated with the main branch and this exact commit.",
+      "GitHub Actions Website CI run #1414 completed with an overall failure. Five of six jobs passed: frontend dependency audit, lint, route and venture verification, TypeScript and production build; backend tests and migration verification; Chromium desktop; Chromium mobile; and Firefox desktop.",
+      "The WebKit desktop job built the production site successfully and passed 48 tests, with two skipped, but one Cursor Studio regression failed. After hovering the 'Discover R-Alpha' link, the custom cursor's data-hovering attribute remained false instead of becoming true. This is an unresolved WebKit interaction/test failure; cross-browser CI is not fully green.",
+      "No application behavior was changed in this review because the failure needs a targeted investigation before a safe fix can be justified. The production deployment remains READY, but deployment readiness does not override the failing WebKit check.",
+      "The production CMS remains uninitialized: the README records zero administrator accounts, zero CMS pages and zero editorial entries. Database backup credentials, a verified backup and isolated restore drill, approved venture destination URLs, persistent private media storage, and owner-controlled Super Admin/MFA activation remain release gates."
+    ],
+  },
+
+  {
     date: "31 December 2026",
     dateTime: "2026-12-31",
     label: "Style Studio interaction release and operational verification",
@@ -386,7 +400,7 @@ export default function UpdatesPage() {
       <p className="profile-intro">A dated record of website improvements, venture milestones and engineering work. Entries describe changes that have been made or work that is explicitly in progress. Planned items are labelled separately.</p>
 
       <section className="updates-status" aria-label="Update policy">
-        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 31 December 2026</small></span></div>
+        <div><Activity size={18}/><span><strong>Daily change log</strong><small>Latest entry: 1 January 2027</small></span></div>
         <p>We will add an entry when a meaningful change is completed. This page is a public journal, not a live system monitor; deployment and test status are only marked complete after verification.</p>
       </section>
 
