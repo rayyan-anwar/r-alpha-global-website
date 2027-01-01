@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight, FileText, Images, Layers3, LogIn, Package, ShieldCheck, Users, PanelsTopLeft, LogOut } from "lucide-react";
 import { useAdminSession } from "@/components/admin-session";
+import { EmptyState } from "@/components/async-ui";
 
 const modules = [
   { title: "Contact inbox", description: "Review and triage incoming website inquiries.", icon: FileText, href: "/admin/contact-inquiries", roles: ["super_admin", "website_admin"] },
