@@ -53,7 +53,7 @@ export default function ContactPage() {
           <a className="contact-method" href="mailto:anwarrayyan8979@gmail.com"><span className="contact-method-icon"><Mail /></span><span><small>EMAIL</small><strong>anwarrayyan8979@gmail.com</strong></span></a>
           <p className="contact-response-note">Submitted messages appear in the R-Alpha admin contact inbox when the API service is connected.</p>
         </section>
-        <form className="contact-form" onSubmit={submit}>
+        <form className="contact-form" onSubmit={submit} aria-busy={state === "sending"}>
           <div aria-hidden="true" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)" }}>
             <label>Leave this field empty<input name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
           </div>
@@ -62,6 +62,7 @@ export default function ContactPage() {
           <label>Inquiry type<select value={topic} onChange={(e) => setTopic(e.target.value)}><option>General inquiry</option><option>Website feedback</option><option>Partnership</option><option>Media</option><option>Careers</option><option>Investor discussion</option><option>Product or venture question</option></select></label>
           <label>Message<textarea value={message} onChange={(e) => setMessage(e.target.value)} required minLength={10} maxLength={3000} rows={5} placeholder="Share your feedback or message..." /></label>
           <button type="submit" disabled={state === "sending"}><Send size={16} />{state === "sending" ? "Sending…" : "Send message"}</button>
+          {state === "sending" && <p className="form-notice form-pending-notice" role="status"><span className="pending-dot" /> Sending your message. It will only be marked received after the server confirms it.</p>}
           {state === "success" && <p className="form-notice" role="status">Your message was saved and an email notification was sent to the R-Alpha contact inbox.</p>}
           {state === "saved_no_email" && <p className="form-notice" role="status">Your message was saved in the R-Alpha admin contact inbox. Email notification is currently unavailable, but your message has been received.</p>}
           {state === "unconfigured" && <div className="form-notice" role="status">The message service is currently offline. Your message has not been sent.<a className="email-fallback" href={emailFallback}><Mail size={14} /> Send by email instead <ExternalLink size={14} /></a></div>}
