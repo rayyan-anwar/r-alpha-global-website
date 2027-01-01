@@ -4478,3 +4478,18 @@ svg[data-infinity-hovered="true"] {
 :root[data-font="jetbrains-mono"] { --site-font: "JetBrains Mono", monospace; }
 :root[data-font="ibm-plex-mono"] { --site-font: "IBM Plex Mono", monospace; }
 :root[data-font="bricolage"] { --site-font: "Bricolage Grotesque", sans-serif; }
+
+
+
+/* Bind the legacy site-shell tokens to the active theme palette. Local
+   midnight defaults previously shadowed the selected :root palette. */
+.site {
+  --bg: var(--theme-bg);
+  --panel: var(--theme-panel);
+  --text: var(--theme-text);
+  --muted: var(--theme-muted);
+  --line: var(--theme-line);
+  --accent: var(--theme-accent);
+  background: var(--theme-bg);
+  color: var(--theme-text);
+}
