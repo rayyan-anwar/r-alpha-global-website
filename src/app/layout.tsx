@@ -9,6 +9,7 @@ import CursorStudio from "@/components/cursor-studio";
 import ThreeDPageAtmosphere from "@/components/three-d-page-atmosphere";
 import UniverseToggle from "@/components/universe-toggle";
 import IconInfinityInteraction from "@/components/icon-infinity-interaction";
+import GoogleLanguageSelector from "@/components/google-language-selector";
 import "./globals.css";
 import "./mobile-polish.css";
 import "./premium-design.css";
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </svg>
         <CursorStudio />
         <IconInfinityInteraction />
+        <GoogleLanguageSelector />
         <SiteNavigation />
         <ScrollMotion />
         <LiquidGlassMotion />
