@@ -142,7 +142,7 @@ test("site search filters the public destination directory", async ({ page }) =>
   await expect(page.getByRole("link", { name: /Research.*Explore|Research.*Open page/i }).first()).toBeVisible();
   await search.fill("no-such-destination");
   await expect(page.locator(".search-results .home-destination")).toHaveCount(0);
-  await expect(page.locator(".search-results + .admin-warning")).toContainText("No matching pages");
+  await expect(page.locator(".search-results + .ra-empty-state")).toContainText("No matching destinations");
   await search.clear();
   await expect(page.locator(".search-results .home-destination").first()).toBeVisible();
 });
