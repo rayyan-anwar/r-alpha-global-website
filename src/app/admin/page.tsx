@@ -37,6 +37,7 @@ export default function AdminHome() {
             <div className="admin-session-security"><span>{user?.mfa_enabled ? "MFA ENABLED" : "MFA NOT ENABLED"}</span><Link href="/admin/security">Account security <ArrowUpRight size={13}/></Link></div>
             <button type="button" onClick={() => void logout()}><LogOut size={15}/> Sign out</button>
           </section>
+          {!visibleModules.length && <EmptyState title="No modules assigned" description="This administrator account does not currently have access to any workspace modules. Contact the super administrator to review your role." />}
           <div className="admin-grid">
             {visibleModules.map(({ title, description, icon: Icon, href }) => (
               <Link href={href} className="admin-card" key={title}>
