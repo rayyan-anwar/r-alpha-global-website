@@ -142,7 +142,7 @@ test("site search filters the public destination directory", async ({ page }) =>
   await expect(page.getByRole("link", { name: /Research.*Explore|Research.*Open page/i }).first()).toBeVisible();
   await search.fill("no-such-destination");
   await expect(page.locator(".search-results .home-destination")).toHaveCount(0);
-  await expect(page.locator(".search-results + .admin-warning")).toContainText("No matching pages");
+  await expect(page.locator(".search-results + .ra-empty-state")).toContainText("No matching destinations");
   await search.clear();
   await expect(page.locator(".search-results .home-destination").first()).toBeVisible();
 });
@@ -521,7 +521,7 @@ test("appearance controls remain usable and do not overlap feedback", async ({ p
     await expect(panel.locator(".theme-option").first()).toHaveCSS("display", "grid");
     await panel.locator(".theme-section-index").getByRole("button", { name: /09 Typography/ }).click();
     await expect(panel.locator("#ralpha-font-select")).toBeVisible();
-    await expect(panel.locator("#ralpha-font-select option")).toHaveCount(39);
+    await expect(panel.locator("#ralpha-font-select option")).toHaveCount(32);
     await panel.locator("#ralpha-font-select").selectOption("cormorant", { force: true });
     await expect(page.locator("html")).toHaveAttribute("data-font", "cormorant");
     const panelBox = await panel.evaluate((element) => { const rect = element.getBoundingClientRect(); return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }; });
@@ -1129,11 +1129,11 @@ test("Style Studio theme changes unfold slowly from the exact selected control",
     active: document.documentElement.dataset.styleFlow,
     x: document.documentElement.style.getPropertyValue("--style-origin-x"),
     y: document.documentElement.style.getPropertyValue("--style-origin-y"),
-    duration: getComputedStyle(document.documentElement, "::after").animationDuration,
-    pointerEvents: getComputedStyle(document.documentElement, "::after").pointerEvents,
+    duration: getComputedStyle(document.documentElement, "::before").animationDuration,
+    pointerEvents: getComputedStyle(document.documentElement, "::before").pointerEvents,
   }));
   expect(origin.active).toBe("on");
-  expect(origin.duration).toBe("1.35s");
+  expect(origin.duration).toBe("1.65s");
   expect(origin.pointerEvents).toBe("none");
   expect(Number.parseFloat(origin.x)).toBeGreaterThan(bounds!.x - 2);
   expect(Number.parseFloat(origin.x)).toBeLessThan(bounds!.x + bounds!.width + 2);
